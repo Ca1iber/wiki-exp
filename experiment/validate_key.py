@@ -9,7 +9,11 @@
   - 必填字段与枚举值
   - source 是否能在 docs.jsonl 查到
   - quote 是否能在对应 raw 文本里匹配（去标签、反转义、归一化空白后）
+  - review 的 key_point_id 是否都能对回 draft，draft 的 key point 是否都有 review item
   - --strict 时，quote 对不上也算错误（默认只警告）
+
+review 的 draft 默认从 keys/review/<task_id>.json 推到 keys/draft/<task_id>.json；
+目录结构不同时用 --draft <路径> 指定。
 
 不判断语义对错；语义由校对员/人判断。
 """
@@ -128,7 +132,7 @@ def check_key(data, docs, strict):
                     err(f'rubric[{i}]: 缺 {k}')
 
 
-def check_review(data, docs, strict):
+def check_review(data, docs, strict, draft_path):
     for k in ('task_id', 'reviewer_verdict', 'items', 'overall', 'recommended_action'):
         if k not in data:
             err(f'缺字段：{k}')
@@ -156,6 +160,57 @@ def check_review(data, docs, strict):
         if not isinstance(d, dict) or not d.get('issue'):
             err(f'disputes[{i}]: 缺 issue')
 
+    check_review_against_draft(data, items, draft_path)
+
+
+def check_review_against_draft(data, items, draft_path):
+    """review 的 key_point_id 必须能对回 draft，draft 的每条也必须被 review。"""
+    if draft_path is None:
+        err('无法定位 draft：请用 --draft <路径> 指定')
+        return
+    if not draft_path.exists():
+        err(f'找不到对应 draft：{draft_path}')
+        return
+    try:
+        draft = json.loads(draft_path.read_text(encoding='utf-8'))
+    except Exception as e:
+        err(f'draft 读取失败：{draft_path}（{e}）')
+        return
+    if not isinstance(draft, dict):
+        err(f'draft 顶层不是对象：{draft_path}')
+        return
+
+    if draft.get('task_id') != data.get('task_id'):
+        err(f"task_id 不一致：review={data.get('task_id')} draft={draft.get('task_id')}")
+
+    kps = draft.get('key_points')
+    if not isinstance(kps, list) or not kps:
+        err(f'draft 没有有效的 key_points：{draft_path}')
+        return
+    draft_ids = [kp.get('id') for kp in kps if isinstance(kp, dict) and kp.get('id')]
+    draft_idset = set(draft_ids)
+
+    seen = []
+    for i, it in enumerate(items, 1):
+        if not isinstance(it, dict):
+            continue
+        kid = it.get('key_point_id')
+        if not kid:
+            continue
+        if kid not in draft_idset:
+            err(f'items[{i}]: key_point_id 不在 draft 中：{kid}')
+        if kid in seen:
+            warn(f'items[{i}]: key_point_id 重复：{kid}')
+        seen.append(kid)
+
+    for kid in draft_ids:
+        if kid not in seen:
+            err(f'draft 的 key point 没有对应 review item：{kid}')
+
+    for i, d in enumerate(data.get('disputes') or [], 1):
+        if isinstance(d, dict) and d.get('key_point_id') and d['key_point_id'] not in draft_idset:
+            err(f'disputes[{i}]: key_point_id 不在 draft 中：{d["key_point_id"]}')
+
 
 def main():
     if (sys.stdout.encoding or '').lower().replace('-', '') != 'utf8':
@@ -164,7 +219,15 @@ def main():
         print(__doc__)
         sys.exit(2)
     path = Path(sys.argv[1])
-    strict = '--strict' in sys.argv[2:]
+    args = sys.argv[2:]
+    strict = '--strict' in args
+    draft_arg = None
+    if '--draft' in args:
+        i = args.index('--draft')
+        if i + 1 >= len(args):
+            print('--draft 需要一个路径参数')
+            sys.exit(2)
+        draft_arg = Path(args[i + 1])
     if not path.exists():
         print(f'文件不存在：{path}')
         sys.exit(2)
@@ -180,7 +243,13 @@ def main():
         check_key(data, docs, strict)
     elif 'items' in data:
         kind = 'review'
-        check_review(data, docs, strict)
+        if draft_arg is not None:
+            draft_path = draft_arg
+        elif path.parent.name == 'review':
+            draft_path = path.parent.parent / 'draft' / path.name
+        else:
+            draft_path = None
+        check_review(data, docs, strict, draft_path)
     else:
         print('认不出类型：既没有 key_points，也没有 items')
         sys.exit(1)

@@ -132,10 +132,12 @@
 
 ## 6. 验证
 
-主会话在 agent 交回后运行：
+**agent 交回前**：自己先跑一遍 `--strict` 自检，不通过就改到通过（见各自角色定义的「收工自检」）。
+
+**主会话在 agent 交回后**：再独立跑一次作为确认——自检是 agent 的汇报，不能代替独立校验。
 
 ```bash
-python F:\master-dev\wiki-experiment\experiment\validate_key.py <json 路径>
+python F:\master-dev\wiki-experiment\experiment\validate_key.py <json 路径> --strict
 ```
 
 脚本检查：

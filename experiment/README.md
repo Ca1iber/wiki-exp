@@ -16,10 +16,10 @@
 ## 一次任务怎么走
 
 1. 在 `tasks/` 写任务规格（照 `_template.md`）；
-2. 派 `answer-author` 出 draft；
-3. 跑 `validate_key.py` 做机械校验；
-4. 派 `answer-reviewer` 出 review；
-5. 跑 `validate_key.py` 校验 review；
+2. 派 `answer-author` 出 draft（agent 交回前已自检）；
+3. 主会话重跑 `validate_key.py` 独立确认；
+4. 派 `answer-reviewer` 出 review（agent 交回前已自检）；
+5. 主会话重跑 `validate_key.py` 校验 review；
 6. 人工处理 `dispute`，定稿到 `keys/final/`；
 7. 任务冻结，进入实验运行。
 
