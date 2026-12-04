@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+
+# 运行期生成物
+experiment/runs/data/arms/
+experiment/runs/data/out/
+experiment/runs/data/grader-sandbox/

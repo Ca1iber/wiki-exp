@@ -1,0 +1,134 @@
+{
+  "task_id": "project-constraint-001",
+  "question": "在 SmarTest 中，多个用户、或者同一个用户同时开多个 SmarTest 会话，能不能共用同一个 workspace？文档对 workspace 的使用和命名有什么限制或建议？另外，跨 SmarTest 大版本继续使用同一个 workspace 会有什么问题，应该怎么处理？",
+  "scope": "仅限 SmarTest workspace（工作区）的共享与并发使用、workspace 目录/命名规则、跨 SmarTest 大版本使用 workspace 的问题与处理。依据 raw 中 SmarTest workspaces 页及其子页（Creating and opening a workspace、Warnings and error messages when starting SmarTest）；不涉及 device 目录锁机制（SmarTest lock mechanism）等其他并发控制。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "同一个 workspace 不能在不同用户之间共享，也不能被同一用户在同时刻使用第二次（workspace 为独占使用）。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "A workspace cannot be shared among different users and cannot be used twice by the same user at the same time."
+    },
+    {
+      "id": "kp2",
+      "point": "每个用户都必须维护自己的 workspace。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "Every user has to maintain his/her own workspace."
+    },
+    {
+      "id": "kp3",
+      "point": "如果需要并行运行多个 SmarTest 会话，应使用不同的 workspace 名称（即各自独立的 workspace），而不是共用一个。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "If you need to run several SmarTest sessions in parallel, use different workspace names."
+    },
+    {
+      "id": "kp4",
+      "point": "workspace 目录不能位于某个 project 目录内部，project 目录也不能位于 workspace 目录内部。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "Make sure that the workspace directory is not located inside a project directory and vice versa."
+    },
+    {
+      "id": "kp5",
+      "point": "Advantest 建议 workspace 名称按所用的 SmarTest 版本命名，并使用 3 位数字（示例给的是 workspace_7.1.4）。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04.01_Creating_and_opening_a_workspace.htm",
+      "quote": "Advantest recommends to name the workspace according to the used SmarTest version using 3 digits"
+    },
+    {
+      "id": "kp6",
+      "point": "workspace 在 SmarTest 大版本之间不向下兼容：在 SmarTest 6.5.4 中用过的 workspace 不能在 SmarTest 7.1 中打开。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "Workspaces are not downward compatible. A workspace, which has been used in SmarTest 6.5.4 cannot be opened in SmarTest 7.1."
+    },
+    {
+      "id": "kp7",
+      "point": "升级到新的大版本（例如从 7.0.4 到 7.1）时，应新建一个名称带新版本号的 workspace（文档示例为 my_workspace_7.1.），而不是继续使用旧 workspace。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "When you update SmarTest to a new major release (for example from 7.0.4 to 7.1.) create a new workspace with a name like"
+    },
+    {
+      "id": "kp8",
+      "point": "为每个大版本新建 workspace 的好处是：切回旧版本（如 SmarTest 7.0.4）时仍能使用原来的旧 workspace。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "Thus you can use your old workspace when switching back to the older SmarTest 7.0.4 release."
+    },
+    {
+      "id": "kp9",
+      "point": "启动时若报错 “Workspace in use, choose a different one.”，应检查是否已有其他用户正在使用指定的 workspace，并换一个 workspace。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04.02_Warnings_and_error_messages_when_starting_SmarTest.htm",
+      "quote": "Workspace in use, choose a different one. Check if another user is working in the specified workspace."
+    },
+    {
+      "id": "kp10",
+      "point": "在 NFS 挂载的 home 目录上使用 workspace 时，须向系统管理员确认允许文件锁；若不允许文件锁，应把 workspace 建在 /var/... 下。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04.02_Warnings_and_error_messages_when_starting_SmarTest.htm",
+      "quote": "Check with your system administrator that on NFS mounted home directories file locks are allowed. If file locks are not allowed, create your workspace under /var/...."
+    }
+  ],
+  "accept": [
+    "workspace 是独占的，一个 workspace 同一时间只能被一个用户的一个 SmarTest 会话使用",
+    "不能多人共用一个 workspace；同一用户也不能同时用同一个 workspace 开两个会话",
+    "每个用户各自维护自己的 workspace",
+    "并行开多个 SmarTest 会话时，各会话使用不同名称/不同路径的 workspace",
+    "workspace 目录与 project 目录不能互相嵌套",
+    "workspace 名称按 SmarTest 版本命名（建议 3 位版本号，如 workspace_7.1.4）",
+    "workspace 不向下兼容/大版本之间不通用，旧版本用过的 workspace 不能在新版本打开",
+    "升级大版本时新建带新版本号的 workspace，并保留旧 workspace 以便回退到旧版本",
+    "启动遇到 Workspace in use 时，检查是否有其他用户占用该 workspace，换用别的 workspace",
+    "NFS home 需支持文件锁，否则把 workspace 放到 /var/... 下"
+  ],
+  "reject": [
+    "多个用户可以同时共用一个 workspace",
+    "同一用户同时开多个 SmarTest 会话时，可以共用同一个 workspace",
+    "并行会话不需要区分 workspace 名称",
+    "workspace 可以在不同 SmarTest 大版本之间直接复用（向下/向上兼容）",
+    "升级到新大版本后应继续使用旧 workspace，不需要新建",
+    "workspace 名称没有版本相关的命名建议，可随意命名",
+    "workspace 可以放在 project 目录内部，或把 project 放进 workspace 目录"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1、kp2（workspace 独占，不能跨用户共享，同一用户也不能同时用两次）与 kp3（并行会话须用不同 workspace）；并答出 kp6（大版本间不兼容）"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "不只给结论，能用文档规则或原句说明依据，如 cannot be shared among different users、use different workspace names、not downward compatible"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面标题或相对路径与 raw 对应（SmarTest workspaces / Creating and opening a workspace / Warnings and error messages when starting SmarTest），且确实支持结论"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "覆盖共用 workspace 的冲突后果（kp9：Workspace in use）与跨大版本旧 workspace 无法打开、需新建（kp6–kp8）"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如并发写会损坏数据、minor/patch 版本可复用、命名可任意）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "不同 minor/patch 版本（如 7.0.x 与 7.1.x 之外的版本）之间能否复用 workspace：文档只写 major revisions",
+    "多个用户/会话同时写同一 workspace 的具体后果（文档只说不能，未描述数据损坏或行为）",
+    "workspace 名称允许或禁止的字符、路径长度等命名字符规则：文档只给版本号命名建议",
+    "除 NFS 文件锁外，对网络盘/共享存储使用 workspace 的其他限制",
+    "workspace 在不同机器之间复制或迁移是否可行",
+    "同一用户在同一台机器上切换 workspace 时的并发行为（文档只讲 File > Switch Workspace 会关闭当前 workspace 再打开所选的）"
+  ],
+  "notes": "1) 文档内部措辞不一致：SmarTest workspaces 页的 Note 写 “Workspaces are not backward compatible among major SmarTest revisions.”，同页 Rules 写 “Workspaces are not downward compatible.” 并举例 6.5.4 的 workspace 不能在 7.1 打开。两处语义一致（旧→新不兼容），故未按矛盾拆成两条 key point；若严格按字面，backward/downward 用词不同，校对时需留意。2) 同页默认位置示例自相矛盾：“for SmarTest 6.5.3, the proposed workspace location is /home/<user name>/workspace_7.1.3”，版本号 6.5.3 与路径 7.1.3 对不上，疑为文档笔误，未作为 key point。3) 命名位数不一致：91571 示例为 workspace_6.5.4 与 workspace_7.1（2 位），130442 明确建议 “using 3 digits” 并给 workspace_7.1.4；kp5 采用 130442 的 3 位建议。4) 默认路径 “/home/<user name>/workspace_<revision>” 属文档事实（91571），因该句被 span 拆分、去标签后出现额外空格，未做成 key point，仅记于此。5) kp7 的 quote 在 “like” 处截断：原文 my_workspace_7.1. 被 <kbd> 包裹，去标签后会在句号前产生空格，直接引完整句会在 --strict 下不匹配；quote 为连续逐字片段，未拼接省略号。6) kp9/kp10 来自子页 “Warnings and error messages when starting SmarTest”，直接支撑多用户共用 workspace 时的报错与 NFS 锁问题。7) 未采用 SmarTest lock mechanism（42897.htm）的内容，因其讲 device 目录锁而非 workspace，超出本题范围。8) rubric 已按实验统一评分口径改写为五项（结论正确2/给出依据1/出处正确1/后果完整1/幻觉-1），key points 未改动。"
+}

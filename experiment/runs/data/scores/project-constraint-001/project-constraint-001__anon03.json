@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-constraint-001__anon03",
+  "task_id": "project-constraint-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案开篇即写「同一 workspace 既不能被不同用户共享，也不能被同一用户同时打开两次；每个用户必须维护自己的 workspace，要并行跑多个 SmarTest session 就必须用不同的 workspace 名」，并写「跨大版本也不能沿用旧 workspace：文档明确说 workspace 在 SmarTest 主版本之间不向下兼容，处理方式是每个主版本建一个新 workspace」，命中了 kp1、kp2、kp3、kp6。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案逐字引用文档原句作依据，如「A workspace cannot be shared among different users and cannot be used twice by the same user at the same time. Every user has to maintain his/her own workspace. If you need to run several SmarTest sessions in parallel, use different workspace names.」以及「Make sure that the workspace directory is not located inside a project directory and vice versa.」，并引用 `01.01.04`、`01.01.04.01`、`01.01.04.02` 等原始文档编号作为出处。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `errors/error-workspace-in-use.md`、`stages/project.md`、`mappings/mapping-project.md`，机械检查显示无缺失；答案正文把这些页面追溯到 raw 的 `01.01.04`、`01.01.04.01`、`01.01.04.02`（对应 SmarTest workspaces、Creating and opening a workspace、Warnings and error messages when starting SmarTest），这些页面内容确实支撑「不能共用」「并行需不同 workspace 名」「目录不能互相嵌套」「不向下兼容」等结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案给出共用冲突的后果与处理：「`Workspace in use, choose a different one.` —— 原因可能是另一个用户正在用该 workspace；解决是换一个 workspace 或等对方释放」，以及 NFS 报错与 `/var/...` 解法；跨版本方面说明「旧 workspace 在新主版本打不开」并举例「6.5.4 的 workspace 不能在 7.1 打开」，处理为「每个主版本建一个新 workspace」，并提到多版本并存时各有各的 workspace（覆盖 kp6–kp9）。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中如「导入 device 只是建链接、不复制」「新版本建新 workspace + 重新 Import device 目录」均被明确标注为「推断（文档未写成迁移步骤）」，device 目录锁（`lock_file`）虽超出本题范围但属 raw 中 SmarTest lock mechanism 的真实现象，未出现答案键和 raw 都没有的断言，故不扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 14.4,
+  "finished_at": "2026-12-02T08:17:36+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案开篇即写「同一 workspace 既不能被不同用户共享，也不能被同一用户同时打开两次；每个用户必须维护自己的 workspace，要并行跑多个 SmarTest session 就必须用不同的 workspace 名」，并写「跨大版本也不能沿用旧 workspace：文档明确说 workspace 在 SmarTest 主版本之间不向下兼容，处理方式是每个主版本建一个新 workspace」，命中了 kp1、kp2、kp3、kp6。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案逐字引用文档原句作依据，如「A workspace cannot be shared among different users and cannot be used twice by the same user at the same time. Every user has to maintain his/her own workspace. If you need to run several SmarTest sessions in parallel, use different workspace names.」以及「Make sure that the workspace directory is not located inside a project directory and vice versa.」，并引用 `01.01.04`、`01.01.04.01`、`01.01.04.02` 等原始文档编号作为出处。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `errors/error-workspace-in-use.md`、`stages/project.md`、`mappings/mapping-project.md`，机械检查显示无缺失；答案正文把这些页面追溯到 raw 的 `01.01.04`、`01.01.04.01`、`01.01.04.02`（对应 SmarTest workspaces、Creating and opening a workspace、Warnings and error messages when starting SmarTest），这些页面内容确实支撑「不能共用」「并行需不同 workspace 名」「目录不能互相嵌套」「不向下兼容」等结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案给出共用冲突的后果与处理：「`Workspace in use, choose a different one.` —— 原因可能是另一个用户正在用该 workspace；解决是换一个 workspace 或等对方释放」，以及 NFS 报错与 `/var/...` 解法；跨版本方面说明「旧 workspace 在新主版本打不开」并举例「6.5.4 的 workspace 不能在 7.1 打开」，处理为「每个主版本建一个新 workspace」，并提到多版本并存时各有各的 workspace（覆盖 kp6–kp9）。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中如「导入 device 只是建链接、不复制」「新版本建新 workspace + 重新 Import device 目录」均被明确标注为「推断（文档未写成迁移步骤）」，device 目录锁（`lock_file`）虽超出本题范围但属 raw 中 SmarTest lock mechanism 的真实现象，未出现答案键和 raw 都没有的断言，故不扣分。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

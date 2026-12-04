@@ -1,0 +1,31 @@
+=== runner ===
+任务 1 道；运行 4 次
+agent: F:\master-dev\.claude\agents\wiki-answerer.md
+arm-key: F:\master-dev\wiki-experiment\experiment\runs\arm-key.json
+claude: C:\Users\26986\AppData\Roaming\npm\node_modules\@anthropic-ai\claude-code\bin\claude.exe
+并发：每臂 2，共 4
+[ok]   project-constraint-001__B__r1
+[ok]   project-constraint-001__B__r2
+[ok]   project-constraint-001__A__r2
+[ok]   project-constraint-001__A__r1
+完成：ok=4 err=0 skipped=0
+RUNNER_EXIT=0
+=== extract ===
+answers: 4；packets: 4；任务数: 1
+=== mech ===
+mech: 4 条
+=== score ===
+待评 4 份；并发 2
+[ok] project-constraint-001__anon01 total=5
+[ok] project-constraint-001__anon03 total=5
+[ok] project-constraint-001__anon02 total=4
+[ok] project-constraint-001__anon04 total=5
+完成：ok=4 err=0 skipped=0
+SCORE_EXIT=0
+=== aggregate ===
+| 臂 | n | 总分均值 | sd | 结论 | 依据 | 出处 | 后果 | 幻觉率 |
+|---|---|---|---|---|---|---|---|---|
+| html | 2 | 5 | 0.0 | 2 | 1 | 1 | 1 | 0.0 |
+| md | 2 | 4.5 | 0.707 | 2 | 1 | 0.5 | 1 | 0.0 |
+
+配对：1 题；md 胜 0 / html 胜 1 / 平 0；平均差（md − html）= -0.5

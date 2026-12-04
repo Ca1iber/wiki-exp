@@ -1,0 +1,13 @@
+{
+  "anon_id": "project-constraint-001__anon02",
+  "task_id": "project-constraint-001",
+  "question": "在 SmarTest 中，多个用户、或者同一个用户同时开多个 SmarTest 会话，能不能共用同一个 workspace？文档对 workspace 的使用和命名有什么限制或建议？另外，跨 SmarTest 大版本继续使用同一个 workspace 会有什么问题，应该怎么处理？",
+  "trace": "步骤 1：先读 `index.md`，在「排错」节定位到 [[errors/error-workspace-in-use]]，并在 [[stages/project]] 的 tags / 前置条件里看到 workspace 的使用规则。\n\n步骤 2：读了 [[stages/project]]，其中「前置条件 3」把 workspace 的 Rules 归纳为四条：不能与 project 目录互相嵌套、不能多人共享、同一用户不能同时开两次、目录名必须带主版本号。又读了 [[errors/error-workspace-in-use]]，确认启动期两个报错及 NFS 文件锁的处置。还用 Grep 查了其余提到 workspace 的页面；[[mappings/mapping-project]] 只把它当作「device 挂进 workspace」的一环，没有补充规则。\n\n步骤 3：没有发现互相冲突的页面。关于跨大版本，wiki 只有「不向下兼容主版本」这一条结论，**没有写迁移步骤**；我没有用常识补迁移流程。",
+  "final_answer": "**结论：不能共用。** 文档明确要求 workspace 独占：**不能多个用户共享同一个 workspace，同一个用户也不能同时开两个 SmarTest 会话使用同一个 workspace**。启动时如果违反，会报：\n\n> `Workspace in use, choose a different one.`\n\n处置是换一个 workspace，并检查是否确有另一个用户/进程正在使用它。\n\n**workspace 是什么、能装多少东西：** 它是 Eclipse 环境，包含当前工作的配置和 project；一个 workspace 可以包含任意多个 device project。但「能装多个 device project」不等于「能被多个用户/多个会话同时使用」，后者被独占规则禁止。\n\n**使用与命名上的限制/建议：**\n\n1. **目录不能互相嵌套**：workspace 目录不能放在 project 目录里面，project 目录也不能放在 workspace 里面。\n2. **必须带主版本号命名**：workspace 目录名要带 SmarTest 主版本号，文档给的例子是 `workspace_7.1`。\n3. **不能跨人/跨会话共用**：多人共享、同一用户双开都不允许。\n4. **NFS 文件锁不可用时的建议**：如果 workspace 放在 NFS 挂载的 home 目录上，而那台 NFS 不允许文件锁，即使没人占用也会报 `java.io.IOException: No locks available`；文档的建议是把 workspace 建到 `/var/...` 下（本地盘），以绕开 NFS 文件锁问题。\n5. **相关但不同的一层**：device 目录还有自己的 lock file。有写权限的用户使用 device 时会产生 lock，阻止其他用户使用该 device；只读的 device 可以工作，但修改必须保存到另一个目录。不要把这条和 workspace 独占混淆。\n\n**跨 SmarTest 大版本继续使用同一个 workspace：**\n\n- 文档只给了一句硬结论：**workspace 不向下兼容主版本**。因此不要把旧主版本用的 workspace 直接拿来给新主版本继续用；应按照带主版本号的命名方式，为新主版本使用独立的 workspace，例如 `workspace_7.1` 与另一主版本的目录分开。\n- 切换已安装的 SmarTest 版本时，文档要求先确认已安装两个及以上版本，并且 **SmarTest 以及 TML、MTP、RDI 等工具都没有在运行**，再用 `Switch Version` 或 `/opt/hp93000/soc_common/bin/switch_version` 切换。\n- **旧 workspace 里的工程如何迁移/导入新 workspace，wiki 没有写**；文档只说了「不向下兼容」，没有给升级、复制或迁移步骤。这部分属于 **wiki 未覆盖，需查 raw**（具体是 `01.01.04_SmarTest_workspaces.md` / `01.01.04.01_Creating_and_opening_a_workspace.md`）。",
+  "citations": [
+    "stages/project",
+    "errors/error-workspace-in-use",
+    "mappings/mapping-project"
+  ],
+  "uncertainty": "- wiki 没有独立的 `workspace` 专页；上述规则是 [[stages/project]] 对 `01.01.04_SmarTest_workspaces` 的转述。当前工作区里没有可直接读取的 `tdc-html/raw/01.01.04_SmarTest_workspaces.md`，所以无法逐字核对原文；细节需查 raw。\n- 「跨大版本继续使用同一 workspace 的具体报错/现象」以及「旧 workspace 的迁移办法」，wiki 未覆盖，需查 raw。\n- `/var/...` 的具体路径文档原文就是省略号，wiki 没有补全，也不应猜。"
+}

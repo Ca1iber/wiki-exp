@@ -1,0 +1,265 @@
+{
+  "run_id": "project-constraint-001__A__r1",
+  "task_id": "project-constraint-001",
+  "trace": "步骤 1：先读 `index.md`，在「排错」节定位到 [[errors/error-workspace-in-use.md]]，在「阶段」节定位到 [[stages/project.md]]（`project` 阶段，建工程 / Device / 目录结构）。索引里没有独立的 workspace 对象页。\n\n步骤 2：读 `errors/error-workspace-in-use.md`，得到 workspace 被占用 / NFS 文件锁不可用的症状、触发条件和两条处置建议；读 `stages/project.md` 的「前置条件」第 3 条，得到文档 Rules 对 workspace 的原文摘要：不能嵌套在 project 目录里、不能多人共享、同一用户不能同时开两次、不向下兼容主版本、目录名要带主版本号。又查了 `objects/new-device-wizard.md`、`objects/project-explorer-view.md`，确认 workspace 是 Eclipse 环境、装 device projects，device 通过 import 挂进去；这些页面没有给出更多使用/命名规则。\n\n步骤 3：两处没有冲突——`stages/project.md` 给「规则」，`errors/error-workspace-in-use.md` 给「违反时的报错与处置」。workspace 本体没有 wiki 页（错误页也明说了这一点），所以更细的规则只能标为未覆盖。",
+  "final_answer": "**结论：不能共用。文档规则明确写的是：workspace 不能多人共享，同一用户也不能同时打开两次。** 同一个 workspace 不能作为多用户或多会话的公共工作区；每个用户、每个并发会话应当各有自己的 workspace。\n\n**违反时的表现（启动阶段，不是跑测试时）：**\n\n- 报 `Workspace in use, choose a different one.` —— 别的进程／别人正在用同一个 workspace。\n- 报 `java.io.IOException: No locks available` —— 根因是拿不到文件锁；即使没人用，只要 workspace 放在 NFS 挂载的 home 目录上、而该 NFS 不允许文件锁，也会报。\n\n处置是两条：\n\n- 确认是否另有用户正在使用该 workspace；\n- 与系统管理员确认 NFS home 目录允许文件锁；若不允许，把 workspace 建到 `/var/...` 下（`/var` 是本地盘，绕开 NFS）。这是文档给的绕过办法。\n\n**使用与命名上的限制／建议（文档 Rules 摘要）：**\n\n- **位置**：workspace 目录不能放在 project 目录里面，反之亦然。\n- **命名**：必须使用带主版本号的目录名，例如 `workspace_7.1`。\n- **容量**：一个 workspace 可以包含任意数量的 device projects（它是 Eclipse 环境，装 device projects、device folders、device files）。\n\n**跨 SmarTest 大版本：**\n\n- 文档规则说 **workspace 不向下兼容主版本**，因此不能一个大版本建好的 workspace 跨大版本继续用；应按主版本使用带版本号的独立目录（如 `workspace_7.1`），把不同主版本的 workspace 分开。\n- 多版本共存时，切版本用 `Start > Applications > Advantest V93000 > Switch Version` 或 `/opt/hp93000/soc_common/bin/switch_version`；前提是装了两个以上版本，且 SmarTest、TML、MTP、RDI 都没有在运行。\n- **wiki 只写到「不兼容、要用带主版本号的目录名」这一步**：没有写跨大版本继续使用同一 workspace 的具体后果（报什么错、能否打开、会不会损坏数据），也没有写把旧 workspace 迁到新大版本的操作步骤。这部分属于 wiki 未覆盖，需查 raw `01.01.04_SmarTest_workspaces.md`（以及 `01.01.04.01_Creating_and_opening_a_workspace.md`）。\n\n补充：启动时 SmarTest 会检查 device 与它引用的 test methods，若有未导入的 referenced project，会弹 `Import missing projects into workspace` 警告，点该按钮可导入；wiki 只把它记成启动警告，**没有**把它写成跨版本迁移流程。",
+  "citations": [
+    "stages/project.md",
+    "errors/error-workspace-in-use.md",
+    "objects/new-device-wizard.md",
+    "objects/project-explorer-view.md"
+  ],
+  "uncertainty": "- 没有独立的 `workspace` 页面；`workspace` 在 [[objects/new-device-wizard.md]]、[[objects/project-explorer-view.md]]、[[stages/project.md]] 里是悬空链接。除上述 Rules 摘要外，命名细节（允许字符、路径长度、能否用符号链接等）、创建/切换 workspace 的具体操作，wiki 未覆盖，需查 raw `01.01.04_SmarTest_workspaces.md`、`01.01.04.01_Creating_and_opening_a_workspace.md`；当前工作区未收录这两个文件（wiki 未收录，需查 raw）。\n- 「不向下兼容主版本」的**方向**（是新版本打不开旧 workspace，还是旧版本打不开新 workspace）wiki 摘要没有展开，我不替它判定。\n- 跨大版本继续使用同一 workspace 的**具体故障现象**和**迁移步骤**，wiki 未覆盖。\n- 「不能多人共享」是否也包括「不同时、先后交接使用」同一 workspace，wiki 摘要没有区分；能确证的只是并发占用会报 `Workspace in use`。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\wiki\\errors\\error-workspace-in-use.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "workspace",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\wiki",
+        "output_mode": "files_with_matches",
+        "-i": true
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*workspace*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\errors\\error-workspace-in-use.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md",
+        "pattern": "workspace",
+        "glob": "*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 3,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md",
+        "glob": "*.md",
+        "pattern": "workspace",
+        "head_limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "tdc-html/**/*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/01.01.04*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 4,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\versions\\smartest-6.5.0.md",
+        "pattern": "workspace"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 4,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\versions\\smartest-6.5.3.md",
+        "pattern": "workspace"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 4,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\stages\\project.md",
+        "pattern": "workspace"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 3,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md",
+        "glob": "*.md",
+        "pattern": "主版本|workspace_|不能多人|多人共享|兼容",
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\stages\\project.md",
+        "offset": 88,
+        "limit": 30
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 5,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\objects\\setup-management-tool.md",
+        "pattern": "workspace"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 5,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\objects\\test-suites-page.md",
+        "pattern": "workspace"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 5,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\objects\\debug-perspective.md",
+        "pattern": "workspace"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 3,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md",
+        "glob": "*.md",
+        "pattern": "lock mechanism|lock_mechanism|锁定机制|文件锁",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "context": 3,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md\\stages\\project.md",
+        "pattern": "## 版本|## Warnings|## 语法|workspace",
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "context": 3,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\arms\\md",
+        "glob": "*.md",
+        "pattern": "Eclipse environment|workspace is an Eclipse|工作区",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/workspace*.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading the index.",
+    "The question is about SmarTest workspaces: multiple users / multiple sessions sharing a workspace, naming restrictions/recommendations, and cross-major-version workspace usage problems. There's an error page [[error-workspace-in-use]]. Let me read that. Also search for workspace in wiki.",
+    "Let me list the directory structure.",
+    "The wiki directory structure is under the arm root directly (no wiki/ subfolder). Index links like [[error-workspace-in-use]] resolve to errors/error-workspace-in-use.md. Let me read that, and grep for workspace across md files excluding versions maybe.",
+    "The error page points to raw `01.01.04_SmarTest_workspaces.md`, but there's no wiki page for workspace itself. Rule: pages that appear with raw pointers — only allowed to read the file named in the pointer in current workspace's `tdc-html/raw/<filename>`. But this pointer is a raw doc name without path. Let me check whether tdc-html/raw exists in this workspace.\n\nActually the rules say: \"页面若出现 `raw/...` 或 `tdc-html/raw/...` 指针：只允许读取该指针点名的那个文件（当前工作区里的 `tdc-html/raw/<文件名>`）\". The error page mentions `01.01.04_SmarTest_workspaces.md` as related page but doesn't say it's available in tdc-html/raw. Let me check what exists.\n\nAlso check stages/project.md and other object pages for workspace mentions, which may have info about workspace usage/naming (e.g., project explorer view, setup management tool, new device wizard, debug perspective, test-suites-page). Let me grep with content.",
+    "The raw directory has htm files. The error page's pointer mentions `01.01.04_SmarTest_workspaces.md`, but that's not in tdc-html/raw (which has .htm files). Hmm. The rule says only read file named by pointer if present. Let's check if `01.01.04_SmarTest_workspaces.md` exists anywhere (agent-markdown directory isn't in the workspace perhaps). Let me glob.\n\nAlso, the question asks specifically about multiple users/multiple sessions sharing workspace, naming restrictions/recommendations, and cross-major-version usage. The wiki may not cover these. Let me check version pages for workspace mentions (smartest-6.5.0, 6.5.3) and other objects like setup-management-tool, test-suites-page, debug-perspective. Also stages/project.md.\n\nLet me grep with more context in those files and grep for related terms: \"workspace\" appears only 13 files. Cross-version: maybe \"upgrade\" / \"migrate\" / \"version\". Let me look at versions mentions.\n\nFirst, glob for the pointer file.",
+    "Excellent — stages/project.md §前置条件 point 3 contains exactly the answer:\n\n\"workspace 目录不能放在 project 目录里面，反之亦然；workspace 不能多人共享、同一用户也不能同时开两次；workspace 不向下兼容主版本，必须用带主版本号的目录名（如 `workspace_7.1`）。（`01.01.04_SmarTest_workspaces`）\"\n\nThis answers all three questions. But I should check whether the page has more details about workspace, naming, version, and whether there's any other page (e.g., setup-management-tool, test-suites, debug-perspective) mentioning workspace. Also maybe a dedicated workspace page doesn't exist. The stages/project page has relevant content. Let me read the surrounding section of stages/project.md and search for \"兼容\" / \"主版本\" / \"workspace_7\" across wiki.\n\nAlso maybe the log or version pages discuss workspace compatibility. Search for \"workspace_\" and \"主版本\" and \"多人\".",
+    "Great. The key content is in stages/project.md line 96. This is a \"文档事实（Rules 原文）\" summary citing raw `01.01.04_SmarTest_workspaces`. The wiki says \"workspace 不向下兼容主版本，必须用带主版本号的目录名（如 workspace_7.1）\" — answers cross-version questions partially. But the question also asks \"跨 SmarTest 大版本继续使用同一个 workspace 会有什么问题，应该怎么处理？\" The wiki only says incompatible downward and must use versioned directory names. It doesn't detail what problems occur. We should state what wiki covers and what it doesn't.\n\nAlso \"多个用户、或者同一个用户同时开多个 SmarTest 会话，能不能共用同一个 workspace?\" Answer: no — \"workspace 不能多人共享、同一用户也不能同时开两次\". And error-workspace-in-use covers the symptom when shared/busy and NFS lock issue.\n\nNaming restrictions/recommendations: \"workspace 目录不能放在 project 目录里面，反之亦然\" and \"必须用带主版本号的目录名（如 `workspace_7.1`）\". Also maybe raw page has more rules (e.g., no spaces, path restrictions). The wiki page only summarizes. The question asks \"文档对 workspace 的使用和命名有什么限制或建议？\" We can answer the wiki coverage and say additional naming rules (characters etc.) not covered — wiki 未覆盖，需查 raw (01.01.04_SmarTest_workspaces.md). But wait — the pointer to `01.01.04_SmarTest_workspaces.md` appears in error page and stages/project sources. According to the rule, pages with raw pointers allow reading the pointed file in current workspace's `tdc-html/raw/<filename>`. But the file is `.md` and raw directory contains .htm. Let me check if there's such a md file. Glob found nothing. So it doesn't exist in workspace. Therefore we say wiki 未收录，需查 raw.\n\nHowever, the stages/project.md source citation references `01.01.04_SmarTest_workspaces` but doesn't explicitly say \"raw/...\" pointer. The error page explicitly says \"同一篇 raw 还挂了两个相关页: 01.01.04_SmarTest_workspaces.md\". That is a pointer perhaps. But the file isn't present in current workspace (only .htm raw files). Could the raw .htm corresponding to that page be present? We aren't allowed to search raw for unnamed htm. Even if the pointer named the md, the current workspace raw could contain a .htm converted form? The rule says only read the pointed file in tdc-html/raw/<filename>. If `01.01.04_SmarTest_workspaces.md` isn't there, cannot read. Do not scan.\n\nLet me also check other pages mentioning workspace for any additional rules: setup-management-tool, test-suites-page, debug-perspective. Grep results showed only passing mentions. Let's check setup-management-tool and test-suites-page context quickly to ensure nothing about usage/lock/naming. Also objects/project-explorer-view already seen.\n\nLet me grep those.",
+    "No extra rules. Now, is there a dedicated `workspace` page? index says object pages 289 and new-device-wizard links [[workspace]] as dangling. Let me check whether objects/workspace.md exists. Glob for workspace found only error page. So no workspace page.\n\nLet me also search for \"SmarTest_lock_mechanism\" — stages/project sources include `01.01.08.02.04_SmarTest_lock_mechanism.md`. Maybe a wiki page exists about lock mechanism, relevant to multi-user/shared workspace. Search for \"lock\" in wiki.",
+    "No lock mechanism page. So the answer relies on stages/project.md line 96 and error page.\n\nNow let me think about whether the question's \"跨 SmarTest 大版本继续使用同一个 workspace 会有什么问题，应该怎么处理？\" Wiki only says \"workspace 不向下兼容主版本，必须用带主版本号的目录名（如 workspace_7.1）\". So: not backward compatible across major versions; use a workspace directory name that includes the major version, e.g., workspace_7.1. But what exactly happens (data corruption? can't open?) — wiki doesn't say. Also whether the wiki offers \"how to migrate\" — no. Note the stage page's step 2 about switching versions: before switching, SmarTest/TML/MTP/RDI not running. Also multi-version coexistence: switch version. But that's about switching installed versions, not workspace migration.\n\nWait: \"workspace 不向下兼容主版本，必须用带主版本号的目录名（如 workspace_7.1）\" — \"not downward compatible major version\" means a workspace created in a newer major version cannot be used with an older one? Or workspace created in older cannot be used in newer? \"不向下兼容\" typically means not backward compatible (new version doesn't support old workspace? Actually \"向下兼容\" means backward compatible: new supports old. \"不向下兼容主版本\" = does not support previous major versions). Hmm. Ambiguous. The wiki quote is a paraphrase \"文档事实（Rules 原文）\" but the actual English isn't given. Need to be careful: state exactly what wiki says, and flag ambiguity. The wiki says \"workspace 不向下兼容主版本，必须用带主版本号的目录名（如 workspace_7.1）\". We can say: 跨大版本不能沿用同一个 workspace（wiki 明说\"不向下兼容主版本\"），应给每个主版本用带版本号的独立目录名（如 workspace_7.1）；这样不同版本的 workspace 分开。What happens if you do — wiki doesn't detail; likely startup failure/incompatibility, but don't speculate beyond. We should state wiki 未覆盖具体后果，需查 raw `01.01.04_SmarTest_workspaces.md`（当前工作区未收录该 raw 文件）.\n\nAlso naming restrictions: cannot place workspace inside a project directory, or vice versa. That's a directory placement restriction. Recommend version-suffixed name. Other naming rules (characters, spaces) not covered.\n\nMultiple users/sessions: Cannot share; same user cannot open twice. The error page says when another process/user uses same workspace, startup error \"Workspace in use, choose a different one.\" So each user/session needs its own workspace. Also NFS lock caveat: workspace on NFS home directories may fail with \"No locks available\" even if nobody uses it; if NFS locks disallowed, create workspace under /var/....\n\nAlso there's a warning at startup about import missing projects into workspace — tangential, not asked. Could mention as related but not necessary.\n\nLet me check the stage page for \"版本\" section around workspace maybe has more details. Search within stages/project.md for \"版本\" or \"兼容\". Also check if there is a \"版本\" section on workspace. Let me read sections of stages/project.md beyond line 375 maybe. Let's grep for \"版本\" in stages/project.md.",
+    "Nothing more in stage page. Let me check whether `workspace` page may exist under another name, e.g., objects/workspace.md is absent. The `related` of new-device-wizard lists `workspace`, dangling. Index didn't list `workspace`. So no dedicated page.\n\nShould we read the raw file pointer? The error page names `01.01.04_SmarTest_workspaces.md` and `01.01.04.01_SmarTest_Work_Center.md`. The rule says only read the pointed file in current workspace's `tdc-html/raw/<filename>`. Glob for 01.01.04* found no files. So the raw isn't available. We must state \"wiki 未收录，需查 raw\" for details not covered (e.g., exact consequences, naming character restrictions, migration procedure). Note that the stage page itself gives a direct citation from the raw—so we can rely on wiki content, quoting it as \"文档事实（Rules 原文）\" but not the verbatim English. We shouldn't claim we read the raw.\n\nLet me check version pages smartest-6.5.0 mention \"Switch workspace in SmarTest\" — relevant to switching workspace. But no more info. Maybe version page smartest-8.x has workspace-related changes, e.g., workspace format. Search all version pages for \"workspace\" gave only 6.5.0 and 6.5.3. So no.\n\nAlso check for \"major version\" in version pages? Not needed.\n\nPotential nuance: \"workspace 不向下兼容主版本\" — maybe exact English from raw could be \"Workspaces are not backward compatible with major versions.\" The wiki's phrasing \"不向下兼容主版本\" could mean a workspace from older major version isn't usable by newer? Actually backward compatible = new version can use old files. \"不向下兼容\" = not backward compatible = a new version's workspace cannot be used by an older version. Hmm, but the recommendation \"必须用带主版本号的目录名（如 workspace_7.1）\" implies you should keep per-major-version workspaces because each major version's workspace is incompatible with other majors. The direction is ambiguous in Chinese. I'll state the wiki wording and note direction ambiguity (wiki says \"不向下兼容主版本\", does not spell out which direction; the practical recommendation is separate directory per major version). Actually \"不向下兼容\" in Chinese usually means not backward compatible, i.e., new doesn't accept old. But I should not over-interpret. Phrase: \"wiki 的原话是『workspace 不向下兼容主版本』\" and give the recommendation.\n\nWhat about \"同一个用户同时开多个 SmarTest 会话\" — the wiki says \"同一用户也不能同时开两次\" (cannot open twice at same time). It's about the same workspace? The sentence: \"workspace 不能多人共享、同一用户也不能同时开两次\" — likely \"you cannot open the same workspace twice at the same time, even as the same user.\" That's the reading: sharing one workspace across users/sessions is prohibited. Each should have own workspace. The error page's trigger: \"别的进程／别人正在用同一个 workspace.\" Note \"别的进程\" includes same user's second session.\n\nConsequences/behavior: startup error \"Workspace in use, choose a different one.\" Not data corruption mentioned.\n\nNFS: if workspace is on NFS home and locks not allowed → `java.io.IOException: No locks available`, even if nobody uses it. Fix: create workspace under /var/... (local disk). This is relevant to \"使用和命名\" recommendations.\n\nNow also \"workspace 目录不能放在 project 目录里面，反之亦然\" — placement restriction.\n\nVersioning recommendation: workspace_7.1 example. This is naming recommendation: include major version.\n\nWhat can't answer: whether minor versions are compatible, exact failure mode across major versions, what to do with existing workspace when upgrading (new directory and re-import projects? wiki doesn't say). The question asks \"应该怎么处理？\" — wiki only gives \"must use directory name with major version (e.g., workspace_7.1)\" and switch version procedure prior. So the answer: create a separate version-named workspace per major version; when switching versions (multi-version coexistence) use Switch Version and ensure SmarTest/TML/MTP/RDI not running. But does that address migration? The wiki doesn't describe migrating projects to a new workspace. Could mention the Project Explorer import mechanism (import devices into workspace) as related, but that's for devices and might be a plausible handling. However, instructions say don't use common sense to fill in. We can say: wiki 没有写版本迁移/重建 workspace 的具体步骤；只在 [[project-explorer-view]] 和 error page 提到可以把 device import 进 workspace。Maybe note that as \"wiki 只覆盖到导入 device 进 workspace 这个动作，没有把它写成跨版本迁移步骤\". That's factual.\n\nLet me also check project-explorer-view line 38-45 for import description. Already seen: \"you add (import) or remove devices to your workspace and activate...\" Fine.\n\nMaybe check objects/device-directory.md for workspace relation? Let's grep \"workspace\" there. It wasn't in the 13 files list, so no.\n\nAlso check objects/change-device-wizard maybe no workspace mention. Not in list. Fine.\n\nLet me also check `log.md` for workspace content maybe relevant? log is operational history; not documentation facts. The grep showed one line in log about error page batch. Not relevant.\n\nNow let me verify \"workspace 不向下兼容主版本\" possibly in stages/project.md only. It's a summary of raw \"Rules\". Since it's wiki content, we cite it.\n\nLet me check whether `stages/project.md` has a section \"对象\" link workspace as dangling — indicates no page. Fine.\n\nI should also check `concepts/` or `objects/index-objects.md` for a workspace description maybe under another slug like `workspace` absent. Search \"Eclipse environment\" across wiki.",
+    "No workspace page. The answer is grounded in stages/project.md and errors page.\n\nNow, should I try to read the raw pointed htm? The pointer names markdown files, not htm. The raw dir contains htm with numeric names; can't map without scanning (forbidden). So no.\n\nLet me double check `extract` maybe has a mapping of doc names to htm? But rules say don't scan raw; extract files might include a map. However, only need wiki content. Not necessary. The question likely expects a direct answer from the stage page's \"Rules 原文\" summary. The experiment evaluates whether wiki covers it.\n\nLet me formulate the answer:\n\n最终答案:\n结论先行:\n1. 不能共用。文档规则明确：workspace 不能多人共享，同一个用户也不能同时开两次（同一 workspace 不能被两个 SmarTest 会话同时打开）。每人/每个并发会话要各自的 workspace。违反时启动阶段会报 \"Workspace in use, choose a different one.\"；此外即使没人用，如果 workspace 放在 NFS home 且 NFS 不允许文件锁，也会报 java.io.IOException: No locks available。处置：确认没有别人在用；与系统管理员确认 NFS home 允许 file locks；不允许就把 workspace 建到 /var/...（本地盘）下。\n\n2. 使用/命名限制:\n- 目录位置：workspace 目录不能放在 project 目录里面，反之亦然。\n- 目录名必须带主版本号，例如 workspace_7.1。\n- workspace 是 Eclipse 环境，装 device projects/device folders/device files，可有任意数量 device projects。（背景）\n- 创建/打开 workspace 的 raw 文档存在（01.01.04.01_Creating_and_opening_a_workspace）但 wiki 没有专门页；细节未覆盖。\n\n3. 跨大版本:\n- 文档规则：workspace 不向下兼容主版本；因此不能跨大版本继续用同一个 workspace，应按主版本用带版本号的独立目录名（如 workspace_7.1）。wiki 只写到这一步：没有写具体失败模式（打不开/报什么错/数据是否损坏），也没有写把旧 workspace 迁到新版本的步骤。需要查 raw 01.01.04_SmarTest_workspaces.md，当前工作区未收录该文件（wiki 未收录，需查 raw）。\n- 相关：多版本共存切换版本用 Switch Version / switch_version，切换前要求已装两个以上版本且 SmarTest、TML、MTP、RDI 都没在运行。\n- 导入 device 到 workspace 的动作在 project-explorer-view / error page 有，但 wiki 没把它写成跨版本迁移流程。\n\nCaveat: \"不向下兼容主版本\" direction — wiki wording doesn't spell direction; but recommendation is separate version-suffixed dirs. Maybe mention that.\n\nCitations:\n- [[stages/project.md]]? The citation format should be page relative path. In this arm, pages are at `stages/project.md`, `errors/error-workspace-in-use.md`. Index links use slugs without directories. I'll cite [[stages/project]]? Hmm. The instruction says \"[[页面相对路径 1]]\". The relative path from arm root: `stages/project.md`. But index uses `[[project]]`. For clarity, use `[[stages/project.md]]`? The examples in wiki use `[[project]]`, `[[error-workspace-in-use]]`. I think citations should match page slugs. I'll use [[project]] and [[error-workspace-in-use]], maybe with note. The output format says page relative path. I'll write `[[stages/project.md]]` and `[[errors/error-workspace-in-use.md]]`? Hmm. The wiki's own linking convention uses slug only. But \"页面相对路径\" suggests path like `stages/project.md`. I'll use that to be unambiguous.\n\nTrace sections:\n步骤 1: read index.md, found 排错 entry error-workspace-in-use and stage project.\n步骤 2: read errors/error-workspace-in-use.md: symptoms, triggers, fixes, NFS. Read stages/project.md §前置条件 3: rules about no sharing, no double-open, no nesting, major version incompat and versioned dir name; §排错 4/5. Also checked objects/new-device-wizard, project-explorer-view for workspace semantics (Eclipse container, link, import).\n步骤 3: no conflicts; consulted stage page for usage/naming rules and error page for failure behavior; no dedicated workspace page exists (error page explicitly notes this; index only lists error page).\n\n不确定:\n- wiki 没有专门的 workspace 页；`workspace` 在 [[new-device-wizard]]、[[project-explorer-view]]、[[project]] 里是悬空链接。详细规则（字符限制、路径长度、如何创建/切换/迁移）未覆盖，需查 raw `01.01.04_SmarTest_workspaces.md` 与 `01.01.04.01_Creating_and_opening_a_workspace.md`；当前工作区没有这两个 raw 文件（tdc-html/raw 只有 .htm 编号文件，未按名收录），所以未读。\n- \"不向下兼容主版本\" 的方向（旧 workspace 能否被新版本打开 / 新 workspace 能否被旧版本打开）wiki 没有展开。\n- 跨大版本的具体后果与迁移步骤 wiki 未覆盖。\n\nWait — should I mention the raw path check? The error page says the raw file is `01.01.04_SmarTest_workspaces.md`; we globbed `**/01.01.04*` and no files found. So indeed not present. But maybe agent-markdown is outside workspace, not allowed to read. State: 该文件当前工作区未收录（wiki 未收录，需查 raw）.\n\nLet me also ensure no mention of \"workspace can have any number of device projects\" is relevant. Could include as context.\n\nOne nuance: stages/project says \"workspace 不能多人共享、同一用户也不能同时开两次\" — I'll quote exactly.\n\nAlso the NFS advice: \"create your workspace under /var/....\" — this is about workspace placement. Include.\n\nShould I mention that SmarTest checks references at startup and asks to import missing projects? That's not asked. Skip or brief.\n\nLet me also consider \"多个用户\" — maybe workspace sharing across users could be technically possible if read-only? Wiki says cannot share at all. No qualification.\n\nNeed to be explicit: wiki 只说「不能共享」，没有说能否只读共享/串行共用（先关再开）. Actually \"不能多人共享\" is strong. \"同一用户也不能同时开两次\" addresses simultaneous sessions. Does it prohibit sequential sharing? \"workspace 不能多人共享\" suggests no shared workspace at all across users, even sequential. But the error message only appears when concurrently in use. Hmm. The doc rule as summarized: workspace cannot be shared by multiple users. I'll quote and note wiki doesn't discuss sequential handoff. Avoid overreach: \"文档规则写的是『不能多人共享、同一用户也不能同时开两次』，即同一个 workspace 不能作为多用户/多会话的共用工作区；同时打开会撞锁报错。\"\n\nWhat does \"不能多人共享\" precisely mean? Could mean \"multiple users cannot work in the same workspace at the same time.\" The Chinese summary could be ambiguous too. The error page's \"Check if another user is working in the specified workspace\" implies concurrency. Let me quote both exactly and note that wiki's summary doesn't distinguish concurrent vs sequential sharing. I'll say: 按 wiki 摘要，规则是禁止共用；至少并发使用会报错。Sequential sharing not spelled out. That's honest.\n\nActually, more careful: The stage page says \"文档事实（Rules 原文）：... workspace 不能多人共享、同一用户也不能同时开两次\". So the wiki asserts the rule. I can say \"文档规则禁止共用\". But I could note \"wiki 摘要没区分『同时』与『先后』；并发的情形在排错页有明确报错\". Good.\n\nNow final answer in Chinese. Keep it organized, conclusion first.\n\nCitations: \n- [[stages/project.md]]\n- [[errors/error-workspace-in-use.md]]\n- maybe [[objects/new-device-wizard.md]] and [[objects/project-explorer-view.md]] for workspace as Eclipse container/link. But the key is two pages.\n\nLet me finalize."
+  ],
+  "tool_result_chars": 89110
+}

@@ -1,0 +1,62 @@
+{
+  "run_id": "project-constraint-001__A__r2",
+  "task_id": "project-constraint-001",
+  "arm": "md",
+  "citations_total": 3,
+  "citations_missing": [],
+  "quotes_total": 10,
+  "quotes_in_cited_pages": 1,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "A workspace cannot be shared among different users and cannot be used twice by the same user at the same time.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Every user has to maintain his/her own workspace.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If you need to run several SmarTest sessions in parallel, use different workspace names.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Make sure that the workspace directory is not located inside a project directory and vice versa.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Advantest recommends to name the workspace according to the used SmarTest version using 3 digits",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Workspaces are not downward compatible. A workspace, which has been used in SmarTest 6.5.4 cannot be opened in SmarTest 7.1.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "When you update SmarTest to a new major release (for example from 7.0.4 to 7.1.) create a new workspace with a name like",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Thus you can use your old workspace when switching back to the older SmarTest 7.0.4 release.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Workspace in use, choose a different one. Check if another user is working in the specified workspace.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Check with your system administrator that on NFS mounted home directories file locks are allowed. If file locks are not allowed, create your workspace under /var/....",
+      "in_cited_pages": true,
+      "in_answer": false
+    }
+  ]
+}

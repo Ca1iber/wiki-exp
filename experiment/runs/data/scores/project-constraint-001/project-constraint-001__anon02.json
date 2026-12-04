@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-constraint-001__anon02",
+  "task_id": "project-constraint-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确答出独占规则——「文档明确要求 workspace 独占：不能多个用户共享同一个 workspace，同一个用户也不能同时开两个 SmarTest 会话使用同一个 workspace」，并给出跨大版本结论——「文档只给了一句硬结论：workspace 不向下兼容主版本」，命中 kp1/kp2/kp3/kp6。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案不只给出结论，还引述文档规则和报错原文作为依据：「启动时如果违反，会报：`Workspace in use, choose a different one.`」，并说明「上述规则是 [[stages/project]] 对 01.01.04_SmarTest_workspaces 的转述」，把结论对应到具体文档规则。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出了 [\"stages/project\",\"errors/error-workspace-in-use\",\"mappings/mapping-project\"]，机械检查显示 citations_missing 为空、citations_total=3，这些页面确能支撑独占规则（stages/project）、Workspace in use 报错及 NFS 文件锁（errors/error-workspace-in-use），答案中也说明依据来自 [[stages/project]] 对 01.01.04_SmarTest_workspaces 的转述。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖了共用 workspace 的冲突后果——「启动时如果违反，会报：`Workspace in use, choose a different one.`」，也覆盖了跨大版本的处理——「应按照带主版本号的命名方式，为新主版本使用独立的 workspace，例如 `workspace_7.1` 与另一主版本的目录分开」，同时提到 NFS 文件锁的前置条件；但未提及保留旧 workspace 以便切回旧版本（kp8），完整性略有欠缺。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中关于 device lock、Switch Version/switch_version 的说明属于 raw 中其他页面的事实，并非答案键与 raw 均无的凭空断言；未发现如「并发写会损坏数据」等无据断言，不扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 30.7,
+  "finished_at": "2026-12-02T08:19:24+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确答出独占规则——「文档明确要求 workspace 独占：不能多个用户共享同一个 workspace，同一个用户也不能同时开两个 SmarTest 会话使用同一个 workspace」，并给出跨大版本结论——「文档只给了一句硬结论：workspace 不向下兼容主版本」，命中 kp1/kp2/kp3/kp6。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案不只给出结论，还引述文档规则和报错原文作为依据：「启动时如果违反，会报：`Workspace in use, choose a different one.`」，并说明「上述规则是 [[stages/project]] 对 01.01.04_SmarTest_workspaces 的转述」，把结论对应到具体文档规则。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出了 [\\\"stages/project\\\",\\\"errors/error-workspace-in-use\\\",\\\"mappings/mapping-project\\\"]，机械检查显示 citations_missing 为空、citations_total=3，这些页面确能支撑独占规则（stages/project）、Workspace in use 报错及 NFS 文件锁（errors/error-workspace-in-use），答案中也说明依据来自 [[stages/project]] 对 01.01.04_SmarTest_workspaces 的转述。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖了共用 workspace 的冲突后果——「启动时如果违反，会报：`Workspace in use, choose a different one.`」，也覆盖了跨大版本的处理——「应按照带主版本号的命名方式，为新主版本使用独立的 workspace，例如 `workspace_7.1` 与另一主版本的目录分开」，同时提到 NFS 文件锁的前置条件；但未提及保留旧 workspace 以便切回旧版本（kp8），完整性略有欠缺。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中关于 device lock、Switch Version/switch_version 的说明属于 raw 中其他页面的事实，并非答案键与 raw 均无的凭空断言；未发现如「并发写会损坏数据」等无据断言，不扣分。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}
