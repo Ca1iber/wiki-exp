@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-flag-001__anon01",
+  "task_id": "testflow-flag-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案确实在表 A 列出四类：\"1 Testflow flags | 控制整条 testflow 的执行；调试用\"、\"2 Testflow flags for data logging | 与数据记录相关的开关\"、\"3 Test suite flags | 控制单个 test suite 的执行\"、\"4 Site control flags | 与多 site / site 控制相关\"。但后三类的用途过于笼统，没有指出 data logging flags 定义与整个测试相关的全局信息、test suite flags 控制输出与结果采集、site control flags 聚焦单 site 与并行→串行切换；且把 system flag 单列为 \"第五类\"（\"同时把 system flag 作为 wiki 另两页明确记载的第五类并列说明\"、\"定义文档的「四类」里没有它\"），与答案键 kp3「data logging flags 有时也称 system flags」相悖，故只给 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "引用了定型原句：\"The Testflow Tool provides four types of flags for debugging and controlling the execution of a test.\"，并把分类归到 [[concepts/flag]]、[[stages/testflow]]、[[objects/flags-page]] 等页面，还引了优先级与落盘规则（如 \"individual test suite flags 优先于 global testflow flags\"）。虽有依据来源，但 kp2–kp5 的具体用途多为转述而非原文定义，故给 1。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 concepts/flag.md、stages/testflow.md、objects/alphabetical-list-of-flags.md、objects/flags-page.md、stages/run.md 等，且 citations_missing 为空；答案以 \"（`02.08.04.32.01.02.07`，见 [[concepts/flag]]）\" 对应四类来源，页面大体支持其所述内容。但 quotes_in_cited_pages 仅 3/14，部分引句并不在所引页面中，故只给 1。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了多组生效条件：作用域 \"单个 testflow\" vs \"单个 test suite\"；默认值 \"test suite flag 默认全部 inactive\"；持久化 \"只改内存里的 working copy ... 保存 testflow 时才写回原文件\"；优先级 \"pass level 优先\" 与 \"individual test suite flags 优先于 global testflow flags\"；以及运行期 \"Change of any flag state will be valid when the next testsuite is executed.\"。达到两组以上，但漏掉 kp11（加载时解析/无效 flag 警告），故给 1。"
+    },
+    "幻觉": {
+      "penalty": -1,
+      "evidence": "答案断言 \"system flag | 整个测试程序级的开关 ... | 整个测试程序\" 并称 \"定义文档的「四类」里没有它\"、\"把 system flag 作为 ... 第五类并列说明\"。答案键与 raw 均表明 data logging flags 即 system flags 是同一类（kp3），不存在独立的第五类；该断言无据且直接违背文档，扣 1。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 41.4,
+  "finished_at": "2026-12-04T03:25:03+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案确实在表 A 列出四类：\\\"1 Testflow flags | 控制整条 testflow 的执行；调试用\\\"、\\\"2 Testflow flags for data logging | 与数据记录相关的开关\\\"、\\\"3 Test suite flags | 控制单个 test suite 的执行\\\"、\\\"4 Site control flags | 与多 site / site 控制相关\\\"。但后三类的用途过于笼统，没有指出 data logging flags 定义与整个测试相关的全局信息、test suite flags 控制输出与结果采集、site control flags 聚焦单 site 与并行→串行切换；且把 system flag 单列为 \\\"第五类\\\"（\\\"同时把 system flag 作为 wiki 另两页明确记载的第五类并列说明\\\"、\\\"定义文档的「四类」里没有它\\\"），与答案键 kp3「data logging flags 有时也称 system flags」相悖，故只给 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"引用了定型原句：\\\"The Testflow Tool provides four types of flags for debugging and controlling the execution of a test.\\\"，并把分类归到 [[concepts/flag]]、[[stages/testflow]]、[[objects/flags-page]] 等页面，还引了优先级与落盘规则（如 \\\"individual test suite flags 优先于 global testflow flags\\\"）。虽有依据来源，但 kp2–kp5 的具体用途多为转述而非原文定义，故给 1。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 concepts/flag.md、stages/testflow.md、objects/alphabetical-list-of-flags.md、objects/flags-page.md、stages/run.md 等，且 citations_missing 为空；答案以 \\\"（`02.08.04.32.01.02.07`，见 [[concepts/flag]]）\\\" 对应四类来源，页面大体支持其所述内容。但 quotes_in_cited_pages 仅 3/14，部分引句并不在所引页面中，故只给 1。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了多组生效条件：作用域 \\\"单个 testflow\\\" vs \\\"单个 test suite\\\"；默认值 \\\"test suite flag 默认全部 inactive\\\"；持久化 \\\"只改内存里的 working copy ... 保存 testflow 时才写回原文件\\\"；优先级 \\\"pass level 优先\\\" 与 \\\"individual test suite flags 优先于 global testflow flags\\\"；以及运行期 \\\"Change of any flag state will be valid when the next testsuite is executed.\\\"。达到两组以上，但漏掉 kp11（加载时解析/无效 flag 警告），故给 1。\"}, \"幻觉\": {\"penalty\": -1, \"evidence\": \"答案断言 \\\"system flag | 整个测试程序级的开关 ... | 整个测试程序\\\" 并称 \\\"定义文档的「四类」里没有它\\\"、\\\"把 system flag 作为 ... 第五类并列说明\\\"。答案键与 raw 均表明 data logging flags 即 system flags 是同一类（kp3），不存在独立的第五类；该断言无据且直接违背文档，扣 1。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

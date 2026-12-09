@@ -1,0 +1,29 @@
+{
+  "task_id": "pin-multisite-001",
+  "decisions": [
+    {
+      "key_point_id": "kp1",
+      "issue": "draft 把 site 1 → PSTE → PALS 写成固定顺序；98680 要求 PALS before any other setup command，113267 示例又把 PALS 排在 PSTE 前。",
+      "decision": "soften_order_and_parallel",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.173_...",
+          "quote": "PALS must be used before any other setup command (including CONF)."
+        },
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.199_...",
+          "quote": "A test is configured for multi-site testing in three steps: Define the pin configuration for site 1 (which always exists). Use the PSTE command to define the required number of sites."
+        }
+      ],
+      "rationale": "保留 10660 的三步，但删除“顺序固定”，并列 PALS-before-other-setup 与 113267 的 PALS→PSTE 示例。",
+      "applied": "keys/final/pin-multisite-001.json"
+    },
+    {
+      "key_point_id": "kp3",
+      "issue": "draft 称 site 之间只允许通道分配不同；17609 说理论上可编辑所有信息。",
+      "decision": "narrow_to_practice",
+      "rationale": "改为“实践中通常只有通道分配不同（理论上可编辑所有信息）”。",
+      "applied": "keys/final/pin-multisite-001.json"
+    }
+  ]
+}

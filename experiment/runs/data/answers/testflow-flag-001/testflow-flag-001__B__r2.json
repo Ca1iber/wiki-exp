@@ -1,0 +1,164 @@
+{
+  "run_id": "testflow-flag-001__B__r2",
+  "task_id": "testflow-flag-001",
+  "trace": "步骤 1：先读 `index.md`，从「概念」区定位到专门的 `[[flag]]`（`concepts/flag.md`），并用「阶段」区的 `[[testflow]]`（`stages/testflow.md`）与「映射」区的 `[[mapping-testflow]]` 做交叉核对；另用 Glob 找到 `objects/alphabetical-list-of-flags.md`、`objects/flags-page.md`、`objects/testflow-tool.md`。\n\n步骤 2：`concepts/flag.md` 直接写明「Testflow Tool 把 flag 分成四类」，并逐类给出用途、作用域、存放段落与生效时机，还补充了第五类 user flags。`objects/alphabetical-list-of-flags.md` 以 `Area` 列确认四类为 Site control / Testflow / Test suite / Data logging，另有 `n/a` 的 legacy flag。`mappings/mapping-testflow.md` 给出四类的文件段、数量（21 / 14 / 21 / 6）与 L2/L3 入口。`stages/testflow.md` 在对象表与源文档索引中同样记为四类。\n\n步骤 3：发现一处文档内部不一致：testflow 文件 BNF 的 `<ts_flag>` 只列 11 个，而 Test suite flags 清单有 21 个（含 `mx_waves_enable`、`fail_per_label`、`ffc_*` 等）。`concepts/flag.md` 已明确标注这是文档未解释的缺口，我据此采信「清单多于 BNF，不能假设 `local_flags` 承载全部 test suite flag」，并在「不确定」中保留。",
+  "final_answer": "结论先行：**Testflow Tool 的 flag 分为四类**——**Testflow flags、Data logging flags（文档又称 system flags）、Test suite flags、Site control flags**；此外还有一类不在 Tool 四类之内的 **user flags**，需用 `user` 关键字在文件里自定义。\n\n| 类别 | 作用域 | 用来做什么 | 存在哪 / 主要入口 |\n|---|---|---|---|\n| Testflow flags | 每个 testflow | 调试 testflow、控制执行方式，如 `debug_mode`、`global_hold`、`global_overon`、`parallel_mode`、`set_pass_level` / `set_fail_level` / `set_bypass_level`、`test_number_enable` 等 | testflow 文件 `flags` 段；Flags page、`SET_TESTFLOW_FLAG` / `GET_TESTFLOW_FLAG` |\n| Data logging flags（system flags） | 每个 testflow | 控制整个 test 的数据记录与监视，如 `datalog_formatter`、`datalog_sample_size`、`temp_monitor`、`calib_age_monitor`、`ink_wafer`、`print_wafermap` 等 | testflow 文件 `flags` 段；Flags page、`SET_SYSTEM_FLAG` / `GET_SYSTEM_FLAG` |\n| Test suite flags | 每个 test suite | 控制该 suite 采集/输出什么结果、如何执行，如 `bypass`、`set_pass` / `set_fail`、`output_on_pass/fail`、`value_on_pass/fail`、`per_pin_on_pass/fail`、`hold`、`ffc_enable` 等；会直接影响执行时间 | testflow 文件 `test_suites` 段（`local_flags`）；Test Suite Flags tool / properties view、`SET_TESTSUITE_FLAG` |\n| Site control flags | 每个 test suite | 改 site focus，或在并行/串行之间切换，如 `force_serial`、`site_match`、`site_control`（含 `size` / `cycle` / `#1 … #n` 顺序） | testflow 文件 `test_suites` 段；Test Suite Flags tool / Site Control |\n| User flags（四类之外） | 每 site / 每 testflow | 自定义名字的 flag；未用 `user` 声明会在加载时报 “not defined” | testflow 文件 `flags` 段：`user <name> = <value>;`；User Flags window、`SET_USER_FLAG` |\n\n**关于“什么时候生效”，要按几层理解：**\n\n1. **文件层**：所有 flag 的状态存在 testflow 文件里，SmarTest 在**加载 testflow 文件时解析并做参数 range check**；未定义或非法的 testflow flag 会在加载期打印警告。即文件里写下的值是“初始值”，不是运行中随时改随时变。\n2. **GUI 层**：从 Test Suite Flags tool 改 flag，只改**内存中的运行工作副本（working copy）**，不保存就不写文件；保存 testflow 后，当前值才成为该 testflow 下次运行的初始值。\n3. **test method API 层**：在测试方法里用 `SET_SYSTEM_FLAG` / `SET_TESTFLOW_FLAG` / `SET_TESTSUITE_FLAG` 改值，文档给的统一粒度是 **“下一个 test suite 执行时生效”**（`valid when the next testsuite is executed`），不是当前 suite 的剩余语句立刻改变。文档明确**不建议**在 test method 里设这三类 flag；且特别注明「每个 flag 的查询/读取点并不统一」（`When the flag value is queried is different from flag to flag`），不能把“下一个 test suite 开始”当成对每个 flag 都精确成立的时刻。\n4. **data logging profile 层**：profile 里定义的 system/testflow/user flag **优先级最高**；加载后一部分 flag 立即设、一部分要到 test execution 才设，执行时所有 flag 都会被 profile 的值覆盖。带 Group / Test method / Test name、number 或 bin 等 context selector 的规则尤其要到 test execution 才设值。\n5. **优先级规则**：pass level 与 fail level 冲突时 **pass level 优先**；单个 suite 的 `set_pass` / `set_fail` / `bypass` **优先于全局 testflow flags**（例：suite 自己开了 `set_fail`，无论其 test level 或全局 flag 如何，该 suite 一定判 fail）。\n6. **操作员级操作**：PAUSE / ABORT 这类操作靠驱动周期性轮询 system flags 感知，参数 `flag_check_interval` 的合理值为 **2000–7000 ms**；这与 test method API 的“下一个 test suite”是两套不同时机。\n7. **只读 flag**：`force_serial`、`executed`、`passed` 不能用 `SET_TESTSUITE_FLAG` 设置，它们是状态/结果而非可写开关。\n\n一句话总结：**testflow/system flag 按 testflow 生效，test suite/site control flag 按 suite 生效；文件值是加载时的初始值，GUI 改动先落在工作副本，test method 里改要到下一个 test suite，profile 加载后在执行时覆盖手改。**",
+  "citations": [
+    "concepts/flag.md",
+    "objects/alphabetical-list-of-flags.md",
+    "mappings/mapping-testflow.md",
+    "stages/testflow.md",
+    "objects/flags-page.md",
+    "objects/testflow-tool.md"
+  ],
+  "uncertainty": "- **每个 flag 的具体读取/查询点不统一**：文档只给出“下一个 test suite”这一总粒度，并明说逐 flag 不同；wiki 未逐一列出每个 flag 的精确读取时刻，需查 raw 才能确认单个 flag。\n- **test suite flag 的 per-site 落盘方式**：wiki 说 test suite flag 存在 `test_suites` 段、按 suite 生效，multisite 下可按 site 取值，但文件里 per-site 差异如何表达，文档未给出 BNF，**wiki 未覆盖，需查 raw**。\n- **BNF 的 `<ts_flag>` 只列 11 个，而 Test suite flags 清单有 21 个**：两者为何不一致、多余项是否仍走 `local_flags`，文档未覆盖，wiki 明确标为缺口；改 testflow 文件时不要假设 `local_flags` 能承载全部 test suite flag。\n- **“四类”与 user flags**：文档原话是 Tool 提供四类；user flags 由 `user` 关键字定义，wiki 将其作为四类之外的补充列出，不是文档把它称作“第五类”。\n- **site control 的项数**：`mappings/mapping-testflow.md` 计 6 项（把 `size` / `cycle` 分开、`#1 … #n` 归入 `site_control`），与字母序表的行数口径不同；这属于计法差异，不是内容冲突。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\flag.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\testflow.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*flag*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*testflow*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\flag.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\testflow-tool.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\alphabetical-list-of-flags.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*test-suite*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-testflow.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\flags-page.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*site-control*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "next test ?suite|next testsuite|下一个 test suite|生效",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*user-flag*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "user flag|User Flag|user_flag",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "files_with_matches",
+        "head_limit": 30
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "flag|Flag",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\testflow.md",
+        "output_mode": "content",
+        "-n": true,
+        "-C": 2,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "flag|Flag",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\testflow-file.md",
+        "output_mode": "content",
+        "-n": true,
+        "-C": 2,
+        "head_limit": 80
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "There's a flag page: [[flag]] — flag 机制：作用域、存放位置与生效时机. Also testflow page and mapping-testflow. Let me read them.",
+    "The linking syntax [[flag]] doesn't map directly maybe to a directory. Let's list files.",
+    "The flag concept page directly answers: four types + user flags. Let me also check alphabetical-list-of-flags for the Area classification and maybe mapping-testflow for details. Also test-suite flags and site control. The question: \"Testflow Tool 里的 flag 分成哪几类？每一类用来做什么、在什么时候生效？\"\n\nThe concept page covers four types + user flags, purposes and timing. Let me verify details with alphabetical-list-of-flags (Area column) and maybe flags-page. Also check test-suite flags page if exists.\n\nLet me read objects/alphabetical-list-of-flags.md and search test-suite flags pages.",
+    "Now let's check mapping-testflow for flag classification maybe with API details. Also Testflow flags + Data logging flags are per testflow. Question asks \"分成哪几类？每一类用来做什么、在什么时候生效\". The concept page answers fully. Let me check mapping-testflow maybe adds \"when effective\" detail or conflicts.\n\nAlso check objects/test-suite.md and flags-page for timing details. Let me read mapping-testflow and flags-page.",
+    "Now I have a comprehensive picture. The mapping page gives counts: testflow 21, data logging 14, test suite 21, site control 6. The concept page says four types + user flags. Both agree.\n\nThe question asks specifically \"Testflow Tool 里的 flag 分成哪几类？每一类用来做什么、在什么时候生效？\" So answer: four types (testflow flags, data logging/system flags, test suite flags, site control flags) plus a fifth user flags defined by user keyword (not counted among the four). For each: purpose and timing of taking effect.\n\nLet me check test-suite.md maybe for additional \"when effective\" info? The concept page already covers. Maybe also check if there's a page on test suite flags timing. Let me grep for \"next testsuite\" or \"生效\" to see additional details. But we have enough. Let me quickly check objects/test-suite.md for site control serial conditions? Not strictly needed. The concept page \"典型用法\" table provides site control when must serial. Good.\n\nOne nuance: 何时生效 — for GUI: changes apply to working copy, saved → initial value for next run; profile highest priority at execution. For test method SET_*: next test suite. For operator PAUSE/ABORT: flag_check_interval 2000-7000 ms. Also testflow flags load-time at testflow load; data logging flags some set immediately, some at execution.\n\nLet me also check objects/testflow-file.md maybe for load-time range check. The concept page covers enough.\n\nLet me check test-suite.md briefly for any timing statements about test suite flags, and maybe site control flags details. Actually to be thorough with \"每一类用来做什么\", I might want more from the test suite flags page. But there isn't a dedicated test-suite-flags page in glob. Let me glob \"**/*site*\".",
+    "The controlling-multiple-sites page also covers site-specific flags. Could cite that for per-site dimension. But question is about classification/purpose/timing. The flag concept page is the primary. I might also mention per-site nuance from controlling-multiple-sites.\n\nLet me check site-control-window.md quickly for site control flags purpose? Maybe unnecessary; concept page has details from .05. But to be thorough, let me quickly read relevant sections of test-suite.md and site-control-window? The question expects categories and purposes. I have sufficient. But mapping mentions site control 6 flags and no L2. Concept page explains site control purpose: modify focus on specific site or change parallel to serial; force_serial; site_match; site_control. And when serial required.\n\nLet me also verify \"test suite flags default all off\" and purpose quote. Concept page says \"默认全关\" in sources note but body: purpose \"used to control the output of the test suite\", \"directly influence how a test suite is executed... whether per pin measurements\". Fine.\n\nShould I check testflow-file page for range check and sections? Already in concept.\n\nI think enough. But let me look at test-suite.md for the \"when\" of flags maybe: test suite flags are read at test suite start. Not needed.\n\nLet me grep for \"user flag\" to see if there's user flags page with details on scope (per site/per testflow) and timing.",
+    "Let me check stages/testflow.md for flag section maybe has concise classification. Also testflow-file.md for flags section and user keyword (timing at load). Let me grep within stages/testflow.md for flag.",
+    "Good. Now the question. I'll answer with the four categories plus user flags, purposes, and when they take effect. I should be careful about \"Testflow Tool 里的 flag 分成哪几类\" — the doc says four types. But note the alphabetical list has Area covering Site control, Testflow, Test suite, Data logging + n/a legacy. So four areas. The concept page notes a fifth user flag (not in the Tool's four), defined by `user`.\n\n\"每一类用来做什么\":\n- Testflow flags: primarily debugging the testflow; control execution aspects (set pass/fail/bypass levels, global hold, debug mode, parallel mode, test number, etc.).\n- Data logging flags (system flags): control test program's data logging/monitoring; global info relevant to whole test (datalog formatter, sample size, monitors, wafermap).\n- Test suite flags: control output/execution of a test suite (bypass, set pass/fail, output/value/per-pin on pass/fail, hold, FFC/FFV/FRG, fail per label, mx waves). Directly influence how suite executes and execution time.\n- Site control flags: modify focus on one specific site or change parallel to serial execution; per test suite. force_serial/site_match/site_control; serial required when suite has user procedure, depends on previous suite's sync state or error info.\n- User flags: custom flags per site/per testflow; set by user keyword; used as variables-ish flags.\n\n\"在什么时候生效\":\n- Stored in testflow file, range-checked at load; parsed at testflow load.\n- GUI changes only working copy, not file until saved; save → current values become new initial values for subsequent runs.\n- In test method SET_*: valid at execution of next test suite (not current remainder); not recommended to set in test method; query point differs per flag.\n- Data logging profile has highest priority; when loaded, some flags immediately, some at test execution (context-selector rules); at execution all flags overwritten by profile values.\n- Flag priority: pass level over fail level; individual suite set_pass/set_fail/bypass over global testflow flags.\n- Operationally PAUSE/ABORT: driver polls system flags per flag_check_interval 2000–7000 ms.\n- Testflow flags vs data logging flags per testflow; test suite/site control per test suite.\n- read-only: force_serial/executed/passed cannot be set via SET_TESTSUITE_FLAG.\n\nI should mention counts from mapping: 21/14/21/6 (but note site control listing counts overlap e.g. site_match; the mapping says 6 items incl size/cycle/#1..#n). Maybe optional.\n\nAlso mention conflict: The concept page says \"四类\" from seed doc; alphabetical list includes legacy n/a flags not a category. BNF lists <ts_flag> 11 vs test suite page 21 — a documented gap. Might mention in uncertainty.\n\nNow cite pages relative paths. The wiki links use [[concepts/flag]]? The引用 format says [[页面相对路径 1]]. I'll use paths like concepts/flag.md? Probably [[concepts/flag]]. In the index, links are [[flag]], but files are in subdirs. I'll use relative path as file: concepts/flag.md, objects/alphabetical-list-of-flags.md, mappings/mapping-testflow.md, stages/testflow.md. The instruction says [[页面相对路径 1]]. Use those.\n\nTrace steps: step 1 index -> flag concept, testflow stage, mapping-testflow; step 2 read pages; step 3 conflicts: BNF 11 ts_flag vs list 21 — adopt list + note gap.\n\nNeed mention \"不确定\": exact per-flag read points differ; per-site persistence for test suite flags not covered; whether user flags are a \"fifth category\" — doc says four types in Tool and user flags outside. Also the mapping count 6 site-control flags vs alphabetical list entries.\n\nLet me write the final in Chinese with the required format strictly. Ensure no extra headings beyond required? The format requires ## Trace, ## 最终答案, ## 引用, ## 不确定. I'll follow.\n\nI should keep it substantive but organized. Use a table maybe. Let me draft.\n\nTrace:\n步骤 1: 读 index.md，定位 [[flag]]（concepts/flag.md）、[[testflow]]（stages/testflow.md）、[[mapping-testflow]]，以及 objects/testflow-tool.md、flags-page.md、alphabetical-list-of-flags.md。\n步骤 2: concepts/flag.md 明确「Testflow Tool 把 flag 分成四类」+ 第五类 user flags，并给出作用域/存放/生效时机；alphabetical-list 给出 Area 四类 + n/a legacy；mapping-testflow 给出各类数量与入口；stages/testflow 概览。\n步骤 3: 冲突：BNF <ts_flag> 只 11 个 vs test suite flag 清单 21 个，文档未解释；采信「清单列出更多，local_flags 不保证承载全部」，作为不确定。四类 vs 五类：以种子页「four types」为准，user flags 是 Tool 四类之外的自定义类。\n\n最终答案: 先行结论：四类 + user flags。Table with 类别/作用/何时生效. Then details on timing common.\n\nNeed be precise with timing per class:\n- Testflow flags: per testflow; used for debugging the testflow; availability per testflow; stored flags section. Effective: loaded/parsed with testflow; in test method SET_TESTFLOW_FLAG takes effect at next test suite; GUI working copy until save.\n- Data logging flags: per testflow; global info relevant whole test; stored flags section. Timing: profile highest priority, some set immediately upon profile load, some at test execution; at execution all overwritten. SET_SYSTEM_FLAG next test suite. Also driver polls system flags every flag_check_interval for PAUSE/ABORT.\n- Test suite flags: per suite; control output/execution; default all inactive per stages page; stored test_suites; effective at suite execution boundary; next test suite when set via API; GUI working copy; individual suite flags override global testflow flags; read-only set.\n- Site control flags: per suite; modify site focus / serial vs parallel; stored test_suites; effective per suite execution; must serial in certain cases.\n- User flags: per site/per testflow; user-defined via user keyword; used like flags/variables; stored flags section; site-specific in multisite; accessed via SET_USER_FLAG/GET_USER_FLAG; profiles may overwrite.\n\nI might avoid overclaiming \"default all inactive\" only from stages. Fine.\n\nAlso note on/off = 1/0.\n\nUncertain:\n- 每个 flag 的具体查询/读取点不统一（文档明说）；\"next test suite\" 不能推广到每个 flag。\n- per-site test suite flags 如何在文件落盘文档未覆盖。\n- BNF local_flags 11 个 vs 清单 21 个不一致，文档未解释；不能假设 local_flags 承载全部。\n- 四类 vs user flag 第五类：doc 四类，user flag 由 user 关键字定义，不在四类里；是否算作\"第五类\"本 wiki 的表述是补充，不是文档原话。\n- mapping 的 site control 6 项 vs alphabetical list entries (site_match duplicated etc.).\n\nCitation list:\n- concepts/flag.md\n- objects/alphabetical-list-of-flags.md\n- mappings/mapping-testflow.md\n- stages/testflow.md\n- objects/flags-page.md maybe\n- objects/testflow-tool.md maybe.\n\nKeep citations to primary ones.\n\nLet me ensure the answer states \"Testflow Tool 里的 flag\" - four types. Good.\n\nOne more nuance: \"在什么时候生效\" might also ask per-category: testflow flags at testflow load? The doc doesn't precisely say when testflow flags read; the general note says flags only checked at certain points, query point differs. So I should say: 文件里的值在 testflow 加载时解析（range check）；运行期改值要到下一个 test suite；具体每个 flag 的读取点不同。Good.\n\nCould mention \"Data logging profile 加载后，system flags 部分立即设、部分到执行时设；执行时全部覆盖\" — that's doc fact.\n\nNow write."
+  ],
+  "tool_result_chars": 108936
+}

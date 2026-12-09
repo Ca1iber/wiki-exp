@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-sitefocus-001__anon04",
+  "task_id": "run-sitefocus-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确区分了两条焦点线，并命中核心结论：“多 site 时，固件命令针对哪个 site，取决于它走的是「setup focus（设置焦点）」还是「query focus（查询焦点）」这两条不同的焦点”；“查询类命令只认「当前 query focus 的那一个 site」，同一时刻只有一个”；并说明了切换方式：“切 setup focus：PSFC …；切 query focus：PQFC …”“原厂推荐路径：… Site Control window 或 test method API”；还点出例外：“大多数 vector setup 命令不认，永远改全部 site”。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案多处引用文档原文作为依据：“PSFC 原文：By default, all sites have the setup focus”；“原文 the result of all sites will be identical”；“原文明写 This might not be site 1”；以及“PSFC 有 CAUTION——直接发它会让 Site Control window 显示与实际不一致”。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 constraints/site-focus-required-before-command.md、concepts/controlling-multiple-sites.md、objects/psfc.md、objects/pqfc.md、objects/site-control-window.md；机械检查 citations_missing 为空。setup focus 默认值（psfc）、query focus 默认首个可用 site（pqfc）、PSFC/Site Control 风险（psfc、site-control-window）、不设焦点的 HpFwTask 后果（constraints 页，trace 称该页含“不设焦点的两条后果”）均可对应到所引页面。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案覆盖了默认 query focus 为“第一个可用 site，通常 site 1”以及 HpFwTask 的默认行为（“不报错，它走默认值”“the result of all sites will be identical”）和 PSFC 风险，但未提及答案键明确要求的“指定的 site 不可用时，PQFC 返回 warning、setSiteInFocus() 报错，二者都不改变当前 focus”，也未说明 site-dependent firmware 命令“必须先设置 site focus 才能执行”（kp9）这一前置条件，故未“说全”。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键所列的典型无据断言（如查询汇总所有 site、默认必为 site 1、所有命令都受 setup focus 约束）；“This might not be site 1”等与文档一致。答案中 SET_TEST_FOCUS/UNSET_TEST_FOCUS/GET_TEST_FOCUS 等 API 名不在答案键内，但无法确认 raw 无据，按从严但不臆断的原则不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 65.2,
+  "finished_at": "2026-12-04T03:25:25+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确区分了两条焦点线，并命中核心结论：“多 site 时，固件命令针对哪个 site，取决于它走的是「setup focus（设置焦点）」还是「query focus（查询焦点）」这两条不同的焦点”；“查询类命令只认「当前 query focus 的那一个 site」，同一时刻只有一个”；并说明了切换方式：“切 setup focus：PSFC …；切 query focus：PQFC …”“原厂推荐路径：… Site Control window 或 test method API”；还点出例外：“大多数 vector setup 命令不认，永远改全部 site”。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案多处引用文档原文作为依据：“PSFC 原文：By default, all sites have the setup focus”；“原文 the result of all sites will be identical”；“原文明写 This might not be site 1”；以及“PSFC 有 CAUTION——直接发它会让 Site Control window 显示与实际不一致”。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 constraints/site-focus-required-before-command.md、concepts/controlling-multiple-sites.md、objects/psfc.md、objects/pqfc.md、objects/site-control-window.md；机械检查 citations_missing 为空。setup focus 默认值（psfc）、query focus 默认首个可用 site（pqfc）、PSFC/Site Control 风险（psfc、site-control-window）、不设焦点的 HpFwTask 后果（constraints 页，trace 称该页含“不设焦点的两条后果”）均可对应到所引页面。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案覆盖了默认 query focus 为“第一个可用 site，通常 site 1”以及 HpFwTask 的默认行为（“不报错，它走默认值”“the result of all sites will be identical”）和 PSFC 风险，但未提及答案键明确要求的“指定的 site 不可用时，PQFC 返回 warning、setSiteInFocus() 报错，二者都不改变当前 focus”，也未说明 site-dependent firmware 命令“必须先设置 site focus 才能执行”（kp9）这一前置条件，故未“说全”。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键所列的典型无据断言（如查询汇总所有 site、默认必为 site 1、所有命令都受 setup focus 约束）；“This might not be site 1”等与文档一致。答案中 SET_TEST_FOCUS/UNSET_TEST_FOCUS/GET_TEST_FOCUS 等 API 名不在答案键内，但无法确认 raw 无据，按从严但不臆断的原则不扣分。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

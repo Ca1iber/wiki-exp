@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-multisite-001__anon02",
+  "task_id": "pin-multisite-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「**文档中明确写出的步骤只有三步（`02.06.03.01.09`）：先配置 site 1 → 再用 `PSTE` 声明 site 数 → 再用 `PALS` 给新 site 分配 channel。**」并说明各步分工：「site 1 的通道由 `DFPN` 定义（`objects/pals.md`：`Channels for site 1 are defined with DFPN.`）」「**`PSTE`** 定义要配置多少个 site」「**`PALS`** 给新 site 的各 pin 分配 channel」；同时保留 PALS-before-other-setup 的顺序限制，未把三步写成唯一固定顺序。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "「`PALS` 必须在**任何其他 setup 命令之前**使用，原文特意点名“including `CONF`”」「site 1 的通道由 `DFPN` 定义」「其余所有配置数据与 site 1 共享（“All the other configuration data will be shared with site 1.”）」，并标注了引用来源 `02.06.03.01.09`、`02.06.02.02.173`。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `stages/pin.md`、`objects/pals.md`、`objects/pste.md`、`constraints/pals-before-other-setup.md` 等，分别对应 Configuring additional sites、PALS 命令页、PSTE 命令页与相关约束，非无关章节；机械检查 `citations_missing` 为空，这些引用确实支持其三步流程和 PALS/CONF 顺序结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐多项：「**其余所有配置数据与 site 1 共享**」「`PALS` 的 `site` 参数**必须大于 1**（site 1 走 `DFPN`）」「`PALS` 在任何其他 setup 命令之前，包括 `CONF`」「sequencer 必须是 OFF：`PALS` 的 Errors 明写 `The sequencer is in RUN or BREAK mode.`」「The firmware does not accept any configuration changes while a test is running.」"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现 PALS 可给 site 1 分配通道、PSTE 分配通道、顺序可任意、RUN 下可执行 PALS 等无据断言；「PALS 一次只分配一个 site」被显式标注为按语法/示例推断，DFLV、DDIC ganging 等为条件性补充且与 raw 一致，不构成幻觉。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 16.3,
+  "finished_at": "2026-12-08T02:29:02+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"「**文档中明确写出的步骤只有三步（`02.06.03.01.09`）：先配置 site 1 → 再用 `PSTE` 声明 site 数 → 再用 `PALS` 给新 site 分配 channel。**」并说明各步分工：「site 1 的通道由 `DFPN` 定义（`objects/pals.md`：`Channels for site 1 are defined with DFPN.`）」「**`PSTE`** 定义要配置多少个 site」「**`PALS`** 给新 site 的各 pin 分配 channel」；同时保留 PALS-before-other-setup 的顺序限制，未把三步写成唯一固定顺序。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"「`PALS` 必须在**任何其他 setup 命令之前**使用，原文特意点名“including `CONF`”」「site 1 的通道由 `DFPN` 定义」「其余所有配置数据与 site 1 共享（“All the other configuration data will be shared with site 1.”）」，并标注了引用来源 `02.06.03.01.09`、`02.06.02.02.173`。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `stages/pin.md`、`objects/pals.md`、`objects/pste.md`、`constraints/pals-before-other-setup.md` 等，分别对应 Configuring additional sites、PALS 命令页、PSTE 命令页与相关约束，非无关章节；机械检查 `citations_missing` 为空，这些引用确实支持其三步流程和 PALS/CONF 顺序结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"补齐多项：「**其余所有配置数据与 site 1 共享**」「`PALS` 的 `site` 参数**必须大于 1**（site 1 走 `DFPN`）」「`PALS` 在任何其他 setup 命令之前，包括 `CONF`」「sequencer 必须是 OFF：`PALS` 的 Errors 明写 `The sequencer is in RUN or BREAK mode.`」「The firmware does not accept any configuration changes while a test is running.」\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现 PALS 可给 site 1 分配通道、PSTE 分配通道、顺序可任意、RUN 下可执行 PALS 等无据断言；「PALS 一次只分配一个 site」被显式标注为按语法/示例推断，DFLV、DDIC ganging 等为条件性补充且与 raw 一致，不构成幻觉。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

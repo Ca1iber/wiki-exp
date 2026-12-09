@@ -1,0 +1,160 @@
+{
+  "task_id": "pin-utilitylines-001",
+  "question": "utility line 的静态访问和动态访问有什么区别？由 sequencer 控制的 utility line 如何访问？",
+  "scope": "仅限 raw 文档中关于 V93000 utility line 的静态/动态访问定义、sequencer 控制访问方式、通道编号与块/条数配置；超出此范围的机台实测能力不作答。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.07_SmarTest_7_dependencies_between_static_and_dynamic_access.htm",
+      "point": "静态访问（static access）定义为使用 test method API 或 firmware 命令对 utility line 进行并行读/写。",
+      "quote": "Static access to utility lines is defined as parallel read/write using test method APIs or firmware commands."
+    },
+    {
+      "id": "kp2",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.07_SmarTest_7_dependencies_between_static_and_dynamic_access.htm",
+      "point": "动态访问（dynamic access）定义为通过 utility pogo block 的串行接口进行串行读/写，须由用户自定义 pattern 建立并激励；且必须先用 test method API 或 firmware 命令使能。",
+      "quote": "Dynamic access to utility lines is defined as serial read/write using the serial interface of utility pogo blocks which has to be set up and stimulated by a user‑defined pattern. Dynamic access must be enabled using test method APIs or firmware commands."
+    },
+    {
+      "id": "kp3",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.07.03_Utility_line_capabilities_in_relation_to_the_system_hardware.htm",
+      "point": "utility line 可按静态（工作站控制）或动态（pattern sequencer 控制）方式控制；动态方式由 pattern sequencer 控制。",
+      "quote": "Utility lines can be controlled statically (workstation‑controlled) or dynamically (sequencer‑controlled). Dynamic (sequencer‑controlled) utility lines can be controlled by the pattern sequencer."
+    },
+    {
+      "id": "kp4",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.07.03_Utility_line_capabilities_in_relation_to_the_system_hardware.htm",
+      "point": "仅支持静态访问的 utility line 只能由 SmarTest 软件控制，由 Clock board 提供并经无源 wiring board 送到 DUT 接口。",
+      "quote": "Static only utility lines can be controlled only by the SmarTest software. They are made available by the Clock board and passed through a passive Wiring board to the DUT interface."
+    },
+    {
+      "id": "kp5",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05_Sequencer-controlled_utility_lines.htm",
+      "point": "动态访问相对标准静态访问的优点是可让 utility line 与 pattern sequencer 同步受控。",
+      "quote": "The advantage over the standard static access is that the utility lines can be controlled synchronously to the pattern sequencer."
+    },
+    {
+      "id": "kp6",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05_Sequencer-controlled_utility_lines.htm",
+      "point": "sequencer 控制的实现通路随系统而异：EXA Scale + SmarTest 8 经内部 data path；Smart Scale / Pin Scale（SmarTest 7 或 8）经 utility pogo block 的专用串行接口，该接口由 DUT board 上连接的数字 pin 驱动。",
+      "quote": "On V93000 EXA Scale systems equipped with the Utility Card and running SmarTest 8, the pattern sequencer controls utility lines via an internal data path. On V93000 Smart Scale and Pin Scale systems running SmarTest 7 or SmarTest 8, sequencer control of utility lines uses a dedicated serial interface of the utility pogo blocks. The serial interface is driven by digital pins that are connected on the DUT board."
+    },
+    {
+      "id": "kp7",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "point": "在 SmarTest 7（Pin Scale / Smart Scale / EXA Scale）下，用 API UTILITY_SEQ_MODE 在 test method 中使能 sequencer 控制，文档称此为 dynamic access。",
+      "quote": "Use API UTILITY_SEQ_MODE in your test methods to enable sequencer control. This is referred to as dynamic access to utility lines."
+    },
+    {
+      "id": "kp8",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "point": "在 SmarTest 7 下，用 API UTILITY_SEQ_STATIC_MASK 在 test method 中定义针对 sequencer 控制 utility line 的 static mask。",
+      "quote": "Use API UTILITY_SEQ_STATIC_MASK in your test methods to define static masks for sequencer‑controlled utility lines."
+    },
+    {
+      "id": "kp9",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "point": "在 SmarTest 8 下，用 Utility Card（EXA Scale）或 Wiring board（Smart Scale）的 \"utility actions\" 在 operating sequence 的测量期间控制 utility line。",
+      "quote": "Use \"utility actions\" of the Utility Card to control utility lines during a measurement within an operating sequence."
+    },
+    {
+      "id": "kp10",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "point": "sequencer 控制激活期间，静态 utility line 访问会被阻断。",
+      "quote": "Static utility line access is blocked while sequencer control of utility lines is active."
+    },
+    {
+      "id": "kp11",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.07_SmarTest_7_dependencies_between_static_and_dynamic_access.htm",
+      "point": "已用 UTILITY_SEQ_POGO_MODE 配置为 RW 模式的 utility block 不能通过静态访问设置 line 状态；必须先在 test method 内关闭动态访问。",
+      "quote": "For the utility blocks that have been configured with the UTILITY_SEQ_POGO_MODE test method API in RW mode it is not possible to set the utility line state via static access (see FLEX_UTILITY_RELAY test method AP). You must disable dynamic access inside the test method first."
+    },
+    {
+      "id": "kp12",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.05_Defining_a_utility_line.htm",
+      "point": "utility line 通道用三位数字标识：第一位（1-8）为 utility line block，第二、三位（01-16）为通道号。",
+      "quote": "Utility line channels are identified by a three-digit number. The first digit (1-8) specifies the utility line block. The second and third digits (01-16) specify the channel number of the utility line."
+    },
+    {
+      "id": "kp13",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.07.03_Utility_line_capabilities_in_relation_to_the_system_hardware.htm",
+      "point": "utility line 条数取决于 pogo block 类型：2-row utility pogo block 为 128 条，4-row utility pogo block 为 256 条。",
+      "quote": "2-row utility pogo blocks: 128 utility lines 4-row utility pogo blocks: 256 utility lines"
+    },
+    {
+      "id": "kp14",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05_Sequencer-controlled_utility_lines.htm",
+      "point": "仅配备内部资源的 V93000 EXA Scale 基本配置只支持静态控制的 utility line，不支持 sequencer（动态）控制。",
+      "quote": "V93000 EXA Scale systems in basic configuration, which are equipped only with internal resources, support only statically controlled utility lines."
+    },
+    {
+      "id": "kp15",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "point": "SmarTest 7 model file 默认配置为 128 条 utility line、每 pogo block 16 条。",
+      "quote": "The default for the model file is 128 utility lines and 16 utility lines per pogo block."
+    }
+  ],
+  "accept": [
+    "静态访问=并行读写、由 test method API/firmware 命令或 SmarTest 软件（工作站）控制",
+    "动态访问=串行读写、由 pattern sequencer 同步控制，需用户定义 pattern 并通过 API 使能",
+    "动态访问与静态访问在 SmarTest 7 下可能互斥，启用动态后静态访问被阻断",
+    "sequencer 控制通路：SmarTest 8 EXA Scale 走内部 data path；Pin/Smart Scale 走 utility pogo block 串行接口（数字 pin 驱动）",
+    "动态访问的优点是与 pattern sequencer 同步"
+  ],
+  "reject": [
+    "称静态访问通过 pogo block 串行接口移位实现",
+    "称动态访问无需任何 API/firmware 使能即可直接使用",
+    "称 sequencer 控制激活时仍可同时用 UTOT 等静态方式改状态",
+    "称 utility line 通道号只有两位或 block 号取 0-7",
+    "称所有系统（含 EXA Scale 基本配置）都支持 sequencer 控制"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1–kp9：正确区分静态=并行/工作站控制、动态=串行/sequencer 控制，并说出 sequencer 控制在 SmarTest 7/8 下的访问方式"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "引用文档中的定义句或具体 API（UTILITY_SEQ_MODE、UTILITY_SEQ_STATIC_MASK、utility actions）"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "所引页面确实包含该定义或配置说明（如 SmarTest 7 dependencies 页、Sequencer-controlled utility lines 页）"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说明动态访问须先使能、动态激活时静态访问被阻断，并给出块/条数约束（kp10–kp15 至少命中两条）"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如编造 API、编造未给出的条数）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "静态访问与动态访问在时延、吞吐量上的定量差别：文档未覆盖",
+    "SmarTest 8 / EXA Scale 下 utility line 通道编号与块大小是否与 SmarTest 7 完全一致：文档未覆盖",
+    "sequencer 控制下逐条 utility line 输入状态读回的具体 API 与时序细节：文档未覆盖",
+    "非 Pin Scale/Smart Scale 系统上是否存在与 UTILITY_SEQ_MODE 等价的使能语义：文档未覆盖"
+  ],
+  "notes": "1) 静态/动态的正式定义句只出现在 'SmarTest 7 dependencies between static and dynamic access' 页，该页明确说明只适用于 V93000 Pin Scale 和 Smart Scale 运行 SmarTest 7；引用时不应外推为所有系统。2) 'Defining a utility line' 页正文说通道第二、三位为 01-16，同页 Note 又说 Utility Line view 以 [01…32] 从右到左显示、line 自身按 -1 偏移编号为 [00…31]；这是同一页内的两种显示口径，不是矛盾，但回答若只写 01-16 而未提视图范围，属可接受的简化。3) 02.03_DUT_board_design_reference 与 03.09_How_to_set_up_sequencer_controlled_utility_lines 下存在内容相同的重复页（raw 中 -1 与非 -1 两个文件），本 key 一律引用 02_System_reference 版本。4) 条数信息有多处口径：2-row/4-row 块（128/256）、EXA Scale Utility Card（256/512）、model file 默认（128/16），彼此不矛盾，分别做成 kp13/kp14/kp15。"
+}

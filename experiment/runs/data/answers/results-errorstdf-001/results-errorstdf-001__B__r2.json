@@ -1,0 +1,140 @@
+{
+  "run_id": "results-errorstdf-001__B__r2",
+  "task_id": "results-errorstdf-001",
+  "trace": "步骤 1：先读 `index.md`，定位到 results 阶段与概念页 [[concepts/edf.md]]、[[concepts/edf-data-organization.md]]、[[concepts/edf-data-types.md]]；索引只给了 EDF 页的指针，Error Map / STDF 的详情不在根索引里（对象页清单已搬到 `index-objects`）。\n\n步骤 2：用 Grep 在 wiki 内搜 `Error Map|STDF`，命中 `objects/error-map.md`、`objects/error-map-tool.md`、`objects/stdf.md`、`objects/edl-file.md`、`objects/event-formatter.md`、`objects/smartest-data-formatter.md`、`stages/results.md`、`mappings/mapping-results.md` 等。逐页读了这些页，拿到：Error Map 的四句定义与两种 map；STDF 的定义句与「EDL→formatter→STDF」链；EDF 页只有 5 条子主题、0 句定义；EDL 文件页的五环架构与 STDF considerations；results 阶段页对三条主线的归纳。\n\n步骤 3：页面之间有冲突/强弱不一，采信如下——\n- `edf.md` 明说「EDF 是什么」**语料未写**，且 `edl-file.md` 明说「EDL 与 EDF 是不是同一个东西，本页没有依据」；而 `stages/results.md` 把「EDF=格式名、EDL=文件扩展名」标为**推断**。我采信更弱的写法：**只按标题把 EDF 展开为 Event Data Logging Format，不把它们断定为同一物的规范定义**。\n- `error-map.md` 说 Error Map 是「测试系统内部产出、被工具消费的数据」；`mapping-results.md` 又把 `error-map` 列进「结果的产物文件」（L3 的 `dm_emap`）。两者不矛盾：前者讲它在执行期的角色，后者讲它作为可存取产物文件的标识。\n- 三者两两关系里，只有 **EDL/EDF → STDF** 有原文的明说句；Error Map 与另外两者**没有任何一页给出机制性关联**，我如实标为「wiki 未覆盖」。",
+  "final_answer": "结论先行：**三者不是同一条流水线上的三个环节。** wiki 里能钉死的只有一条链：**EDL/EDF（V93000 原生的事件日志格式）→ formatter → STDF（行业标准的结果交换格式）**。**Error Map 是另一条平行的线**——它是测试执行期由 SmarTest 在 test processor 里记「失败测试周期」的数据，供结果分析工具消费，**不是日志格式，也不是交换格式**；它与 EDF、STDF 之间，wiki 没有写出直接的生成或转换关系。\n\n### 一、Error Map 是什么\n\n原文定义句（`objects/error-map.md` 逐字引）：\n\n> The error map is the basis for analyzing the test results. SmarTest uses the error map to record information about failing test cycles.\n\n要点：\n- 它是**分析测试结果的基础**，不是一种结果；装的是**失败测试周期（failing test cycles）**的信息，粒度是 cycle，不是 test item。\n- **主语是 SmarTest**：它由测试系统内部产出、被工具消费，不是用户手工编辑的文件。\n- 分两种：**detailed**（cycle 级甚至 edge 级）与 **overview**（每 2000 个或更多 cycle 合成一个结果；`stages/results.md` 补充：16 cycle 是压缩原子单位，压缩因子用户可选，另有「burst 内每个 main pattern 一个结果」的模式）。\n- 位置：两种都在 **test processor** 内；只有 detailed 也可以放 external RDRAM，**默认用内部**。\n- 容量：`stages/results.md` 引 `02.06.11.01.02.01`：内部 detailed Error Map「rather small」，**最多 8192 cycles**，所以通常不可能记录整个测试的详细结果。\n- 消费方：`All result analysis tools (Error Map Tool, Timing Diagram etc.) use the error map to generate different views…`。**Map 是被用的数据，Error Map Tool 是用它的 GUI 程序**，两者不是同义词。\n\n### 二、STDF 是什么\n\n原文定义句（`objects/stdf.md` 逐字引）：\n\n> STDF is the Standard Test Data Format, an industry-standard data log format. It is not the abbreviation for \"SmarTest Data Formatter\".\n\n要点：\n- STDF = **Standard Test Data Format**，一种**行业标准的数据记录格式**，是后端生产数据记录的 de-facto standard。\n- 原文专门用否定句把它和 **SmarTest Data Formatter** 分开：**STDF 是格式，SmarTest Data Formatter 是产出这个格式的程序**。这是最容易混的一处。\n- 注意 `objects/stdf.md` 这一页实际只写「STDF 的**生成端**」：怎么启用/配置 formatter、命令行 `%dataformatter -d <EDL filename>`；**STDF 的字段、record 类型、v4/v5 版本，这一页一个字都没有**（record 类型清单在 `objects/smartest-data-formatter.md`：29 种记录类型）。\n- `stdf_generation` 这个 flag 控制「本次执行生不生成 STDF」，从 SmarTest 6.2 起有，7.4.5 被移除（`objects/edl-file.md`、`objects/stdf.md`）。\n\n### 三、EDF 是什么\n\n**wiki 里「EDF 是什么」这句定义，语料未写。** `concepts/edf.md` 明说：那一篇正文只有标题 + `#### Subtopics` + 五条子主题链接，**0 句定义句**；`EDF` 展开成 `Event Data Logging Format` 这串字**只出现在标题里**，正文一次都没展开过。\n\nwiki 能给出的是**格式层面的结构**（来自 `concepts/edf-data-organization.md`，注意那篇正文里连 `EDF` 这个词都没出现）：\n- EDF 这套事件日志是**二进制**的 data log stream，「for performance reasons… fast and compact」。\n- 三层嵌套：**data log stream → event record → attribute record**。\n- event record header：4 字节 `Record Length` + 2 字节 `Event Type`；attribute record header：4 字节 `Record Length` + 2 字节 `Attribute Type`。\n- 字节序 **little-endian**（SmarTest 7.2.0 起改的，7.2.0 之前不能照这个解）；类型定义在 `/opt/hp93000/soc/com/include/dcl_drl.h`；读它用 **DRL（Data Retrieval Library，仅 Linux）**。\n\n与它相邻的两个名字要分清：\n- **EDL = Event Data Log**（`objects/edl-file.md`），**EDL file = DataCollection file**（原文说两者在实践中同义、文档里混用）。\n- **EDF 与 EDL 是不是同一物，wiki 无定论**：`objects/edl-file.md` 明确写「本页没有依据」；`stages/results.md` 把「EDF 是格式名、EDL 是文件扩展名」标为**推断**，不是文档事实。\n\n### 四、三者关系（逐对说）\n\n| 关系 | wiki 里的证据强度 | 内容 |\n|---|---|---|\n| **EDF/EDL → STDF** | **文档明说（最硬）** | 原文：`Event data logging has been the native logging format of the V93000 platform… The ATE industry converged to STDF… the need to log STDF in addition to EDL became apparent.` 转换**单向**：`Both tools expect an EDL stream or file as input and generate the corresponding STDF file.` 且**会丢信息**：`more information is contained in the EDL file than can be mapped to STDF`，所以 EDL 是取 93K 专有额外数据的 `ultimate source`。`objects/stdf.md` 把这条链写成 `EDL → formatter → STDF`。 |\n| **Error Map ↔ EDF** | **只有间接痕迹，没有机制陈述** | `stages/results.md` 在 EDF 的 **Attribute types** 清单里列出 `ErrorMapAttrType`、`ErrorOverviewAttrType`、`FailingCycleAttrType`（约 70 余种之一），说明 error map 相关内容在 EDF 的属性类型体系里**有对应的类型名**；但**没有一页说「Error Map 被写进 EDF」「error map 数据经由 EDF 取回」**。`mapping-results.md` 也只把 `edf` 与 `error-map` 并列成「结果的产物文件」（L3 标识 `dm_emap` / `dm_dataform`）。 |\n| **Error Map ↔ STDF** | **wiki 未覆盖** | 没有任何页给出 Error Map 到 STDF 的映射或生成关系。`stages/results.md` 把两者放在**两条并行主线**上：判定发生在执行期（**Error Map 记录失败周期** + TMLimits 比对 limit），而结果事后通过**查询命令 / 一份二进制日志 / 若干格式化工具**取出。STDF 那条线的输入写的是 **EDL stream or file**，**不是 Error Map**。 |\n\n所以三者的整体图景是：\n\n```\n执行期判定：Error Map（test processor 内，记 failing cycles）→ Error Map Tool / Timing Diagram 等分析工具\n                                                    ↑ 仅类型名层面与 EDF 的 Attribute types 有交集\n\n数据落地：  事件流 → EDL file (= DataCollection file，EDF 格式)\n                              ↓ formatter（SmarTest Data Formatter / dataformatter）\n                           STDF（行业标准，信息量少于 EDL）\n```\n\n一句话：**EDF/EDL 与 STDF 是同一条「数据记录→格式化」链上的上下游；Error Map 是执行期「失败周期」的另一种记录，属于分析侧，不在这条链上。** 三者同属 results 阶段的「结果产物」，但**不是同一条管线**。\n\n### 五、三组最容易混的名字\n\n- **STDF ≠ SmarTest Data Formatter**（原文专门否定）。\n- **Error Map ≠ Error Map Tool**（前者是数据，后者是消费它的 GUI 应用）。\n- **EDF ≠ EDL 未获文档确认**（wiki 只有命名同族 + 推断，见上）。",
+  "citations": [
+    "objects/error-map.md",
+    "objects/error-map-tool.md",
+    "objects/stdf.md",
+    "objects/edl-file.md",
+    "concepts/edf.md",
+    "concepts/edf-data-organization.md",
+    "objects/smartest-data-formatter.md",
+    "objects/event-formatter.md",
+    "stages/results.md",
+    "mappings/mapping-results.md",
+    "index.md"
+  ],
+  "uncertainty": "- **「EDF 是什么」没有定义**：`concepts/edf.md` 明说语料未写，只能按标题展开、按 `edf-data-organization` 的结构描述；任何更完整的定义都需要查 raw，wiki 未收录。\n- **EDF 与 EDL 是否同一物**：`objects/edl-file.md` 说没有依据；`stages/results.md` 的「格式名 / 文件扩展名」是推断。本条不确定无法在 wiki 内消解。\n- **Error Map 与 EDF/STDF 的机制关系**：wiki 只到「Attribute types 里有 ErrorMapAttrType 等名字」「三者都被列为结果产物文件」这一层，没有任何页说明 error map 数据如何进入日志、是否会转成 STDF。属「wiki 未覆盖，需查 raw」。\n- **STDF 格式本身**（字段、record 明细、v4/v5 版本）不在 `objects/stdf.md` 里；`objects/smartest-data-formatter.md` 只给了 29 个记录类型缩写，且该页自称只覆盖 `02.10.03` 子树的约 11%。\n- **overview Error Map 的细节**：`objects/error-map.md` 明说语料里没有 overview 的专门文档，关于它只有正文一句；8192 cycles / 16-cycle 压缩等容量与压缩细节来自 `stages/results.md` 所引的 `02.06.11.01.02.01`，不在 `error-map.md` 本身。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Error Map|Error map|error map|STDF",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches",
+        "glob": "**/*.md",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*edf*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\error-map.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\stdf.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\edf.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\error-map-tool.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\edf-data-organization.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\edl-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\event-formatter.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\results.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\smartest-data-formatter.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Error Map|EDF|STDF|EMAP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-results.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-results.md",
+        "offset": 50,
+        "limit": 120
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "The question: \"Error Map、STDF 和 EDF 分别是什么？三者是什么关系？\"\n\nIndex mentions edf, edf-data-organization, edf-data-types. Need to look for Error Map and STDF pages. Let's search.",
+    "Read the key pages: objects/error-map.md, objects/stdf.md, concepts/edf.md, and maybe error-map-tool.md, edf-data-organization.md.",
+    "Now, the question asks about relation between Error Map, STDF, EDF. The individual pages mostly say \"推断/页名相邻\" but not direct relation. Need to check edf-data-organization, edl-file, event-formatter, smartest-data-formatter maybe, and stages/results.md. Also maybe there is a page that explicitly relates EDF and STDF. Let's grep for EDF in relevant pages.",
+    "Now I have rich info. But note the question asks about relation among Error Map, STDF, EDF. The wiki pages largely say relations are \"推断\" or \"页名相邻\" — but the results stage page has a synthesis: EDF binary event log; EDL file; STDF generated by SmarTest Data Formatter from EDL; Error Map records failing cycles, consumed by Error Map Tool. The relation among the three: Error Map is not the same lineage as EDF/STDF. Error Map is per-test failing cycle data used for analysis; EDF is the event data logging format (binary stream of event records); STDF is industry-standard data log format generated from EDL.\n\nIs there an explicit relation Error Map ↔ EDF? Note results stage says \"判定发生在测试执行期间（由 Error Map 记录失败周期...），而结果是事后通过查询命令、一份二进制日志、和若干格式化工具取出来\" — parallel. Also EDF Attribute types include ErrorMapAttrType / ErrorOverviewAttrType / FailingCycleAttrType — so error map data can be carried as attributes inside EDF. But that's from results.md's L3-ish \"产物\" section: Event types/Attribute types list, mentioning ErrorMapAttrType etc. This is a page (results.md) that cites sources 02.10.01.06.03/05. This is wiki content, so usable.\n\nLet me check if the mapping-results page has any explicit comparison. Also check smartest-data-formatter for STDF generation chain. And maybe check \"results\" page lines 158-163: [[edf]] described as \"Event Data Logging Format，事件数据日志流，二进制\"; [[stdf]] as \"Standard Test Data Format，下游/客户通用的结果交换格式\". So relation.\n\nLet me read smartest-data-formatter and mapping-results briefly to see if explicit three-way relation.",
+    "Let me look at mapping-results around line 181, maybe it has the structure summary \"定义（error map / profile / limit）、落盘（EDF / STDF / CSV）\". That's helpful for three-way relation. Let me read that section.",
+    "Now I have enough. Let me structure answer:\n\n1. Error Map: what it is — SmarTest uses it to record information about failing test cycles; basis for analyzing test results; two kinds detailed (cycle/edge level) and overview (combines 2000+ cycles, or 16-cycle blocks); located in test processor, detailed also in external RDRAM; consumed by all result analysis tools.\n\n2. STDF: Standard Test Data Format, industry-standard data log format; explicitly not abbreviation for SmarTest Data Formatter. On the generation side, produced by data formatter from EDL stream/file; EDL carries more info than can be mapped to STDF; STDF is de-facto standard, EDL is native format.\n\n3. EDF: Event Data Logging Format — wiki page is only a table of contents (5 subtopics), no definition sentence; \"EDF 是什么\" 语料未写. What's known: EDF is the format of event data logging; data organization = binary data log stream of event records each containing attribute records; 4-byte record length + 2-byte type headers; little-endian as of 7.2.0; read via DRL; EDL file is the saved data log/DataCollection file.\n\nRelation:\n- EDF/EDL and STDF: explicit source-downstream one-way chain: EDL (native format) → formatter (SmarTest Data Formatter/dataformatter) → STDF. STDF is industry standard for back-end; EDL contains more info; conversion loses info. EDF is the format name; EDL the file/stream. Caveat: wiki notes \"EDF 是格式名，EDL 是文件扩展名\" is an inference in results.md, and edl-file page explicitly says it has no basis to equate EDL and EDF.\n- Error Map vs EDF/STDF: no explicit documented relation. Error Map is per-test failing-cycle recording used for analysis; EDF is the event log stream; STDF is formatted output. Both are in results stage but different lines: results stage page says judging happens during test execution (Error Map records failing cycles, TMLimits compare) while results are retrieved afterwards via query commands, binary log, formatters. Also EDF Attribute types include ErrorMapAttrType/ErrorOverviewAttrType/FailingCycleAttrType — meaning error map data appears as an attribute type in the EDF event log. That's a bridge, but is it explicit? results.md cites 02.10.01.06.05 list. The page's wording: \"Attribute types（02.10.01.06.05，约70余种，含 ... ErrorMapAttrType、ErrorOverviewAttrType、FailingCycleAttrType ...）\". This is wiki content. We can mention that the wiki lists these as EDF attribute types — so Error Map content has a place in EDF's attribute type system (but whether that's the mechanism by which error map data gets into the log is not stated). Careful: the wiki doesn't explicitly say the relation; just names.\n\nAlso mapping-results row 97: \"结果的产物文件（外部程序取/存/合/删）\" — EDF / error-map / stdf / edl-file all as artifact files via DataManager dm_emap etc. That's another three-way co-occurrence: all three are \"结果的产物文件\" at L3 file identifiers. Could mention.\n\nNeed to be honest about \"三者是什么关系\" — the wiki does not have a page that states all three together. The documented relations are pairwise and partial:\n- EDL/EDF ↔ STDF: explicit one-way generation relation.\n- Error Map ↔ EDF: only indirect (error map types appear among EDF attribute types; both are results-side artifacts); no explicit doc statement that error map is written into EDF.\n- Error Map ↔ STDF: no direct documented relation in wiki; both are results-side, but no page states mapping. Possibly \"Error Map → STDF\" mapping not covered.\n\nAlso note Error Map is not a data log format; it's a recording of failing cycles inside test processor, a \"中间物\" consumed by analysis tools, not a file the user edits. STDF is a file format for production data exchange. EDF is a logging format (binary stream).\n\nLet me also mention layer classification: error-map layer file, stage results; stdf layer file; edf layer file. All three \"file/results\".\n\nAlso the caveat: STDF page slug is `stdf` but title \"Starting the formatter\"; the page only covers generation side, not STDF format internals. EDF page has no definition. Error Map page 4 sentences only.\n\nNeed citations: \n- [[objects/error-map.md]] relative path? The wiki pages are in subdirectories. Index uses [[project]] etc. For citation, use relative paths like [[objects/error-map.md]]? The instruction says [[页面相对路径 1]]. I'll give paths relative to cwd: [[objects/error-map.md]], [[objects/stdf.md]], [[concepts/edf.md]], [[objects/edl-file.md]], [[stages/results.md]], [[mappings/mapping-results.md]], [[concepts/edf-data-organization.md]], [[objects/smartest-data-formatter.md]], [[objects/error-map-tool.md]].\n\nTrace steps: step 1 index → found edf page, results stage, no error-map/stdf in index (objects are in subindex). Step 2 grep found objects/error-map.md, objects/stdf.md etc. Step 3 conflict resolution: edf.md says EDL/EDF relation unknown (\"本页没有依据判断\"), edl-file says no basis equating EDL and EDF; results.md says inference \"EDF 是格式名，EDL 是文件/扩展名\". So I adopt the weaker formulation: EDF is format name (title expands), EDL is the file/stream; exact identity not documented — mark as inference. Also error-map page says \"error map is data consumed by tools\", while mapping-results row 97 lists error-map as artifact file — no conflict (dm_emap identifier).\n\nAlso note \"Error Map\" vs \"Error Map Tool\" distinction (important as potential confusion: STDF not \"SmarTest Data Formatter\").\n\nLet me compose a clear answer with a table.\n\nContent details:\n\nError Map:\n- definition quote: \"The error map is the basis for analyzing the test results. SmarTest uses the error map to record information about failing test cycles.\"\n- two kinds: detailed (cycle/edge) and overview (every 2000+ cycles into one result; results.md adds: 16-cycle atomic unit, compression factor user-selectable; two modes).\n- location: both in test processor; detailed can also be in external RDRAM; default internal.\n- consumer: all result analysis tools (Error Map Tool, Timing Diagram etc.) use it to generate views.\n- capacity: internal detailed max 8192 cycles (results.md).\n- not user-edited file; produced by SmarTest.\n\nSTDF:\n- \"STDF is the Standard Test Data Format, an industry-standard data log format. It is not the abbreviation for 'SmarTest Data Formatter'.\"\n- generation chain: EDL stream/file → formatter → STDF. Both legacy hp83_to_stdf and new STDF v4 compliant data formatter expect EDL stream/file as input.\n- EDL contains more information than can be mapped to STDF; EDL is ultimate source for 93000-specific data.\n- Industry converged to STDF for production data logging, de-facto standard; EDL native format but never widely adopted as input for back-end tools.\n- STDF page does not describe field/record/v4-v5; it is generation side. smartest-data-formatter page lists 29 record types.\n- stdf_generation flag controls whether STDF generated per execution (from 6.2; removed 7.4.5).\n\nEDF:\n- Title expands Event Data Logging Format; page body 0 definition sentences — \"EDF 是什么\" 语料未写.\n- What the wiki can say: EDF is the format of event data logging; data organization: binary data log stream consisting of event records; each event record header 4-byte Record Length + 2-byte Event Type; body = attribute records; attribute record header 4-byte length + 2-byte Attribute Type; little-endian since 7.2.0; types defined in dcl_drl.h; read via DRL.\n- EDL = Event Data Log; EDL file = DataCollection file (synonymous in practice); saved stream/file; input to formatters. EDF vs EDL exact relation not documented — wiki results page infers EDF is format name, EDL file extension.\n- Note \"Event Data Logging Format\" vs \"Event Data Log\".\n\nRelation summary:\n- EDF/EDL → STDF: explicit one-way, lossy conversion, via formatter. Same lineage: \"data logging\" line.\n- Error Map: separate line: in-test recording of failing cycles, consumed by analysis tools; not a log format and not an exchange format; not documented as an input to STDF formatter. Its content is retrieved via L1 commands EMAP?/ERMP? etc. or Error Map Tool GUI.\n- Bridge: EDF's attribute type system lists ErrorMapAttrType, ErrorOverviewAttrType, FailingCycleAttrType among ~70 attribute types; results.md lists all three (error-map, edf, stdf) under \"结果的产物文件\" at L3 via DataManager identifiers dm_emap etc. But no page states \"Error Map is written into EDF\" or \"Error Map converted to STDF\".\n- Therefore three are not a single pipeline: two of them (EDF→STDF) form a documented pipeline; Error Map is a parallel in-test result recorder whose data is consumed by analysis tools. All three sit in results stage as result artifacts.\n\nAlso note the \"三个不要混\" clarifications: STDF ≠ SmarTest Data Formatter (explicit quote); Error Map ≠ Error Map Tool (explicit); EDF ≠ EDL not stated but inferred; EDF page title vs file name parentheses issue.\n\nI should include \"wiki 未覆盖\" for the exact three-way relation.\n\nLet me write final. Cite paths. Also uncertainty: \n- EDF definition not in corpus.\n- Whether EDF==EDL.\n- Error Map ↔ EDF/STDF mapping.\n- overview error map documentation missing.\n- Error Map capacity 8192 from results.md source (02.06.11...) not error-map page.\n\nKeep concise but thorough."
+  ],
+  "tool_result_chars": 205631
+}

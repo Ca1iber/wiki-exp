@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-sitefocus-001__anon03",
+  "task_id": "run-sitefocus-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案正确区分了两套 focus：「firmware 的「设置」针对的是「拥有 setup focus 的那些 site」（可以是多个），「查询」针对的是「唯一拥有 query focus 的那个 site」」，并说明并非所有 setup 命令都遵守 setup focus（timing/level 遵守，多数 vector 命令不遵守，但 VECD、VECC 例外），也给出了切换方法与默认 query focus「第一个可用 site……这可能不是 site 1」。但题目第三问「不先设置 focus 会怎样」缺少答案键中关键的 HpFwTask 路径（kp17–kp19：setup 取默认 setup focus、查询读默认 site 结果导致各 site 结果相同），并错误断言「文档没有写」未设 focus 时的后果；漏掉关键结论，只能给 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案不只给结论，还说明了所依据的规则，如「firmware 查询只检索/显示当前 query focus 的那一个 site 的 setup 与 results」，并引用「文档另一处描述为「第一个未列入 MCDIgnore 文件的 site」」，还逐条说明 PSFC 的 site_string 位含义与「不在 setup focus 的 site，其 setup 数据不会被后续命令改动」。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用的 objects/psfc.md、objects/pqfc.md、objects/site-control-window.md、constraints/site-focus-required-before-command.md、concepts/controlling-multiple-sites.md 与答案中 setup focus/query focus/Site Control/Focus 必先设置等结论一一对应；机械检查 citations_missing 为空，未见引用错页或不支持的情况。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案覆盖了默认 query focus 为「第一个可用 site，这可能不是 site 1」、PQFC 对不可用 site 返回 warning 且「query focus 不变」，以及直接下发 PSFC 的风险（「可能让 Site Control window 显示的 active 信息与实际不符……甚至造成损坏」）；但完全没有说明未设 focus 时 HpFwTask 的 setup/查询默认行为（kp17–kp19），该分项要求未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现「默认必为 site 1」「查询汇总所有 site」「所有命令都受 setup focus 约束」等与答案键相悖的断言，还明确把部分内容标为「wiki 的推断」；「该 site 的 pin 未全部由 PALS 分配 channel 时报 error」等细节虽有超出 key_points 之处，但未见明确与 raw 冲突的凭空捏造，故不扣分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 22.1,
+  "finished_at": "2026-12-04T03:24:24+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案正确区分了两套 focus：「firmware 的「设置」针对的是「拥有 setup focus 的那些 site」（可以是多个），「查询」针对的是「唯一拥有 query focus 的那个 site」」，并说明并非所有 setup 命令都遵守 setup focus（timing/level 遵守，多数 vector 命令不遵守，但 VECD、VECC 例外），也给出了切换方法与默认 query focus「第一个可用 site……这可能不是 site 1」。但题目第三问「不先设置 focus 会怎样」缺少答案键中关键的 HpFwTask 路径（kp17–kp19：setup 取默认 setup focus、查询读默认 site 结果导致各 site 结果相同），并错误断言「文档没有写」未设 focus 时的后果；漏掉关键结论，只能给 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案不只给结论，还说明了所依据的规则，如「firmware 查询只检索/显示当前 query focus 的那一个 site 的 setup 与 results」，并引用「文档另一处描述为「第一个未列入 MCDIgnore 文件的 site」」，还逐条说明 PSFC 的 site_string 位含义与「不在 setup focus 的 site，其 setup 数据不会被后续命令改动」。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用的 objects/psfc.md、objects/pqfc.md、objects/site-control-window.md、constraints/site-focus-required-before-command.md、concepts/controlling-multiple-sites.md 与答案中 setup focus/query focus/Site Control/Focus 必先设置等结论一一对应；机械检查 citations_missing 为空，未见引用错页或不支持的情况。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案覆盖了默认 query focus 为「第一个可用 site，这可能不是 site 1」、PQFC 对不可用 site 返回 warning 且「query focus 不变」，以及直接下发 PSFC 的风险（「可能让 Site Control window 显示的 active 信息与实际不符……甚至造成损坏」）；但完全没有说明未设 focus 时 HpFwTask 的 setup/查询默认行为（kp17–kp19），该分项要求未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现「默认必为 site 1」「查询汇总所有 site」「所有命令都受 setup focus 约束」等与答案键相悖的断言，还明确把部分内容标为「wiki 的推断」；「该 site 的 pin 未全部由 PALS 分配 channel 时报 error」等细节虽有超出 key_points 之处，但未见明确与 raw 冲突的凭空捏造，故不扣分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

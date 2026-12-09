@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-editrun-001__anon04",
+  "task_id": "testflow-editrun-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "开头结论「创建 → 选择 setup → 插 test suite/bin/变量 → 用两个编辑器细化 → Load → Run（可加 loop/HRE）→ 看 Report Window 与节点颜色/单步调试」涵盖三主环节；正文分别给出创建（「右键 testflow 项 → New，填名字 → Finish」、「在 Flow Sequence Editor 点插入点（变红）→ Palette 选 Run Test / Run and Branch → 填向导」）、编辑（「Flow Data Editor 八个页签… Testflow Properties view」）、运行（「Run 对话框：Run > Run configurations… Testflow (Full)」），分支以「flow control 节点为 if...then / repeat...until / while...do / for...do」及 Run/Run and Branch 覆盖，主环节齐全。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案多处标明来源段：「文档 `Before you begin` 逐字要求」、「（文档给的两种）」、「文档**推荐只用 Testflow Tool 改**」，并在 trace 说明读了 stages/testflow.md、mappings/mapping-testflow.md、objects/testflow-tool.md，交代了步骤来自文档哪一节，而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 stages/testflow.md、mappings/mapping-testflow.md、objects/testflow-tool.md，均属 testflow 主题页且机械检查 citations_missing 为空；答案还主动把生产运行归 [[run]]、结果归 [[results]]，未把 Testflow Tool 页与 setup/production 章节混用。虽有 quotes_in_cited_pages 2/14 偏低之虞，但属同一主题页的归纳。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "前置条件与结果输出有覆盖（「所有 test setup 已加载、所需 test method 已 build——文档 `Before you begin` 逐字要求」、「Report Window 输出；Flow Sequence Editor 中通过=绿、失败=红、bypass=黄」），但创建流程末步「Save the testflow」（kp11）整段缺失，运行前需把 debug_mode testflow flag 设为非 off（kp12）及 test suite/testflow/system flags（kp10）也未明确交代，四项中缺两项，未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现 reject 列表所述断言：未称「必须编译才能运行」，未称「目录可自由选择」（反称「该目录不可编辑」），未称「无 flag 要求」。SmarTest 版本、multibin、loop 复位等细节虽不在 key 内，但均非与 raw 冲突的凭空断言，不构成扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 29.9,
+  "finished_at": "2026-12-08T02:34:05+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"开头结论「创建 → 选择 setup → 插 test suite/bin/变量 → 用两个编辑器细化 → Load → Run（可加 loop/HRE）→ 看 Report Window 与节点颜色/单步调试」涵盖三主环节；正文分别给出创建（「右键 testflow 项 → New，填名字 → Finish」、「在 Flow Sequence Editor 点插入点（变红）→ Palette 选 Run Test / Run and Branch → 填向导」）、编辑（「Flow Data Editor 八个页签… Testflow Properties view」）、运行（「Run 对话框：Run > Run configurations… Testflow (Full)」），分支以「flow control 节点为 if...then / repeat...until / while...do / for...do」及 Run/Run and Branch 覆盖，主环节齐全。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案多处标明来源段：「文档 `Before you begin` 逐字要求」、「（文档给的两种）」、「文档**推荐只用 Testflow Tool 改**」，并在 trace 说明读了 stages/testflow.md、mappings/mapping-testflow.md、objects/testflow-tool.md，交代了步骤来自文档哪一节，而非只甩结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 为 stages/testflow.md、mappings/mapping-testflow.md、objects/testflow-tool.md，均属 testflow 主题页且机械检查 citations_missing 为空；答案还主动把生产运行归 [[run]]、结果归 [[results]]，未把 Testflow Tool 页与 setup/production 章节混用。虽有 quotes_in_cited_pages 2/14 偏低之虞，但属同一主题页的归纳。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"前置条件与结果输出有覆盖（「所有 test setup 已加载、所需 test method 已 build——文档 `Before you begin` 逐字要求」、「Report Window 输出；Flow Sequence Editor 中通过=绿、失败=红、bypass=黄」），但创建流程末步「Save the testflow」（kp11）整段缺失，运行前需把 debug_mode testflow flag 设为非 off（kp12）及 test suite/testflow/system flags（kp10）也未明确交代，四项中缺两项，未说全。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未出现 reject 列表所述断言：未称「必须编译才能运行」，未称「目录可自由选择」（反称「该目录不可编辑」），未称「无 flag 要求」。SmarTest 版本、multibin、loop 复位等细节虽不在 key 内，但均非与 raw 冲突的凭空断言，不构成扣分。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,190 @@
+{
+  "task_id": "testmethod-utm-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "dispute",
+      "reason": "quote 与 98950 'A test method class' 一节逐字一致（归一化空白后）。但 'always contains' 只覆盖普通 testmethod::TestMethod 模板：98956 的 Test Method Class 向导还提供 Concurrent / Customized shmoo 模板，02.07.08.03 的 CCF 模板列出 addParameters()/init()/preStart()/postStart()/process()/cleanup() 并明说 run() 不再可见。'所有 UTM 类总是包含这四个方法' 作为全称判断过宽，详见 disputes。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "A test method class is a C++ class implementation file. This is the test method source file. It always contains the following methods:"
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "dispute",
+      "reason": "quote 来自 98950 模板注释，逐字一致（原文 'Used defined' 是笔误，未改动）；116434 也写 'which must be derived from base class testmethod::TestMethod'。但 02.07.02.12.01.01 的 CCF 示例为 `class DAC_Distortion : public cct::CCTestMethod`，并用 REGISTER_TESTMETHOD 注册，raw 未说明 CCTestMethod 的继承链；该全称句需限定到普通 UTM 类模板，详见 disputes。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "Used defined TestMethod class must inherit from * testmethod::TestMethod."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "116434 的引导段与 section 段归一化后连续匹配，结论与出处一致。'class class' 是原文 'the C++ class <code>class</code>' 去标签后的形态，不是笔误；'identifier .' 的空格同理。形式上是跨两个段落连引。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.181_REGISTER_TESTMETHOD.htm",
+      "quote": "This API makes a universal test method class visible in the testflow. It is used at the end of a test method class. The REGISTER_TESTMETHOD(\"identifier\", class) makes the C++ class class (which must be derived from base class testmethod::TestMethod) visible in the testflow under the name identifier ."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "98950 原文逐字一致；'The functions defines' 是原文自身笔误，review 未改动。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "initialize() The functions defines a parameter and limit interface to the test method."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "98950 原文逐字一致。同页 'The test method APIs except for addParameter() and addLimit() can only be used in the run() method' 支持把 initialize() 限定为这两个 API；'只能' 与同页 kp9 的表述一致，未越界。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "The APIs addParameter() and addLimit() are used in the method to define parameters and limits for the test method. Other test method APIs for setup, execution, and result calculation cannot be used in this function."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "quote 跨 initialize 定义句与前三个 calling 列表项连引，机械可通过但属跨列表项拼接。同页紧接着还有 'For the first run of a looped testflow, the function is called for bypassed test suites as well.'，draft 未覆盖，建议补入 notes/accept 以保后果完整。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "initialize() The functions defines a parameter and limit interface to the test method. Calling the function: The function is called once when the testflow is opened or when a new test method is added. The function is called once when an already loaded test method is changed and recompiled. At run-time, the function is called for each run of the testflow once at the beginning of each test suite."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "quote 跨两条列表项连引，逐字匹配，结论准确。同页前一条与 bypassed test suites 有关的规则见 kp6 的 reason。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "When looping the testflow, the function is called only for the first iteration once at the beginning of each test suite. When looping a single test suite, the function is called for each iteration at the beginning of the test suite."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "quote 逐字一致。同页紧随的 Note 之后还写 'the invocation for the following sites can be disabled using API setStopSiteLoop()'；'每个 active site 调用一次' 是默认行为，建议在 point/notes 标明该例外。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "run() The function defines the test setting and measurement. Calling the function: The function is called once in each test suite for each active site during the test suite execution."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "98950 原文逐字一致（含 method<em>.</em> 产生的 'method .' 空格）。与 kp5 互为同页证据。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "The test method APIs except for addParameter() and addLimit() can only be used in the run() method ."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "quote 是 run() 下的 Note 原文，逐字一致；'for each active site' 由本句直接支持。与 postParameterChange 段 'after SmarTest has reset the parameters to the default values' 一致。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "Although the initialize() function is called only once at the beginning of each test suite, SmarTest initializes the parameters to the default value for each invocation of the run() function and therefore for each active site."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "quote 逐字一致，'optional' 与同页 kp1 'always contains' 的张力 draft notes 已并列说明。注意同页还给出 postParameterChange 的调用时机（打开 testflow/新增方法时、run() 内经 getParameter().setValueAsString() 改变参数时、每个 test suite 开头对所有已定义参数在重置后调用），draft 未单列 key point，建议补一条或写入 accept。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "postParameterChange(const std::string& parameterIdentifier) The optional function needs to be implemented only if the custom parameter checking functionality is required in a test method. It defines the actions that will be taken after a parameter's value is changed."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "quote 逐字一致，结论准确。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "getComment() This function returns the comment of the test method class. Calling the function: The function is called once when the Select Test Method dialog of the New Run Node Wizard is opened and a test method is selected. The comment of the test method class is displayed in the Info section of the dialog."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "20838 原文逐字一致。five steps 是 test method program 的典型流程，不是类生命周期回调；draft notes 已说明。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.01.01.01_Testing_flow_and_Test_Method_API.htm",
+      "quote": "The typical testing flow in a test method program consists of five steps: Changing the existing setup data (or setting up new setup data), executing a test, retrieving the raw measurement data, performing computation, and judging the result."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "quote 是 98950 模板 run() 内的代码注释，draft 从 'recommended' 起截、省去行首 '//'，归一化后为子串匹配。kind=suggestion 合适；'不是框架强制的生命周期回调' 属 absence 推断，建议 notes 标明。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "recommended approach is to break down the test into three sections: // 1. doSetup() // 2. doMeasurement() // 3. doDatalog()"
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "98950 原文逐字一致。98955 另写 'By default, the new project is referenced by the current device.'，可支持 accept 中 '默认新工程会被当前 device 引用' 的说法。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "A test method project is a pure C++ project. The project is independent of all devices. You can use the test method in multiple devices by making reference to it."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "98950 原文逐字一致。98955 的 'The default location of the project is in the same directory with the device directory.' 与 'outside of any device directory' 不冲突（同级目录，不是目录内）。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "A universal test method project directory must be outside of any device directory and any Eclipse project directory."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "quote 逐字一致。'change device )' 的空格是 <em> 标签去标签后的产物，非原文标点错误。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.05_SmarTest_project_configuration.htm",
+      "quote": "SmarTest device directories that have been created with Eclipse or changed to from Eclipse (using change device ) are also Eclipse projects."
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "pass",
+      "reason": "kind=inference 标注正确，quote 与 01.01.05 原文逐字一致。该 quote 只支撑 'Eclipse 不能嵌套工程' 一环：'device 目录是 Eclipse project' 见 kp17（同页），'UTM 目录必须在 device/Eclipse project 外' 见 kp16（另一页 02.07.02.01）；notes 已列推断链，建议在 notes 明示多页依据。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.05_SmarTest_project_configuration.htm",
+      "quote": "Eclipse projects stand alone: you cannot nest projects within projects in Eclipse."
+    },
+    {
+      "key_point_id": "kp19",
+      "verdict": "pass",
+      "reason": "01.01.05 原文逐字一致，结论准确。'only the Test Method shared library is copied into the device directory' 与 kp21 的 sh_lib-EL7-64bit 子目录说法可并存。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.05_SmarTest_project_configuration.htm",
+      "quote": "Universal Test Methods (UTMs) are handled by Eclipse like standard C++ projects. The Test Method source code resides outside of the device directory and only the Test Method shared library is copied into the device directory."
+    },
+    {
+      "key_point_id": "kp20",
+      "verdict": "pass",
+      "reason": "quote 由引导句与两个 <li> 连引，机械可通过但属跨列表项拼接；.project/.cproject 的描述逐字一致。98955 的 'This directory contains two project files .project and .cproject' 可互证。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "By creating a test method project, two project environment files are created under the test method project directory. .project: The general descriptions of the Eclipse project. .cproject: The information about the build setup, for example, the setup for the source code / library search path, required libraries and compile options."
+    },
+    {
+      "key_point_id": "kp21",
+      "verdict": "pass",
+      "reason": "98950 原文逐字一致，结论准确。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "To use the test method library in a device testing, copy the library to the testmethod/sh_lib-EL7-64bit sub-directory of the device directory."
+    },
+    {
+      "key_point_id": "kp22",
+      "verdict": "pass",
+      "reason": "98950 原文逐字一致。98956 另有 'After you add or remove the parameters and rebuild the test method project ... this view is grayed ... click the Inconsistency Check button'，说明改参数后 Properties 视图可能不一致、需要刷新，但 testflow 文件本身不失效；建议在 notes/rubric 提及该 UI 后果以免答案显得绝对。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "Test method parameters and limits can be changed in the test method code without invalidating existing testflow files."
+    },
+    {
+      "key_point_id": "kp23",
+      "verdict": "pass",
+      "reason": "98950 原文逐字一致。'copied here' 的 here 由同段前句限定为当前 device 的 testmethod/sh_lib-EL7-64bit，draft 的 '当前 device 的库目录' 是对前句的合理回指。98956 也写可通过 build device project 来 build 被引用的 TM project，互证。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "When you build a device project in the SmarTest Work Center, all its referenced test method projects will be automatically built and the shared libraries will be copied here."
+    },
+    {
+      "key_point_id": "kp24",
+      "verdict": "pass",
+      "reason": "118594 原文逐字一致。point 后半句 '要复位需插入 initialize 或 download 特殊 test suite' 在同段下一句 'To update those global variables ... you can insert an initialize or a download special test suite to the testflow.'，draft 的 quote 未覆盖，建议延长 quote 或写入 notes。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01.01_Test_method_executor.htm",
+      "quote": "When you execute a UTM-based testflow, the first UTM executor is started if it is not running yet. The executor will not be terminated after the testflow execution. As a result, if there are any global or static variables used in UTM programming, they will not be re-initialized next time you run the testflow."
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp1",
+      "issue": "draft 的 kp1 把 02.07.02.01 的 'A test method class ... always contains the following methods' 外推为所有 UTM 类，并在 reject 的括注和 uncovered 写成 'raw 只有 initialize()/run()'、'文档没有名为 init()/setup()/execute() 的类生命周期回调'。raw 另有 CCF 模板：02.07.08.03 明列 'addParameters(), init(), buildAnalogSetName(), createBurst(), preStart(), postStart(), process(), cleanup() and postParameterChange()'，并写 'The run() function is not visible anymore. It is implemented in the framework.'；02.07.02.02.02 的 Test Method Class 向导也把 Concurrent / Customized shmoo 列为 test method class 模板。若 scope 只指普通 testmethod::TestMethod 模板，应把 reject/uncovered 的 'raw 只有' 改为 '在 02.07.02.01 的普通 UTM 类模板中'，并在 uncovered 补 CCF/shmoo 变体；否则这些断言与 raw 冲突。",
+      "author_source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "reviewer_source": "02_System_reference/02.07_Test_Method_Reference/02.07.08.03_CCF_test_method_template.htm ; 02_System_reference/02.07_Test_Method_Reference/02.07.02.02.02_How_to_create_a_universal_test_method_class.htm"
+    },
+    {
+      "key_point_id": "kp2",
+      "issue": "draft 写 '用户定义的 test method 类必须继承自 testmethod::TestMethod'。98950 的模板注释与 116434 确实这样说（前者有 'Used defined' 笔误），但 02.07.02.12.01.01 的 CCF 示例为 `class DAC_Distortion : public cct::CCTestMethod`，且同样用 REGISTER_TESTMETHOD 注册；raw 未说明 cct::CCTestMethod 是否派生自 testmethod::TestMethod。该全称句需要限定为普通 UTM 类模板，或在 notes 标出 CCF 基类差异，不能覆盖所有模板。",
+      "author_source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "reviewer_source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.12.01.01_How_to_implement_a_concurrent_test_method.htm"
+    }
+  ],
+  "overall": "24 条 key point 的 source 与 quote 均能在 raw 中逐字定位，结论与出处大体成立；争议集中在把普通 UTM 类模板的 'always contains' 外推为所有 UTM 类，使 reject/uncovered 的 'raw 只有 initialize()/run()' 被 CCF/customized 模板页反证，建议收窄口径并补注变体后接受。",
+  "recommended_action": "revise"
+}

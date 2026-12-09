@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-fixedflow-001__anon02",
+  "task_id": "timing-fixedflow-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案在步骤表中明确给出命令与元素的对应关系：步骤2为‘定义 logical waveform（形状层） | 少 edge：`WFDF ...`（≤6 edge）；一般/多 edge：`WFDS ...`’，步骤3为‘定义 physical waveform | `WAVE {wvf_set},{wfIndex}...`’，步骤5为‘定义 period | `PCLK {waveform_set},{timing_set},{period},(@)`’，步骤6为‘定义 edge delay | `ETDS {waveform_set},{timing_set},,\"d1:2 ...\"`’，步骤4为 break waveform 的 `BWDS`；并说明‘fixed timing ... 在一个 waveform set 内用逐条 firmware 命令定义’以及‘fixed 用 `waveform_set_no + timing_set_no`’，完整覆盖 kp6/kp7/kp8/kp9/kp13/kp16 与 kp3–kp5。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明结论来自文档规则而非直接给结论：如‘`WAVE` 前必须有 `WFDS/WFDF` 定义的 logical waveform，且每个 logical waveform 至少要有一条 `WAVE`，即使不含 data parameter’（trace 与 final_answer 步骤3）、‘fixed timing 下 period 必须是常量’（步骤5）、‘fixed 下 edge delay 也必须是常量’（步骤6），并注明示例‘逐字取自文档示例段’，trace 也列明所读的 objects/wfds.md、objects/wave.md、objects/etds.md 等依据页。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `stages/timing.md`、`concepts/timing-setup-commands.md`、`concepts/waveform-set.md`、`constraints/wave-requires-logical-waveform.md`、`objects/wfds.md`、`objects/wave.md`、`objects/etds.md`、`objects/pclk.md`、`objects/bwds.md` 等具体支持 fixed timing 命令与数据组织的页面；机械检查 `citations_missing` 为空，未用 equation based timing 页充当 fixed 依据（equation-based 仅作对比出现）。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖关键后果：‘fixed timing 下 period 必须是常量’与‘fixed 下 edge delay 也必须是常量’（kp2）；‘每个 logical waveform 至少发一条 `WAVE`，即使它不含任何 data parameter’（kp10）；‘覆盖同一 `wfIndex` 会使该 logical waveform 之前的所有 physical waveform 失效，必须重新 `WAVE`’（kp12）；步骤10 说明‘下一次 functional test 开始或 connect sequence 也可能自动激活’，呼应 kp17 的生效时机。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键和 raw 之外的无据断言；DSCP/WSUS/TSUS/CLKR/DCDT/SPRM/APRM 等可选步骤均对应其 citations 中的对象页，且未出现‘用 EQSP/EQFS 整块下载’‘period 可为变量’‘只需 WFDS 不需 WAVE’等被 reject 的断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 16.9,
+  "finished_at": "2026-12-08T02:35:12+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案在步骤表中明确给出命令与元素的对应关系：步骤2为‘定义 logical waveform（形状层） | 少 edge：`WFDF ...`（≤6 edge）；一般/多 edge：`WFDS ...`’，步骤3为‘定义 physical waveform | `WAVE {wvf_set},{wfIndex}...`’，步骤5为‘定义 period | `PCLK {waveform_set},{timing_set},{period},(@)`’，步骤6为‘定义 edge delay | `ETDS {waveform_set},{timing_set},,\\\"d1:2 ...\\\"`’，步骤4为 break waveform 的 `BWDS`；并说明‘fixed timing ... 在一个 waveform set 内用逐条 firmware 命令定义’以及‘fixed 用 `waveform_set_no + timing_set_no`’，完整覆盖 kp6/kp7/kp8/kp9/kp13/kp16 与 kp3–kp5。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明结论来自文档规则而非直接给结论：如‘`WAVE` 前必须有 `WFDS/WFDF` 定义的 logical waveform，且每个 logical waveform 至少要有一条 `WAVE`，即使不含 data parameter’（trace 与 final_answer 步骤3）、‘fixed timing 下 period 必须是常量’（步骤5）、‘fixed 下 edge delay 也必须是常量’（步骤6），并注明示例‘逐字取自文档示例段’，trace 也列明所读的 objects/wfds.md、objects/wave.md、objects/etds.md 等依据页。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `stages/timing.md`、`concepts/timing-setup-commands.md`、`concepts/waveform-set.md`、`constraints/wave-requires-logical-waveform.md`、`objects/wfds.md`、`objects/wave.md`、`objects/etds.md`、`objects/pclk.md`、`objects/bwds.md` 等具体支持 fixed timing 命令与数据组织的页面；机械检查 `citations_missing` 为空，未用 equation based timing 页充当 fixed 依据（equation-based 仅作对比出现）。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖关键后果：‘fixed timing 下 period 必须是常量’与‘fixed 下 edge delay 也必须是常量’（kp2）；‘每个 logical waveform 至少发一条 `WAVE`，即使它不含任何 data parameter’（kp10）；‘覆盖同一 `wfIndex` 会使该 logical waveform 之前的所有 physical waveform 失效，必须重新 `WAVE`’（kp12）；步骤10 说明‘下一次 functional test 开始或 connect sequence 也可能自动激活’，呼应 kp17 的生效时机。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键和 raw 之外的无据断言；DSCP/WSUS/TSUS/CLKR/DCDT/SPRM/APRM 等可选步骤均对应其 citations 中的对象页，且未出现‘用 EQSP/EQFS 整块下载’‘period 可为变量’‘只需 WFDS 不需 WAVE’等被 reject 的断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-errorstdf-001__anon04",
+  "task_id": "results-errorstdf-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案分别给出三者定义并说清关系：「Error Map 是机台硬件里记录失败 cycle 的结果数据；EDF 是事件日志的二进制记录格式（承载 EDL 事件流）；STDF 是由 EDL 经 Data Formatter 转换出的标准测试数据归档格式」，并说明「detailed Error Map 提供 cycle 甚至 edge 级信息；overview Error Map 把多个 cycle 压缩成一位结果」以及「Error Map 与 EDL/STDF：属于不同层」「EDL 与 STDF：是「源流 → 格式转换」的关系」，命中 kp1–kp5、kp9–kp13、kp17 等核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了机制与文档依据，如「event record = Record Length（4 字节）+ Event Type（2 字节）+ 若干 attribute record」「mappings/mapping-results 明确 dataformatter -d <EDL> 会把 EDL 处理成 STDF」「所有结果分析工具（Error Map Tool、Timing Diagram 等）都用它生成不同视图」，不是只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用页为 objects/error-map、stages/results、mappings/mapping-results、concepts/edf、concepts/edf-data-organization，机械检查 citations_missing 为空，且这些页面分别对应 Error Map 定义、Data Formatter/EDL→STDF、EDF 组织等内容，与结论相符。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "虽写明「两者默认都在 test processor（TP）内；detailed 也可放到外部 RDRAM」及「按事件发生顺序追加、由长度字段自定界的二进制记录流」，但 overview 只写「把多个 cycle 压缩成一位结果」而未给出答案键要求的「每 2000 个或更多 cycle」；STDF 也未提到 version 4 及 4 字节精度限制（仅泛称「损失性映射」），限定条件未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键 reject 列表中的错误断言；答案明确「STDF（Standard Test Data Format，标准测试数据格式）」并由 Data Formatter 生成，未出现「STDF 是 Data Formatter 缩写」「EDL 由 STDF 转换」等无据或颠倒方向的断言，故不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 34.5,
+  "finished_at": "2026-12-07T03:31:28+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案分别给出三者定义并说清关系：「Error Map 是机台硬件里记录失败 cycle 的结果数据；EDF 是事件日志的二进制记录格式（承载 EDL 事件流）；STDF 是由 EDL 经 Data Formatter 转换出的标准测试数据归档格式」，并说明「detailed Error Map 提供 cycle 甚至 edge 级信息；overview Error Map 把多个 cycle 压缩成一位结果」以及「Error Map 与 EDL/STDF：属于不同层」「EDL 与 STDF：是「源流 → 格式转换」的关系」，命中 kp1–kp5、kp9–kp13、kp17 等核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用了机制与文档依据，如「event record = Record Length（4 字节）+ Event Type（2 字节）+ 若干 attribute record」「mappings/mapping-results 明确 dataformatter -d <EDL> 会把 EDL 处理成 STDF」「所有结果分析工具（Error Map Tool、Timing Diagram 等）都用它生成不同视图」，不是只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用页为 objects/error-map、stages/results、mappings/mapping-results、concepts/edf、concepts/edf-data-organization，机械检查 citations_missing 为空，且这些页面分别对应 Error Map 定义、Data Formatter/EDL→STDF、EDF 组织等内容，与结论相符。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"虽写明「两者默认都在 test processor（TP）内；detailed 也可放到外部 RDRAM」及「按事件发生顺序追加、由长度字段自定界的二进制记录流」，但 overview 只写「把多个 cycle 压缩成一位结果」而未给出答案键要求的「每 2000 个或更多 cycle」；STDF 也未提到 version 4 及 4 字节精度限制（仅泛称「损失性映射」），限定条件未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键 reject 列表中的错误断言；答案明确「STDF（Standard Test Data Format，标准测试数据格式）」并由 Data Formatter 生成，未出现「STDF 是 Data Formatter 缩写」「EDL 由 STDF 转换」等无据或颠倒方向的断言，故不扣分。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

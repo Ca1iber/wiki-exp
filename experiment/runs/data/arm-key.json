@@ -1,6 +1,162 @@
 {
+  "level-equation-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "level-fixedequation-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "pattern-smartrdi-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "pattern-vector-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "pin-ganging-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "pin-utilitylines-001": {
+    "A": "md",
+    "B": "html"
+  },
   "project-constraint-001": {
     "A": "md",
     "B": "html"
+  },
+  "project-deviceobjects-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "project-modelfile-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "project-technology-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "results-edf-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "results-errorstdf-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "results-tmlimits-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "run-flexlm-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "run-ore-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "run-parallelconcurrent-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "run-sitefocus-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "testflow-flag-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "testflow-relation-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "testmethod-dc-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "testmethod-utm-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "timing-fixedequation-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "timing-waveform-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "project-dscp-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "pin-dfpn-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "level-drlv-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "timing-wfds-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "pattern-apdv-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "testmethod-fwtask-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "testflow-pact-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "results-dcmap-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "project-setup-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "pin-multisite-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "level-fixedflow-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "timing-fixedflow-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "pattern-sequencer-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "testmethod-dctest-001": {
+    "A": "html",
+    "B": "md"
+  },
+  "testflow-editrun-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "run-startdebug-001": {
+    "A": "md",
+    "B": "html"
+  },
+  "results-read-001": {
+    "A": "html",
+    "B": "md"
   }
 }

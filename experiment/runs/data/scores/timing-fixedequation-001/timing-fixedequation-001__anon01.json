@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-fixedequation-001__anon01",
+  "task_id": "timing-fixedequation-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出核心区别：\"SmarTest 的标准做法是 equation based，fixed timing 是另一条独立路线\"；fixed 侧\"每个 setup element 由一条 firmware command 定义，值必须是常量\"，且\"组织单位是 waveform set → timing set → 每个 pin 上的元素\"；equation 侧\"有 equation set、wavetable、spec set 三块数据，再用 timing specification 绑定\"，\"TIMINGSET（唯一必需）……period 与 d1–d8 / r1–r8 都写成表达式\"。两组各命中多条关键点。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案多处指向具体页面与原文：\"objects/timing-file.md（标题为 “Data organization of equation based timing”）：讲清 equation based 的三块数据\"，并直接引用 \"The collections themselves cannot be edited with firmware commands.\"；也引用了 \"PCLK、ETDS、WFDS、WAVE 的语法都写成 {waveform_set|specset_id|\\\"multi-port_spec\\\"}\" 等规则出处。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 stages/timing.md、concepts/timing-setup-commands.md、objects/timing-file.md、objects/timing-equation-set.md、objects/pclk.md、objects/etds.md、objects/wfds.md、objects/wave.md、mappings/mapping-timing.md，均为 timing setup 数据组织/命令主题，且机械检查 citations_missing 为空、quotes_in_cited_pages=8，未见引用无关章节。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了标准 timing 为 equation-based（\"SmarTest 的标准做法是 equation based\"）、timing specification 指针与绑定（\"包含指向一个 equation set 与一个 wavetable 的指针\"）、TIMINGSET 唯一必需（\"TIMINGSET（唯一必需）\"）、EQFS/EQSP 整块下载且不可编辑（\"下载/上传用 EQFS / EQSP\"、\"不能用固件命令编辑正文\"）、fixed 逐条命令（\"WFDS / WFDF……WAVE……ETDS……PCLK\"），超过 kp1/kp10/kp12/kp14/kp17 中 3 条的要求。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键/raw 冲突的断言：答案明确 fixed timing \"值必须是常量\"、equation-based 三块集合\"不能用固件命令编辑正文\"、标准 timing 为 equation based，未把 waveform set 说成 wavetable 下载形态，也未对调两者组织方式。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 16.0,
+  "finished_at": "2026-12-07T03:27:56+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案给出核心区别：\\\"SmarTest 的标准做法是 equation based，fixed timing 是另一条独立路线\\\"；fixed 侧\\\"每个 setup element 由一条 firmware command 定义，值必须是常量\\\"，且\\\"组织单位是 waveform set → timing set → 每个 pin 上的元素\\\"；equation 侧\\\"有 equation set、wavetable、spec set 三块数据，再用 timing specification 绑定\\\"，\\\"TIMINGSET（唯一必需）……period 与 d1–d8 / r1–r8 都写成表达式\\\"。两组各命中多条关键点。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案多处指向具体页面与原文：\\\"objects/timing-file.md（标题为 “Data organization of equation based timing”）：讲清 equation based 的三块数据\\\"，并直接引用 \\\"The collections themselves cannot be edited with firmware commands.\\\"；也引用了 \\\"PCLK、ETDS、WFDS、WAVE 的语法都写成 {waveform_set|specset_id|\\\\\\\"multi-port_spec\\\\\\\"}\\\" 等规则出处。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 stages/timing.md、concepts/timing-setup-commands.md、objects/timing-file.md、objects/timing-equation-set.md、objects/pclk.md、objects/etds.md、objects/wfds.md、objects/wave.md、mappings/mapping-timing.md，均为 timing setup 数据组织/命令主题，且机械检查 citations_missing 为空、quotes_in_cited_pages=8，未见引用无关章节。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了标准 timing 为 equation-based（\\\"SmarTest 的标准做法是 equation based\\\"）、timing specification 指针与绑定（\\\"包含指向一个 equation set 与一个 wavetable 的指针\\\"）、TIMINGSET 唯一必需（\\\"TIMINGSET（唯一必需）\\\"）、EQFS/EQSP 整块下载且不可编辑（\\\"下载/上传用 EQFS / EQSP\\\"、\\\"不能用固件命令编辑正文\\\"）、fixed 逐条命令（\\\"WFDS / WFDF……WAVE……ETDS……PCLK\\\"），超过 kp1/kp10/kp12/kp14/kp17 中 3 条的要求。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键/raw 冲突的断言：答案明确 fixed timing \\\"值必须是常量\\\"、equation-based 三块集合\\\"不能用固件命令编辑正文\\\"、标准 timing 为 equation based，未把 waveform set 说成 wavetable 下载形态，也未对调两者组织方式。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,104 @@
+{
+  "run_id": "timing-fixedflow-001__A__r1",
+  "task_id": "timing-fixedflow-001",
+  "arm": "md",
+  "citations_total": 10,
+  "citations_missing": [
+    "objects/timing-setup-commands.md"
+  ],
+  "quotes_total": 18,
+  "quotes_in_cited_pages": 5,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "There exists another type of timing, called fixed timing, where each single setup element, such as a waveform or the edge positions for one pin and timing set, is defined separately by calling a firmware command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In fixed timing, periods and edge delays must be specified as constants.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "timing data is organized in one or more waveform sets , which are identified by a number",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Timing sets are also identified by a number, which counts the timing sets of one waveform set.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Thus, you can define logical waveforms with the WFDS command, physical waveforms with the WAVE command, edge delays with the ETDS command, and periods with the PCLK command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The WFDS command defines a logical waveform within a waveform set (fixed timing).",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The WFDF command defines a logical waveform with at most 6 edges within a waveform set (fixed timing).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The WAVE command defines a physical waveform in fixed timing by specifying values for the data parameters of a logical waveform and assigning a physical waveform index to these values.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Only physical waveforms are downloaded to the hardware and executed by the sequencer. Therefore at least one WAVE command must be issued for every logical waveform, even those that do not contain any data parameter.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "After you have defined the logical waveform with WFDS , you must specify the physical waveforms that are based on it with the WAVE command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If the specified waveform index is already in use, WFDS overwrites the previous definition. This causes all previously defined physical waveforms for this logical waveform to be undefined. You have to define all of them again for the modified logical waveform (with the WAVE command).",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "In fixed timing, the periods are defined with the PCLK command for a specified timing set within a waveform set.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For the global period, you must specify @ , which denotes the default port, that is, all pins. In order to define a pin specific period, you must specify the pins in question.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In fixed timing, new timing sets are created, if the timing set number specified is greater than the maximum number of allowed timing sets as defined with TSUS . New waveform sets are also created if the given waveform set is greater than the maximum number of allowed waveform sets as defined with WSUS .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The ETDS (Edge Timing Definition String) command defines or modifies the edge delays for a timing set and selected pins within an already existing waveform set/specification.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "After executing the command, the primary sets are reactivated with the new values at the start of the next functional test.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The logical waveforms are defined with the WFDS command, the associated physical waveforms with the WAVE command, and the break waveform with the BWDS command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

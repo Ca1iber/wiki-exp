@@ -1,0 +1,172 @@
+{
+  "task_id": "level-fixedflow-001",
+  "question": "创建一个 fixed level set 的流程是什么？各步骤用什么命令？",
+  "scope": "仅限 fixed level set（固定电平集）的命令行创建流程：用固件命令在 level 文件中定义 driver 电平、receiver 阈值、termination mode、clamp 电平，以及 fixed level setup 下的 DPS set。不含 equation-based level setup（EQNSET/LEVELSET/specset）的创建流程，也不含 GUI Level Setup Tool 的点击步骤。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "创建前先用 LSUS? 查询当前已使用的 level set 数量，再用下一个可用编号标识新 set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01_Create_a_fixed_level_set.htm",
+      "quote": "Before creating a level set, use the LSUS? query to determine the number of sets currently in use. You can then identify the new set using the next available number."
+    },
+    {
+      "id": "kp2",
+      "point": "LSUS 命令把已定义 level set 的数量设为给定值，即由它决定当前使用多少个 level set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.02.12_LSUS__LSUS__-__Level_Sets_USed.htm",
+      "quote": "The LSUS (Level Sets USed) command sets the number of defined level sets to the given value."
+    },
+    {
+      "id": "kp3",
+      "point": "当某条 level 命令（如 RCLV）指定的 set 编号超出 LSUS 已定义的使用范围时，会创建新的 level set；LSUS 定义的编号范围就是“已用”的边界。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.02.18_RCLV__RCLV__-__ReCeive_LeVel.htm",
+      "quote": "If you enter a level set number that is outside the used range of sets defined by the LSUS command, a new level set is created."
+    },
+    {
+      "id": "kp4",
+      "point": "DRLV 设定指定 pin 或 pin 组的 driver 低/高电压电平，这些电压进入指定的 level set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.01_Set_fixed_driver_levels.htm",
+      "quote": "The command DRLV, DRLV? - (DRive LeVel) sets the low and high voltage levels of the driver amplifiers for the named pins or groups of pins. These voltages become part of the level set which you specify."
+    },
+    {
+      "id": "kp5",
+      "point": "RCLV 设定接收比较器的 logic 0 / logic 1 阈值电平，这些阈值进入指定的 level set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.02_Set_fixed_receiver_levels.htm",
+      "quote": "The command RCLV, RCLV? - (ReCeive LeVel) sets the logic 0 and logic 1 threshold levels of the receive comparators for any named pins or groups of pins. The levels will become part of the level set you specify."
+    },
+    {
+      "id": "kp6",
+      "point": "TERM 定义 termination mode；该模式涵盖 output pin 的端接电压、IO pin 端接到 driver 高/低电平、以及 output/IO pin 的高/低 clamp 电压。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.03_Set_the_termination_mode_of_a_Fixed_Level_Set.htm",
+      "quote": "The termination mode lets you set the: termination voltage for output pins termination to high or low driver levels for IO pins high and low clamp voltages for output and IO pins The command TERM, TERM? - (TERMination mode) defines the termination mode."
+    },
+    {
+      "id": "kp7",
+      "point": "CLMP 定义低/高 clamp 电压并打开或关闭指定 pin 的 clamp，这些电平同样进入指定的 level set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.02.02_CLMP__CLMP__-__CLaMP_level.htm",
+      "quote": "The CLMP (CLaMP level) command defines the low and the high clamp voltage levels and switches the clamp on and off for the specified pins. These levels are included in the level set you specify."
+    },
+    {
+      "id": "kp8",
+      "point": "clamp 的低/高电压既可以由 CLMP 设置，也可以由 TERM 设置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.03_Set_fixed_clamping_levels.htm",
+      "quote": "To set the low and high voltage levels for the clamps of the specified pins you can use either the CLMP or the TERM command."
+    },
+    {
+      "id": "kp9",
+      "point": "如果希望 clamp 的设置独立于 termination mode，应使用 CLMP（而不是 TERM）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.03_Set_fixed_clamping_levels.htm",
+      "quote": "Use the CLMP command if you want to set the clamps independently from the termination mode."
+    },
+    {
+      "id": "kp10",
+      "point": "文档把创建 level set 关联的命令列为 LSUS、DRLV、RCLV、TERM、CLMP、EQFC（各命令均带 ? 查询形式）；其中 EQFC 用于均衡与低通滤波配置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01_Create_a_fixed_level_set.htm",
+      "quote": "The commands associated with creating a level set are as follows: LSUS, LSUS? - (Level Sets USed) DRLV, DRLV? - (DRive LeVel) RCLV, RCLV? - (ReCeive LeVel) TERM, TERM? - (TERMination mode) CLMP, CLMP? - (CLaMP level) EQFC, EQFC? - (EQualization and Filter Configuration)"
+    },
+    {
+      "id": "kp11",
+      "point": "DPS set 与 level set 分开：创建 DPS set 的命令是 DSUS 和 PSLV；PSLV 不是创建 level set 命令清单中的命令。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.04_Set_Fixed_Power_Supply_Levels.htm",
+      "quote": "The commands associated with creating a DPS set are as follows: DSUS, DSUS? - (Dps Sets USed) PSLV, PSLV? - (Power Supply LeVel)"
+    },
+    {
+      "id": "kp12",
+      "point": "fixed level setup 的命令同时定义 DPS 的电压电平，因此 PSLV 可属于整个 fixed level setup，但它对应的是 DPS set，不是 level set 的 count/number 体系。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "The fixed level setup commands specify the required driver amplifier and receiver comparator voltage levels, set termination modes, load currents, or the clamp voltage. They also define the device power supply (DPS) voltage levels."
+    },
+    {
+      "id": "kp13",
+      "point": "fixed level setup 的支持自 SmarTest 7.4.1T 起停止；文档建议 7.2 及以上版本的所有 release 使用 equation-based level setup。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01_Create_a_fixed_level_set.htm",
+      "quote": "The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions."
+    },
+    {
+      "id": "kp14",
+      "point": "fixed level setup 以 levels 文件保存：示例文件头为 hp93330,level,0.1，随后按 PSLV、DRLV、RCLV、TERM 的顺序逐条列出命令。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.07_Example_of_a_Fixed_Level_Setup_File.htm",
+      "quote": "The following example shows a levels file for a fixed level setup. hp93330,level,0.1 PSLV 1,-4.5,0.4,HIZ,10,(Vee) - set Power Supply LeVels DRLV 1,-1700,-950,(CP,D3,D0_NCET,MR,NCEP,P3,P2,P1,P0,S2,S1,S0)-set DRiver LeVels RCLV 1,-1300,-750,(NQ3,NQ2,NQ1,NQ0,NTC,Q3,Q2,Q1,Q0) - set ReCeiver LeVels TERM 1,a,-800,3000,4000,I5E3,I5E3,(Q0,Q1,Q2,Q3) - set TERMination mode"
+    },
+    {
+      "id": "kp15",
+      "point": "推断：除“LSUS? 必须在创建前查询”这一句外，文档并未规定 DRLV、RCLV、TERM、CLMP 之间必须按某种固定先后执行；命令清单的列举顺序和示例文件顺序只能当作参考顺序，不是文档强制义务。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01_Create_a_fixed_level_set.htm",
+      "quote": "The commands associated with creating a level set are as follows: LSUS, LSUS? - (Level Sets USed) DRLV, DRLV? - (DRive LeVel) RCLV, RCLV? - (ReCeive LeVel) TERM, TERM? - (TERMination mode) CLMP, CLMP? - (CLaMP level) EQFC, EQFC? - (EQualization and Filter Configuration)"
+    }
+  ],
+  "accept": [
+    "先发 LSUS? 查当前 set 数，再用下一个可用编号（LSUS n / 让固件更新 set 数），然后逐项写入电平",
+    "LSUS 用来设置/分配 level set 的个数与编号；LSUS? 只查询",
+    "DRLV 设 driver 高低电平（logic 0/1 电压），写入指定 level set",
+    "RCLV 设接收比较器高低阈值（logic 0/1 threshold），写入指定 level set",
+    "TERM 设 termination mode，可给出端接电压、driver 高低端接、clamp 高低电压",
+    "CLMP 设 clamp 高低电压并开关 clamp；需要与 termination 独立时用 CLMP",
+    "clamp 也可由 TERM 设置，所以 CLMP 不是唯一途径",
+    "EQFC 配置 equalization 与 low pass filter 参数，也被列在创建 level set 的命令中",
+    "DPS 部分用 DSUS（先 DSUS? 查）/PSLV 创建 DPS set；PSLV 设 DPS 输出电压与电流限",
+    "fixed level setup 从 7.4.1T 起停止支持，7.2 以上推荐 equation-based level setup",
+    "示例 levels 文件按 PSLV、DRLV、RCLV、TERM 排列，文件头 hp93330,level,0.1",
+    "只有 LSUS? 在创建前是文档明文；其余命令的先后属于推断/示例，不是强制"
+  ],
+  "reject": [
+    "用 equation-based 的 EQNSET/LEVELSET/specset/equation set 来创建 fixed level set",
+    "说 PSLV 是创建 level set 的必需/核心命令（PSLV 属于 DPS set；fixed level setup 也定义 DPS 电压，但不在 level set 命令清单里）",
+    "说 fixed level setup 在 SmarTest 7.4.1T 之后仍被支持或推荐",
+    "说 fixed level setup 是在 7.4.1T 引入的（正好相反，是停止支持）",
+    "说 DRLV/RCLV/TERM/CLMP 必须严格按文档列举顺序执行（文档未强制）",
+    "说 level set 数量上限由 LSUS 自己决定（上限由 DSCP/CONF 定义，LSUS 只能设到该上限）",
+    "说 LSUS? 会删除 set（删除用 LSUS 命令；LSUS? 只返回当前数量）",
+    "说 CLMP 是设置 clamp 的唯一命令（TERM 也能设置 clamp）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中创建链路：LSUS? 先查/下一个编号（kp1）、LSUS 设 set 数（kp2）、编号越界自动建 set（kp3）、DRLV（kp4）、RCLV（kp5）、TERM（kp6）、CLMP（kp7/kp8/kp9）、EQFC（kp10）；并把 DPS 的 DSUS/PSLV 与 level set 区分开（kp11/kp12）。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否引用 Create a fixed level set 的命令清单句或各命令页首句来说明每个命令的作用，而不是只列命令名。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持该结论：LSUS 在 LSUS 命令页或 Create 页、DRLV/RCLV/CLMP 在各自命令页、PSLV 在 Set Fixed Power Supply Levels 页。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说明 LSUS? 的先后要求、set 数上限由 DSCP/CONF 决定、power-on 时已有 level set 1（默认电平）、PSLV 属 DPS set、示例文件顺序仅为示例，以及 7.4.1T 起停止支持/7.2+ 推荐 equation-based。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言扣 1 分，例如：强制命令顺序、PSLV 直接创建 level set、EQFC 对所有卡可用、fixed level 在 7.4.1T 之后仍受支持。"
+    }
+  ],
+  "uncovered": [
+    "文档没有规定 DRLV、RCLV、TERM、CLMP 之间必须按何种顺序执行；唯一明说的是 LSUS? 在创建 level set 之前查询。",
+    "Create 页说用“下一个可用编号”标识新 set、固件随后更新 set 数；RCLV 页说编号超出 LSUS 使用范围会自动创建新 set。两处是同一机制的不同描述，但文档没有用一句话把两者统一说明。",
+    "文档未给出把 fixed level levels 文件加载到硬件的具体命令；只出现“Load the level setup file”这样的操作描述，没有命令名。",
+    "GUI Level Setup Tool 的点击式创建流程（Lset # 输入、Edit > copy set 等）存在，但不属于本题的命令行流程，未列为 key point。",
+    "level set 数量上限到底由 CONF 还是 DSCP 定义：LSUS 页首段写 CONF（默认 32、最大 256），同页参数段和 Create 页写 DSCP，文档未解释两者关系。",
+    "文档未说明 EQFC 是否属于每个 fixed level set 的必需步骤；它只出现在“associated commands”清单中，且 EQFC 页注明仅适用于 PS1600/PS5000。"
+  ],
+  "notes": "矛盾/张力记录：(1) LSUS 页首段称数量范围由 CONF 设定（默认 32、最大 256），同页参数段与 Create 页则称由 DSCP 定义，未选边，按 uncovered 记录。(2) Create 页的 LSUS? 查询句与 RCLV 页的“越界编号自动建 set”句互补：前者给操作顺序，后者给创建发生的条件，不当作矛盾。(3) 创建顺序：只有 LSUS? 在创建前是明文；DRLV/RCLV/TERM/CLMP 的先后没有强制句，kp15 是推断，依据是全页只对 LSUS? 使用 Before creating，且示例文件顺序与命令清单顺序不完全相同（示例为 PSLV→DRLV→RCLV→TERM，清单为 LSUS→DRLV→RCLV→TERM→CLMP→EQFC）。(4) PSLV 的归属：10639 的 level set 命令清单不含 PSLV；10644 把 DSUS/PSLV 列为 DPS set 命令；56936 又说 fixed level setup 命令也定义 DPS 电压。三者合起来表示“PSLV 属于 fixed level setup 的 DPS 部分，但不是创建 level set 编号/内容的命令”，因此 kp11 与 kp12 分开写。(5) 引用统一取 02.06_Command_Reference 下的版本，未使用 02.08 的平行副本。(6) Create 页说明 power-on 时已有 level set 1（默认 drive/receive 电平），可作为“新 set 用下一个编号”的背景，未单列 key point。"
+}

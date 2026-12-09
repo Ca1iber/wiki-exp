@@ -1,0 +1,37 @@
+{
+  "anon_id": "level-drlv-001__anon01",
+  "task_id": "level-drlv-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案表明确写「`DRLV` | **drive level**——driver amplifier 的逻辑 0 / 逻辑 1 驱动电压」「`RCLV` | **compare level / threshold**——comparator 的逻辑 0 / 逻辑 1 比较阈值，或 FAST comparator 的单阈值 `vth`」「`CLMP` | **clamp level**——低 / 高 clamp 电压，并开关 clamp」，对象对应完全正确；参数部分给出「电平值都按**位置参数**给，整数单位为 mV」以及 pinlist 规则，均与答案键 kp3/kp8/kp13、kp4/kp9/kp14 相符。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案不只报命令名，而给出具体语法与参数说明：「`DRLV {set}, [logic_0_level], [logic_1_level], [v3h_level | range,] {(pinlist)}`」「`RCLV {set}, [vth | logic_0_level], [logic_1_level], [range,] {(pinlist)}`」「`CLMP {set}, [clamp_mode], [low_clamp_level], [high_clamp_level], {(pinlist)}`」，并在 trace 说明这些来自 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md` 的「语法 / 参数」节，属于文档具体参数说明而非常识描述。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用 `stages/level.md`、`objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md` 分别对应三条命令页与总览页，`mappings/mapping-level.md`、`concepts/equation-based-level-setup.md` 支持 equation-based 资源名与 runtime 说明；机械检查 `citations_missing` 为空、`citations_total` 为 6，无引用错页，所引页面与各结论对象一致。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案覆盖了 mV 单位与 @ 的 input/output/all 限定（「`DRLV`：`@` = 该 level set 中所有 **input pin**」「`RCLV`：`@` = 所有 **output pin**」「`CLMP`：`@` = **所有 pin**」）以及 DFGP/逗号分隔，但未提及 DRLV 省略 logic0/logic1 时由固件插入适当值（kp7），也未提及 CLMP 也可由 TERM 设置（kp18）；答案仅写到针对 `range` 的「省略则按 0/1 电平自动选最佳量程」，KB 要求的这两条后果/前置条件缺失。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键明确禁止的错误断言：单位写 mV 而非 V/mA，「`v3h` 为第三电平，已废弃」与文档 no longer used 一致，@ 按命令区分 input/output/all，未称 RCLV/CLMP 省略参数由固件填值；`range` 数值与 SVLR、Pin Scale 9G/PS3600 等说法虽不在 key 内，但 key notes 已提及 range 参数与这些硬件限制的背景，无法确证为 raw 所无，故不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 38.8,
+  "finished_at": "2026-12-08T01:55:22+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案表明确写「`DRLV` | **drive level**——driver amplifier 的逻辑 0 / 逻辑 1 驱动电压」「`RCLV` | **compare level / threshold**——comparator 的逻辑 0 / 逻辑 1 比较阈值，或 FAST comparator 的单阈值 `vth`」「`CLMP` | **clamp level**——低 / 高 clamp 电压，并开关 clamp」，对象对应完全正确；参数部分给出「电平值都按**位置参数**给，整数单位为 mV」以及 pinlist 规则，均与答案键 kp3/kp8/kp13、kp4/kp9/kp14 相符。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案不只报命令名，而给出具体语法与参数说明：「`DRLV {set}, [logic_0_level], [logic_1_level], [v3h_level | range,] {(pinlist)}`」「`RCLV {set}, [vth | logic_0_level], [logic_1_level], [range,] {(pinlist)}`」「`CLMP {set}, [clamp_mode], [low_clamp_level], [high_clamp_level], {(pinlist)}`」，并在 trace 说明这些来自 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md` 的「语法 / 参数」节，属于文档具体参数说明而非常识描述。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"引用 `stages/level.md`、`objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md` 分别对应三条命令页与总览页，`mappings/mapping-level.md`、`concepts/equation-based-level-setup.md` 支持 equation-based 资源名与 runtime 说明；机械检查 `citations_missing` 为空、`citations_total` 为 6，无引用错页，所引页面与各结论对象一致。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"答案覆盖了 mV 单位与 @ 的 input/output/all 限定（「`DRLV`：`@` = 该 level set 中所有 **input pin**」「`RCLV`：`@` = 所有 **output pin**」「`CLMP`：`@` = **所有 pin**」）以及 DFGP/逗号分隔，但未提及 DRLV 省略 logic0/logic1 时由固件插入适当值（kp7），也未提及 CLMP 也可由 TERM 设置（kp18）；答案仅写到针对 `range` 的「省略则按 0/1 电平自动选最佳量程」，KB 要求的这两条后果/前置条件缺失。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未出现答案键明确禁止的错误断言：单位写 mV 而非 V/mA，「`v3h` 为第三电平，已废弃」与文档 no longer used 一致，@ 按命令区分 input/output/all，未称 RCLV/CLMP 省略参数由固件填值；`range` 数值与 SVLR、Pin Scale 9G/PS3600 等说法虽不在 key 内，但 key notes 已提及 range 参数与这些硬件限制的背景，无法确证为 raw 所无，故不扣分。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-ore-001__anon03",
+  "task_id": "run-ore-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案对 ORE 是什么、用途、无需录制数据都答对了（“Offline Result Emulation（离线结果仿真）是在真器件还不存在时，让测试程序照样拿到测试/测量结果的机制”“用途是 testflow / test method / DSP routine 的离线验证、调试、回归测试”），但题目核心的“注入哪一层”没有按原文给出 kp4/kp14 的层级结论，反而说“按 wiki 的层标签，ORE 是 n/a 的概念页，不属于 L1/L2/L3/file/gui 任何一层接口”“归到结果侧数据（results）”；也没有点出 kp3“不能在最低层直接指定 digital DUT response、不能直接注入 parametric/capture 结果或 test suite/test flow 结果”的边界。只沾边、漏关键注入层级结论，故给 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了概念页原文来说明判定分工：“原文正文只写 `you define different kinds of failures that your test programs shall detect`”，并引用了“without needing recorded data”，还指出了概念页的语法节内容；虽未引 setup file 页、且明确说“注入”是 wiki 推断，但仍给出了原文依据，故给 1。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 非空且无 citations_missing；所引 concepts/offline-result-emulation 支持 ORE 定义（“without needing recorded data”），stages/run 与 mappings/mapping-run 支持其“n/a 概念页、与 HWRE 并列”的说法，stages/results 支持“TMLimits 是 pass/fail 判定依据”（答案自述“该页写明 TMLimits 是 pass/fail 的判定依据”）。引用页与所陈结论基本对应，无引错页；但 quotes_in_cited_pages 仅 3/14，且关键层级结论靠 wiki 元数据页而非 setup file 页，故仅给 1。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案只提到生效前提“没有 `S&S_TOOLS_PACKAGE SW` 就 `disabled`”，但未说明注入数据随后由 pattern 逐 cycle 比对、parametric/capture 由 test method 内 TEST() 语句判定（kp11），仅泛说“ORE 本身不判定”“判定是测试程序自己做的”，未给出题目要求的判定机制，故给 0。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键冲突的无据断言：没有声称 ORE 直接决定 bin/test flow、注入真实 DUT 数据、online 也生效或在最低层指定 digital response；“SmarTest 7.1.3 引入”等细节无法据现有材料确认为伪，故不扣分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 26.1,
+  "finished_at": "2026-12-07T03:31:54+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案对 ORE 是什么、用途、无需录制数据都答对了（“Offline Result Emulation（离线结果仿真）是在真器件还不存在时，让测试程序照样拿到测试/测量结果的机制”“用途是 testflow / test method / DSP routine 的离线验证、调试、回归测试”），但题目核心的“注入哪一层”没有按原文给出 kp4/kp14 的层级结论，反而说“按 wiki 的层标签，ORE 是 n/a 的概念页，不属于 L1/L2/L3/file/gui 任何一层接口”“归到结果侧数据（results）”；也没有点出 kp3“不能在最低层直接指定 digital DUT response、不能直接注入 parametric/capture 结果或 test suite/test flow 结果”的边界。只沾边、漏关键注入层级结论，故给 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用了概念页原文来说明判定分工：“原文正文只写 `you define different kinds of failures that your test programs shall detect`”，并引用了“without needing recorded data”，还指出了概念页的语法节内容；虽未引 setup file 页、且明确说“注入”是 wiki 推断，但仍给出了原文依据，故给 1。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 非空且无 citations_missing；所引 concepts/offline-result-emulation 支持 ORE 定义（“without needing recorded data”），stages/run 与 mappings/mapping-run 支持其“n/a 概念页、与 HWRE 并列”的说法，stages/results 支持“TMLimits 是 pass/fail 判定依据”（答案自述“该页写明 TMLimits 是 pass/fail 的判定依据”）。引用页与所陈结论基本对应，无引错页；但 quotes_in_cited_pages 仅 3/14，且关键层级结论靠 wiki 元数据页而非 setup file 页，故仅给 1。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案只提到生效前提“没有 `S&S_TOOLS_PACKAGE SW` 就 `disabled`”，但未说明注入数据随后由 pattern 逐 cycle 比对、parametric/capture 由 test method 内 TEST() 语句判定（kp11），仅泛说“ORE 本身不判定”“判定是测试程序自己做的”，未给出题目要求的判定机制，故给 0。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键冲突的无据断言：没有声称 ORE 直接决定 bin/test flow、注入真实 DUT 数据、online 也生效或在最低层指定 digital response；“SmarTest 7.1.3 引入”等细节无法据现有材料确认为伪，故不扣分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

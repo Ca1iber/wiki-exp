@@ -1,0 +1,64 @@
+{
+  "run_id": "level-fixedequation-001__B__r2",
+  "task_id": "level-fixedequation-001",
+  "trace": "步骤 1：我先读 `index.md`，在「概念」里定位到 [[concepts/equation-based-level-setup]]，在「阶段」里定位到 [[stages/level]]，在「映射」里定位到 [[mappings/mapping-level]]；这三个页面是回答本题的核心。\n\n步骤 2：我读了这三个页面。`equation-based-level-setup` 给出 equation-based 的三要素（expressions / equation variables / spec variables）、`EQNSET → SPECS → EQUATIONS → DPSPINS → LEVELSET` 五块结构、整块下载方式、99/256 上限，以及与 fixed 的关系；`level` 阶段页给出两种做法的定义对照、「不互斥、可写在同一 level 文件」、fixed 自 SmarTest 7.4.1T 停止支持、fixed level set 0 专属流程、equation-based 的 `level_set_id` 编码与运行时改值命令；`mapping-level` 给出跨层对照表和证据分档。\n\n步骤 3：三者之间没有冲突。`level` 页是总览，`equation-based-level-setup` 页是概念深挖，二者对「fixed 已停支持、equation-based 为 7.10.3 主线」的表述一致；`mapping-level` 对 DPS 行只打「②」档证据，我不据此推断 GUI 列与 `DPSPINS` 逐项对应。凡涉及「适合什么场景」，文档只给了版本建议和 level set 0 例外，其余我按页面标注为归纳/建议。",
+  "final_answer": "**结论：两者是同一件事（给 level resource 赋电平值）的两种建法——fixed 是把每个值写成常量、用固件命令逐条下发；equation-based 是把电平写成表达式、分层（spec/equation/level set）算出来、整块下载。7.10.3 新工程应一律用 equation-based；fixed 只在维护旧环境、以及编程 level set 0（高阻态）这类 equation-based 明确做不到的地方保留价值。**\n\n### 一、核心区别\n\n| 维度 | fixed level setup | equation-based level setup |\n|---|---|---|\n| 值的形态 | 每个电平写成**常量**，存进每个 level set（`02.06.05.01.05`） | 用**表达式**从变量/常量经算术与逻辑运算算出（`02.06.05.01.04`、`.01.04.01`） |\n| 组织方式 | 直接用 `DRLV`/`RCLV`/`TERM`/`CLMP`/`PSLV` 等命令逐条写值，可针对单引脚或 `DFGP` 组 | 分五块：`EQNSET`（编号 1–256）→ `SPECS`（声明变量+单位，不给值）→ `EQUATIONS`（derived spec）→ `DPSPINS`（DPS 侧表达式）→ `LEVELSET`（1–99，绑到 pin） |\n| 值的来源 | 命令参数即最终值 | 三层：spec 变量在 **Spec Tool** 里赋值；equation 变量在 **equation editor / equation system** 里算；level set 里只写\"哪个 pin 用哪个变量\" |\n| 下载/生效模型 | 逐条固件命令写入 | 属于较大 data block，**整块下载**到测试系统；setup 文件里就是 `EQSP` 的字符串参数 |\n| 多 set 与切换 | `LSUS` 定 level set 数，上电只有 set 1；文件里可含多个 set，但通常是常量堆叠 | 同一文件可含多个 equation set / spec set / level set，load 时全部进硬件，运行期用 `CLEV` 或换 primary DPS set 直接切 set，**不需重新编程或重载** |\n| 复用与参数化 | 每个值写死，换个电压要重写 set | 一组 equation set + 多个 spec set 即可复用同一套电平拓扑；不同 spec set 供不同测试用，`SVLR` / `LEVEL_SPEC.change()` 可在运行时改 spec 值并重算 |\n| 差分/特殊 pin | 无 equation editor 的 `@diff` 能力 | `@diff` 可让差分对只写一个连接（**仅 equation editor 可用**）；带 fast differential 引脚的 level setup **必须是 equation-based** |\n| 容量 | `LSUS` 受 `DSCP` 的 `level_set` 上限约束（默认 32、最大 256） | 单个 equation set 最多 99 个 level set；所有 equation set 合计最多 256 个；`EQNSET` 编号 1–256 |\n| 版本 | **SmarTest 7.4.1T 起停止支持**；文档建议 7.2 及以上版本都用 equation-based | 文档写「Introduced before SmarTest 6.3.2」，是 7.10.3 的主线做法 |\n\n**重要补充：两者并不互斥**，可以写进同一个 level 文件；`TERM`/`CLMP` 等 fixed 命令在 equation-based 下仍可执行，但语义变了——只改 runtime 值，不改 level set 里记录的 setup 值（`DRLV`/`CLMP` 文档原文如此）。\n\n### 二、各自适合的场景\n\n**equation-based 适合：**\n- **新建工程 / 7.2 以上版本的一切常规配置**——这是文档的明确建议，也是 7.10.3 下唯一在维护的做法。\n- **电平之间有依赖关系、需要参数化**的场景：例如 `vih = Vcc - 0.5`、`aclk_vih = aclk_vil + aclk_vi_swing`，改一个 spec（如 Vcc）就整体联动。文档的说法是它\"define dependencies between different parameters… provides more flexibility\"。\n- **一套电平拓扑要跑多个 spec 组合**：同一 equation set 下挂多个 spec set，不同测试套件选不同 spec set，不必复制整份电平；运行时还能用 `SVLR` / `LEVEL_SPEC` 改 spec 值重算。\n- **一个测试里要频繁换电平 / 提吞吐**：把多个 level set 放进同一文件，load 时一起进硬件，运行期用 `CLEV` 在 vector 里切 set（例如一条 pattern 里连续做 Voh / Vol 测试），或按 test label 挂不同 primary DPS set，换测试页就换电源轨。\n- **用到 DPS 模块化表达式、差分引脚、fast differential 引脚**：DPS 侧有 `DPSPINS` 的 `vout`/`ilimit`/`t_ms`/`offcurr` 表达式；差分 `@diff` 只有 equation editor 支持。\n- **多人并行编辑**：可拆成多个 equation set / testdata block（`DFTD`），用 level master file（`levels.mfh` + `eqnset_01.lev` 等）串联。\n\n**fixed 适合（保留场景）：**\n- **维护旧环境 / 旧 level 文件**：已有 fixed 格式资产、或目标机台版本低于 7.4.1T。\n- **编程 level set 0（高阻态行为）**：这是文档写死的例外——sequencer 在 OFF 时用 level set 0，而 **set 0 只能用 fixed level setup 编程，不能写进 equation-based**；它也不能被 `SPRM` 选为 primary、不在 `TERM`/`CLMP` 的 `ALL` 里。流程是先 load level setup，再用 `TERM`/`CLMP` 编程 set 0，然后 `SQST BRK` 使其生效（顺序不能反，load 会重置 set 0）。L2 侧对应 `SetupLevelSet0`。\n- **简单的单点覆盖 / 调试**：在 equation-based 工程里仍可用 `DRLV`/`RCLV`/`TERM`/`CLMP` 做 runtime 覆盖（只改运行时值，不落 setup）。\n\n**一句话选型：** 常规电平 → equation-based；level set 0 与旧资产 → fixed；临时改某个电平 → 在 equation-based 基础上用 fixed 命令做 runtime 覆盖，但别指望它改到 setup 文件里。",
+  "citations": [
+    "concepts/equation-based-level-setup",
+    "stages/level",
+    "mappings/mapping-level"
+  ],
+  "uncertainty": "- **「适合什么场景」中除版本建议和 level set 0 例外之外的部分，是 wiki 的归纳/建议，不是文档逐条列出的选型指南**。`level` 页已明确把「新建 7.10.3 工程直接用 equation-based」标为「建议，不是文档要求」；我在此基础上按页面描述整理了适用场景，属于推断。\n- wiki 未覆盖：fixed 与 equation-based 在**机台实测性能**（下载耗时、切换耗时）上的量化对比；也未见文档对「哪种方式在哪些卡上功能受限」给出完整清单（只散见 PS9G 无 clamp、fast differential 必须 equation-based 等点）。\n- DPS 侧 GUI 列与 `DPSPINS` 资源是否逐项对应，`mapping-level` 只给「②」档证据（文档只写\"see DPSPINS resources\"），我未把它当作等价断言。",
+  "tool_calls": [
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "fixed level|equation-based|equation based",
+        "output_mode": "files_with_matches",
+        "-i": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\equation-based-level-setup.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-level.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me read index.md and the key pages.",
+    "I have rich info. Let me also check mapping-level.md for any additional comparison, and maybe objects/level-setup-tool, level-set-selector. But the question is a difference/scenario question. The two pages already cover most. Let me read mapping-level.md briefly.",
+    "I have enough. Let me also quickly check objects/level-setup-tool.md and objects/level-file.md maybe for scenario guidance. But probably not necessary. Maybe check objects/eqsp.md? The core is covered.\n\nLet me compose answer: definition, mechanism, file format, structure, download model, switching, scenarios, limitations (level set 0 fixed-only; fixed discontinued 7.4.1T; equation-based required for fast differential pins; @diff only in equation editor; equation-based has spec variables, specset reuse across tests; fixed allows direct constants per pin/pin group; fixed commands still usable for runtime override in equation-based (DRLV/RCLV/TERM/CLMP only change runtime values)).\n\nScenarios: equation-based for 7.2+, new designs, multiple level sets in one file for throughput/parameter sweeps, specs shared across tests, DPS, differential pins, master file parallel editing; fixed only for legacy maintenance, level set 0 high-Z programming, and direct runtime override via fixed commands (that's not strictly \"fixed level setup\" but commands).\n\nAlso note capacity: equation set up to 99 level sets, total 256; fixed LSUS up to DSCP limit. EQNSET 1-256.\n\nAlso note both can coexist in same level file.\n\nLet me formulate with the required output format. Citations as [[...]] relative paths. Use paths like [[concepts/equation-based-level-setup.md]] or [[stages/level.md]]. Wiki links probably without .md. I'll use [[stages/level]] and [[concepts/equation-based-level-setup]], [[mappings/mapping-level]].\n\nI should note uncertainty: the exact \"适合什么场景\" is partly inference — doc doesn't give scenario guidance beyond deprecation and level set 0 exception. Wiki says \"建议\" is not doc requirement. Mark that.\n\nAlso mention equation-based download as whole data block vs fixed per-command. And runtime switching of level sets without reload.\n\nLet me write."
+  ],
+  "tool_result_chars": 94706
+}

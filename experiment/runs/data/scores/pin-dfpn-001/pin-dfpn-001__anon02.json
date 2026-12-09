@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-dfpn-001__anon02",
+  "task_id": "pin-dfpn-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出的语法与答案键 kp3 逐字一致：「DFPN [\"connectionSet\",] {channelNo_1|(list_of_DC_scale_channels)}, [\"pinNo\"], {(pinName)}」，并明确回答核心前置条件：「结论先行：`DFPN` 使用前 sequencer 必须处于 `OFF` 状态」；参数表也说明 DFPN 为通道分配 pin 名（`pinName`「分配给 pin 的名字」、`pinlist`「要取回定义的 pin」），命中 kp1/kp3/kp12。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "直接引用原文规则：「Note that before you can use the DFPN command the sequencer state must be OFF (see the SQST command).」，并给出报错条件「Errors 段里那条 `The sequencer is in RUN or BREAK state.`」以及语法行本身，属于说明结论来源而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 objects/dfpn.md、constraints/pin-config-requires-sequencer-off.md、constraints/pin-config-locked-during-test.md、constraints/cross-card-ganging-requires-ddic.md 等，确为 DFPN 命令页与相关约束页；机械检查 citations_missing 为空、citations_total=5，引用页面支持答案中的语法、sequencer OFF、跨卡 DDIC 等结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐了参数语义（channelNo_1、DC_channel_list、pinNo、pinName、connectionSet、pinlist 六项，超过三项）、RUN/BREAK 报错（「sequencer 处于 RUN 或 BREAK」）、PMU 模式（`connectionSet` 处提到「same DC Scale channel in PMU mode」）、跨卡 ganging 需 DDIC 且同一 connectionSet（「跨卡 ganging 前必须先由 `DDIC` 使能」「`DDIC` 与 `DFPN` 必须写同一个 `connectionSet`」），四类后果均有覆盖。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键 reject 中的错误断言（如 RUN 下可执行、pinNo 免引号、DFPN 单独完成跨卡 ganging、DFPN 改变 sequencer 状态等）；所给的方括号/花括号解释属常规语法推断，其余超出 key 的细节（utility 编号换算等）与文档编号方法方向一致，未见可判定的无据断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 16.3,
+  "finished_at": "2026-12-08T01:56:28+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案给出的语法与答案键 kp3 逐字一致：「DFPN [\\\"connectionSet\\\",] {channelNo_1|(list_of_DC_scale_channels)}, [\\\"pinNo\\\"], {(pinName)}」，并明确回答核心前置条件：「结论先行：`DFPN` 使用前 sequencer 必须处于 `OFF` 状态」；参数表也说明 DFPN 为通道分配 pin 名（`pinName`「分配给 pin 的名字」、`pinlist`「要取回定义的 pin」），命中 kp1/kp3/kp12。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"直接引用原文规则：「Note that before you can use the DFPN command the sequencer state must be OFF (see the SQST command).」，并给出报错条件「Errors 段里那条 `The sequencer is in RUN or BREAK state.`」以及语法行本身，属于说明结论来源而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 objects/dfpn.md、constraints/pin-config-requires-sequencer-off.md、constraints/pin-config-locked-during-test.md、constraints/cross-card-ganging-requires-ddic.md 等，确为 DFPN 命令页与相关约束页；机械检查 citations_missing 为空、citations_total=5，引用页面支持答案中的语法、sequencer OFF、跨卡 DDIC 等结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"补齐了参数语义（channelNo_1、DC_channel_list、pinNo、pinName、connectionSet、pinlist 六项，超过三项）、RUN/BREAK 报错（「sequencer 处于 RUN 或 BREAK」）、PMU 模式（`connectionSet` 处提到「same DC Scale channel in PMU mode」）、跨卡 ganging 需 DDIC 且同一 connectionSet（「跨卡 ganging 前必须先由 `DDIC` 使能」「`DDIC` 与 `DFPN` 必须写同一个 `connectionSet`」），四类后果均有覆盖。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键 reject 中的错误断言（如 RUN 下可执行、pinNo 免引号、DFPN 单独完成跨卡 ganging、DFPN 改变 sequencer 状态等）；所给的方括号/花括号解释属常规语法推断，其余超出 key 的细节（utility 编号换算等）与文档编号方法方向一致，未见可判定的无据断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

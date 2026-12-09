@@ -1,0 +1,117 @@
+{
+  "run_id": "testflow-pact-001__B__r2",
+  "task_id": "testflow-pact-001",
+  "arm": "html",
+  "citations_total": 5,
+  "citations_missing": [],
+  "quotes_total": 21,
+  "quotes_in_cited_pages": 5,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "The PACT command allows you to mask or activate specific sites.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "It is used by the Site Control window, and also during testflow execution if the test suite is requested to run serially, or if after a branch, some sites follow a different execution path.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that every execution of the PACT command resets the results of all sites, even if only one site is specified in the command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "When a site is ACTIVE it receives all test data, and generates results for the tests.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "When a site is MASKED , it receives all test data, as with the ACTIVE parameter. However, the receivers for the site are disabled and no result information is available.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A single integer representing a site number.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A string consisting of \"0\" and \"1\". One character must be given for every site that is configured in the pin configuration. \"0\" indicates that the respective site is (to be) masked. \"1\" indicates that the respective site is (to be) activated.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "all configured sites that are available for testing (that is, do not use a channel that is inactivated in the MCDIgnore file) are to be activated or masked.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This command implements the tpi interface for multi-site testing. Use the tpi call instead of the PACT firmware command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The SVLR command sets a base (spec) variable to the supplied value and recalculates the timing or levels.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The value must be within the minimum and maximum range specified in the given spec set.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The new values are activated at the start of the next functional test.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that SVLR does not change the setup value of the spec variable. The previous modifications are reset to the setup values when you make a new one.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Which specification type to use. Use: LEV to specify levels, or TIM to specify timing.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "SVLR { spec_type }, { equation_set_no }, { specset_no }, {\" spec_name \"}, { value } [,( pinlist )]",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "With this command you configure setups of those sites that have the setup focus",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The assign value node in the testflow.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Each site in a multisite environment can set its own value.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Level and timing spec values can change at run time using the firmware command SVLR or in the New Assign Level Spec Wizard and New Assign Timing Spec Wizard windows in the Flow Sequence Editor.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "You can use the pinlist parameter to modify the value of a spec variable of an individual pin, temporarily .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In both cases, changing spec values takes effect without changing the level or timing file! If you want to change spec values permanently you must do so in the corresponding setup file itself.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

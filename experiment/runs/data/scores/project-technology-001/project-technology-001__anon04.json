@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-technology-001__anon04",
+  "task_id": "project-technology-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案命中了核心事实：`它是**每个 device 目录根下的隐藏文件**`；`切换 active device 时，系统**自动调用 `DSCP`，其参数值取自 `.technology`**`；`正常入口是 Change Device wizard 的 Edit Device 页...改动存入 `.technology`，**并立即用 DSCP 等固件命令通知 firmware**`；`此时必须**手工发 `DSCP`**，或重新选中 device（会自动重发 `DSCP`）`。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明结论源自文档规则并给出原文表述：`New Device wizard 里填的值「written to the Technology file for a device」`，以及 `DSCP（Define System Control Parameter）定义各类 parameter set 能创建的最大实例数，并为它们在 Sequencer Memory 里预留空间`，trace 也标明来自 `objects/technology-file-for-a-device.md`、`objects/dscp.md` 等页面。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 非空（6 条）且无缺失，引用 `objects/technology-file-for-a-device.md`、`objects/dscp.md` 等正是答案键对应来源页面，支持 `.technology` 定义/位置与 DSCP 关系等结论；机械检查也未发现引用缺失。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖了主要前置与后果：`文件中未定义的参数用 DSCP 文档默认值`；`每次调用 DSCP 都会清空 Sequencer Memory 里原有数据，所以改完 DSCP 参数后必须重新加载 device setup`；并区分了窗口写入与直接改名后的生效方式：`直接改 `.technology` 后如果忘了手工 DSCP，firmware 仍是旧值；重新选 device 也会重发 DSCP`。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键 reject 项冲突或无据的断言；答案关于 `27 个参数里只有这 8 项` 与答案键 notes 一致，`DSCP 传的是参数值而非文件内容` 的表述也未越界。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 31.7,
+  "finished_at": "2026-12-07T03:30:35+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案命中了核心事实：`它是**每个 device 目录根下的隐藏文件**`；`切换 active device 时，系统**自动调用 `DSCP`，其参数值取自 `.technology`**`；`正常入口是 Change Device wizard 的 Edit Device 页...改动存入 `.technology`，**并立即用 DSCP 等固件命令通知 firmware**`；`此时必须**手工发 `DSCP`**，或重新选中 device（会自动重发 `DSCP`）`。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明结论源自文档规则并给出原文表述：`New Device wizard 里填的值「written to the Technology file for a device」`，以及 `DSCP（Define System Control Parameter）定义各类 parameter set 能创建的最大实例数，并为它们在 Sequencer Memory 里预留空间`，trace 也标明来自 `objects/technology-file-for-a-device.md`、`objects/dscp.md` 等页面。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 非空（6 条）且无缺失，引用 `objects/technology-file-for-a-device.md`、`objects/dscp.md` 等正是答案键对应来源页面，支持 `.technology` 定义/位置与 DSCP 关系等结论；机械检查也未发现引用缺失。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖了主要前置与后果：`文件中未定义的参数用 DSCP 文档默认值`；`每次调用 DSCP 都会清空 Sequencer Memory 里原有数据，所以改完 DSCP 参数后必须重新加载 device setup`；并区分了窗口写入与直接改名后的生效方式：`直接改 `.technology` 后如果忘了手工 DSCP，firmware 仍是旧值；重新选 device 也会重发 DSCP`。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键 reject 项冲突或无据的断言；答案关于 `27 个参数里只有这 8 项` 与答案键 notes 一致，`DSCP 传的是参数值而非文件内容` 的表述也未越界。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

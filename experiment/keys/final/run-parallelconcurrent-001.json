@@ -1,0 +1,194 @@
+{
+  "task_id": "run-parallelconcurrent-001",
+  "question": "parallel test、concurrent test 和 multi-site 测试分别是什么意思？有什么区别？",
+  "scope": "仅限 raw 文档对 multi-site、parallel（并行执行）、concurrent（CCT）三个概念的定义、执行模型、资源要求与彼此关系的表述。实测吞吐数字、具体项目经验、其他厂商术语不在范围内。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "multi-site test 指在一次测试中同时测试多个相同的器件（多个 site）：它们在同一块 DUT board 上并同时被测，从而把总测试时间缩短到几分之一。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.02_How_to_do_Multi-Site_Testing/03.02.01.01_Why_Multisite.htm",
+      "quote": "By running a multisite test on the V93000 you can test multiple identical devices in parallel."
+    },
+    {
+      "id": "kp2",
+      "point": "multi-site 的配置分三步：先定义 site 1 的 pin configuration（site 1 总是存在），再用 PSTE 命令定义所需 site 数，最后用 PALS 命令给新 site 的引脚分配通道。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.09_Configuring_additional_sites_for_multi-site_testing.htm",
+      "quote": "A test is configured for multi-site testing in three steps: Define the pin configuration for site 1 (which always exists). Use the PSTE command to define the required number of sites. Use the PALS command to assign channels to the pins of the new sites."
+    },
+    {
+      "id": "kp3",
+      "point": "除 site 1 之外的其余配置数据由所有 site 共享，即 multi-site 是同一套测试配置复制到多个器件，而不是为每个 site 独立写一套程序。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.09_Configuring_additional_sites_for_multi-site_testing.htm",
+      "quote": "All the other configuration data will be shared with site 1."
+    },
+    {
+      "id": "kp4",
+      "point": "多 site 并行测试受硬件资源约束：只有当硬件提供所需资源时才能并行测多个 site。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.07_Hardware_Resources_for_Parallel_Processing.htm",
+      "quote": "Testing multiple sites in parallel is only possible if the hardware supplies the required resources."
+    },
+    {
+      "id": "kp5",
+      "point": "site 之间在硬件上并不必然完全隔离：文档明确允许同一个通道被不同 site 上的同一个 pin 共用（例如用作多个 site 的公共触发）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.04_Controlling_the_site_match_function.htm",
+      "quote": "One and the same channel is shared by the same pin on different sites."
+    },
+    {
+      "id": "kp6",
+      "point": "multi-site 的 test suite 按 test suite / test flow 标志可三种方式执行：Parallel、Semi-parallel、Serially。所以 multi-site 不自动等于并行。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.01.01_Multisite_Programming_Techniques.htm",
+      "quote": "The multisite test suites can be executed the following ways depending on how you set the test suite / test flow flags: Parallel Semi-parallel Serially"
+    },
+    {
+      "id": "kp7",
+      "point": "parallel 执行模型（multi-site 语境）：把所有 site 的 setup 和测试动作放进 first-invocation block（ON_FIRST_INVOCATION_BEGIN/END），使它们在第一次调用时对所有 site 并行执行。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.02.01_Parallel_Tester_Setup.htm",
+      "quote": "Everything in this block is executed only at the first invocation of the test method; all setup and actions in it are performed for all sites in parallel."
+    },
+    {
+      "id": "kp8",
+      "point": "即使在 parallel 执行下，结果的读取与后处理仍只能串行进行。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.02.01_Parallel_Tester_Setup.htm",
+      "quote": "Retrieval and post-processing of the resulting measurement values, however, is only possible serially."
+    },
+    {
+      "id": "kp9",
+      "point": "semi-parallel 是介于并行与串行之间的方式：当模拟资源不足以做完全并行的 multi-site 测试时，用分组并行来提高吞吐。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.01.03_Semi-parallel_best_practices.htm",
+      "quote": "Use semi-parallel when you have not enough analog resources for full parallelism multisite testing to improve throughput with limited resources"
+    },
+    {
+      "id": "kp10",
+      "point": "concurrent test（CCT）是把一个 DUT 中相互独立的 block 在同一时刻测试：为每个独立 block 分配独立的 port（引脚或引脚组），每个 block 通常有自己的电平、时序和向量设置。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05_Concurrent_Tests__CCT.htm",
+      "quote": "The concept of concurrent testing is quite simple; you test independent blocks of a DUT at the same time by allocating separate ports to pins or groups of pins for each independent block."
+    },
+    {
+      "id": "kp11",
+      "point": "CCT 在机制上就是 V93000 的 multiport 能力：并行测试不同的引脚组（称为 port）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.11_Data_Conversion_and_Bridges/02.11.01.04.05_Using_concurrent__multiport__testing.htm",
+      "quote": "CCT, or concurrent test, is the V93000 test system's capability to test in parallel different groups of pins, called ports."
+    },
+    {
+      "id": "kp12",
+      "point": "concurrent test 需要 multi-port 设置，让必要的 pin 各自访问独立资源（数字测试、存储算法生成、数字捕获/驱动、AWG、Digitizer 等）。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05_Concurrent_Tests__CCT.htm",
+      "quote": "Concurrent Test requires a multi-port setup to allow each pin, where necessary, to have access to separate resources such as, digital test (with or without scan), memory algorithm generation, digital capture and digital source as well as access to the analog Arbitrary Waveform Generator and Digitizer depending on how you allocate the pins to the ports."
+    },
+    {
+      "id": "kp13",
+      "point": "port 的定义：一个 port 是一组 pin，可以与其他已配置引脚并行、但独立地被测试。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.01.01_What_is_Multi-Port_Testing.htm",
+      "quote": "A port is a group of pins that can be tested in parallel with, but independently of the other configured pins."
+    },
+    {
+      "id": "kp14",
+      "point": "concurrent test 可以叠加在 multi-site 上使用：把并发的思路用于多 site 设置会进一步缩短测试时间。两者是可选组合，不是同一件事。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05_Concurrent_Tests__CCT.htm",
+      "quote": "You can also apply the concurrent test procedure to a multi-site setup, which improves your test times even more."
+    },
+    {
+      "id": "kp15",
+      "point": "时间收益模型不同：不做 concurrent 时各 block 串行测试、总时间是各 block 时间之和；做 concurrent 后并行执行，总时间缩短为所有 block 中最长的那一条路径。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05_Concurrent_Tests__CCT.htm",
+      "quote": "Concurrent testing allows you to test the functional blocks in your DUT in parallel, hence reducing the test time to the longest single path of all the blocks."
+    },
+    {
+      "id": "kp16",
+      "point": "concurrent test 在实现上以 CCF block（concurrent test framework block）的形式组织：一个 CCF block 是一组受 CCF 控制的 test suite，该 block 可以按 concurrent 模式或 serial 模式执行。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.08_Concurrent_test_framework.htm",
+      "quote": "The execution of concurrent test is implemented in the format of concurrent test framework block (CCF block). A CCF block is a group of test suites to be executed under the control of CCF. The block can be executed in concurrent mode or serial mode."
+    },
+    {
+      "id": "kp17",
+      "point": "multi-site 中 site 的‘依次启动’（site match）不是串行执行：串行执行要等前一个 site 测完才启动下一个，依次启动只是加一个小偏移。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.04_Controlling_the_site_match_function.htm",
+      "quote": "By the way, do not confuse this successive start with serial execution, where the second site is only started after the first site has finished its test."
+    },
+    {
+      "id": "kp18",
+      "point": "文档中‘parallel test’一词另有一种用法：它被列为 concurrent test execution 的第三个层次，并与 multisite 并列建议组合使用，说明该词在 raw 里并非只指 multi-site 并行。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05.03.01_Parallel_test_execution.htm",
+      "quote": "multisite test should be considered first and when possible combined with parallel test for maximum benefit on test time reduction."
+    },
+    {
+      "id": "kp19",
+      "point": "（推断）三者是三个不同维度、不是同义词：multi-site 是同一测试在多个器件上的复制（site 维度），multiport 是把一个器件的引脚划分成可独立编程的 port（port 维度），concurrent test 是让不同 block/port 同时执行（时间维度）；文档把 multisite 与 multiport 并列、并把 concurrent test 单列为一种策略，正说明三者不能互相替代。",
+      "kind": "inference",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.01_Generic_Test_Program_Setup.htm",
+      "quote": "To reduce test times, you should use multisite and multiport tests wherever possible and do concurrent tests if your device allows it."
+    }
+  ],
+  "accept": [
+    "multi-site = 多个相同器件/site 同时测（site 维度），配置上共享 site 1 的配置、各 site 分配通道",
+    "multiport = 一个器件的引脚被分成若干可独立编程的 port；concurrent test 依赖 multiport",
+    "并发/并行：multi-site 的 parallel 是同一测试复制到多 site；concurrent 是把不同 block 放到不同 port 同时跑",
+    "parallel 执行下 setup/测试并行、结果读取与后处理串行",
+    "semi-parallel 是资源不足时的分组并行折中",
+    "concurrent 可以与 multi-site 组合使用，进一步省时间",
+    "parallel test 一词在文档中用法不统一，既可指多 site 并行，也可指 CCT 的第三层次"
+  ],
+  "reject": [
+    "把 parallel test、concurrent test、multi-site 当成同义词",
+    "认为 multi-site 就是同一器件内不同引脚组并行（那是 multiport/concurrent）",
+    "认为 concurrent test 与 multi-site 是同一概念或必须同时存在",
+    "认为 parallel 执行时结果读取和后处理也是并行的",
+    "认为 multi-site 一定所有 site 同时启动（site match 可依次启动）",
+    "把 site 的依次启动说成串行执行（serial execution）",
+    "认为 concurrent test 不需要 multiport 或不需要独立资源",
+    "宣称 multi-site 一定等于并行执行（文档说也可 semi-parallel / serially）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "正确解释三者：multi-site（多器件/site，kp1-kp6）、parallel（multi-site 下的并行执行模型，kp7-kp9）、concurrent（独立 block 经不同 port 同时测试，kp10-kp16），并说明不是同义词（kp19）"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "引用文档中的定义句或执行机制（如 first-invocation block、Concurrent Test requires a multi-port setup、PALS/PSTE 配置）说明结论来源"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持该结论，如 03.03.05 Concurrent Tests (CCT)、03.02.01.01 Why Multisite、03.01.03.02.01 Parallel Tester Setup、What is Multi-Port Testing"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说清前置与后果：multi-site 需足够硬件资源、可并行/半并行/串行；并行下结果读取串行；concurrent 需独立 port/资源；可叠加 multi-site 进一步省时"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如自造三者的正式定义、声称所有 site 必须同时启动、编造吞吐倍数）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "raw 没有一页给出 parallel test / concurrent test / multi-site 三者的正式定义对照表或术语规范；三者的区分只能由多页内容综合得出（kp19 为推断）。",
+    "‘parallel test’ 术语本身没有独立定义页，文档中同时存在 parallel execution、parallel test execution、Parallel Tester Setup 等不同用法（kp18 只记录了其中一处并列用法）。",
+    "文档未说明 concurrent test 能否在单 site（非 multi-site）设置下独立使用；只说明它需要 multi-port。",
+    "multi-site 与 concurrent 同时使用时，port 维度与 site 维度如何交叉分配通道，文档没有集中规则页。",
+    "MAX_NR_OF_SITE 的具体数值未给出；只说明由系统常量定义，且超过 255 site 时 site match 必须关闭、并非所有 test head card 支持。"
+  ],
+  "notes": "术语与矛盾说明：1) 42565 说“on the V93000”，103056 说“on the SOC Series”，指同一系统，不构成矛盾。2) ‘parallel test’ 在 03.03.05.03.01 Parallel test execution（55562）中被列为 concurrent test execution 的‘第三个层次’，并与 multisite 并列建议组合；而 03.01.03.02.01 Parallel Tester Setup（122748）把 parallel 明确用于 multiple sites。两处语义范围不同，故 kp18 只陈述该词的另一用法，不判为矛盾，也不与 kp7/kp8 合并。3) 122749 的三种执行方式（Parallel/Semi-parallel/Serially）与 122748 的 first-invocation block 是同一 multi-site parallel 模型的两种表述层次（前者是模式清单，后者是实现机制），互补而非矛盾。4) raw 中 02_System_reference/02.07.03.13.01 Parallel Execution（42639）与 03_Use_cases_and_application_papers 下的 03.02.04.02 Parallel Execution（42639_2）内容重复；本题引用取 cookbook 与 03.02/03.03 章节页，未使用 42639 以免重复。5) kp5（同通道可跨 site 共用）与 kp4（并行受硬件资源限制）共同回答‘multi-site 与资源隔离’：site 不是物理上完全隔离的实体，资源是按通道分配的，且可被多个 site 共用。6) kp19 是跨页推断，依据仅是 122747 把 multisite、multiport、concurrent 三者并列列出，推理链为：若三者同义则无需并列，故为不同维度。"
+}

@@ -1,0 +1,121 @@
+{
+  "task_id": "project-technology-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "49363_2 首段逐字一致（49363、49363_3 为同文副本）；source 正确，结论即原句字面意思，未外推。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "The .technology file defines the source directory for technology-related settings, some device specific system parameters and some maximum values for certain system parameters."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "16269_2 的 About this task 段逐字一致；'hidden' 与 'root folder of the device' 都出自同一句。350039 另有 'Like the .technology file, the .default_levels file must be stored in the root directory of the device.' 可佐证位置，但该句是在讲 .default_levels 的加载时机，不能反推 .technology 的读取时机，draft 未这样外推。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.02_Editing_technology_data.htm",
+      "quote": "The hidden .technology file in the root folder of the device defines three basic types of information:"
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "98578 的 Note 段逐字一致（filepath span 去标签后括号内留有空格，draft 按归一化形态引用，可匹配）；'called every time you switch to another device' 与 'located in the main directory of every device' 都在原句内。与 kp2 的 'root folder' 指同一位置，不构成矛盾。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "DSCP is called every time you switch to another device. You can specify the parameter values of this call in the technology file ( .technology ), which is located in the main directory of every device."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "98578 同一段末句逐字一致；'the defaults specified below' 指本节参数表列出的 Default 值，point 的「文档给出的默认值」未超出原意。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "For parameters not defined in the technology file, DSCP uses the defaults specified below."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "98578 首段首句逐字一致（原文有换行，归一化空白后可匹配）；'maximal number of instances ... parameter sets' 与 'reserve the necessary space ... in the Sequencer Memory' 均出自本句。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "16269_2 步骤 3 的说明段逐字一致（原文 'Edit Device' 前后有 span，归一化后可匹配）；'All values entered in the Edit Device page' 对应 point 的「所有值」。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.02_Editing_technology_data.htm",
+      "quote": "All values entered in the Edit Device page are written to the .technology file of the selected device."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "49363_2 'Changing the .technolog file' 段逐字一致（该标题在 raw 中确实少一个 y，draft notes 已说明，不影响结论）；'this window' 指同段前文的 Change Device dialog。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "Changes made in this window are saved in the .technology file and communicated immediately to the firmware using the DSCP (Define System Control Parameter) and other firmware commands."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "49363_2 同段末句逐字一致；'These changes' 指前句 'Changes made in this window'，即 Change Device 窗口中的修改，指代明确，结论与原句一致。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "These changes are permanent and apply each time the device is selected thereafter."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "49363_2 同段第二段首句逐字一致；'only by editing the .technology file directly' 直接支撑 point 的「只能通过直接编辑文件」。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "The parameters that are not present in the Change Device window can be changed permanently only by editing the .technology file directly."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "49363_2 同段末句逐字一致（raw 用 &nbsp; 连接 'DSCP command'，归一化后可匹配）；'or the device must be re-selected (which will reissue the DSCP command)' 直接支撑「重新选 device 会重新发出 DSCP」。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "In this case, the DSCP command must be issued manually to define the new values to the firmware, or the device must be re-selected (which will reissue the DSCP command)."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "98578 页首 Note 逐字一致（原文在 'previously' 后换行）；'Every call of DSCP deletes all data ... in the Sequencer Memory' 与 'you have to reload the device setup' 均在原文，point 未外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "Every call of DSCP deletes all data that were previously contained in the Sequencer Memory. Therefore, you have to reload the device setup after changing parameters using the DSCP command."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "16269_2 的 About this task Note 逐字一致；point 保留了原文的条件 'If such specification does not match the device's needs'，并把 'cannot be edited or tested' 表述为「可能无法」，语义未超出原文。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.02_Editing_technology_data.htm",
+      "quote": "Changing the .technology file may lead to problems when loading setup data or executing tests. Technology data specifies allocation of tester resources. If such specification does not match the device's needs, the device cannot be edited or tested later on."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "111004 首段逐字一致（原文在 'of' 后换行）；'activate a device and edit the technology data' 直接支撑「同一向导既激活也编辑」。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03_Change_Device_wizard.htm",
+      "quote": "With the Change Device wizard, you can activate a device and edit the technology data of the device."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "dispute",
+      "reason": "quote 本身逐字匹配，且 'DSCP command' 确为参数表字段说明。但 point 的两处措辞与同页表格不符：(1) 它不是独立的一「列」——表头只有 Parameter / Value，'DSCP command:' 是 Value 列下的行标签；(2) 「每个 .technology 参数所对应的 DSCP 参数名」是全称判断，而同页 27 个参数条目中只有 8 个（device_cycles、dps_set、level_set、pmu_set、devicecycle_set、period_res_prec、timing_set、waveform_set）给出参数名，其余 19 个为 'DSCP command: n/a'（例如 technology 目录参数）。draft notes 已承认大量 n/a 行，但 point 未随之限定，属 point 与同页表格不一致，列入 disputes。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "DSCP command: The corresponding parameter of command DSCP in the Command Reference manual"
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "143187 的 Procedure 逐字可匹配，但 quote 是第 2–4 个 li 连成（'Change the device...' + 'Load all setup data' + 'Execute TAT...'），去标签后为连续文本，属跨列表条目连引的形式瑕疵；第 1 步 'In the technology file edit the set numbers according to the numbers TAT provided' 不在 quote 内，由 point 的「按 TAT 给出的已用 set 数改文件后」覆盖且同页另有逐字原文。结论与原文一致，建议延长 quote 或把第 1 步写进 notes。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.07.02_Optimizing_the_technology_file.htm",
+      "quote": "Change the device, see Changing the device with the Change Device button Load all setup data Execute TAT to determine the new sequencer memory sizes, see The Testflow Analyzer Tool"
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp14",
+      "issue": "draft 称参数表用 'DSCP command' 列给出「每个」.technology 参数对应的 DSCP 参数名。实际同一页参数表中仅 8 个条目该字段给出参数名，其余 19 个为 n/a；且表头只有 Parameter / Value，'DSCP command:' 是 Value 列内的行标签，不是独立列。draft 的 notes 已承认存在大量 'DSCP command: n/a' 行，但 point 仍写成全称判断，point 与同页表格及自身 notes 不一致。",
+      "author_source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm —— \"DSCP command: The corresponding parameter of command DSCP in the Command Reference manual\"",
+      "reviewer_source": "同页 02.08.04.03.03 参数表（raw 49363_2.htm）：technology 目录参数的 'DSCP command:' 取值为 'n/a'（第 132–136 行）；全页除表头说明外共 27 个参数条目，仅 device_cycles、dps_set、level_set、pmu_set、devicecycle_set、period_res_prec、timing_set、waveform_set 8 个给出参数名，其余 19 个为 n/a。表头为 Parameter / Value，'DSCP command:' 位于 Value 列下的行标签单元格。"
+    }
+  ],
+  "overall": "15 条 key point 的 quote 均能在对应 raw 页逐字匹配，source 均正确；kp1–kp13、kp15 结论有原文直接支撑（kp15 仅属跨列表条目的 quote 形式瑕疵）。唯一问题在 kp14：把参数表的 'DSCP command' 行标签说成「列」，并称其给出「每个」参数的 DSCP 参数名，而同页 27 个条目中 19 个是 n/a，属把部分写成全量，需修订措辞（建议改为：参数表对部分参数给出对应的 DSCP 参数名，其余标为 n/a）。",
+  "recommended_action": "revise"
+}

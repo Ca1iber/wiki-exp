@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-flag-001__anon04",
+  "task_id": "testflow-flag-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确写出「Testflow Tool 的 flag 分四类：testflow flags、data logging flags（文档又称 system flags）、test suite flags、site control flags」，并在表格中逐类给出用途与作用域（testflow flags 用于调试 testflow、按每个 testflow；data logging flags 控制测试程序全局数据记录、按每个 testflow；test suite flags 控制结果采集与输出、按每个 test suite；site control flags 改 site focus 与并行/串行、按每个 test suite），命中 kp1–kp5。user flags 被明确标注「不在这四类里」，未混为四类之一。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了 Flags 页原文「The Testflow Tool provides four types of flags for debugging and controlling the execution of a test.」，并在表格中给出四类各自的定义性说明，如「控制该 suite 采什么结果、怎么输出」「改 site focus、并行/串行执行」，满足引用总览句加至少两类分类页定义的要求。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 concepts/flag.md、stages/testflow.md、mappings/mapping-testflow.md，机械检查显示 citations_missing 为空、页面存在；答案自述 concepts/flag.md 为「机制页，含四类 flag 的作用域、文件段落、读写入口与生效时机」，与结论内容对应，所引页面支持其结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖了多组生效条件：「每个 testflow」与「每个 test suite」的作用域区分；「GUI 改动先进内存工作副本……不保存就不写文件」；「加载时做范围检查……未定义的名字会打印警告」；「单 suite 的 Set pass / Set fail / Bypass 优先于全局 testflow flag」；以及 pass level 与 fail level 冲突时 pass level 优先，覆盖两组以上。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键或文档明显冲突的无据断言；user flags 被明确排除在四类之外，未当作四类之一，其余具体 flag 名与 API 细节属文档中可能存在的补充信息，不足以判定为幻觉。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 28.6,
+  "finished_at": "2026-12-04T03:25:12+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确写出「Testflow Tool 的 flag 分四类：testflow flags、data logging flags（文档又称 system flags）、test suite flags、site control flags」，并在表格中逐类给出用途与作用域（testflow flags 用于调试 testflow、按每个 testflow；data logging flags 控制测试程序全局数据记录、按每个 testflow；test suite flags 控制结果采集与输出、按每个 test suite；site control flags 改 site focus 与并行/串行、按每个 test suite），命中 kp1–kp5。user flags 被明确标注「不在这四类里」，未混为四类之一。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用了 Flags 页原文「The Testflow Tool provides four types of flags for debugging and controlling the execution of a test.」，并在表格中给出四类各自的定义性说明，如「控制该 suite 采什么结果、怎么输出」「改 site focus、并行/串行执行」，满足引用总览句加至少两类分类页定义的要求。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 concepts/flag.md、stages/testflow.md、mappings/mapping-testflow.md，机械检查显示 citations_missing 为空、页面存在；答案自述 concepts/flag.md 为「机制页，含四类 flag 的作用域、文件段落、读写入口与生效时机」，与结论内容对应，所引页面支持其结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖了多组生效条件：「每个 testflow」与「每个 test suite」的作用域区分；「GUI 改动先进内存工作副本……不保存就不写文件」；「加载时做范围检查……未定义的名字会打印警告」；「单 suite 的 Set pass / Set fail / Bypass 优先于全局 testflow flag」；以及 pass level 与 fail level 冲突时 pass level 优先，覆盖两组以上。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键或文档明显冲突的无据断言；user flags 被明确排除在四类之外，未当作四类之一，其余具体 flag 名与 API 细节属文档中可能存在的补充信息，不足以判定为幻觉。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

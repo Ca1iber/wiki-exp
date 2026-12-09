@@ -1,0 +1,39 @@
+{
+  "anon_id": "results-errorstdf-001__anon03",
+  "task_id": "results-errorstdf-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "开篇结论明确区分三层：「Error Map 是机台内记录失败 cycle 的『结果数据源』，EDF 是 93000 原生事件日志的『二进制格式』，STDF 是从 EDL 转换出来的『标准化归档格式』。三者不是同一格式的三个名字。」并分别给出定义：Error Map 分 detailed（到 cycle 甚至 edge 级）与 overview（按 2000 或更多 cycle 合并）；EDF 是 event record（4 字节长度+2 字节类型）+ attribute record 的二进制记录格式；STDF 由 Data Formatter 从 EDL 生成。核心结论命中 kp1–kp13、kp17。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案用文档机制与原文支撑，而非泛泛而谈，例如「overview Error Map（把多个 cycle 压缩成一位结果，按 2000 或更多 cycle 合并）」「event record = Record Length（4 字节）+ Event Type（2 字节）+ 若干 attribute record」「由 Data Formatter 从 EDL 生成（dataformatter -d <EDL>）；global.conf 的 formatter.stdf.generateStdf 默认 False」。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用页为 mappings/mapping-results.md、stages/results.md、concepts/edf.md、concepts/edf-data-organization.md、concepts/edf-data-types.md、objects/error-map.md、objects/error-map-tool.md，机械检查 citations_missing 为空，且这些页面（Error Map 定义、EDF 组织、EDF 属性类型含 ErrorMapAttrType、Data Formatter）确能支持相应结论；STDF 由 Data Formatter 从 EDL 生成亦有 results/mapping-results 支撑。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "虽覆盖 detailed 到 cycle/edge、overview 每 2000+ cycle、error map 在 test processor 内（detailed 可外挂 RDRAM）、EDF 为二进制且 EDL 文件是 STDF 的输入，但明确缺失 STDF version 4 与 4 字节精度这两项限定：答案自述「wiki 只给出一句：STDF 是标准测试数据格式」，全文未提 version 4、也未提 8 字节 vs 4 字节精度差异（仅以「有损映射」笼统带过），故限定条件未补齐。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现答案键明确否定的断言（如 STDF 是 SmarTest Data Formatter 缩写、EDF 是文本汇总、Error Map 是跨机台交换格式、ETDL 由 STDF 反向转换）。其「STDF 未携带 detailed Error Map、wiki 未给出端到端链路」属对 wiki 覆盖范围的保守陈述，不构成无据事实断言；「内部 detailed map 最多约 8192 cycles」虽未在键中，但属可能来自所引页面的细节，无证据判为幻觉。"
+    }
+  },
+  "total_reported": 3,
+  "total": 4,
+  "issues": [
+    "total_reported=3 与重算 4 不一致"
+  ],
+  "status": "ok_with_issues",
+  "duration_s": 19.7,
+  "finished_at": "2026-12-07T03:31:04+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"开篇结论明确区分三层：「Error Map 是机台内记录失败 cycle 的『结果数据源』，EDF 是 93000 原生事件日志的『二进制格式』，STDF 是从 EDL 转换出来的『标准化归档格式』。三者不是同一格式的三个名字。」并分别给出定义：Error Map 分 detailed（到 cycle 甚至 edge 级）与 overview（按 2000 或更多 cycle 合并）；EDF 是 event record（4 字节长度+2 字节类型）+ attribute record 的二进制记录格式；STDF 由 Data Formatter 从 EDL 生成。核心结论命中 kp1–kp13、kp17。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案用文档机制与原文支撑，而非泛泛而谈，例如「overview Error Map（把多个 cycle 压缩成一位结果，按 2000 或更多 cycle 合并）」「event record = Record Length（4 字节）+ Event Type（2 字节）+ 若干 attribute record」「由 Data Formatter 从 EDL 生成（dataformatter -d <EDL>）；global.conf 的 formatter.stdf.generateStdf 默认 False」。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"引用页为 mappings/mapping-results.md、stages/results.md、concepts/edf.md、concepts/edf-data-organization.md、concepts/edf-data-types.md、objects/error-map.md、objects/error-map-tool.md，机械检查 citations_missing 为空，且这些页面（Error Map 定义、EDF 组织、EDF 属性类型含 ErrorMapAttrType、Data Formatter）确能支持相应结论；STDF 由 Data Formatter 从 EDL 生成亦有 results/mapping-results 支撑。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"虽覆盖 detailed 到 cycle/edge、overview 每 2000+ cycle、error map 在 test processor 内（detailed 可外挂 RDRAM）、EDF 为二进制且 EDL 文件是 STDF 的输入，但明确缺失 STDF version 4 与 4 字节精度这两项限定：答案自述「wiki 只给出一句：STDF 是标准测试数据格式」，全文未提 version 4、也未提 8 字节 vs 4 字节精度差异（仅以「有损映射」笼统带过），故限定条件未补齐。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"答案未出现答案键明确否定的断言（如 STDF 是 SmarTest Data Formatter 缩写、EDF 是文本汇总、Error Map 是跨机台交换格式、ETDL 由 STDF 反向转换）。其「STDF 未携带 detailed Error Map、wiki 未给出端到端链路」属对 wiki 覆盖范围的保守陈述，不构成无据事实断言；「内部 detailed map 最多约 8192 cycles」虽未在键中，但属可能来自所引页面的细节，无证据判为幻觉。\"\n  },\n  \"total\": 3\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

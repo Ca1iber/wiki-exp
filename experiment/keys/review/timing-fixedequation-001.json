@@ -1,0 +1,163 @@
+{
+  "task_id": "timing-fixedequation-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "10585 原文逐字有 'The standard timing setup of SmarTest is equation based .'；同页随后 'It is also possible to define a fixed timing where edge positions and period length are defined as constants.' 支持'fixed timing 是另一种类型'。point 中'默认'是 standard 的近义转写，非逐字，但核心结论有据。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06_Timing_Setup_Commands.htm",
+      "quote": "The standard timing setup of SmarTest is equation based"
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "10597 首句逐字存在。紧随其后 'This allows you, for example, to define general relations between period length and edge delays which are preserved when the value of the variable is changed' 支撑'变量值改变时仍保持一般关系'；quote 只覆盖前半句，属覆盖不全而非错误。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "With equation based timing, you can use variables in the definitions of edge positions and period lengths."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "103995 逐字存在。10585 对同一事实的表述为 'edge positions and period length are defined as constants'，可互证。'不能用变量/表达式'是 must be constants 的合理反述。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "In fixed timing, periods and edge delays must be specified as constants."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "103995 逐字存在，'such as a waveform or the edge positions for one pin and timing set' 与 point 括号内举例完全对应。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "There exists another type of timing, called fixed timing, where each single setup element, such as a waveform or the edge positions for one pin and timing set, is defined separately by calling a firmware command."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "10585 逐字存在；同页上一段 'With fixed timing, each setup element is defined by calling a firmware command.' 正好构成对照，支撑'作为整体下载'是 equation-based 的特征。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06_Timing_Setup_Commands.htm",
+      "quote": "With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "102060 逐字存在，含原文 typo 'equations sets'，draft 照引无误。10597 同主题页亦写 'Equation based timing setups consist of three main types of data collections'，可互证。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.04.03_Structure_of_an_equation_based_timing_setup.htm",
+      "quote": "There exist three major types of data collections in equation based timing: equations sets, wavetables, and specification sets."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "10597 逐字存在；原句句尾另有 '(see Setting delays and periods )'，draft 截断为前缀，不影响语义。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Timing sets and variable definitions are contained in an equation set"
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "10597 逐字存在；原句句尾另有 '(see Defining waveform shapes )'，draft 截断为前缀，不影响语义。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Waveforms are defined in a wavetable"
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "10597 逐字存在；原句句尾另有 '(see Defining the timing specification )'，draft 截断为前缀，不影响语义。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "The values for the variables are defined in a specification set within a timing specification"
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "10597 逐字存在（原文在 'timing specification' 与逗号之间因标签归一化多一空格，draft 按归一化形态引用）。同页 'Note that specification sets only exist within a specification.' 与 specset ID 公式进一步支撑。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Spec sets are defined within a so-called timing specification , which in addition contains pointers to an equation set and a wavetable, thus defining a complete timing."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "56982 首段首句逐字存在，'in a timing specification which provides a complete timing for a test' 与 point 一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.05_Defining_the_timing_specification.htm",
+      "quote": "In equation based timing, waveform shapes, as defined in a wavetable, are combined with a period length and edge delays, as defined in an equation set, in a timing specification which provides a complete timing for a test."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "10597 'Timing sets are the only mandatory part of an equation set.' 逐字存在；同页对 SPECS 与 EQUATIONS 两节均写 'This (optional) part of the equation set is identified by the keyword ...'，支撑 optional 断言。quote 仅覆盖 mandatory 句，其余断言同页有逐字原文。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Timing sets are the only mandatory part of an equation set."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "104187 逐字存在。10597 同主题句为 'They define edge delays and a period (tester cycle) by assigning expressions, ...'，措辞略异但语义一致，且 104187 是 Timing equation set reference 专页，出处恰当。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02.01_Timing_equation_set_reference.htm",
+      "quote": "They define edge delays and periods by assigning expressions, which can contain base variables and derived variables, to keywords identifying edges."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "10597 两句为连续原文，逐字存在。point 中'只能查询内容、在运行期改定义'由紧接的 'But you can query their content with firmware commands, and also change definitions at runtime.' 支撑，但该句未进 quote；建议延长 quote 或注明。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "The data collections are downloaded with the EQFS and EQSP commands. The collections themselves cannot be edited with firmware commands."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "10595 首句逐字存在；同句后半 'which are identified by a number' 支撑'每个 waveform set 用编号标识'，但未进 quote。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "With fixed timing, timing data is organized in one or more waveform sets"
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "10595 逐字存在，waveform shapes 的三个组成（physical/logical waveforms、device cycles）与 timing set 的'edge positions 不同取值集合'均在原句内。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "10595 逐字存在，仅略去句首 'Thus, '。四条命令与四类数据的对应关系无倒置。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "you can define logical waveforms with the WFDS command, physical waveforms with the WAVE command, edge delays with the ETDS command, and periods with the PCLK command."
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "pass",
+      "reason": "10614 逐字存在。注意 103885 的 Functional changes 写 'SmarTest 6.5.2: Logical waveforms are no longer supported.'，与 10614 仍以 WFDS 定义 logical waveforms 存在版本口径冲突；draft 已在 uncovered/reject/notes 记录，未把冲突做成 key point，故本条按 10614 页面原文判 pass，但该版本冲突应在 final 保留提示。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.02_Defining_waveform_shapes.htm",
+      "quote": "In fixed timing, the only waveform format is pairs of logical and physical waveforms."
+    },
+    {
+      "key_point_id": "kp19",
+      "verdict": "pass",
+      "reason": "103995 逐字存在；原句句尾另有 '(for which see Data organization of equation based timing )'，draft 截断为前缀。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "Also, the organization of the data differs from that of equation based timing"
+    },
+    {
+      "key_point_id": "kp20",
+      "verdict": "pass",
+      "reason": "17791_2 原句为 'A waveform set is a logical entity stored in system memory that holds:'，draft 引到 'system memory' 为止。随后 per-pin 列表给出 'Physical waveform definitions in a physical waveform table' 与 'One or more timing sets'，支撑'包含 physical waveform 表和 timing set'。'（GUI 层定义）'在原文无对应词，属作者加的注释，建议标明为注或删去。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "A waveform set is a logical entity stored in system memory"
+    },
+    {
+      "key_point_id": "kp21",
+      "verdict": "pass",
+      "reason": "inference 成立但 quote 覆盖不全：10585 只说 setup elements 属于 'larger data blocks that are downloaded to the tester as a whole'，未出现 'collection'；103995 另有 'Every collection can contain several items of the respective type and is downloaded to the tester as one string argument of the EQSP or EQFS commands.'，才支撑'整个 collection 为单位'。'更新单位'是把 download 延伸为 update，属推断措辞。建议把 103995 列为第二出处并把'更新'弱化为'下载'。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06_Timing_Setup_Commands.htm",
+      "quote": "With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole."
+    },
+    {
+      "key_point_id": "kp22",
+      "verdict": "pass",
+      "reason": "inference 的容器归属结论有据：10595 说 waveform set 含 timing sets，10597 说 timing sets 与变量定义在 equation set 中；17792 更直接写明 'A timing set always belongs to one waveform set. You cannot use the same timing set in several waveform sets.'。但 point 前半句'两种 timing 都把 edge position/period 的取值放进 timing set'对 equation-based 不精确：10597 的 timing set 存的是表达式，具体变量值在 spec set（同页 'The values for the variables are defined in a specification set'）。建议把 equation 侧的'取值'改为'定义/表达式'。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions."
+    }
+  ],
+  "disputes": [],
+  "overall": "22 条 key point 的 quote 均能在 raw 逐字匹配，source 与结论相符，无 fail、无 dispute。少量措辞瑕疵：kp1 '默认'、kp20 'GUI 层定义'、kp21 'collection/更新'、kp22 equation 侧'取值'属近义转写或推断延伸，已在各条 reason 说明；103885 的 'Logical waveforms are no longer supported' 与 fixed timing 页的 logical/physical 成对描述存在版本冲突，draft 已收入 uncovered，不影响本条判 pass。",
+  "recommended_action": "accept"
+}

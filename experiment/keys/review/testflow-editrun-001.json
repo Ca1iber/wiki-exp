@@ -1,0 +1,114 @@
+{
+  "task_id": "testflow-editrun-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "99878 Procedure 首句逐字存在，source 正确。该页 Before you begin 另要求先打开 93000 Setup perspective，point 未写此前置条件（完整性提示，不影响结论）；同页还给出 Open With > Flow Sequence Editor / Flow Data Editor 的单一编辑器入口。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.01_Opening_the_Testflow_Tool.htm",
+      "quote": "To open the Testflow Tool, in the Test Program Explorer view, double-click the testflow item."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "100717 Procedure 第 1 步及其后两句逐字存在，“New Testflow 窗口”“输入 testflow 名称”均对得上；quote 在 \"Enter the testflow name.\" 处按句截断，未跨节。point 未提 Finish 与目录自动设置，这两点在 accept[0] 有据，不构成过度外推。另 03.05.01.10（scope 外用例页）把同一动作写作 click OK，属页间措辞差异，不影响本页结论。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.02_Creating_a_testflow.htm",
+      "quote": "In the Test Program Explorer view, right-click the testflow item and select New . The New Testflow window opens. In this window, Enter the testflow name."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "100717 About this task 的两个列表项逐字存在（跨 li 连引）；point 括号里的“两种方法可单用或组合”来自同页下一句 \"You can use either method or combine both methods to create the testflow.\"，quote 未覆盖，建议延长 quote。一条 kp 承载“有两种方法”的枚举结论，与 notes 说明一致，可接受。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.02_Creating_a_testflow.htm",
+      "quote": "There are two methods to create the sequence of the testflow: Use the Flow Sequence Editor to create the sequence of the testflow. Then use the Flow Data Editor to set up the attributes of all test suites. Add the test suites and bins in the Flow Data Editor as floating test suites and floating bins. Then connect the floating test suites to the testflow."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "99902 Procedure 两段逐字存在（跨步骤连引，属形式瑕疵）；point 从 Pin Configuration 推广到“setup 文件”，有同页 \"Select the other setup files in a similar way.\" 支撑。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.03_Selecting_setup_files.htm",
+      "quote": "On the Setups page of the Flow Data Editor, double-click the File column of the Pin Configuration row to enter the cell editing mode. Press Ctrl + Space to display the list of existing pin configuration files appears."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "99902 \"What to do next\" 段逐字存在；该句不在 Procedure 段而在 What to do next，point 只表述加载位置与命令，未越界。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.03_Selecting_setup_files.htm",
+      "quote": "To load all setup files, on the Setups page , right-click and select Load All Setups ."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "99904 Procedure 八步逐字存在（跨 li 连引，属形式瑕疵）；页面自称 \"This topic describes the first method\"，point 与该法一致。同页 About this task 还记载第二种插入法（只填 suite 名与 test method 名、其余留空，沿用前一 suite 的 primary set），draft 未收录，建议补进 accept/uncovered；不影响本条结论。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.04_Inserting_a_test_suite_into_the_testflow.htm",
+      "quote": "In the Flow Sequence Editor, click an insertion point to highlight it. The point becomes red. On the Palette, click Run Test (or Run and Branch ) according to your requirement. The New Run Node Wizard opens. Type the test suite name in the Test Suite Name text box. Enter a string describing the test suite in the Comment text box. Select the test to be executed in the test suite. Selecting a test differs depending on the type of test suite. See Selecting a test to be executed , below, for details. Enter the numbers of the timing setup components, level setup components, and the analog set. The descriptions for the setup component are displayed automatically in the filed to the right of the setup component numbers. Enter the pattern name. Click Finish ."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "98796 核心句逐字存在，source 正确。point 括号“（即分支的来源）”与“是否改变后续流程”是作者对 \"determines the further flow\" 的改写/轻度收紧，原文无“分支来源”一词，建议去掉括号或标为推断；核心结论有据。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.01.01_Run__and__Run_and_Branch__test_suites.htm",
+      "quote": "Depending on whether you have chosen a \"Run test\" or \"Run and Branch\" node, the pass/fail result determines the further flow of the test."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "20230 首句逐字存在。同页 Note \"Before you can use flow control nodes you have to create variables\" 已由 accept[10] 收录，无遗漏。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.02_Flow_control_nodes.htm",
+      "quote": "Flow control nodes represent conditional branches and loops in the testflow."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "100024 首段逐字存在，两个入口（Test suites 页 / Properties 视图）均对得上；该页随后说明本文只演示 Flow Data Editor 一种做法。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.06_Editing_a_test_suite_in_the_Flow_Data_Editor.htm",
+      "quote": "After inserting a test suite into the testflow , you can edit the settings of the test suite on the Test suites page of the Flow Data Editor or in the Properties view."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "100717 Procedure \"In the Flow Data Editor:\" 下的列表项逐字存在；同段前一项是编辑 test suite/bin 属性，point 按三类 flags 转述，未加入原文没有的强制性措辞（原文本身即祈使句 Set）。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.02_Creating_a_testflow.htm",
+      "quote": "Set the test suite flags, testflow flags, and system flags."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "100717 Procedure 末项逐字存在；被转引的 91627 页确写 \"Highlight the component you want to save, right-click and select Save...\"，与 accept[4] 一致。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.02_Creating_a_testflow.htm",
+      "quote": "Save the testflow. (See Changing setup data and saving the changes .)"
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "98810 \"Step 1: Set the flags\" 段逐字存在，“除 off 外任意值”与目的状语均保留。注意同页 Results 又无条件写 \"The results of the testflow are displayed in the report window\"，与 Step 1 的条件表述有轻微张力；point 保留“以便”，未写成无条件要求，不判过度外推。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "To output the result to the report window, set the debug_mode testflow flag to any value except off on the Flags page ."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "98810 \"Step 2\" 段逐字存在，前一句 \"The configuration is set in the Run dialog.\" 支撑“运行配置在 Run 对话框中设置”。菜单命令名在文档内不一致，见 disputes；作者已记入 uncovered。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "To open this dialog, in the SmarTest Work Center, choose Run > Run configurations ."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "98810 \"Step 3: Run a testflow\" 逐字存在，\"keep the dialog open, click Run\" 完整保留；同页另给 Run 对话框关闭时的右键入口（accept[7]）。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "After you have set the configuration in the Run dialog, keep the dialog open, click Run ."
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp13",
+      "issue": "draft 的 kp13 按 98810 写 \"Run > Run configurations\"；同章 120616 写 \"Run > Open Run Dialog\"，Run menu 参考页 350751 又列 \"Run Configurations...\"。三处菜单命令名不一致，draft 只在 uncovered 记录前两处，未按 common-rules 的“两条并列 doc-fact”处理。不替作者选边。",
+      "author_source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "reviewer_source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03.05_Adding_user_defined_testflows_to_the_Run_menu.htm; 01_Getting_started/01.01_SmarTest_Work_Center/01.01.11.03_Run_menu.htm"
+    }
+  ],
+  "overall": "14 条 key point 全部能在所引 raw 页逐字命中，source 与结论一致，未发现过度外推或错页；主要瑕疵是多条 quote 跨列表项/步骤连引（kp3/kp4/kp6 及 kp2 的句间截断），属形式问题。文档级分歧一处：Run 对话框的菜单命令名在 98810 / 120616 / 350751 三页写法不同，作者已记入 uncovered 但未做成并列 doc-fact。另建议补两点：Run 对话框左侧还有 Testflow (User Defined)，accept[6] 只列 Full/Selection；99904 的第二种插入法（其余字段留空、继承前一 suite 的 primary set）未收录。",
+  "recommended_action": "accept"
+}

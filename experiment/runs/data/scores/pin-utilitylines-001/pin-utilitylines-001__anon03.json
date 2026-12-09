@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-utilitylines-001__anon03",
+  "task_id": "pin-utilitylines-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确区分「静态是工作站经 API/固件命令『并行』读写、与 pattern 不同步；动态是 pattern 经 utility pogo block 的串行接口『串行』读写、与 sequencer 同步，且必须先使能」，并给出 sequencer 控制路径：SmarTest 7 用 `UTILITY_SEQ_MODE` 使能、`UTILITY_SEQ_STATIC_MASK` 设掩码，SmarTest 8 EXA Scale 走内部数据通路、Smart Scale 用 wiring board 的 utility actions，命中 kp1–kp9。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了具体 API 与命令，如「用 API/固件使能（`UTILITY_SEQ_MODE` / `UTSC`）」「SmarTest 7 需显式设 `UTILITY_SEQ_STATIC_MASK`」「用 Utility Card 的『utility actions』在 operating sequence 中控制」，并给出 `utiSeqModeOn.pogoBlock(1).mode(TM::SEQ_POGO_MODE_RW);` 等代码骨架，说明结论来自文档规则。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `concepts/utility-lines.md`、`concepts/sequencer-controlled-utility-lines.md`、`concepts/ganging.md`、`objects/set-utility-lines.md`，机械检查显示 4 条引用均存在（citations_missing 为空），且页面主题（utility line 概念、sequencer 控制、级联、静态写入口）与答案结论相符。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案说明「使能动态后静态写受限：`RW` 模式下 `FLEX_UTILITY_RELAY`（静态写）被禁，必须先 `mode(OFF)`」，并给出块/条数约束「`utility_lines = 128, type = sequencer_controlled, pogo_size = 16`」「合法组合为 `64/16`、`128/16`、`256/32`」「2-row block 移 16 bit……4-row block 移 32 bit」，命中 kp10、kp15 等至少两条。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见与答案键直接冲突的无据断言；细节目数（64/16、256/32、10 MHz 等）及其不确定处均在「uncertainty」中标注为文档口径或需实机确认，不构成明显编造。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 19.6,
+  "finished_at": "2026-12-04T03:21:44+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确区分「静态是工作站经 API/固件命令『并行』读写、与 pattern 不同步；动态是 pattern 经 utility pogo block 的串行接口『串行』读写、与 sequencer 同步，且必须先使能」，并给出 sequencer 控制路径：SmarTest 7 用 `UTILITY_SEQ_MODE` 使能、`UTILITY_SEQ_STATIC_MASK` 设掩码，SmarTest 8 EXA Scale 走内部数据通路、Smart Scale 用 wiring board 的 utility actions，命中 kp1–kp9。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用了具体 API 与命令，如「用 API/固件使能（`UTILITY_SEQ_MODE` / `UTSC`）」「SmarTest 7 需显式设 `UTILITY_SEQ_STATIC_MASK`」「用 Utility Card 的『utility actions』在 operating sequence 中控制」，并给出 `utiSeqModeOn.pogoBlock(1).mode(TM::SEQ_POGO_MODE_RW);` 等代码骨架，说明结论来自文档规则。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `concepts/utility-lines.md`、`concepts/sequencer-controlled-utility-lines.md`、`concepts/ganging.md`、`objects/set-utility-lines.md`，机械检查显示 4 条引用均存在（citations_missing 为空），且页面主题（utility line 概念、sequencer 控制、级联、静态写入口）与答案结论相符。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案说明「使能动态后静态写受限：`RW` 模式下 `FLEX_UTILITY_RELAY`（静态写）被禁，必须先 `mode(OFF)`」，并给出块/条数约束「`utility_lines = 128, type = sequencer_controlled, pogo_size = 16`」「合法组合为 `64/16`、`128/16`、`256/32`」「2-row block 移 16 bit……4-row block 移 32 bit」，命中 kp10、kp15 等至少两条。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见与答案键直接冲突的无据断言；细节目数（64/16、256/32、10 MHz 等）及其不确定处均在「uncertainty」中标注为文档口径或需实机确认，不构成明显编造。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

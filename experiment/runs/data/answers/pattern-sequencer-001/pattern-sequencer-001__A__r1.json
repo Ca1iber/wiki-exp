@@ -1,0 +1,236 @@
+{
+  "run_id": "pattern-sequencer-001__A__r1",
+  "task_id": "pattern-sequencer-001",
+  "trace": "步骤 1：先读 `index.md`，在「阶段」里定位到 `pattern`（Pattern / Vector）与 `run`（Run / Debug）两页，并在「约束」里定位到 `label-edit-requires-tstl-selection`、`execution-context-requires-firmware-definition`。\n\n步骤 2：读了以下页面——\n- `stages/pattern.md`：label 由 label definition + vectors + sequencer program 三部分组成；`SQLB` 定义 label、`SQPG` 写 sequencer program、`TSTL` 进编辑态、`SQSL` 设 start label、`SPRM` 设 primary sets、`FTST?` 执行的完整示例；以及「未发 SPRM 时 FTST? 用默认 set 1」。\n- `stages/run.md`：起测的 L1 入口 `FTST?` / `SQST RUN`（及 execution context 写法）、L2 入口 `START_TEST` / `EXECUTE_TEST` / `FUNCTIONAL_TEST` / `FLUSH`。\n- `objects/sqst.md`：`SQST` 是 sequencer 状态命令，`SQST RUN` 起全局 run；`SQST RUN,\"ctx\"` 只对 `RUN`/`ABRT` 有效；`OFF/BRK→RUN` 用 `SQGB` 里先前定义的全局设置。\n- `objects/sequencer.md`：sequencer program 的 `SQPG` 六字段、命令号按 port 跨 program 累积、`STVA` 必须为首指令、`STOP` 结尾。\n- `objects/sprm.md`：`SPRM` 登记 primary sets，`FTST?`、`SQST` 依赖 `SPRM` 但不需要 `APRM` 先行。\n- `objects/sequencer-status.md`：L2 的 `Sequencer.run()` / `abort()` / `stopCycle()` / `stopVector()`，且不支持 execution context。\n- `objects/primary-status.md`：`Primary.label()` 指定 start label，及其改动何时被激活到硬件。\n- `objects/vector-setup-file.md`：`SQLB \"test_1\",MAIN,4,8,\"table1\"` 与 `SQSL/SPRM/FTST?` 执行示例。\n- 约束页与 `mappings/mapping-pattern.md`：`TSTL` 前置、execution context 必须固件级先定义、GUI 的「执行 pattern」格是 `?`。\n\n步骤 3：页面间的取舍——\n- `pattern.md` 的「执行一个 label」示例用 `SQSL + SPRM + FTST?`，`sqst.md` 说「起 sequencer」用 `SQST RUN`；`run.md` 把两者都列为 L1 起测入口。采信为：`SQSL` 只**指定** start label，真正**启动**用 `SQST RUN`（非阻塞/可并行）或 `FTST?`（阻塞并返回全局 PASS/FAIL）。\n- `pattern.md` 说未发 `SPRM` 时 `FTST?` 用默认 set 1，而 `sprm.md` 说 `FTST?`/`SQST` 依赖 `SPRM`；两者不矛盾，按「最好显式发 `SPRM`」处理。\n- GUI 建 pattern 对应 `SQLB` 在 `mapping-pattern.md` 里标的是**推断**，不是文档明说；因此下面主答按 L1/L2 写，GUI 只作旁注。",
+  "final_answer": "**结论：从「定义 label」到「启动 sequencer 执行 pattern」是一条固件命令链：`SQLB`（定义 label）→ `SQPG`（写 sequencer program）→ 下载向量 → `SQSL`（指定 start label）→ `SPRM`（指定 primary sets）→ `FTST?` 或 `SQST RUN`（启动）。若在 test method 里做，则用 `Primary.label()` + `Sequencer.run()` / `START_TEST()` 等 L2 API。关键认知是：pattern 就是 label，是一段可执行指令流，所以「执行 pattern」= 指定 start label 并启动 sequencer，不是把一段数据喂进去。**\n\n### 一、准备（启动前必须已具备）\n\n1. pin / level / timing 已定义完成；文档明写「timing 没完成不能开始设置 vectors」。\n2. `<device>/vectors` 子目录存在——大的 vector setup 文件和 pattern master file 都必须放在这里。\n3. 改 pin configuration 时 sequencer 必须是 OFF；所以配置类动作要在启动 sequencer 之前做完。\n\n### 二、定义 label\n\n**低层（固件命令）方式**，文档给的骨架是：\n\n```text\nDMAS?                        -- 查询可用内存\nDMAS ...                     -- 定义内存区\nSQLB \"test_1\",MAIN,4,8,\"table1\"\nSQLA ...\nDMAS? PARA ...\nSQPG 0,STVA,0,,(@)\nSQPG 1,GENV ...\n$VECD ...                    -- 下载向量数据\n```\n\n`SQLB` 的示例 `SQLB \"test_1\",MAIN,4,8,\"table1\"` 依次是：**label 名、类型、该 port 上 sequencer program 的起始/结束命令号、base wavetable 名**。label 有六种类型：`MAIN`（只有关联默认端口 `@` 的 MAIN label 才能当 start label）、`SVEC`、`BRST`、`MPBU`、`DSRC`、`SJMP`。\n\n**高层（edit 命令）方式**：\n\n```text\nAPTS \"test_2\",MAIN,\"table1\"\nTSTL \"test_2\",(@)\nINGV 11,12\n```\n\n注意 `APTS` 只能建 `MAIN` / `SVEC`；**任何编辑命令之前必须先用 `TSTL` 把 label 选为编辑态**，否则报 `No label has been selected/activated for editing`。`TSTL` 只是把 label 摆到可编辑位置，不等于执行。\n\n（GUI 侧对应 Pattern Explorer 的 `New > Pattern`，六格是 Pattern Name / Pattern Type / Port / Memory Type / Wavetable / Folder；但它与 `SQLB` 的对应在 wiki 里只是**推断**。）\n\n### 三、写 sequencer program\n\n`SQPG` 每行六个字段：**命令号、指令、param_1、param_2、param_3、port**。示例：\n\n```text\nSQPG 4,STVA,408,,,(@)\nSQPG 5,STSA,,,,(@)\nSQPG 6,RPTV,7,5,,(@)\nSQPG 7,GENV,9,,,(@)\nSQPG 8,STOP,,,,(@)\n```\n\n要点：\n- **命令号按 port 跨所有 sequencer program 累积**，不是「本 program 第几行」；起止号就是 `SQLB` 里定义的那两个数。\n- **生成 parallel vector 的 label，程序必须以 `STVA` 开头**，以 `STOP` 结尾。\n- `STVA` 地址必须是 8 的倍数。\n- `STSA` 是历史遗留、没有功能。\n- 插入/删除指令用 `INSI`/`DELI` 会打乱向量指针，文档建议改用 `INGV`/`DELV` 一类向量级操作；且编辑前同样要先 `TSTL`。\n\n### 四、指定 start label\n\n```text\nSQSL \"test_2\"\n```\n\n`SQSL` 只**设定** start label，不启动。start label 必须是关联默认端口 `@` 的 `MAIN` label，或一个 burst / multi-port burst label。`SQSL?` 可查当前 start label（回显形如 `SQSL \"mu_burst1\"`）。\n\n### 五、指定 primary sets\n\n```text\nSPRM 101,1,101002,101003\n```\n\n参数是 waveform set、timing set、level set、dps set。**`FTST?` 与 `SQST` 都依赖 `SPRM`，但不需要 `APRM` 先行**。若完全不发 `SPRM`，`pattern.md` 说 `FTST?` 默认用 waveform set 1 + timing set 1 + level set 1 + dps set 1；工程上建议显式发。equation-based 时按 `specset_id` / `level_set_id` 等换算 ID 写，不写编号。注意 `SPRM` 只是「登记」，不激活硬件，激活是 `APRM` 的事。\n\n### 六、启动 sequencer 执行 pattern\n\n**L1 固件路径，两种：**\n\n1. **`FTST?`**——执行当前 start label，**阻塞固件接口直到跑完，返回全局 PASS/FAIL**：\n\n```text\nFTST?\n```\n\n2. **`SQST RUN`**——启动一次**全局 sequencer run**，非阻塞：\n\n```text\nSQST RUN\n```\n\n- `SQST RUN` 是 sequencer 状态命令；`OFF`/`BRK` → `RUN` 时，sequencer 使用的是先前用 `SQGB` 定义好的全局设置（`SQGB` 的具体设置内容 wiki 未覆盖）。\n- 若用 execution context 并行：必须先定义 context，再按 context 启动：\n\n```text\nSQEC \"c1\",(PA,PD)\nSQST RUN,\"c1\"\nSQSL \"mu_burst2\"\nSQST RUN,\"c2\"\n```\n\n  `exec_context` 参数**只能跟在 `RUN` 和 `ABRT` 后面**，`ABRT` 时必须带 context。第一个 context 必须用 `SQST RUN` 而不是 `FTST?`，否则不会并行（`FTST?` 会阻塞到第一个返回全局 PASS/FAIL）。execution context 必须在**固件级**先用 `SQEC` 定义过（或 `SEQUENCER_CONTEXT_ITEM` 对象经 `SEQUENCER_CONTEXT.apply()` 激活过），且其端口必须是当前 start label 端口的子集。\n- 查询/关闭：`SQST?` 查状态（不带 context 时「只要有一个 context 在 RUN 就回 RUN」）；`SQST OFF` 关闭（引脚全 high-z）；`OFF ⇄ HALT` 不能直达，必须经过 `BRK`。\n\n**L2 / test method 路径：**\n\n1. `Primary.label(\"label_name\")` 指定 start label（多端口时可直接给 multi-port burst label 名）。\n2. 然后触发执行，任选：\n   - `Sequencer.run()`（`SEQUENCER_STATUS`）——全局 run，**不支持 execution context**；`run()` 要求当前没有 sequencer 在跑（例如 endless loop），否则要先 `Sequencer.abort()`；模式有 `TM::NORMAL`、`TM::ENDLESS_LOOP`、`TM::ENDLESS_PATTERN_LOOP`、`TM::STOPONERROR`、`TM::STOPONERROR_LOOP`。\n   - `START_TEST()` / `EXECUTE_TEST()` / `FUNCTIONAL_TEST()` / `DIGITAL_CAPTURE_TEST()` / `NB_DIGITAL_CAPTURE_START()`——`PRIMARY_STATUS` 的改动会在这些 API 执行时反映到硬件。\n   - 若走 `FLUSH → SEQUENCER_STATUS.run()`，`FLUSH` 要先发（`primary-status` 的激活清单里就是这么列的）。\n3. 若要「停在第 N 个 cycle / vector 再测量」，用 `Sequencer.stopCycle(n).run()` / `stopVector(n).run()`，结束前 `Sequencer.reset()`；`reset()` 不会停正在跑的 pattern，要停用 `abort()`。\n\n**跨层警告：** 不要把固件命令和 test method API 混着改/查同一个硬件状态——test method API 走内部 cache，固件命令不认这个 cache，「谁改的谁去读」，混用可能读到错的。\n\n### 七、验证与常见坑\n\n- `FTST?` 返回全局 PASS/FAIL；`SQST?` 查 sequencer 状态；`VCYC?` 查补周期数；`BLUP` 查 label 是否最新。\n- `STVA` 地址不是 8 的倍数会失败；`SQPG` 与 Pattern Editor 对 `COGO`/`JMPE` 的参数顺序**相反**；子程序里用 `CTIM`/`CLEV` 改的 setup 是全局的，返回后不会自动恢复。\n- 若走 testflow：Task 4 要「指定 primary sets 和 vector label」，然后由 run 阶段用 Testflow Tool 执行；底层起测仍是 `SQST RUN` / `FTST?` 或 `START_TEST()` 这一套。",
+  "citations": [
+    "stages/pattern.md",
+    "stages/run.md",
+    "objects/sequencer.md",
+    "objects/sqst.md",
+    "objects/sprm.md",
+    "objects/sequencer-status.md",
+    "objects/primary-status.md",
+    "objects/vector-setup-file.md",
+    "objects/execution-context.md",
+    "constraints/label-edit-requires-tstl-selection.md",
+    "constraints/execution-context-requires-firmware-definition.md",
+    "mappings/mapping-pattern.md"
+  ],
+  "uncertainty": "- **`SQLB` 的 `4,8` 到底是什么参数，wiki 内部措辞不完全一致**：`objects/sequencer.md` 与 `objects/vector-setup-file.md` 明确按「该 port 上 sequencer program 的起始/结束命令号」处理（并有「command line 4 through 8」的原句），而 `stages/pattern.md` 概括成「端口/起始地址参数、长度」。`SQLB` 命令页本身未建，raw 命令页未被任何页面点名，因此**无法进一步核实**。\n- **`SQGB` 的具体内容 wiki 未覆盖**：只知道 `OFF`/`BRK → RUN` 时 sequencer 用 `SQGB` 先前定义的全局设置，设置项是什么没有页面。\n- **`VECD` 下载向量只见到 `$VECD ...` 的占位示例**，完整语法/参数 wiki 未覆盖，需查 raw。\n- **GUI 侧「执行 pattern / 指定 start label」的对应物是 `?`**：`mapping-pattern.md` 明确说语料里没有 GUI 文档链到执行 start label 的命令；test suite 对话框能指定 start label 一句只在优先级表里出现，未展开。\n- **「定义 label」走 GUI 时与 `SQLB` 的对应只是（推断）**，不是文档明说。\n- **`SPRM` 报错后存值、例子中 `dps_set_id` 与公式冲突**等 `SPRM` 页自身记录的语料问题，与本问题相关但未影响上面步骤；细节见 `objects/sprm.md`。\n- 本回答只依据当前 wiki 与页面点名内容，未实跑、未读未点名的 raw 文件。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\pattern.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\run.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/pattern.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/run.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\pattern.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\run.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/{label,sqlb,sqpg,sqsl,sqst,tstl,sprm,sequencer,sequencer-instruction,pattern-master-file,vector-setup-file}.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "SQSL|SQST RUN|FTST",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "glob": "**/*.md",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\sequencer.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\sqst.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\sprm.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\sequencer-status.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\constraints\\label-edit-requires-tstl-selection.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\primary-status.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-pattern.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "SQST|SQSL|label|start label",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testflow.md",
+        "output_mode": "content",
+        "-C": 3,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*label*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "SQLB|SQSL",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "glob": "**/*.md",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\vector-setup-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "SQLB|SQSL|start label|FTST|SQST RUN",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\execution-context.md",
+        "output_mode": "content",
+        "-C": 4,
+        "head_limit": 150
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\constraints\\execution-context-requires-firmware-definition.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading index.md in the working directory.",
+    "The question: \"从定义 label 到启动 sequencer 执行 pattern，需要哪些步骤和命令？\" — from defining label to starting sequencer to execute pattern.\n\nRelevant pages: [[pattern]] stage, [[run]] stage, [[testflow]], possibly objects: label, sequencer, SQPG, SQST, START_TEST, LBGN, etc. Also constraints label-edit-requires-tstl-selection, execution-context-requires-firmware-definition.\n\nLet me read pattern.md and run.md, and maybe testflow.md. Also look for object pages about label, sequencer, SQPG, TSTL, SQST.\n\nLet me glob the wiki directory structure first.",
+    "Let me look at pattern.md and run.md.",
+    "The index links [[project]] etc. Maybe they're in a subdirectory, like wiki/. Let's list directories.",
+    "Maybe the wiki root is a subdir \"wiki/\". Let me glob for pattern.md.",
+    "Question: \"从定义 label 到启动 sequencer 执行 pattern，需要哪些步骤和命令？\"\n\npattern.md has a lot. The user asks specifically about label definition and starting the sequencer. Need to distinguish: L1 firmware path (SQLB define label, SQPG sequencer program, TSTL editing, SQSL start label, SPRM primary set, FTST?/SQST RUN execute) and L2 API path (PRIMARY_STATUS::label(), SEQUENCER_STATUS::run(), START_TEST/FUNCTIONAL_TEST/EXECUTE_TEST).\n\nThe question likely wants \"from defining label to starting sequencer to execute pattern\". There may be relevant object pages: label, sequencer, sqst, sqsl, sqlb, sqpg, tstl, spr m, ftst. Let me check object pages: objects directory. Search for label.md, sequencer.md, sqsl.md, sqst.md, etc.\n\nAlso constraints label-edit-requires-tstl-selection and execution-context-requires-firmware-definition.\n\nLet me search.",
+    "There's no label.md, sqlb.md, sqpg.md, sqsl.md, tstl.md in objects. Maybe objects have different names, e.g. \"label\" might be under \"labels\"? Let me glob objects for names starting with l/s.",
+    "Let me read sequencer.md, sqst.md, sprm.md, sequencer-status.md, primary-status.md, and maybe mapping-pattern.md. Also check objects related to label: maybe \"label\" object page named something else. Let's grep for \"SQLB\" definitions in objects.",
+    "Great. Now mapping-pattern and mapping-run might have a chain. Also testflow.md has the start-up chain (testflow-tool → testflow-file → SQST RUN → START_TEST()). But the question is from defining label to starting sequencer executing pattern. Likely sequence:\n\n1. Prerequisites: pin/level/timing done, vectors dir exists.\n2. Define label:\n   - SQLB \"name\", MAIN, start_cmd, end_cmd, \"wavetable\"\n   - write sequencer program with SQPG lines (must start with STVA for parallel vectors, end STOP)\n   - High-level: APTS to create test, TSTL to select label for editing, INGV to insert vectors\n   - Download vectors: VECD etc.\n3. Select start label: SQSL \"label\"\n4. Set primary sets: SPRM ...\n5. Execute: FTST? (blocking, global PASS/FAIL) or SQST RUN (non-blocking) — or L2: PRIMARY_STATUS::label(\"...\"), SEQUENCER_STATUS.run(), or START_TEST/EXECUTE_TEST/FUNCTIONAL_TEST.\n\nImportant nuance: SQSL sets start label, SQST RUN starts sequencer. Question says \"启动 sequencer 执行 pattern\" — probably SQST RUN. Should mention both L1 firmware path and L2 API path.\n\nAlso constraint label-edit-requires-tstl-selection. Let me read that constraint page and mapping-pattern maybe. Also testflow.md for how test suite start chain is described. And the \"primary-status\" page for label().\n\nLet me read constraints/label-edit-requires-tstl-selection.md, objects/primary-status.md, mappings/mapping-pattern.md (relevant parts maybe large). Let me check file sizes. I'll read constraint and primary-status.",
+    "Now, let me also look at testflow.md start chain and mapping-pattern.md / mapping-run.md for the L1-L2 correspondence. But we may have enough. However the question explicitly asks \"从定义 label 到启动 sequencer 执行 pattern，需要哪些步骤和命令？\" — a step-by-step answer. We should be careful about what wiki covers. There is a subtlety: SQSL sets start label but does it start? In pattern.md \"执行一个 label\" example uses SQSL + SPRM + FTST?. run.md says SQST RUN / FTST? execute. The doc SQSL is \"SeQuencer Start Label\" — set start label. SQST is state. So the sequence:\n\n1. Define label (SQLB) & write sequencer program (SQPG) & download vectors (VECD) — or high-level APTS/TSTL/INGV.\n2. Set start label: SQSL \"label\".\n3. Set primary sets: SPRM (optional? default waveform set 1 etc.); SPRM is prerequisite for FTST?/SQST (per SPRM page: FTST? and SQST depend on SPRM but no APRM needed). Actually the SPRM page says FTST? and SQST depend on SPRM. Good detail.\n4. Start sequencer:\n   - L1: SQST RUN (non-blocking; for execution context use SQST RUN,\"ctx\") or FTST? (blocking, returns global PASS/FAIL).\n   - L2: Primary.label(\"...\"), then Sequencer.run() / START_TEST() / FUNCTIONAL_TEST() / EXECUTE_TEST(). Note STATE: Primary.label() changes are reflected to hardware when those APIs execute; if using SEQUENCER_STATUS.run(), need FLUSH first.\n\nAlso note constraint: pin config requires sequencer OFF (SQST OFF) before configuration changes. That's relevant \"启动之前\" maybe not. And \"execution-context-requires-firmware-definition\" if using contexts.\n\nLet me read mapping-pattern.md relevant sections and testflow.md's chain. Actually testflow.md may show \"SQST RUN\" as start chain. Let's grep the relevant part of testflow.md. Also mapping-pattern maybe gives GUI path → L1 commands.\n\nLet me read mapping-pattern.md (probably not huge) and grep testflow for SQST.",
+    "Now, we have enough. But I should check whether the wiki has a page specifically \"label\" — maybe in objects there's \"label\"? Glob didn't show. Let's search for \"The label definition\" or object title. Maybe object named \"label-definition\". Let's glob *label*.",
+    "Let me check objects/vector-setup-file.md for the label/SQLB details and maybe execution-context page for SQST RUN. Also pattern-controller maybe has playPattern. But the question likely expects the process. Let me read vector-setup-file.md quickly (maybe it has the low-level label creation and execute chain).",
+    "Now I have enough to answer. But need to be careful about the exact \"定义 label\" steps. There are two ways: high-level edit commands (APTS/TSTL/INGV) and low-level (SQLB/SQLA/SQPG/VECD). The question \"从定义 label 到启动 sequencer 执行 pattern，需要哪些步骤和命令\" — likely they want the end-to-end firmware command sequence. Could also be the GUI→testflow path.\n\nLet me also check if there's a page \"pattern-master-file\" with loader / DLPP etc. Not necessary.\n\nAlso check concepts index-objects for \"label\"? Not in object list. There is no label object page. Fine, use stage pattern.\n\nImportant detail from pattern.md: \"若未发 SPRM，FTST? 默认用 waveform set 1 + timing set 1 + level set 1 + dps set 1.\" Good.\n\nAlso \"SQSL 指定 start label（必须是关联默认端口的 MAIN label，或者一个 burst / multi-port burst label）\".\n\nStart sequencer via SQST RUN: from sqst page, \"SQST RUN\" starts global sequencer run; it uses SQGB global settings when transitioning OFF/BRK → RUN. Also SQST depend on SPRM but doesn't need APRM. That is relevant: before SQST RUN, SPRM must have been set.\n\nAlso potential step: SQGB defines global sequencer settings needed for RUN (but wiki says SQGB page not built / details unknown). We can mention that SQST page says RUN uses global settings previously defined with SQGB; but details of SQGB not covered. This is important \"wiki未覆盖\" for SQGB details.\n\nAlso \"pin-config-requires-sequencer-off\": before changing config sequencer must be OFF. Not part of the asked chain but relevant precondition? Maybe mention as a caution: sequencer must be OFF while configuring pins, so start at the end.\n\nAlso constraint execution-context-requires-firmware-definition: exec_context must be defined at firmware level before use. Relevant if using SQST RUN,\"ctx\". Let me read that constraint quickly to cite correctly.\n\nAlso the question could be interpreted at testflow level: pattern is attached to a test suite via start label; testflow execution via SQST RUN/FTST? on command line or testflow tool. The run.md gives L2 start APIs.\n\nLet me read constraint execution-context-requires-firmware-definition briefly.",
+    "Now compose answer. Need trace section.\n\nKey answer structure:\n\n结论先行：分两类路线——纯 L1 固件命令路线，和 test method/L2 路线；GUI/Pattern Tool 只是生成同样的东西。核心链条：准备前置（pin/level/timing、vectors 目录）→ 定义 label（SQLB，含命令号上下界与 base wavetable；或在 Pattern Explorer 建 pattern）→ 写 sequencer program（SQPG；高层编辑则 APTS+TSTL+INGV，但编辑前必须 TSTL）→ 下载向量数据（VECD，低层示例里）→ 选 start label（SQSL）→ 设 primary sets（SPRM；FTST?/SQST 依赖 SPRM，不需要 APRM）→ 启动执行（L1: FTST? 阻塞返回全局 PASS/FAIL，或 SQST RUN 非阻塞；若有 execution context：SQST RUN,\"ctx\"，且 context 必须先用 SQEC 定义）→ 用 SQST? 查状态，必要时 SQST OFF/ABRT 关闭。\n\nL2 path: Primary.label(\"label_name\") 指定 start label，然后：\n- Sequencer.run()（SEQUENCER_STATUS）——但 run() 只做全局 run，不支持 execution context；如果改 primary 的话要走 FLUSH → Sequencer.run()（primary-status 的\"要先 FLUSH 再调\"）。\n- 或 FUNCTIONAL_TEST / START_TEST / EXECUTE_TEST 直接执行。\n- 启动条件：run() 要求当前没有 sequencer 在跑，否则先 abort()。\n- Primary.label() 的改动由上面那些 API 执行时反映到硬件。\n\nAlso mention：sequencer 必须处于 OFF 才能改 pin config（constraint），所以配置要在启动前完成。Maybe not central; but it's a relevant \"before starting\" note.\n\nImportant: \"定义 label\" naming. SQLB parameters: `SQLB \"test_1\",MAIN,4,8,\"table1\"` — name, type, start/end command number, base wavetable. And command numbers count across all sequencer programs of a port; first/last command numbers are those specified in SQLB definition. This is a nice detail.\n\nAlso mention error/pitfall: STVA must be first instruction for parallel-vector labels; STVA address multiple of 8; SQPG command numbers accumulated per port; inserting INSI+SQPG can corrupt vector pointer (use INGV/DELV). Could include a short \"注意\".\n\nAlso clarify \"sequencer 执行 pattern\" — pattern = label = 可执行指令流, so \"执行 pattern\" is setting start label and running sequencer, not feeding data.\n\nNeed reference pages. Cite:\n- [[stages/pattern.md]] or [[pattern]]? The citation format asks [[页面相对路径]]. Use relative paths like `stages/pattern.md`. In wiki links, they use [[pattern]]. But output format says [[页面相对路径 1]]. I'll use [[stages/pattern.md]], [[stages/run.md]], [[objects/sequencer.md]], [[objects/sqst.md]], [[objects/sprm.md]], [[objects/sequencer-status.md]], [[objects/primary-status.md]], [[objects/vector-setup-file.md]], [[constraints/label-edit-requires-tstl-selection.md]], [[constraints/execution-context-requires-firmware-definition.md]], [[mappings/mapping-pattern.md]], [[objects/execution-context.md]].\n\nUncertainties:\n- No dedicated object page for SQLB/SQSL/TSTL; their details are from stage page and vector-setup-file (script-extracted examples). Query \"SQLB/SQSL\" raw pages not built. So parameter details limited.\n- SQGB details not covered (\"starting sequencer uses global settings previously defined with SQGB\"), wiki doesn't cover what settings.\n- Whether SQSL itself starts anything: wiki treats SQSL as setting start label only; execution via FTST?/SQST RUN. Note SQSL? queries current start label.\n- No GUI path evidence for starting pattern (mapping-pattern GUI = ?).\n- \"定义 label\" could also mean via Pattern Explorer (GUI New > Pattern), but the mapping from GUI to SQLB is (推断) only.\n- VECD download specifics not covered in detail.\n- Version-specific: SQST RUN with exec_context only from 7.2.0 (wiki面向7.10.3 so fine).\n\nAlso there is a subtle conflict: pattern.md says \"若未发 SPRM，FTST? 默认用 waveform set 1 + timing set 1 + level set 1 + dps set 1\" while SPRM page says FTST? depends on SPRM but does not need APRM. Not a conflict, complementary. We can note.\n\nAnother conflict possibility: pattern.md \"执行一个 label\" example is SQSL+SPRM+FTST?, whereas mapping-pattern main table \"执行一个 pattern / 指定 start label\" gives SQSL / SQST. run.md says SQST RUN is start. Fine.\n\nAlso, the README says \"从定义 label 到启动 sequencer 执行 pattern\" perhaps they want the \"testflow\" route: in test suite, specify vector label; then run testflow via Testflow Tool. mapping-pattern says start label has a GUI position on Testsuite dialog (02.07.04.01.167 priority table). And testflow.md says Task 4 done: specify primary sets and vector label. So could mention: 在 testflow/test suite 路径上，\"指定 vector label\" 是 Task 4 的一部分（testflow.md），而执行走 run 阶段（Testflow Tool → SQST RUN/START_TEST）。\n\nI'll include a short \"如果走 testflow\" note: attach start label to test suite (specify primary sets and vector label), then execute the testflow; the underlying start is still SQST RUN / FTST? or START_TEST.\n\nLet me formulate the steps clearly with commands.\n\nStep 0 prerequisites:\n- pin/level/timing done; `<device>/vectors` exists; timing must be finished before vector setup (\"You cannot start setting up vectors if the timing is not finished\").\n- sequencer should be OFF while configuring pins (constraint pin-config-requires-sequencer-off). Actually \"改 pin configuration 前 sequencer 必须 OFF\". If you're already starting from setup, fine.\n\nStep 1 define label:\n- Low-level: DMAS?/DMAS to query/define memory; SQLB \"name\",type,start,end,\"wavetable\"; SQLA for memory type; then SQPG lines.\n- High-level edit: APTS \"test_2\",MAIN,\"table1\" creates label (only MAIN/SVEC), then TSTL \"test_2\",(@) to select for editing, then INGV 11,12 to insert vectors.\n- GUI: Pattern Explorer New > Pattern (Pattern Name/Type/Port/Memory Type/Wavetable/Folder).\n\nStep 2 write sequencer program:\n- SQPG command_number,instr,param_1,param_2,param_3,port\n- must start with STVA for parallel vector labels, end STOP. Example.\n- editing existing: TSTL first, then INSI/DELI etc.\n\nStep 3 download vectors:\n- low-level example: $VECD ... (download vector data). Maybe mention VECD page (Vector Download). Wiki pattern example has \"$VECD ... -- 下载向量数据\". It's an example, not exact syntax. So mention \"VECD 下载向量数据（page only shows placeholder $VECD …）\".\n\nStep 4 choose start label:\n- SQSL \"test_2\" (must be a MAIN label on default port @, or a burst/multiport burst label).\n- SQSL? queries current start label.\n\nStep 5 primary sets:\n- SPRM [waveform_set_no],[timing_set_no],[level_set_no],[dps_set_no] e.g. SPRM 101,1,101002,101003.\n- FTST?/SQST depend on SPRM but don't need APRM. If omitted, FTST? defaults to set 1.\n- If equation-based, use specset IDs.\n- Note SPRM only registers, doesn't activate hardware; APRM activates.\n\nStep 6 start:\n- FTST?: executes start label; blocks firmware until done; returns global PASS/FAIL.\n- SQST RUN: starts a global sequencer run, non-blocking; for parallel execution contexts `SQST RUN,\"c1\"`; from OFF/BRK→RUN uses SQGB global settings; must be OFF/BRK not already running; only RUN/ABRT accept exec_context; ABRT requires context.\n- Contexts must be defined first with SQEC (or SEQUENCER_CONTEXT object applied).\n- SQST? to query; SQST OFF to turn off; OFF↔HALT via BRK.\n\nL2:\n- Primary.label(\"label_name\") → start label.\n- Sequencer.run() (SEQUENCER_STATUS) — global only, no exec contexts; requires nothing else running; modes TM::NORMAL/ENDLESS_LOOP/ENDLESS_PATTERN_LOOP/STOPONERROR...\n- Or FUNCTIONAL_TEST()/START_TEST()/EXECUTE_TEST()/DIGITAL_CAPTURE_TEST()/NB_DIGITAL_CAPTURE_START().\n- If using SEQUENCER_STATUS.run() after changing primary, FLUSH first (primary-status says FLUSH then SEQUENCER_STATUS.run()).\n- Primary.label changes are reflected to hardware when EXECUTE_TEST/START_TEST/DIGITAL_CAPTURE_TEST/NB_DIGITAL_CAPTURE_START/FUNCTIONAL_TEST execute.\n\nCaution: don't mix L1 and L2 to query/change hardware status (primary-status warning). Nice practical note.\n\nAlso mention \"启动 sequencer\" in testflow: testflow tool executes test suites; underlying APIs. Maybe brief.\n\nNow write trace with steps:\n步骤1 read index.md, locate stages/pattern, stages/run, constraints etc.\n步骤2 read pattern.md (label structure, SQLB/SQPG/TSTL/SQSL/SPRM/FTST? example), run.md (SQST RUN/FTST?/START_TEST/FLUSH), sqst.md, sequencer-status.md, sprm.md, primary-status.md, vector-setup-file.md, constraints, mapping-pattern.\n步骤3 conflicts: pattern.md \"执行示例\" uses FTST?; sqst says SQST RUN global run; run.md says both; adopt \"SQSL sets, SQST RUN/FTST? execute\". mapping-pattern marks GUI cell '?', and SQLB mapping is inference — adopt lower confidence label. Also pattern.md says no SPRM defaults vs sprm page dependency: treat as complementary. Note SQST RUN exec_context only 7.2.0+.\n\nNow final answer. Keep it comprehensive but not too long. The user asks in Chinese, answer Chinese.\n\nUse code blocks for commands.\n\nCitations: paths relative to cwd: `stages/pattern.md`, `stages/run.md`, `objects/sqst.md`, `objects/sequencer.md`, `objects/sprm.md`, `objects/sequencer-status.md`, `objects/primary-status.md`, `objects/vector-setup-file.md`, `objects/execution-context.md`, `constraints/label-edit-requires-tstl-selection.md`, `constraints/execution-context-requires-firmware-definition.md`, `mappings/mapping-pattern.md`.\n\nLet me draft.\n\nImportant precision on SQLB: pattern.md says \"SQLB 的参数含义（示例 SQLB \"test_1\",MAIN,4,8,\"table1\"）：名字、类型、端口/起始地址参数、长度、base wavetable 名\". Hmm this says \"端口/起始地址参数、长度\" which conflicts with sequencer.md saying SQLB defines first/last command number. Actually \"命令号是 SQLB 定义 label 时指定的\" and example 4,8 = command numbers. pattern.md describes \"端口/起始地址参数、长度\" ambiguous. vector-setup-file says \"4,8\" and \"9,12\" command lines. The example \"command line 4 through 8\". So it's command numbers (sequence area lines). pattern.md says \"端口/起始地址参数、长度\" maybe less accurate. Should I flag? In \"不确定\" mention that pattern.md describes SQLB params as 名字/类型/端口或起始地址/长度/base wavetable, while sequencer.md/vector-setup-file treat 4,8 as start/end command line numbers. There's a discrepancy. The raw isn't accessible (not pointed). Let me note this as uncertain. Actually careful: SQLB page says `SQLB \"test_1\",MAIN,4,8,\"table1\"`; sequencer.md quotes \"The first line of the sample program has command number 4 because this is not the first program of the port... the first and last command number are those specified in the SQLB definition of the label\". So 4 and 8 are command numbers. vector-setup-file: \"sequencer programs for two labels (command line 4 through 8 and line 9 through 12)\" — confirms. pattern.md's \"端口/起始地址参数、长度\" seems off. But maybe SQLB syntax has different forms (for ports it has a port parameter). We can write: 按 [[objects/sequencer.md]]/[[objects/vector-setup-file.md]]，4/8 是该 port 上 sequencer program 的起始/结束命令号；pattern 页把它概括为\"端口/起始地址参数、长度\"，两处措辞不完全一致，raw 命令页未建。Good, put in 不确定.\n\nAlso \"APTS\" only for MAIN and SVEC.\n\nAlso note \"TSTL\" syntax example `TSTL \"test_2\",(@)`.\n\nLet me write final."
+  ],
+  "tool_result_chars": 286947
+}

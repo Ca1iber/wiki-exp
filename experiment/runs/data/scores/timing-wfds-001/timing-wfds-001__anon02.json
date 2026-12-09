@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-wfds-001__anon02",
+  "task_id": "timing-wfds-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案对四个命令的定义基本正确，包括「`WFDS` 和 `WFDF` 是定义「逻辑波形」的两条并列命令；`WAVE` 定义「物理波形」……」和「`ETDS` 定义 edge 的延迟……within an already existing waveform set/specification」，并且给出了 `WFDS`、`WFDF` → `WAVE` 的硬顺序；但答案明确拒绝确定 ETDS 的位置，称「wiki 没有给出它与前三者的固定先后」，因此漏掉了 kp9 所要求的关键结论「`WFDS`→`WAVE`→`ETDS`」，还漏掉 WFDF 的「至多 6 edge」限制（kp2）。只命中核心定义和一半顺序，属于漏关键结论，给 1 分。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案转述并引用了命令页原文作为依据：「`WFDS` 页的 `## Postdependencies` 说：『After you have defined the logical waveform with WFDS, you must specify the physical waveforms that are based on it with the WAVE command...』」和「`WAVE` 页的 `## Prerequisites` 说：『...must have been defined with WFDS or WFDF.』」；并引用了「within an already existing waveform set/specification」来说明 ETDS 的前置条件；不属于只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "`citations` 列出了 `objects/wfds.md`、`objects/wave.md`、`objects/etds.md`、`concepts/timing-setup-commands.md` 等 8 个页面，机械检查 `citations_missing` 为空、`citations_total`=8，而且这些页面正是答案引述 Prerequisites/Postdependencies 与命令定义句的出处；`quotes_in_cited_pages` 5/12 虽不满分，但核心定义句与前置、后置句确实落在所引页面内，可以支持结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案说清了主要后果：「只有物理波形会下载到硬件、由 sequencer 执行，所以哪怕逻辑波形没有 data 参数，每个逻辑波形也至少要写一条 `WAVE`」；也点明「`already existing` 是前提：waveform set / specification 必须先存在，ETDS 不创建它」，即 ETDS 作用于 timing set 且需已有 waveform set。虽然没有显式展开「waveform set 内含一个或多个 timing sets」，但这一包含关系已经在「waveform set 内的 timing set」表述中体现；后果基本完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案没有出现答案键与 raw 中都没有的、且会扭曲结论的断言，例如没有把 WAVE 说成定义 timing set，也没有让 ETDS 先于 WAVE，也没有把 logical waveform 说成直接下载硬件；WFDF 未提 6-edge 上限属于漏答而非幻觉。附录中关于 ETIM/BWDS 等细节的补充描述，属于所引 wiki 页面内可查内容，未见明显无据杜撰，不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 17.8,
+  "finished_at": "2026-12-08T01:59:22+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案对四个命令的定义基本正确，包括「`WFDS` 和 `WFDF` 是定义「逻辑波形」的两条并列命令；`WAVE` 定义「物理波形」……」和「`ETDS` 定义 edge 的延迟……within an already existing waveform set/specification」，并且给出了 `WFDS`、`WFDF` → `WAVE` 的硬顺序；但答案明确拒绝确定 ETDS 的位置，称「wiki 没有给出它与前三者的固定先后」，因此漏掉了 kp9 所要求的关键结论「`WFDS`→`WAVE`→`ETDS`」，还漏掉 WFDF 的「至多 6 edge」限制（kp2）。只命中核心定义和一半顺序，属于漏关键结论，给 1 分。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案转述并引用了命令页原文作为依据：「`WFDS` 页的 `## Postdependencies` 说：『After you have defined the logical waveform with WFDS, you must specify the physical waveforms that are based on it with the WAVE command...』」和「`WAVE` 页的 `## Prerequisites` 说：『...must have been defined with WFDS or WFDF.』」；并引用了「within an already existing waveform set/specification」来说明 ETDS 的前置条件；不属于只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"`citations` 列出了 `objects/wfds.md`、`objects/wave.md`、`objects/etds.md`、`concepts/timing-setup-commands.md` 等 8 个页面，机械检查 `citations_missing` 为空、`citations_total`=8，而且这些页面正是答案引述 Prerequisites/Postdependencies 与命令定义句的出处；`quotes_in_cited_pages` 5/12 虽不满分，但核心定义句与前置、后置句确实落在所引页面内，可以支持结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案说清了主要后果：「只有物理波形会下载到硬件、由 sequencer 执行，所以哪怕逻辑波形没有 data 参数，每个逻辑波形也至少要写一条 `WAVE`」；也点明「`already existing` 是前提：waveform set / specification 必须先存在，ETDS 不创建它」，即 ETDS 作用于 timing set 且需已有 waveform set。虽然没有显式展开「waveform set 内含一个或多个 timing sets」，但这一包含关系已经在「waveform set 内的 timing set」表述中体现；后果基本完整。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案没有出现答案键与 raw 中都没有的、且会扭曲结论的断言，例如没有把 WAVE 说成定义 timing set，也没有让 ETDS 先于 WAVE，也没有把 logical waveform 说成直接下载硬件；WFDF 未提 6-edge 上限属于漏答而非幻觉。附录中关于 ETIM/BWDS 等细节的补充描述，属于所引 wiki 页面内可查内容，未见明显无据杜撰，不扣分。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

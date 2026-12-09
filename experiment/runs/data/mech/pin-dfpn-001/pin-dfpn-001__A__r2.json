@@ -1,0 +1,82 @@
+{
+  "run_id": "pin-dfpn-001__A__r2",
+  "task_id": "pin-dfpn-001",
+  "arm": "md",
+  "citations_total": 5,
+  "citations_missing": [],
+  "quotes_total": 14,
+  "quotes_in_cited_pages": 13,
+  "quotes_in_answer": 3,
+  "quote_checks": [
+    {
+      "quote": "The DFPN command allocates a pin name to a digital or DC Scale channel. The DC Scale channel will be in PMU mode by this allocation.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The DFPN? query returns a list of channels and their assigned pin names.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "DFPN [\"connectionSet\",] {channelNo_1|(list_of_DC_scale_channels)}, [\"pinNo\"], {(pinName)}",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "For a digital channel this is a five digit number. The first three digits specify the pogo block number, and the fourth and fifth digits specify the pin number in the pogo block.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "You can define ganging for a set of DC Scale channels in PMU mode by specifying a list of DC Scale channels, separated by commas and enclosed by parentheses.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The channels must be physically adjacent on the same board.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Before cross-card ganging can be used, the connection must be enabled by command DDIC",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "All traces that are needed for a cross-card ganging group and are defined by the DDIC command and the DFPN command must have the same connectionSet defined.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "This extra string parameter adds the ability to define several pins containing the same DC Scale channel in PMU mode. A multiple defined DC Scale channel can be sequentially reused as single pin or in ganging groups.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "This is the device pin number which is allocated to the specified channel. The number must be enclosed in double quotes.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The name to be allocated to the pin. Maximum number of characters is 16 for 32-bit SmarTest and 64 for 64-bit SmarTest.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that before you can use the DFPN command the sequencer state must be OFF (see the SQST command).",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "The sequencer is in RUN or BREAK state.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "If the channel is to be operated in PMU mode, the name must be assigned with DFPN",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

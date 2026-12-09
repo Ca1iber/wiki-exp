@@ -1,0 +1,39 @@
+{
+  "anon_id": "testflow-editrun-001__anon02",
+  "task_id": "testflow-editrun-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案覆盖了主要环节：创建侧有「新建 testflow：在 Testflow Tool 里用 New Testflow 窗口建立」「在 Flow Data Editor 的 `Setups page` 把 pin / level / timing / pattern 等组件挂进 testflow 并加载」「在 Flow Sequence Editor 左侧 Palette 选 `Run Test` 或 `Run and Branch`」；编辑侧有「在 Test Suites page / Properties view 里设 timing、level、analog、pattern 与 test suite flag」；运行侧有「Step 2 — 在 Run dialog 里配：`Run > Run configurations`」「Step 3 — 跑：保持对话框开着，点 `Run`」。但漏掉关键结论：kp2 的「右键 testflow item 选 New」入口、kp4 的 Ctrl+Space 选文件、kp7 的 Run 与 Run and Branch 由 pass/fail 决定后续流向、kp11 的保存 testflow 末步均未给出，故只给 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确标注每一步的来源页与原文段落，如「「运行」的具体步骤采信 `objects/run-dialog.md`，因为它是原文 `02.08.04.32.02.03_Running_a_testflow` 的 `## Before you begin` + `Step 1/2/3` + `Results` 的转录」，并引用原文句子「`Before you can use flow control nodes you have to create variables`」。虽未逐条注明 kp11 等缺失项，但整体说明了结论来自哪份文档/哪段程序说明。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 `index.md`、`stages/testflow.md`、`stages/run.md`、`objects/run-dialog.md`、`objects/flow-sequence-editor.md`、`objects/flow-data-editor.md`、`mappings/mapping-testflow.md` 等 10 页，机械检查 `citations_missing` 为空，均在 Testflow Tool 范围内且未混入 production run 章节；但 `quotes_in_cited_pages` 为 0/14，所引原句未能在引用页逐字命中，故不进一步提高（此项仍满足「真实存在且相关」）。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案提到前置条件（「全部 setup 文件已创建」「primary setup files 已加载」「在 Flow Data Editor 的 `Setups page` 把 pin / level / timing / pattern 等组件挂进 testflow 并加载」）、flags（「把 `debug_mode` testflow flag 设成 `off` 以外的任何值」）与结果位置（「结果输出在 **report window**」），但完全没有 kp11 要求的「最后一步保存 testflow」，因此未说全，给 0。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现 reject 所列断言：未称必须 compile，未称目录可自由选择（反而说「目录自动设为 `device_directory/testflow` 且不可编辑」），未称 suite 只能在 Flow Data Editor 添加，未称无需设置 flag，未称 Run 与 Run and Branch 等价，且给出了右键快捷路径。额外细节（如 SVLR、merge testflow）虽超出 key_points，但无法确认为 raw 无据，故不扣。"
+    }
+  },
+  "total_reported": 2,
+  "total": 3,
+  "issues": [
+    "total_reported=2 与重算 3 不一致"
+  ],
+  "status": "ok_with_issues",
+  "duration_s": 39.6,
+  "finished_at": "2026-12-08T02:33:35+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案覆盖了主要环节：创建侧有「新建 testflow：在 Testflow Tool 里用 New Testflow 窗口建立」「在 Flow Data Editor 的 `Setups page` 把 pin / level / timing / pattern 等组件挂进 testflow 并加载」「在 Flow Sequence Editor 左侧 Palette 选 `Run Test` 或 `Run and Branch`」；编辑侧有「在 Test Suites page / Properties view 里设 timing、level、analog、pattern 与 test suite flag」；运行侧有「Step 2 — 在 Run dialog 里配：`Run > Run configurations`」「Step 3 — 跑：保持对话框开着，点 `Run`」。但漏掉关键结论：kp2 的「右键 testflow item 选 New」入口、kp4 的 Ctrl+Space 选文件、kp7 的 Run 与 Run and Branch 由 pass/fail 决定后续流向、kp11 的保存 testflow 末步均未给出，故只给 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案明确标注每一步的来源页与原文段落，如「「运行」的具体步骤采信 `objects/run-dialog.md`，因为它是原文 `02.08.04.32.02.03_Running_a_testflow` 的 `## Before you begin` + `Step 1/2/3` + `Results` 的转录」，并引用原文句子「`Before you can use flow control nodes you have to create variables`」。虽未逐条注明 kp11 等缺失项，但整体说明了结论来自哪份文档/哪段程序说明。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 `index.md`、`stages/testflow.md`、`stages/run.md`、`objects/run-dialog.md`、`objects/flow-sequence-editor.md`、`objects/flow-data-editor.md`、`mappings/mapping-testflow.md` 等 10 页，机械检查 `citations_missing` 为空，均在 Testflow Tool 范围内且未混入 production run 章节；但 `quotes_in_cited_pages` 为 0/14，所引原句未能在引用页逐字命中，故不进一步提高（此项仍满足「真实存在且相关」）。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案提到前置条件（「全部 setup 文件已创建」「primary setup files 已加载」「在 Flow Data Editor 的 `Setups page` 把 pin / level / timing / pattern 等组件挂进 testflow 并加载」）、flags（「把 `debug_mode` testflow flag 设成 `off` 以外的任何值」）与结果位置（「结果输出在 **report window**」），但完全没有 kp11 要求的「最后一步保存 testflow」，因此未说全，给 0。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现 reject 所列断言：未称必须 compile，未称目录可自由选择（反而说「目录自动设为 `device_directory/testflow` 且不可编辑」），未称 suite 只能在 Flow Data Editor 添加，未称无需设置 flag，未称 Run 与 Run and Branch 等价，且给出了右键快捷路径。额外细节（如 SVLR、merge testflow）虽超出 key_points，但无法确认为 raw 无据，故不扣。\"}, \"total\": 2}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

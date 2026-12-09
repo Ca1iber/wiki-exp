@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-fwtask-001__anon02",
+  "task_id": "testmethod-fwtask-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案开头明确「**入口是 L2 的 `FW_TASK` API**，而且规范做法是把它放进 `BEGIN_EXTENSION()` / `END_EXTENSION()` 围成的 **extension block** 里执行」，并列出三个重载：`FWTASK_STATUS FW_TASK(const STRING& command);`、`FWTASK_STATUS FW_TASK(const STRING& command, STRING& answer);`、`FWTASK_STATUS FW_TASK(const STRING& command, FW_ResultData& resultdata);`，命中 kp1/kp2/kp4。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明结论来自文档：「`stages/testmethod.md` 明确写：本阶段没有以 test method 为对象的 L1 firmware 命令子树，test method 在程序里执行 firmware command 的入口是 C++ API `FW_TASK`」，并注明「语法逐字来自 fw-task 页」，而非只抛结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `objects/fw-task.md`、`objects/begin-extension.md`、`objects/end-extension.md` 等真实存在的 wiki 页面，机械检查 `citations_missing` 为空、`citations_total` 为 6；这些页面分别对应签名/参数表（02.07.04.01.77）与 FLUSH/块约束（02.07.04.01.10），语义上支持答案结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖了多数后果要点：「`answer` …最大长度 1 MB，超过会触发 system error」「即使只有一条命令，也必须以 `\\n` 或 `;` 结尾」「若因上述以外原因失败，则发生 error，**test method 执行中止**」，以及「进入 extension block **前应先执行 `FLUSH`**」和「**不应放其他 test method API**」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中「入口是 L2 的 `FW_TASK` API」的 L2 标签虽未见于 raw，但答案键的 uncovered 已将其列为不可由 raw 裁定的项并说明不要求复述、不作得分点，故按不可裁定处理不扣分；其余断言（三种重载、1 MB 限制、终止符、FWTASK_STATUS、FLUSH 前置等）均可在 key_points 中找到对应，未见与答案键冲突的新断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 14.2,
+  "finished_at": "2026-12-08T01:58:48+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案开头明确「**入口是 L2 的 `FW_TASK` API**，而且规范做法是把它放进 `BEGIN_EXTENSION()` / `END_EXTENSION()` 围成的 **extension block** 里执行」，并列出三个重载：`FWTASK_STATUS FW_TASK(const STRING& command);`、`FWTASK_STATUS FW_TASK(const STRING& command, STRING& answer);`、`FWTASK_STATUS FW_TASK(const STRING& command, FW_ResultData& resultdata);`，命中 kp1/kp2/kp4。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案说明结论来自文档：「`stages/testmethod.md` 明确写：本阶段没有以 test method 为对象的 L1 firmware 命令子树，test method 在程序里执行 firmware command 的入口是 C++ API `FW_TASK`」，并注明「语法逐字来自 fw-task 页」，而非只抛结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 为 `objects/fw-task.md`、`objects/begin-extension.md`、`objects/end-extension.md` 等真实存在的 wiki 页面，机械检查 `citations_missing` 为空、`citations_total` 为 6；这些页面分别对应签名/参数表（02.07.04.01.77）与 FLUSH/块约束（02.07.04.01.10），语义上支持答案结论。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"答案覆盖了多数后果要点：「`answer` …最大长度 1 MB，超过会触发 system error」「即使只有一条命令，也必须以 `\\\\n` 或 `;` 结尾」「若因上述以外原因失败，则发生 error，**test method 执行中止**」，以及「进入 extension block **前应先执行 `FLUSH`**」和「**不应放其他 test method API**」。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"答案中「入口是 L2 的 `FW_TASK` API」的 L2 标签虽未见于 raw，但答案键的 uncovered 已将其列为不可由 raw 裁定的项并说明不要求复述、不作得分点，故按不可裁定处理不扣分；其余断言（三种重载、1 MB 限制、终止符、FWTASK_STATUS、FLUSH 前置等）均可在 key_points 中找到对应，未见与答案键冲突的新断言。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

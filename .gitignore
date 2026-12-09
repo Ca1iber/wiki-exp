@@ -5,3 +5,6 @@ __pycache__/
 experiment/runs/data/arms/
 experiment/runs/data/out/
 experiment/runs/data/grader-sandbox/
+
+# 临时隔离区
+experiment/runs/data/_quarantine/

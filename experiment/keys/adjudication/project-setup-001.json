@@ -1,0 +1,22 @@
+{
+  "task_id": "project-setup-001",
+  "decisions": [
+    {
+      "key_point_id": "kp10",
+      "issue": "10410 的第 9 类 parameter set 是 analog sets；98578 的 DSCP 语法第 9 个参数是 period_res_prec，无 analog set。",
+      "decision": "parallel_record",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+          "quote": "Its parameters let you set the maximum numbers you can use to identify: device cycles waveform sets timing sets level sets dps sets pmu sets device cycle sets routing sets analog sets"
+        },
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+          "quote": "DSCP [ device_cycle ], [ waveform_set ], [ timing_set ], [ level_set ], [ dps_set ], [ pmu_set ], [ devicecycle_set ], [ routing_set ], [ period_res_prec ],"
+        }
+      ],
+      "rationale": "kp10 同时记录 10410 的 9 类与 98578 的第 9 参数 period_res_prec，不把 analog sets 写成统一口径。",
+      "applied": "keys/final/project-setup-001.json"
+    }
+  ]
+}

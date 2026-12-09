@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-dfpn-001__anon03",
+  "task_id": "pin-dfpn-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出了逐字语法行「DFPN [\"connectionSet\",] {channelNo_1|(list_of_DC_scale_channels)}, [\"pinNo\"], {(pinName)}」，说明了参数表全部六个参数（connectionSet/channelNo_1/DC_channel_list/pinNo/pinName/pinlist），并明确「使用前 sequencer 的状态：必须是 OFF。原文是正文里的一个 Note：Note that before you can use the DFPN command the sequencer state must be OFF (see the SQST command).」命中 kp1（给数字通道/DC Scale 通道分配 pin 名）、kp3（语法）、kp12（必须 OFF）三条核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了支撑原文：「Note that before you can use the DFPN command the sequencer state must be OFF (see the SQST command).」，并注明「逐字取自语法节」、参数「均来自 raw 参数表」，还给出 Errors 段的「The sequencer is in RUN or BREAK state.」作为报错条件依据。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"objects/dfpn.md\", \"constraints/pin-config-requires-sequencer-off.md\"]，前者是 DFPN 命令对象页、后者是 sequencer-off 前置约束页，均直接对应本题所问命令与前置条件，非无关章节；机械检查显示 citations_missing 为空、14 条引文中 13 条落在引用页内。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "参数语义至少三项齐全（channelNo_1 五位规则、pinNo 必须双引号、pinName 16/64 字符上限、connectionSet 用途），并补齐「RUN 或 BREAK 下用会报错」与「跨卡 ganging 之前必须先用 DDIC 使能连接」「DDIC 与 DFPN 必须写同一个 connectionSet」，满足 rubric 要求的至少两项。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现答案键 reject 类断言（未称 RUN 下可执行、未称 pinNo 可不加引号、未称 DFPN 自行切换 sequencer 状态）；对 connectionSet「currently not used」与用途描述的矛盾如实标注并表明 wiki 未裁决，属诚实披露而非无据断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.0,
+  "finished_at": "2026-12-08T01:56:33+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案给出了逐字语法行「DFPN [\\\"connectionSet\\\",] {channelNo_1|(list_of_DC_scale_channels)}, [\\\"pinNo\\\"], {(pinName)}」，说明了参数表全部六个参数（connectionSet/channelNo_1/DC_channel_list/pinNo/pinName/pinlist），并明确「使用前 sequencer 的状态：必须是 OFF。原文是正文里的一个 Note：Note that before you can use the DFPN command the sequencer state must be OFF (see the SQST command).」命中 kp1（给数字通道/DC Scale 通道分配 pin 名）、kp3（语法）、kp12（必须 OFF）三条核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用了支撑原文：「Note that before you can use the DFPN command the sequencer state must be OFF (see the SQST command).」，并注明「逐字取自语法节」、参数「均来自 raw 参数表」，还给出 Errors 段的「The sequencer is in RUN or BREAK state.」作为报错条件依据。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [\\\"objects/dfpn.md\\\", \\\"constraints/pin-config-requires-sequencer-off.md\\\"]，前者是 DFPN 命令对象页、后者是 sequencer-off 前置约束页，均直接对应本题所问命令与前置条件，非无关章节；机械检查显示 citations_missing 为空、14 条引文中 13 条落在引用页内。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"参数语义至少三项齐全（channelNo_1 五位规则、pinNo 必须双引号、pinName 16/64 字符上限、connectionSet 用途），并补齐「RUN 或 BREAK 下用会报错」与「跨卡 ganging 之前必须先用 DDIC 使能连接」「DDIC 与 DFPN 必须写同一个 connectionSet」，满足 rubric 要求的至少两项。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现答案键 reject 类断言（未称 RUN 下可执行、未称 pinNo 可不加引号、未称 DFPN 自行切换 sequencer 状态）；对 connectionSet「currently not used」与用途描述的矛盾如实标注并表明 wiki 未裁决，属诚实披露而非无据断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

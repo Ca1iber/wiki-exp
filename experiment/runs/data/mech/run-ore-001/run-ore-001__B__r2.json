@@ -1,0 +1,82 @@
+{
+  "run_id": "run-ore-001__B__r2",
+  "task_id": "run-ore-001",
+  "arm": "md",
+  "citations_total": 6,
+  "citations_missing": [],
+  "quotes_total": 14,
+  "quotes_in_cited_pages": 3,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "Offline result emulation (ORE) enables user defined test and measurements results for offline verification, debugging and regression testing of test flows, test methods, and DSP routines before the device is available, without needing recorded data.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "On the basis of the device specification you define different kinds of failures that your test programs shall detect. With ORE you can start evaluating the test programs before the first device is available and complement the pre-silicon evaluation of the production process.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "It is not possible to directly specify the digital DUT response on the lowest level, directly inject test results for parametric measurements or captured waveforms, and directly inject test suite results or test flow results.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "It is important to note that parametric results and captured waveforms are injected at the lowest level of the result chain, whereas digital cycle failures are injected at the test level.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In the ORE setup file you can define: Digital pattern fails Parametric values Analog waveforms Digital capture waveforms",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Failures are linked to patterns and to pins or pin groups by their name, therefore, you must provide a pattern and pin or pin group name.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Failures are assigned to dedicated cycles, ranges of cycles or to all cycles.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The offline result emulation associates every X-cycle within one tester cycle with one receive edge. The result mode (which is set in the Result Configuration window) determines which edges are used. The failure injection requires that you request one bit codes in the result configuration ( P/F of the Result Width group in the Result Mode tab), and define the edges in the Edge to Result Relation sub-window, one edge per result (see the example below). The edges that are associated with a failing X-cycle will be set to FAILED.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Measurements are linked to FlexDC task objects by name (and optionally name of the calling test suite) No structural change in test method code required (only names need to be introduced) The name is an additional parameter for the execute() member functions",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Waveforms are linked to data uploads by SmartCalc result handles No changes required in test methods using SmartCalc Solution covers SmartCalc and Burst upload",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The data captured at the first stage becomes the input for the second stage which performs tests, for example comparing actual against expected values (limits), that lead to pass/fail (P/F) results. For the digital DUT responses, this is handled by patterns on a cycle-by-cycle basis. For parametric results and captured waveforms this is typically done inside a test method, with TEST() statements determining the test results.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "SmarTest runs in offline mode and offline result emulation is disabled: Hard coded values will be returned for parametric measurements and captured waveforms (typically 0.0). Digital patterns will always pass. SmarTest runs in offline mode and offline result emulation is enabled: Parametric values and captured waveforms are taken from the ORE setup data configuration file which has an XML based data format. For digital patterns, failing cycles are specified in this file. SmarTest runs in online mode: offline result emulation has no effect, no matter if enabled or not.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Offline result emulation (ORE) is available with the S&S_TOOLS_PACKAGE SW license. If this license is not available ORE is disabled.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "SmarTest injects emulation waveforms and parametric values on test method level and digital fails on the firmware level. The injection on the firmware level implies that the digital fails are visible on the test method API level as well.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

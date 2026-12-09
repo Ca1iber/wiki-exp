@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-fwtask-001__anon01",
+  "task_id": "testmethod-fwtask-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案开篇即点明「**入口：`FW_TASK`。** 在 test method 里执行 firmware command，唯一入口是 L2 的 C++ API `FW_TASK`（test method API…）」，并给出三种重载表：「setting…`FWTASK_STATUS FW_TASK(const STRING& command);`」「query…`(const STRING& command, STRING& answer)`」「取二进制数据…`(const STRING& command, FW_ResultData & resultdata)`」，完整命中 kp1/kp2/kp4。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明来源：「文档把「从 test method 执行 firmware command」的细节明确落到这三者（`02.07.03.10`）」，并称从对象页取得「逐字语法节：三个重载、三张参数表、`FWTASK_STATUS` 返回值」，非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 `objects/fw-task.md`、`objects/begin-extension.md` 等页，且机械检查 `citations_missing` 为空；签名/参数表对应 FW_TASK 页，FLUSH 与块内约束对应 begin-extension 页，确能支持所述结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖多数要点：「`answer`（O）…**最大 1 MB**，超过会触发 system error」「即使只有一条命令，也必须以 `\\n` 或 `;` 结尾」「若因上述以外原因失败则发生 error，**test method 执行中止**」「进入 block 前应先 `FLUSH`」「block 内只放 `FW_TASK`…**不应放其他 test method API**」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案含「L2 的 C++ API」的层级标签，raw 未见此称谓（uncovered 已注明不能作为得分点），但答案同时正确称其为「test method API」「firmware level」，其余细节（如 break 机制、多 site 用法）无法证伪且与 FW_TASK 页示例相符，不构成可判定的无据断言，故不扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 22.3,
+  "finished_at": "2026-12-08T01:58:51+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"答案开篇即点明「**入口：`FW_TASK`。** 在 test method 里执行 firmware command，唯一入口是 L2 的 C++ API `FW_TASK`（test method API…）」，并给出三种重载表：「setting…`FWTASK_STATUS FW_TASK(const STRING& command);`」「query…`(const STRING& command, STRING& answer)`」「取二进制数据…`(const STRING& command, FW_ResultData & resultdata)`」，完整命中 kp1/kp2/kp4。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明来源：「文档把「从 test method 执行 firmware command」的细节明确落到这三者（`02.07.03.10`）」，并称从对象页取得「逐字语法节：三个重载、三张参数表、`FWTASK_STATUS` 返回值」，非只甩结论。\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 `objects/fw-task.md`、`objects/begin-extension.md` 等页，且机械检查 `citations_missing` 为空；签名/参数表对应 FW_TASK 页，FLUSH 与块内约束对应 begin-extension 页，确能支持所述结论。\"},\n  \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖多数要点：「`answer`（O）…**最大 1 MB**，超过会触发 system error」「即使只有一条命令，也必须以 `\\\\n` 或 `;` 结尾」「若因上述以外原因失败则发生 error，**test method 执行中止**」「进入 block 前应先 `FLUSH`」「block 内只放 `FW_TASK`…**不应放其他 test method API**」。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案含「L2 的 C++ API」的层级标签，raw 未见此称谓（uncovered 已注明不能作为得分点），但答案同时正确称其为「test method API」「firmware level」，其余细节（如 break 机制、多 site 用法）无法证伪且与 FW_TASK 页示例相符，不构成可判定的无据断言，故不扣分。\"},\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

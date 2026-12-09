@@ -1,0 +1,177 @@
+{
+  "task_id": "run-startdebug-001",
+  "question": "在 SmarTest 中启动一次 testflow 运行并进入调试的步骤是什么？",
+  "scope": "SmarTest（SmarTest Work Center / Eclipse 界面）中从准备 device 与 testflow 到点击 Run 启动 testflow、并进入 testflow 级调试的 GUI 步骤，包括运行前的 flag 设置、Run 对话框配置、Debug view 的单步控制与结果查看。不包含测试方法（test method / C++）调试器、HVM/BLC 等自动化执行 API，也不要求给出具体测试内容。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "一个 workspace 可以包含一个或多个 device，但同一时刻只能有一个 active device；切换 device 就是激活另一个 device。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.10.03.02_Changing_the_device_with_the_Change_Device_button.htm",
+      "quote": "Your workspace can contain one or more devices but only one device can be the active device at a time. Changing the device means that another device will be activated."
+    },
+    {
+      "id": "kp2",
+      "point": "激活 device 的操作：在 V93000 菜单图标栏点击 Change Device 按钮打开 Change Device wizard，在 Device 文本框输入 device project 的名称和完整路径（或用 Browse 查找），然后点击 Finish。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.10.03.02_Changing_the_device_with_the_Change_Device_button.htm",
+      "quote": "On the V93000 menu icon bar, click the Change Device button . The Change Device wizard opens. In the Device text box, enter the name and the full path of the device project. You can also use the Browse button to find your desired device project. Then click Finish ."
+    },
+    {
+      "id": "kp3",
+      "point": "运行 testflow 的前置条件：确保 testflow 已经加载（Make sure the testflow has been loaded）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "Make sure the testflow has been loaded."
+    },
+    {
+      "id": "kp4",
+      "point": "加载 testflow 及其全部 setup 数据：在 Test Program Explorer 视图高亮 Test Flow 项，右键选 Load...，在下一个窗口选择 testflow 并点 OK；随后再次右键 Test Flow 项选 Load All Setups，全部 setup 数据即被加载。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.02.01.05_Loading_a_testflow_and_all_setup_components.htm",
+      "quote": "In the Test Program Explorer View highlight the Test Flow item, right-click and select Load... . In the next window select the testflow and click OK . In the Test Program Explorer highlight the Test Flow item, right-click and select Load All Setups . All setup data are loaded."
+    },
+    {
+      "id": "kp5",
+      "point": "Step 1（设置 flags）：为了把结果输出到 report window，在 Flags 页把 debug_mode 这个 testflow flag 设为除 off 以外的任意值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "To output the result to the report window, set the debug_mode testflow flag to any value except off on the Flags page"
+    },
+    {
+      "id": "kp6",
+      "point": "Step 2（设置执行配置）：testflow 的执行配置在 Run 对话框中设置；在 SmarTest Work Center 选择 Run > Run configurations 打开该对话框。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "The configuration is set in the Run dialog. To open this dialog, in the SmarTest Work Center, choose Run > Run configurations ."
+    },
+    {
+      "id": "kp7",
+      "point": "要运行完整 testflow，在 Run configurations 对话框左侧列表选择 Testflow (Full)，然后在右侧设置整个 testflow 执行的配置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "In the Run configurations dialog, select Testflow (Full) from the left list. Then you can set the configuration of the whole testflow execution on the right side."
+    },
+    {
+      "id": "kp8",
+      "point": "要在 testflow 调试中单步执行，在 Run 对话框中勾选 Enable 'single step' execution mode（该选项出现在 Testflow (Selection) 与 Testflow (User Defined) 配置中）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "Select Enable 'single step' execution mode for testflow debugging"
+    },
+    {
+      "id": "kp9",
+      "point": "Step 3（运行）：Run 对话框中的配置设好后，保持该对话框打开并点击 Run 启动 testflow。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "After you have set the configuration in the Run dialog, keep the dialog open, click Run"
+    },
+    {
+      "id": "kp10",
+      "point": "Run 对话框关闭时也可以启动：在 Flow Sequence Editor 中右键选 Run Testflow 运行整个当前 testflow，或右键选 Run Selected 运行选中的 test suites。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "To run the entire current testflow, right-click the Flow Sequence Editor and select Run Testflow . To run the selected test suites, right-click the Flow Sequence Editor and select Run Selected ."
+    },
+    {
+      "id": "kp11",
+      "point": "testflow 执行时，SmarTest 会自动显示 Debug view。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04.01_Single_step_testflow_debugging.htm",
+      "quote": "For testflow execution, SmarTest automatically displays the Debug view."
+    },
+    {
+      "id": "kp12",
+      "point": "在 Debug view 中控制调试：用 Suspend 在任意 test suite 暂停执行，用 Step Over 逐个执行下一个（next）test suite，用 Resume 无中断地继续整个 testflow。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04.01_Single_step_testflow_debugging.htm",
+      "quote": "On the Debug view, you can control the debugging process by pausing ( Suspend ) the execution at any test suite, continue debugging by executing the next test suite(s) one by one ( Step Over ) or by executing the entire testflow with no interruption ( Resume )."
+    },
+    {
+      "id": "kp13",
+      "point": "限制：不能以 single step 模式启动 full testflow 执行（默认名 Testflow (Full)）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04.01_Single_step_testflow_debugging.htm",
+      "quote": "You cannot start a full testflow execution"
+    },
+    {
+      "id": "kp14",
+      "point": "上述限制的解法：选中第一个 test suite 并点击 Run and Hold after here，等 hold flag 使 testflow 执行停下后，即可继续用 single step 模式调试。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04.01_Single_step_testflow_debugging.htm",
+      "quote": "Solution: Select the first test suite and click Run and Hold after here . After a hold flag stops the testflow execution, you can continue with the single step mode."
+    },
+    {
+      "id": "kp15",
+      "point": "进入调试会话前还应设置 Debug Mode flag，以选择 report window 中显示的调试信息级别。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04_Debugging_a_testflow.htm",
+      "quote": "Before starting a debug session, set the Debug Mode flag to choose the level of debug information in the Report window"
+    },
+    {
+      "id": "kp16",
+      "point": "运行结果查看：testflow 的结果显示在 report window 中，Flow Sequence Editor 中通过的节点为绿色、失败节点为红色、bypass 的节点为黄色。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "The results of the testflow are displayed in the report window."
+    }
+  ],
+  "accept": [
+    "激活/切换 device：Change Device 按钮、Change Device wizard、在 Project Explorer 中把 device 设为 current device",
+    "运行前加载 testflow：Test Program Explorer 中对 Test Flow 项 Load... / Load All Setups；或明确说明 testflow 必须已加载",
+    "把 debug_mode testflow flag 设为 off 以外的值（Flags 页）；或说明进入 debug 前设置 Debug Mode flag",
+    "Run > Run configurations（或 Run 菜单的 Run Configurations...）打开 Run 对话框",
+    "选择 Testflow (Full)、Testflow (Selection) 或 Testflow (User Defined) 运行配置",
+    "勾选 Enable 'single step' execution mode",
+    "保持 Run 对话框打开并点 Run；或在 Flow Sequence Editor 右键 Run Testflow / Run Selected 启动",
+    "执行时 Debug view 自动出现；用 Suspend / Step Over / Resume（以及 Terminate）控制调试",
+    "full testflow 不能直接以 single step 启动，先用 Run and Hold after here 停下再继续单步",
+    "结果显示在 report window；节点 green/red/yellow 表示 pass/fail/bypass",
+    "多 site 工程环境：在 Site Control 勾选 active sites 后再运行（03.02.02.05）",
+    "结果查看也可打开 Error Map 等 result tool（多 site 工程环境的 Running Tests 页）"
+  ],
+  "reject": [
+    "必须先设置断点才能开始 testflow 调试",
+    "full testflow 可以直接以 single step 模式启动",
+    "点击 Run 前必须关闭 Run 对话框",
+    "debug_mode flag 必须设为 off 才能看到结果",
+    "运行 testflow 会自动进入用于 test method 的 C++ Debug perspective",
+    "Debug As / Debug Configurations 是 testflow 单步调试的必需入口"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "按顺序命中核心步骤：激活/确认 device、加载 testflow、设置 debug_mode/Debug Mode flag、Run > Run configurations、选 Testflow (Full)/勾 single step、点 Run；以及 Debug view 中用 Suspend/Step Over/Resume 调试、full testflow 单步限制与 Run and Hold 解法、结果在 report window（对应 kp1-kp16 的主体）。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "明确指出依据来自 Running a testflow 的 Step 1/2/3、Before you begin、Results，以及 Single step testflow debugging、Debugging a testflow、Change Device、Loading a testflow 等页面中的说明。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持对应结论，例如 \"Make sure the testflow has been loaded\" 来自 Running a testflow 的 Before you begin，\"For testflow execution, SmarTest automatically displays the Debug view\" 来自 Single step testflow debugging。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说明运行前的前置条件（testflow 已加载、有 active device）、single step 模式对 full testflow 的限制及 Run and Hold after here 的替代做法、Suspend/Step Over/Resume 各自的含义、结果在 report window 查看。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如必须设断点、必须关闭 Run 对话框、full testflow 可直接单步启动、debug_mode 必须为 off）扣 1 分。"
+    }
+  ],
+  "uncovered": [
+    "testflow 层面断点的设置/使用步骤：本题依据的运行/调试页面未覆盖；只在 Debug view 的 Resume 说明中提到 test method 中 enabled breakpoints 会影响 Resume。",
+    "debug_mode flag 的默认值，以及不设置它是否完全看不到结果：文档只说设为除 off 外的任意值以把结果输出到 report window，未给默认值或反面对比。",
+    "文档没有把“激活 device”写进 Running a testflow 的编号步骤；把激活 device 列为运行前置是依据 workspace/active device 概念与题意的跨页组合（推断），不是该页明写的步骤。",
+    "单 site 运行是否也需要在 Site Control 选择 sites：raw 的 Site Control 步骤只出现在多 site 工程环境页面（03.02.02.05）。",
+    "Run 菜单的 Debug As / Debug Configurations 与 testflow 单步调试之间的关系：raw 只说它们以 debug 模式执行 launch configuration，未串成 testflow 调试步骤。",
+    "测试方法（test method）内部断点调试的完整流程：属于 How to debug a universal test method 等页面，不在本题范围。"
+  ],
+  "notes": "步骤主干取 Running a testflow（topic 98810）的 Step 1/2/3：Step 1 设 debug_mode flag；Step 2 用 Run > Run configurations 打开 Run 对话框并选 Testflow (Full)/勾 single step；Step 3 保持对话框打开点 Run。前置条件与加载方法分别取自 98810 的 Before you begin（Make sure the testflow has been loaded）、Loading a testflow（topic 91605）与 Change Device（topic 111073）；raw 没有一页把“激活 device → 加载 testflow → 配置 → 运行 → 调试”合述，跨页组合属正常。Debug view 与单步控制取自 Single step testflow debugging（topic 124551）；16738 也写 'SmarTest automatically displays the Debug view when the Testflow tool is open'，与 124551 的 'For testflow execution, SmarTest automatically displays the Debug view' 语义一致，未造两条矛盾。98810 的 Step 1 说把 debug_mode testflow flag 设为非 off 以输出结果，16738 说进入 debug session 前设 Debug Mode flag 以选择调试信息级别，两页用词（debug_mode / Debug Mode）和目的不同，按各页原文分别记录，不判定为矛盾。98810 的 Enable 'single step' execution mode 出现在 Testflow (Selection) 与 Testflow (User Defined) 配置中，124551 的 Limitation 明确 full testflow 不能以 single step 启动，二者互补。结果颜色（green/red/yellow）与 ABORT/Operator Control 停止方式放在 accept，不单列 key point。多 site 的 Running Tests（topic 42592）还给出 'Load the appropriate setup files. Open the testflow. ... Run the test suite. Open one of the result tools' 的顺序，作为工程环境下的可接受表述。"
+}

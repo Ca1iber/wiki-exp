@@ -1,0 +1,130 @@
+{
+  "task_id": "testflow-relation-001",
+  "question": "testflow、test suite 和 test method 三者是什么关系？",
+  "scope": "仅限 raw 文档对 testflow、test suite、test method 三个概念的定义、构成与层级/调用关系，以及 testflow 文件位置的说明。不包括具体 test method API 的用法、某个具体 test method 的参数，也不包括与其他工具（如 Shmoo、Data Logging）的集成细节。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "testflow 是相互连接的一组测试（individual tests）的集合，每个测试测一个参数，这些测试以串行、依赖前一/另一结果、在条件成立期间等方式连接，合起来构成对器件的完整测试。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01_Introduction_of_the_Testflow.htm",
+      "quote": "A testflow is an interconnected collection of individual tests, each one testing a particular parameter."
+    },
+    {
+      "id": "kp2",
+      "point": "testflow 的组成部件（components）中明确包含 test suites；同一列表里还有 testflow 节点（flow control/assign value/print）、built-in functions、bins、flags、variables、group nodes。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02_Testflow_components.htm",
+      "quote": "The components of a testflow include: Test suites"
+    },
+    {
+      "id": "kp3",
+      "point": "test suite 是对各个独立、可执行的器件测试（例如功能测试）的统称；一个 test suite 内含 timing/level sets 与 equations，以及一组 test suite flags。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.01_Test_suites.htm",
+      "quote": "This is the collective name given to individual, independent, executable device tests (a functional test, for example). The test suite contains the various timing and level sets and equations and the set of test suite flags."
+    },
+    {
+      "id": "kp4",
+      "point": "每个 test suite 包含一个 test method（test method 位于 suite 这一层，而不是与 testflow 平级）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.01_Testflow_methodologies.htm",
+      "quote": "Each test suite contains a test method."
+    },
+    {
+      "id": "kp5",
+      "point": "test method 是用 test method API 编写的标准或自定义 C++ 测试程序；它负责执行测量、取回/分析数据并判定 pass/fail。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.06_Test_methods/01.06.01_Test_Method_Introduction.htm",
+      "quote": "Test method is a standard or customized C++ test program created with test method APIs."
+    },
+    {
+      "id": "kp6",
+      "point": "执行时 test method program 根据测试结果，把该 test suite 的 pass/fail 直接返回给 Testflow；Run and Branch 型 suite 据此决定流程分支。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.01.01_Test_Method_Program_Introduction.htm",
+      "quote": "The test method program in a test suite returns a pass or fail of the test suite to the Testflow according to the judgment results of the tests executed in the test method program."
+    },
+    {
+      "id": "kp7",
+      "point": "在 UTM（universal test method）框架下，每个 test method 是一个 C++ class，每个 test suite 则被表示为一个 object；这直接体现 method 是定义、suite 是该定义的使用单位。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.10.04.01_SmartCalc_test_program_structure.htm",
+      "quote": "UTM is a C++ based test method framework. Each test method is one class and each test suite is represented as one object."
+    },
+    {
+      "id": "kp8",
+      "point": "同一个 test method 可被多个 linked/cloned test suite 共用：修改其中一个克隆的 test method 参数值或 test method limits，会同样作用于所有克隆。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.11.06_Cloning_nodes.htm",
+      "quote": "Changing the test method parameter values and test method limits of one of the clones will result in the same change in all the clones."
+    },
+    {
+      "id": "kp9",
+      "point": "testflow 的数据存放在 testflow 文件中，该文件位于 <device_dir>/testflow 目录下。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.03.05_Testflow_file.htm",
+      "quote": "The testflow tool stores the data in the testflow file located in the directory <device_dir>/testflow"
+    },
+    {
+      "id": "kp10",
+      "point": "推断：三者构成三级包含/调用关系——testflow 由多个 test suite 组成，每个 test suite 内含并调用一个 test method；raw 没有单页把三者合成一句，此结论由 testflow components 页与 Testflow methodologies 页的两条事实拼合得出。",
+      "kind": "inference",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02_Testflow_components.htm",
+      "quote": "The components of a testflow include: Test suites"
+    }
+  ],
+  "accept": [
+    "testflow 是测试流程/流程文件，由多个 test suite 按顺序或分支连接而成，共同完成器件测试。",
+    "test suite 是独立、可执行的测试单元，相当于流程中的一个节点；它携带 primary sets（levels、timings）和 test suite flags。",
+    "test method 是用 test method API 写的 C++ 测试程序/类，在 test suite 中被选择和执行，负责测量与判定。",
+    "层级/调用方向写作 testflow → test suite → test method，且执行结果（pass/fail）反向从 method 经 suite 传回 testflow。",
+    "指出一个 test method 可被多个 suite（linked/cloned suite）共用，method 不等于某一个 suite。",
+    "指出文档没有把“test instance”定义为 test method 的对照术语；若把 suite 称为 test method 的实例/对象，须说明是据 UTM 的 class/object 说法推断。",
+    "提到 testflow 数据存于 <device_dir>/testflow 下的 testflow 文件。",
+    "附带说明 testflow 可以是单个文件，或由 master file 引用多个子文件组成（Testflow master file 页）。"
+  ],
+  "reject": [
+    "说 testflow 由 test method 直接构成、完全跳过 test suite 这一层（把概略说法当成唯一层级）。",
+    "说 test suite 由 test method 组成/包含多个 test method（方向与 raw 的“Each test suite contains a test method”相反）。",
+    "把 test method 说成 test suite 的别名，或把 test suite 说成 C++ 源码/类本身。",
+    "说 test method 一定是 universal test method / UTM 专属（raw 定义为 standard or customized C++ test program，且另有 classic test method）。",
+    "说 testflow 文件在器件根目录或其他位置，而不是 <device_dir>/testflow。",
+    "编造“test instance”的官方定义，或声称 raw 明确区分了 test method 与 test instance。",
+    "说 test suite 不含 timing/level sets 或 flags（与 Test suites 页相反）。"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "分别说清 testflow（kp1）、test suite（kp3）、test method（kp5）是什么，并给出层级关系（kp2+kp4+kp10）；核心关系缺失或方向颠倒不得分。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "引用 raw 的具体页面/原文支撑结论，至少覆盖 testflow 的定义与“每个 suite 含一个 test method”这一关系。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "所引页面（如 Introduction of the Testflow、Testflow components、Test suites、Testflow methodologies、Test Method Introduction）确实支持对应说法，没有把别页的话错挂到不支持的页面。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "补齐执行结果流向（kp6）、method 可被多个 linked/cloned suite 共用（kp8）、UTM 下 method=class/suite=object（kp7）、testflow 文件位置（kp9），并说明 test instance 术语文档未定义。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如编造 test instance 定义、说 suite 含多个 method、说 method 由 suite 组成）扣 1 分。"
+    }
+  ],
+  "uncovered": [
+    "“test instance”作为 test method 对照术语的定义：raw 中没有。该词出现在 scan test instance（100378）与 “current test method instance”（149866，CCTaddPAResultId）等语境，但未给出 test method 与 test instance 的定义或对照。",
+    "raw 没有单页同时合述 testflow → test suite → test method 三级关系；该整体结论由多页事实拼合，已作为 inference key point（kp10）标注。",
+    "classic（非 UTM）testflow 中一个 test method 被多个 suite 共用的完整语义未展开；文档只明确 linked/cloned test suite 共享 test method 参数与 limits（20244）。",
+    "testflow 运行期各 suite 的具体调度细节（顺序、循环、并行如何编排）在定义类页面未系统说明，只在流程节点/执行相关页面零散涉及。"
+  ],
+  "notes": "1) 20223 用 individual tests 描述 testflow，而 20225 的 components 列表把 Test suites 列为组成部件；这是叙述层次差异（流程中的测试 vs 构成元素），不是矛盾，已拆成 kp1/kp2。2) kp7 来自 SmartCalc test program structure 页，明确限定在 UTM 框架；传统 testflow 的对应说法文档未逐字给出，故 point 中写明 UTM。3) kp8 的 linked/cloned suite 见 Cloning nodes 页；同一机制在 Test Suites preference 页写成 Apply to All: The test method is changed in all the linked test suites，措辞不同、语义一致。4) testflow 文件还可拆分为 master file + 子文件（91577：The testflow can be organized as one single file, or its parts can be be stored in separate files...），本题只把 43086 的位置句做成 key point，master file 放 accept/notes。5) 91402 说 SmarTest can collect a set of test methods into a testflow，是概略说法，与经 test suite 的层级不矛盾。6) 关于 test method 与 test instance 的区分：只能据 118900（method=class、suite=object）与 20244（linked clones 共享 method 设置）推断 suite 是 method 的使用/实例，raw 不使用该对照术语，故不造 doc-fact，写进 uncovered 并要求答案如实说明。 裁决：kp6 按原文改为 test method program 直接把该 test suite 的 pass/fail 返回 Testflow（不再加“先返回 suite”的中间 hop）；uncovered[0] 与 notes 6 修正 test instance 的出处（149866 “current test method instance”；126293 无该词）；accept[1] 把 equations 从 primary sets 中移出。见 keys/adjudication/testflow-relation-001.json。"
+}

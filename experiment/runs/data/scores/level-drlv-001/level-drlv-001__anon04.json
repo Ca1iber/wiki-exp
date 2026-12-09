@@ -1,0 +1,37 @@
+{
+  "anon_id": "level-drlv-001__anon04",
+  "task_id": "level-drlv-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案正确对应三类资源：`DRLV` → drive levels（驱动放大器低/高电平）；`RCLV` → compare levels（比较器低/高阈值，或 FAST 比较器单阈值 vth）；`CLMP` → clamp levels（钳位低/高电压，外加钳位开/关）。且明确电平单位为 mV 的整数，pinlist 写法与 @ 语义也正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出具体语法与原文依据：`DRLV {level_set_no|level_set_id}, [logic_0_level], [logic_1_level], [v3h_level|range,] {(pinlist)}`，示例 `DRLV 1,-1750,-850,(Q0,Q1,Q2,Q3)`，并直接引原文 `The symbol @ refers to all pins.` 与 `no longer used`/`currently not available` 等，不只是甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md` 三对象页分别对应三命令，另有 `stages/level.md` 与 `mappings/mapping-level.md`；对象与命令一一对应，未引错对象；机械检查 `citations_missing` 为空、`citations_total`=5。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "交代了 mV 整数（`logic_0_level` / `logic_1_level`：整数，单位 mV）、pinlist 可含 DFGP 组并逗号分隔、及 @ 的 input/output/all 限定（`@ = 该 level set 里全部 input pin` 等），也含 ALL/PRM 与 level_set_id；但未提 DRLV 省略 logic0/1 时固件插入适当值，也未提 CLMP 亦可用 TERM 设置，故只给 1。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见与答案键相悖的断言：@ 区分了 input/output/all，v3h_level 标为 no longer used，单位用 mV，未称 RCLV/CLMP 省略参数会自动填值；SVLR/PSFC 等额外说法属补充，非明显编造。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 16.6,
+  "finished_at": "2026-12-08T01:55:39+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案正确对应三类资源：`DRLV` → drive levels（驱动放大器低/高电平）；`RCLV` → compare levels（比较器低/高阈值，或 FAST 比较器单阈值 vth）；`CLMP` → clamp levels（钳位低/高电压，外加钳位开/关）。且明确电平单位为 mV 的整数，pinlist 写法与 @ 语义也正确。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案给出具体语法与原文依据：`DRLV {level_set_no|level_set_id}, [logic_0_level], [logic_1_level], [v3h_level|range,] {(pinlist)}`，示例 `DRLV 1,-1750,-850,(Q0,Q1,Q2,Q3)`，并直接引原文 `The symbol @ refers to all pins.` 与 `no longer used`/`currently not available` 等，不只是甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md` 三对象页分别对应三命令，另有 `stages/level.md` 与 `mappings/mapping-level.md`；对象与命令一一对应，未引错对象；机械检查 `citations_missing` 为空、`citations_total`=5。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"交代了 mV 整数（`logic_0_level` / `logic_1_level`：整数，单位 mV）、pinlist 可含 DFGP 组并逗号分隔、及 @ 的 input/output/all 限定（`@ = 该 level set 里全部 input pin` 等），也含 ALL/PRM 与 level_set_id；但未提 DRLV 省略 logic0/1 时固件插入适当值，也未提 CLMP 亦可用 TERM 设置，故只给 1。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见与答案键相悖的断言：@ 区分了 input/output/all，v3h_level 标为 no longer used，单位用 mV，未称 RCLV/CLMP 省略参数会自动填值；SVLR/PSFC 等额外说法属补充，非明显编造。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

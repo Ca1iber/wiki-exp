@@ -1,0 +1,155 @@
+{
+  "task_id": "pin-multisite-001",
+  "question": "配置多 site 的 pin 分配，文档要求的步骤和顺序是什么？",
+  "scope": "把单 site pin 配置扩展为多 site 的步骤与顺序：site 1 配置先行、PSTE 定义 site 数、PALS 给 site 1 以外的 site 分配通道；以及对应的 GUI 路径（Define Site... / Apply / Save）、共享配置与前置条件（测试未运行、sequencer 不在 RUN/BREAK）。Site Control 的激活/屏蔽（PACT）、setup/query focus（PSFC/PQFC）、site match、并行执行与 test method 编程不属于本题，提到不加分也不扣分。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "多 site 测试的 pin 配置按三步进行且顺序固定：先定义 site 1 的 pin 配置（site 1 总是存在），再用 PSTE 命令定义所需的 site 数，再用 PALS 命令为新 site 的 pin 分配通道。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.09_Configuring_additional_sites_for_multi-site_testing.htm",
+      "quote": "A test is configured for multi-site testing in three steps: Define the pin configuration for site 1 (which always exists). Use the PSTE command to define the required number of sites. Use the PALS command to assign channels to the pins of the new sites."
+    },
+    {
+      "id": "kp2",
+      "point": "三步骤中的第三步之后，除通道分配外，其余所有配置数据都与 site 1 共享。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.09_Configuring_additional_sites_for_multi-site_testing.htm",
+      "quote": "All the other configuration data will be shared with site 1."
+    },
+    {
+      "id": "kp3",
+      "point": "多 site 的 pin 配置取自单 site 配置，只对附加 site 修改测试系统通道分配；site 之间只允许通道分配不同。",
+      "kind": "doc-fact",
+      "source": "03_Use_cases_and_application_papers/03.02_How_to_do_Multi-Site_Testing/03.02.01.02.04_Multi-site_Pin_Configuration.htm",
+      "quote": "The pin configuration is taken from the single site, but with a modified assignment of test system channels for the additional sites."
+    },
+    {
+      "id": "kp4",
+      "point": "PALS 只定义 site 1 以外各 site 的 pin 通道号；site 1 的通道由 DFPN 定义，所以 site 1 的 pin 配置必须先用 DFPN 做好。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.173_PALS__PALS__-__Pin_ALlocation_for_multiple_Sites.htm",
+      "quote": "The PALS command defines the channel numbers for pins on sites other than site 1. Channels for site 1 are defined with DFPN ."
+    },
+    {
+      "id": "kp5",
+      "point": "PALS 的 site 参数必须大于 1（site 1 由 DFPN 负责）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.173_PALS__PALS__-__Pin_ALlocation_for_multiple_Sites.htm",
+      "quote": "The integer must be greater than 1"
+    },
+    {
+      "id": "kp6",
+      "point": "PSTE 定义 pin 配置中要配置多少个 site，因此 site 数要在给新 site 分配通道之前声明。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.199_PSTE__PSTE__-__Parallel_SiTe_Enable.htm",
+      "quote": "The PSTE command defines how many sites are to be configured in the pin configuration."
+    },
+    {
+      "id": "kp7",
+      "point": "PALS 必须在任何其他 setup 命令（包括 CONF）之前使用，这是 PALS 相对其他配置命令的额外顺序约束。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.173_PALS__PALS__-__Pin_ALlocation_for_multiple_Sites.htm",
+      "quote": "Note that PALS must be used before any other setup command (including CONF )."
+    },
+    {
+      "id": "kp8",
+      "point": "开始定义附加 site 之前的前置条件：必须已经完成 site 1 的 pin 配置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.18.02.07.04_Defining_additional_test_sites.htm",
+      "quote": "Ensure that you have completed the pin configuration for one site (site 1)."
+    },
+    {
+      "id": "kp9",
+      "point": "GUI 路径的步骤顺序：在 Test Program Explorer 中对 Pin Settings 选 Define Site...，在 Select number of sites 字段填 site 总数并确定，之后各 pin 编辑器出现所有 site 的通道列，再为附加 site 分配测试系统通道，最后 Apply 数据并保存 pin 配置文件。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.18.02.07.04_Defining_additional_test_sites.htm",
+      "quote": "In the Test Program Explorer view, right-click Pin Settings and select Define Site... . The Define Site Number dialog opens. Type the total number of sites (for example, 2 ) in the Select number of sites (1-1024) field. Click OK . In every Pin Setting editors, the tester channel column for all the sites appears. The following figure shows the example of Digital Pin editor. Allocate the test system channels for the additional sites. Apply the data and save the pin configuration file."
+    },
+    {
+      "id": "kp10",
+      "point": "测试运行期间 firmware 不接受任何配置更改，所以 pin 配置（含多 site 分配）必须在测试未运行时做。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03_Pin_configuration_setup_commands.htm",
+      "quote": "The firmware does not accept any configuration changes while a test is running."
+    },
+    {
+      "id": "kp11",
+      "point": "若 sequencer 处于 RUN 或 BREAK 模式，PALS 会报错，即通道分配必须在 sequencer 停止时进行。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.173_PALS__PALS__-__Pin_ALlocation_for_multiple_Sites.htm",
+      "quote": "The sequencer is in RUN or BREAK mode."
+    },
+    {
+      "id": "kp12",
+      "point": "用 PSTE 定义的 site 数不等于实际可测 site 数：某 site 用到的通道若不可用，该 site 就不能用于测试。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.09_Configuring_additional_sites_for_multi-site_testing.htm",
+      "quote": "Note that the number of sites that are actually available for testing can be smaller than the number of sites defined with PSTE ."
+    },
+    {
+      "id": "kp13",
+      "point": "文档没有解释“为什么必须是这个顺序”；只能从各命令的职责推断依赖关系：site 1 的通道由 DFPN 定义且它是共享基线，PALS 的 site 参数只接受 site 1 以外的 site，所以必须先配好 site 1、再用 PSTE 声明 site 数，PALS 才有可分配的目标。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.173_PALS__PALS__-__Pin_ALlocation_for_multiple_Sites.htm",
+      "quote": "Channels for site 1 are defined with DFPN ."
+    }
+  ],
+  "accept": [
+    "先做 site 1：用 DFPN 给 site 1 的 pin 分配通道/pin 名，因为 site 1 始终存在且是其他 site 的模板",
+    "PSTE 定义 site 总数（最大 1024），PALS 给 site 2 及以后的 site 的 pin 指定测试系统通道",
+    "PALS 的 site 号必须 > 1，site 1 走 DFPN",
+    "PALS 要在 CONF 等其它 setup 命令之前发出",
+    "其余 setup 数据与 site 1 共享；各 site 只是通道分配不同，且通道分配要逐 site 分别编辑",
+    "GUI：Pin Settings 右键 Define Site...，输入总 site 数，OK 后在 pin 编辑器的各 site 列填通道，最后 Apply 并保存",
+    "配置前确保 site 1 的 pin 配置已完成",
+    "配置时不能有测试在运行，sequencer 不能在 RUN/BREAK",
+    "可以用 PSTE? STR 查询哪些 site 实际可用",
+    "pin 配置是准备测试的第一步，没有它就无法定义 level/timing/vector 参数"
+  ],
+  "reject": [
+    "先用 PALS 再用 PSTE（与三步顺序相反）",
+    "用 PALS 给 site 1 分配通道（site 1 由 DFPN 定义）",
+    "PALS 可以一次给所有 site（含 site 1）分配通道",
+    "每个 site 都需要重新完整定义全部 pin 配置（文档说其余配置数据与 site 1 共享）",
+    "多 site 的 pin 配置与单 site 完全无关，需要另建一套 pin 表",
+    "PSTE 用来分配通道 / PALS 用来定义 site 数",
+    "配置可以在测试运行中随时下载，或 sequencer 处于 RUN 状态也可以执行 PALS",
+    "顺序无所谓，三条命令可以任意排列"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中核心结论：三步顺序 site 1 配置 → PSTE 定义 site 数 → PALS 给新 site 分配通道（kp1），并说清三条命令的分工（kp4、kp6）"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "至少引用一条支撑原文或规则，如 'A test is configured for multi-site testing in three steps'、'Channels for site 1 are defined with DFPN'、'The PSTE command defines how many sites...' 或 'PALS must be used before any other setup command'"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确为 Configuring additional sites、PALS 命令页、PSTE 命令页或 Defining additional test sites，而不是无关章节"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "补齐以下至少两项：其余配置数据与 site 1 共享（kp2/kp3）、PALS 的 site 必须 >1（kp5）、PALS 先于 CONF 等 setup 命令（kp7）、配置前 site 1 已完成（kp8）、测试运行中不接受配置更改/不能在 RUN-BREAK 下执行（kp10/kp11）"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 PALS 可给 site 1 分配通道、PSTE 分配通道、顺序可任意、RUN 状态下可执行 PALS）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "三步顺序的理由：文档只给出步骤清单，没有解释为什么 PSTE 必须先于 PALS、为什么先做 site 1；kp13 的因果链是推断",
+    "firmware 路径下 PSTE 与 PALS 之间是否允许插入其它命令、PALS 能否在 PSTE 之前发出：文档没有正面规定",
+    "site>1 是否需要重复发送 CONF/DFGP 等命令，还是这些数据完全沿用 site 1：文档只说“其余配置数据与 site 1 共享”，没有逐命令说明",
+    "firmware 路径下多 site pin 配置如何下载到硬件：文档只说明 GUI 用 Apply 按钮下载 pin 配置，未给出对应的 firmware 下载步骤",
+    "site 数上限：17609 的 GUI 字段写 (1-1024)、PSTE 参数写最大 1024，而 119183/119770 写 1 到 256，文档不一致（见 notes）"
+  ],
+  "notes": "来源取舍：PSTE 在 98711（02.06.02.02.199）、98711_2（02.06.03.02.22）、98711_3（03.02.03.04.01）三处逐字相同（MD5 一致），PALS 在 98680（02.06.02.02.173）、98680_2（02.06.03.02.17）、98680_3（03.02.03.04.04）三处也逐字相同；本 key 统一引用 02.06.02.02 版本。10660 的三步骤是本主题唯一的总流程句；42570（Multi-site Pin Configuration，一句定义）与 10660 的 'All the other configuration data will be shared with site 1' 互补，不矛盾。10649（Pin configuration setup commands，章节根页）与 10650（Introduction）共用同一段正文（含 'The firmware does not accept any configuration changes while a test is running.'），本 key 引 10649。GUI 路径 17609 的 'Before you begin' 与 10660 的步骤 1 讲的是同一前置（site 1 已完成），措辞不同但语义一致，分别做成 kp8 与 kp1，不判矛盾。页间张力（未拆成矛盾 key point，因为两处约束的对象不同）：(1) 10660 把 PSTE 放在 PALS 之前，而 98680 写 'PALS must be used before any other setup command (including CONF)'，若把 PSTE 也算作 setup 命令则两句冲突；文档未协调，本 key 按 10660 的三步顺序作答，并把 98680 的约束作为相对 CONF 的规则单列 kp7。(2) 98711 的 Errors 段写 'Not all pins at the site have had their channels assigned by the PALS command.'，暗示 PALS 需先于该检查完成，与 PSTE 在 PALS 之前发出不冲突（可理解为测试/生效时检查），文档未解释。站点数上限不一致：17609 的 'Select number of sites (1-1024)' 与 PSTE 的 'The maximum is 1024' 一致，而 119183（Setting the number of test sites）与 119770（Define Site Number reference）写 'from 1 to 256'，属旧文本，未做成 key point，只记 uncovered/notes。10649 另有两句可用作背景但未单列：'Configuring pins is the first step you must take when preparing a test.' 与 'It is impossible to define level, timing, or vector parameters without the pin configuration.'，答案若提到属加分性补充。10660 的 PSTE? STR 查询句与 kp12 相邻，可作 accept，不另列 key point。"
+}

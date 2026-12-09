@@ -1,0 +1,102 @@
+{
+  "run_id": "results-errorstdf-001__A__r2",
+  "task_id": "results-errorstdf-001",
+  "arm": "html",
+  "citations_total": 7,
+  "citations_missing": [],
+  "quotes_total": 18,
+  "quotes_in_cited_pages": 4,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "The error map is the basis for analyzing the test results. SmarTest uses the error map to record information about failing test cycles.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In fact, SmarTest provides two error maps, a detailed and an overview error map.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The Detailed error map provides information on the cycle or even the edge level.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The overview error map combines every 2000 or more cycles into one result depending on the number of cycles of the test setup.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Both of these error maps are located within the test processor. The detailed error map can also be located in the external RDRAM. But by default, the internal error map is used.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The Error Map Tool is an application for the evaluation of errors. It is the major tool for low level examination of the test results you obtain when performing functional tests. It uses the Error Map to generate its output.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Utilizing this feature enables you to upload error map data during a digital test execution.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "STDF is the Standard Test Data Format, an industry-standard data log format. It is not the abbreviation for \"SmarTest Data Formatter\".",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The SmarTest Data Formatter converts SmarTest test results to Standard Test Data Format (STDF) version 4. The SmarTest Data Formatter can generate STDF in real-time, while SmarTest is generating test results, or it can post-process files that contain test results (also known as event data log files).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "allows you to specify the name of the EDL file to be processed into STDF.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Event Data Logging Format (EDF)",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Whenever a new event occurs during the execution of a production test, a new event record (which holds the complete data for that event) is written to the data log stream. The data log stream thus consists of a series of event records. As every event is characterized by a number of attributes, every event record contains a set of attribute records.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "For performance reasons, the data log information is written to the data log stream in a binary format. This allows fast and compact data logging.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Every STDF file contains a number of mandatory records. These mandatory records include the three initial records in the sequence as well as the two terminating records.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "SmarTest logs floating-point values with 8-byte precision in the native EDL format, while STDF is limited to 4-byte precision. This may lead to rounding in STDF logs. Also, numbers bigger than about 3.0e38 can be represented in EDL (to a limit of about 1.7e308) but are logged as \"inf\" in STDF. In rare cases, STDF logs may therefore deviate from EDL logs, and evaluating them may give different results.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Contains detailed information about the errors occurred during running a scan pattern.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "All result analysis tools (Error Map Tool, Timing Diagram etc.) use the error map to generate different views to the results you obtain when performing tests.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Performs a functional test using the specified primaries, retrieves the fail cycles on the scanPins from the error map and sends them to the EDL stream for logging in STDF-V4/2007 format.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

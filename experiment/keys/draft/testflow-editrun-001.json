@@ -1,0 +1,163 @@
+{
+  "task_id": "testflow-editrun-001",
+  "question": "创建、编辑并运行一个 testflow 的步骤是什么？",
+  "scope": "仅限 Testflow Tool（02.08.04.32）中创建、编辑、运行 testflow 的 GUI 操作步骤及其前置条件；不涉及 test method 编程、setup file 内部数据、testflow master file 语法、production run 或多 site 执行细节。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "打开 Testflow Tool 的操作是在 Test Program Explorer 视图中双击 testflow item。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.01_Opening_the_Testflow_Tool.htm",
+      "quote": "To open the Testflow Tool, in the Test Program Explorer view, double-click the testflow item."
+    },
+    {
+      "id": "kp2",
+      "point": "新建 testflow 的入口是：在 Test Program Explorer 中右键 testflow item 选 New，弹出 New Testflow 窗口后输入 testflow 名称。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.02_Creating_a_testflow.htm",
+      "quote": "In the Test Program Explorer view, right-click the testflow item and select New . The New Testflow window opens. In this window, Enter the testflow name."
+    },
+    {
+      "id": "kp3",
+      "point": "创建 testflow 序列有两种方法：先用 Flow Sequence Editor 建序列、再用 Flow Data Editor 设所有 test suite 的属性；或在 Flow Data Editor 中以 floating test suite 和 floating bin 添加，再连接到 testflow（两种方法可单用或组合）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.02_Creating_a_testflow.htm",
+      "quote": "There are two methods to create the sequence of the testflow: Use the Flow Sequence Editor to create the sequence of the testflow. Then use the Flow Data Editor to set up the attributes of all test suites. Add the test suites and bins in the Flow Data Editor as floating test suites and floating bins. Then connect the floating test suites to the testflow."
+    },
+    {
+      "id": "kp4",
+      "point": "在 Flow Data Editor 的 Setups 页选择 setup 文件：双击对应行的 File 单元格进入编辑，按 Ctrl+Space 列出已有文件后选择。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.03_Selecting_setup_files.htm",
+      "quote": "On the Setups page of the Flow Data Editor, double-click the File column of the Pin Configuration row to enter the cell editing mode. Press Ctrl + Space to display the list of existing pin configuration files appears."
+    },
+    {
+      "id": "kp5",
+      "point": "setup 文件的加载在 Setups 页完成：右键选择 Load All Setups 可一次加载全部。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.03_Selecting_setup_files.htm",
+      "quote": "To load all setup files, on the Setups page , right-click and select Load All Setups ."
+    },
+    {
+      "id": "kp6",
+      "point": "插入 test suite 的操作：在 Flow Sequence Editor 单击插入点使其变红，在 Palette 单击 Run Test（或 Run and Branch），在打开的向导中填名称、注释、被测测试、timing/level/analog 设置号、pattern 名，再点 Finish。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.04_Inserting_a_test_suite_into_the_testflow.htm",
+      "quote": "In the Flow Sequence Editor, click an insertion point to highlight it. The point becomes red. On the Palette, click Run Test (or Run and Branch ) according to your requirement. The New Run Node Wizard opens. Type the test suite name in the Test Suite Name text box. Enter a string describing the test suite in the Comment text box. Select the test to be executed in the test suite. Selecting a test differs depending on the type of test suite. See Selecting a test to be executed , below, for details. Enter the numbers of the timing setup components, level setup components, and the analog set. The descriptions for the setup component are displayed automatically in the filed to the right of the setup component numbers. Enter the pattern name. Click Finish ."
+    },
+    {
+      "id": "kp7",
+      "point": "选择 Run test 还是 Run and Branch 节点，决定该 test suite 的 pass/fail 结果是否改变后续流程（即分支的来源）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.01.01_Run__and__Run_and_Branch__test_suites.htm",
+      "quote": "Depending on whether you have chosen a \"Run test\" or \"Run and Branch\" node, the pass/fail result determines the further flow of the test."
+    },
+    {
+      "id": "kp8",
+      "point": "Flow control nodes 表示 testflow 中的条件分支和循环。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.02_Flow_control_nodes.htm",
+      "quote": "Flow control nodes represent conditional branches and loops in the testflow."
+    },
+    {
+      "id": "kp9",
+      "point": "test suite 插入后，编辑其设置的入口是 Flow Data Editor 的 Test suites 页或 Properties 视图。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.06_Editing_a_test_suite_in_the_Flow_Data_Editor.htm",
+      "quote": "After inserting a test suite into the testflow , you can edit the settings of the test suite on the Test suites page of the Flow Data Editor or in the Properties view."
+    },
+    {
+      "id": "kp10",
+      "point": "创建流程中要设置 test suite flags、testflow flags 和 system flags。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.02_Creating_a_testflow.htm",
+      "quote": "Set the test suite flags, testflow flags, and system flags."
+    },
+    {
+      "id": "kp11",
+      "point": "创建流程的最后一步是保存 testflow（文档指向 Changing setup data and saving the changes）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.02_Creating_a_testflow.htm",
+      "quote": "Save the testflow. (See Changing setup data and saving the changes .)"
+    },
+    {
+      "id": "kp12",
+      "point": "运行前要设置 debug_mode testflow flag（除 off 外的任意值），以便把结果输出到 report window。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "To output the result to the report window, set the debug_mode testflow flag to any value except off on the Flags page ."
+    },
+    {
+      "id": "kp13",
+      "point": "运行配置在 Run 对话框中设置，入口是 SmarTest Work Center 的 Run > Run configurations。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "To open this dialog, in the SmarTest Work Center, choose Run > Run configurations ."
+    },
+    {
+      "id": "kp14",
+      "point": "配置完成后执行：保持 Run 对话框打开，点 Run。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "After you have set the configuration in the Run dialog, keep the dialog open, click Run ."
+    }
+  ],
+  "accept": [
+    "新建时 testflow 文件目录自动设为 device_directory/testflow 且不可编辑；有未保存 setup 时 New Testflow 窗口出现 Ignore unsaved setup 复选框，勾选后点 Finish。",
+    "创建序列也可只用第二方法：在 Flow Data Editor 中加 floating test suite/floating bin，再逐个 connect 到 testflow。",
+    "单个 setup 文件可分别加载（如 Load Level），也可从 Setups 页直接打开 setup 工具编辑（如 Open Timing Setup）。",
+    "test suite 设置包括名称、primary sets（timing/level/analog set、vector label）、test setup 与 test suite flags。",
+    "保存也可按通用做法：高亮组件后右键选 Save（见 01.01 SmarTest Work Center 的 Changing setup data and saving the changes）。",
+    "Run 对话框也可用 Run > Open Run Dialog 打开（Adding user defined testflows to the Run menu 页的措辞）。",
+    "运行范围可选 Testflow (Full) 或 Testflow (Selection)；可选 loop、Stop On Fail/Stop On Pass、Site in Focus、单步执行。",
+    "Run 对话框关闭时，也可右键 Flow Sequence Editor 选 Run Testflow（整条）或 Run Selected（所选 suite）。",
+    "运行结果输出到 report window；Flow Sequence Editor 中通过节点绿色、失败红色、bypass 黄色显示结果。",
+    "run-and-branch 与 run 节点可以互相转换（Convert to Run Node）；转成 run 节点会删除失败分支上的节点。",
+    "使用 flow control nodes 前必须先定义 testflow 变量。"
+  ],
+  "reject": [
+    "声称 testflow 创建后必须编译（compile）才能运行。",
+    "声称新建 testflow 时可自由选择 testflow 文件目录。",
+    "声称 test suite 只能在 Flow Data Editor 添加、不能在 Flow Sequence Editor 插入（文档给出两种插入方式：编辑器插入向导，或 floating test suite）。",
+    "声称运行 testflow 不需要设置任何 flag（debug_mode 用于把结果输出到 report window）。",
+    "声称 Run and Branch 与 Run 节点完全等价（pass/fail 是否改变后续流向不同）。",
+    "声称运行 testflow 只能从 Run > Run configurations 启动、不存在右键菜单入口。"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "是否命中创建（kp2 新建入口、kp6 插入 suite）、分支（kp7/kp8）、编辑（kp9）、运行（kp13/kp14）这些主环节；缺任一主环节按比例扣。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否说明每步来自文档的哪一页/哪句程序说明（如 Creating a testflow、Inserting a test suite、Running a testflow 的 Procedure 段）。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "所引页面确实含该步骤，且没有把 Testflow Tool 的页与 setup tool、production run 等其他章节混用。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否提到前置条件（setup 已加载、需在 Setups 页选择并加载 setup 文件）、保存（kp11）、flags（kp10/kp12）与运行结果输出位置。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如必须编译、目录可选、无 flag 要求）扣 1 分。"
+    }
+  ],
+  "uncovered": [
+    "文档未覆盖 testflow 的“编译/compile”步骤：02.08.04.32 子树全部页面均无 compile 字样，不能凭常识补成一步。",
+    "文档没有单页把“创建→编辑→运行”串成一条线性编号流程；Running a testflow 页自有三步，Editing a testflow（98808）页只是子主题清单，整体顺序由各页 Procedure 段拼接。",
+    "文档未说明 New Testflow 窗口中“testflow item”本身在项目里如何产生，只假定 Test Program Explorer 中已存在该 item。",
+    "文档未说明勾选/不勾选 Ignore unsaved setup 的后果差异。",
+    "文档未说明 Run > Run configurations（Running a testflow）与 Run > Open Run Dialog（Adding user defined testflows to the Run menu）两个菜单命令名的关系，未裁定是否为同一对话框的两种写法。",
+    "文档未给出“设置分支”的统一 GUI 步骤：Run and Branch 只在插入 suite 时选择，flow control nodes 的条件对话框分散在 Flow control nodes 页，两者未合并成一节。",
+    "文档未覆盖 testflow 文件保存的版本/编译产物含义（Save 只写到组件右键 Save，未说明生成何种文件）。"
+  ],
+  "notes": "所有 key point 均为 doc-fact，无推断项；步骤顺序取自 Creating a testflow（100717）与 Running a testflow（98810）的 Procedure/Step 段。kp3 的两种创建方法原文是同一句列举，故一条 key point 承载“有两种方法”这一结论。编辑侧没有线性步骤：Editing a testflow（98808）仅是子主题索引（Opening/Creating/Selecting setup files/Inserting suite/bin/Editing suite/limits/nodes/variables/CSV），因此编辑只取 test suite 设置页作为核心，其余放 accept/uncovered。kp4 原文有笔误 “all elevant setup files”（缺 r），本文引用避开了该句；kp6 原文 “in the filed to the right” 也是原文 typo，quote 照抄。多处 quote 在标签边界后有空格（New . / testflow , / Run and Branch )），按 raw 归一化文本原样保留。98810 与 120616 对 Run 菜单命令名不一致，已在 uncovered 记录，不选边。"
+}

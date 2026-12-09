@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-smartrdi-001__anon04",
+  "task_id": "pattern-smartrdi-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案给出了两个定义：「1. **Vector programming = `smartVec` 编程**：直接往 pattern 里写数据/bit/vector」与「**另一套 API（`rdi.protocol()`，d2s-like protocol test setup）**：以 protocol 名 + 地址 + 数据为单位做 read/write transaction」。两个核心定义基本正确，但 rubric 要求的两条关键差异中，pattern 生成代价（模板 pattern 每条命令复制、首次运行更慢）、读数方式差异（protocol 仅 emap vs smartVec 默认 emap+digCap）、hidden upload 差异均未出现，故只能给 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出了原文层面的依据，如「wiki 的原文表述是：burst API 的典型应用是 “serial DAC pattern or some digital baseband interface” 和 “DAC pattern creation or parallel protocol interface”」，并列举了文档规则细节如「`bitLength()` 溢出时按**实际内容长度**生成；`vecLength()` 溢出时按**设定值截断**」，说明结论来自文档而非空口结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "核心引用「concepts/smartrdi-vector-and-protocol-programming」（正是 SmartRDI 矢量与协议编程概念页）与「objects/smartrdi」确实支持答案中的定义与 API 描述；但另引「objects/protocol-editor」与「constraints/protocol-aware-requires-statemap」被答案自述「wiki 未说明它们与 SmartRDI `protocol()` 的直接关系，因此不用于下结论」，属不支持结论的引用，加之 quotes_in_cited_pages 仅 1/14，引用支撑力度偏弱，综合给 1。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案的差异表只在「结果接口」行写「`getReadBit()` / `getReadData()`... | `getData()` / `getDataStream()`...」，未指出 protocol 读数「Only for emap()」而 smartVec「For both emap() and digCap()」；全篇未见「模板 pattern 每条 `rdi.protocol()` 命令都被复制、build 后首次运行可能更慢」及「protocol 不支持 hidden upload、smartVec 支持」等使用限制，答案键要求的后果/限制未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现 reject 类断言，且明确说两者「不是同一层级的两种模式，而是两套不同抽象层次的编程方式」，未称 protocol 支持 hidden upload、也未称两者是同一套 API。其中「狭义（种子页节标题里的 “protocol”）：仍然用 smartVec…拼出串行或并行的协议波形序列」属对术语的 wiki 式解读，与答案键范围的干净两分类略有出入但非事实性错误，不扣分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 50.0,
+  "finished_at": "2026-12-07T03:26:12+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案给出了两个定义：「1. **Vector programming = `smartVec` 编程**：直接往 pattern 里写数据/bit/vector」与「**另一套 API（`rdi.protocol()`，d2s-like protocol test setup）**：以 protocol 名 + 地址 + 数据为单位做 read/write transaction」。两个核心定义基本正确，但 rubric 要求的两条关键差异中，pattern 生成代价（模板 pattern 每条命令复制、首次运行更慢）、读数方式差异（protocol 仅 emap vs smartVec 默认 emap+digCap）、hidden upload 差异均未出现，故只能给 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案给出了原文层面的依据，如「wiki 的原文表述是：burst API 的典型应用是 “serial DAC pattern or some digital baseband interface” 和 “DAC pattern creation or parallel protocol interface”」，并列举了文档规则细节如「`bitLength()` 溢出时按**实际内容长度**生成；`vecLength()` 溢出时按**设定值截断**」，说明结论来自文档而非空口结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"核心引用「concepts/smartrdi-vector-and-protocol-programming」（正是 SmartRDI 矢量与协议编程概念页）与「objects/smartrdi」确实支持答案中的定义与 API 描述；但另引「objects/protocol-editor」与「constraints/protocol-aware-requires-statemap」被答案自述「wiki 未说明它们与 SmartRDI `protocol()` 的直接关系，因此不用于下结论」，属不支持结论的引用，加之 quotes_in_cited_pages 仅 1/14，引用支撑力度偏弱，综合给 1。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案的差异表只在「结果接口」行写「`getReadBit()` / `getReadData()`... | `getData()` / `getDataStream()`...」，未指出 protocol 读数「Only for emap()」而 smartVec「For both emap() and digCap()」；全篇未见「模板 pattern 每条 `rdi.protocol()` 命令都被复制、build 后首次运行可能更慢」及「protocol 不支持 hidden upload、smartVec 支持」等使用限制，答案键要求的后果/限制未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现 reject 类断言，且明确说两者「不是同一层级的两种模式，而是两套不同抽象层次的编程方式」，未称 protocol 支持 hidden upload、也未称两者是同一套 API。其中「狭义（种子页节标题里的 “protocol”）：仍然用 smartVec…拼出串行或并行的协议波形序列」属对术语的 wiki 式解读，与答案键范围的干净两分类略有出入但非事实性错误，不扣分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

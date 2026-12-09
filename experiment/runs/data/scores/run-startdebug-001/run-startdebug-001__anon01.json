@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-startdebug-001__anon01",
+  "task_id": "run-startdebug-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案按序给出主干：`Flags` 页把 debug_mode 设为 off 以外（「set the debug_mode testflow flag to any value except off」）→ `Run > Run configurations` → 选 `Testflow (Full)`／`Testflow (Selection)`／`Testflow (User Defined)` → 勾 `Enable 'single step' execution mode` → 「keep the dialog open, click Run」→ 「For testflow execution, SmarTest automatically displays the Debug view.」→ 用 `Step Over`/`Resume`/`Suspend` 控制，并给出 full testflow 不能单步启动及 `Run and Hold after here` 解法。核心运行与调试步骤命中 kp3、kp5–kp14。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案逐条标明来源页面与原文，如「`objects/run-dialog.md`：`Running a testflow` 的完整三步（Step 1 设 `debug_mode`、Step 2 配 Run dialog、Step 3 点 Run）」「原文：『To output the result to the report window, set the debug_mode testflow flag to any value except off on the Flags page.』」，并指出依据来自 run-dialog / testflow-tool / debug-view 等页面。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用的 `stages/run.md`、`objects/run-dialog.md`、`objects/testflow-tool.md`、`objects/debug-view.md` 等页面存在（citations_missing 为空），且这些页面确实承载 debug_mode flag、Run 对话框三步、Debug view 自动显示与单步限制等结论；机械检查显示部分引文未在引用页内逐字匹配（6/16），但核心结论的页面归属成立。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "说明了前置条件「两条都要求 testflow 已装载」、限制「You cannot start a full testflow execution... in the single step mode」及解法「Select the first test suite and click `Run and Hold after here`...continue with the single step mode」、Suspend/Step Over/Resume 各自语义、结果进 report window（「否则结果不进 report window」）；但漏掉 kp1/kp2 的 active device/Change Device 前置与 kp4 的加载步骤、kp15 的 Debug Mode flag、kp16 的绿/红/黄颜色含义，未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现 reject 列表中的断言：答案明确 full testflow 不能直接单步启动（正确）、需保持对话框打开点 Run（正确）、debug_mode 须非 off（正确）；版本号、WARNING 窗口、宽选等细节属 raw 页面内容范畴，未见可判定为无据的伪造断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 16.7,
+  "finished_at": "2026-12-08T02:32:25+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案按序给出主干：`Flags` 页把 debug_mode 设为 off 以外（「set the debug_mode testflow flag to any value except off」）→ `Run > Run configurations` → 选 `Testflow (Full)`／`Testflow (Selection)`／`Testflow (User Defined)` → 勾 `Enable 'single step' execution mode` → 「keep the dialog open, click Run」→ 「For testflow execution, SmarTest automatically displays the Debug view.」→ 用 `Step Over`/`Resume`/`Suspend` 控制，并给出 full testflow 不能单步启动及 `Run and Hold after here` 解法。核心运行与调试步骤命中 kp3、kp5–kp14。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案逐条标明来源页面与原文，如「`objects/run-dialog.md`：`Running a testflow` 的完整三步（Step 1 设 `debug_mode`、Step 2 配 Run dialog、Step 3 点 Run）」「原文：『To output the result to the report window, set the debug_mode testflow flag to any value except off on the Flags page.』」，并指出依据来自 run-dialog / testflow-tool / debug-view 等页面。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用的 `stages/run.md`、`objects/run-dialog.md`、`objects/testflow-tool.md`、`objects/debug-view.md` 等页面存在（citations_missing 为空），且这些页面确实承载 debug_mode flag、Run 对话框三步、Debug view 自动显示与单步限制等结论；机械检查显示部分引文未在引用页内逐字匹配（6/16），但核心结论的页面归属成立。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"说明了前置条件「两条都要求 testflow 已装载」、限制「You cannot start a full testflow execution... in the single step mode」及解法「Select the first test suite and click `Run and Hold after here`...continue with the single step mode」、Suspend/Step Over/Resume 各自语义、结果进 report window（「否则结果不进 report window」）；但漏掉 kp1/kp2 的 active device/Change Device 前置与 kp4 的加载步骤、kp15 的 Debug Mode flag、kp16 的绿/红/黄颜色含义，未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现 reject 列表中的断言：答案明确 full testflow 不能直接单步启动（正确）、需保持对话框打开点 Run（正确）、debug_mode 须非 off（正确）；版本号、WARNING 窗口、宽选等细节属 raw 页面内容范畴，未见可判定为无据的伪造断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

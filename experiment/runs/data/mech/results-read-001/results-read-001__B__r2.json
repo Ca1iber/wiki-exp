@@ -1,0 +1,117 @@
+{
+  "run_id": "results-read-001__B__r2",
+  "task_id": "results-read-001",
+  "arm": "md",
+  "citations_total": 12,
+  "citations_missing": [],
+  "quotes_total": 21,
+  "quotes_in_cited_pages": 1,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "Examine pass/fail results.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The actions required in order to observe the test results in the report window consist of activating the boxes in the Report Dialog window opened from the report window as shown in the figure below.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For debugging the digital test, you can use the Result Analysis tools such as the Timing Diagram, Pattern Tool, and Error Map.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "On the menu, click 93000 > Results > Error Map .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Choose the result mode ( Result > Acquisition Mode ).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Choose the result granularity and the location of the detailed Error Map ( Result > Result Configuration ).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To perform the test, on the menu select Result > Execute .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In the Overview tab you can see which cycle blocks contain errors.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "You can switch to the Cycles tab (or the Edges tab depending on the used configuration, see Result Mode ) to analyze the errors.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The detailed error map is focused by selecting a cell in the Overview tab and executing a test, via the Execute button.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "On the Error Map Tool menu, click File > Print Error Map Data .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To open the Datalog Control tool, click 93000 > Datalog > Datalog Control in the EWC.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To start the data log for the following executions, click Start Lot in the Datalog Control tool .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In the EWC, execute the testflow. The text data log file is created as you specified.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "After the whole lot is tested, generate the lot summary for the tested devices. The specified STDF data log file and the lot summary file in the Datalog Control tool are generated.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The data log can be output to an EDL file, a STDF file, a text file, a custom data log file or the data log console.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Datalog control tool is only used to log the testflow execution results. Do not use it to log the results of test programs.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "STDF and EDL data log files are loaded and unloaded using toolbar buttons or context menu commands in the Data Log Explorer .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A data log that has been loaded into the Data Log Explorer can be opened via double-clicking or a shortcut menu command into a data navigation view where you can explore it.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "STDFreader stdf_file_name",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The changes will take effect since the next execution of the testflow.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "anon_id": "run-flexlm-001__anon04",
+  "task_id": "run-flexlm-001",
+  "question": "运行 device test 时出现 FlexLM 错误码 -15 和 -9，分别代表什么？文档给出的处理办法是什么？",
+  "trace": "步骤 1：先读根索引 `index.md`，在「排错（6 页）」一节定位到唯一相关页 [[errors/error-flexlm-license-codes.md]]（索引第 248–250 行写明：一个负数码 + 一句英文，−1…−26 同码同义）。\n\n步骤 2：读 `errors/error-flexlm-license-codes.md`，拿到错误码表全文：−9 与 −15 的原文说明、以及「怎么办」这一节的关键事实——原文**没有 Procedure 段**，处置方向逐码写在说明格里；另给了 FLEXlm debug log 这条服务器侧线索。\n\n步骤 3：交叉核对。用 Grep 找其他提到 FlexLM/license server 的页，读了 [[objects/device-license-file.md]] 与 [[errors/error-model-file-rejected-at-startup.md]] 的相关段。后者第 187–188 行承认「`license number error` 与 −15（连不上服务器）在成因上明显重叠」，但两者观察点不同（启动时算总账 vs 运行期报单码），所以我不把 model file 的分支当成 −15 的处置依据，只采用 FLEXlm 页的口径。",
+  "final_answer": "**−9 = `Invalid host`（主机不合法）**：本机的 hostid 与许可证文件里写的 hostid 对不上，即这台机器不是该 license 授权的宿主。原文：`The hostid of this system does not match the hostid specified in the license file.` 处理方向（原文就写在说明格里）：**核对 hostid**——检查这台机器的 hostid 与 license 文件里指定的是否一致。\n\n**−15 = `Cannot connect to license server`（连不上许可证服务器）**：服务器（`lmgrd`）还没启动，或者用错了 `port@host`、用错了 license 文件。原文：`The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used`。处理方向：**先看 `lmgrd` 起没起**，再核对 `port@host` 和所引用的 license 文件是否正确。\n\n**文档给出的处理办法有一个重要前提**：这一族排错页**没有「处置步骤 / Procedure」段**，原文只把排查方向逐码写在说明格里；wiki 明确写了「本页不编一套通用步骤」，按码查表、表里那句就是该做的方向。除此之外，文档还给了服务器侧的一条手段：许可证服务器出问题时，**FLEXlm debug log 的状态与错误消息有用**——启动 `lmgrd` 时可把它的文本输出导进 debug log，里面包含配置问题消息、daemon 软件消息、信息性消息；想看某个特定 daemon 的调试信息，可把输出导到指定文件。debug log 的完整消息清单文档又外指到 `FLEXlm End User Guide` 的 Appendix G。\n\n需要提醒的是：**这两个码的处置都没有「一步一步」的原文程序**，−9 的「核 hostid」、−15 的「先看 lmgrd」是从说明格文字里读出的方向，不是文档单列的操作规程。",
+  "citations": [
+    "errors/error-flexlm-license-codes.md",
+    "errors/error-model-file-rejected-at-startup.md",
+    "objects/device-license-file.md"
+  ],
+  "uncertainty": "- **这些码是哪个进程打印的、打到哪（弹窗 / 日志 / 标准错误），文档没写**——wiki 明记为「本次未找到」，所以「运行 device test 时具体在哪里看到它」这一层，wiki 答不了。\n- **完整错误码表不在语料里**：文档只说 `some of the more common`，完整表在外部书 `FlexNet Licensing End User Guide` Appendix E，该书不在 raw 语料中；表外的码 wiki 无法回答（wiki 未收录，需查 raw 也无济于事，需查那本书）。\n- 你说的是「运行 device test 时」，wiki 只把许可错误与 model file 错误并列为「运行测试时可能看到的两类错误」，**没有专门针对 device test 场景的报码说明**（wiki 未覆盖）。\n- −15 与 model file 的 `license number error` 在成因上重叠（文档自己也这么说），但**两者会不会同时出现、谁先谁后，原文未找到**。\n- 版本信息为 `Introduced before SmarTest 6.3.2`，是哨兵值、不是版本事实；FLEXlm 是第三方产品，其错误码不由 SmarTest 版本决定。"
+}

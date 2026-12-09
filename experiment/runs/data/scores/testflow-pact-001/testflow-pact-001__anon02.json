@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-pact-001__anon02",
+  "task_id": "testflow-pact-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「PACT 只做 site 的激活/屏蔽，不碰 spec 值；SVLR 只改 level/timing 的 spec 值，不接 site 参数」；PACT 部分给出「每执行一次 PACT 都会重置**所有** site 的结果，即使只指定了一个 site」，并说明 site 参数三种写法「{site}：单个整数 site 号」「ALL：…所有 site」「{\"site_string\"}：由 \"0\"/\"1\" 组成的串…1=activate、0=mask」；SVLR 部分给出「把 level 或 timing 的 base（spec）变量设为给定值，并重新计算 timing/levels…在下一个 functional test 开始时生效」，spec 参数「SVLR {spec_type}, {equation_set_no}, {specset_no}, {\"spec_name\"}, {value} [,(pinlist)]」「spec_type：LEV（levels）或 TIM（timing）」，两组核心结论齐全。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确标注结论出处并给出文档规则/语法原文：「PACT 的 site 参数写法（三种，语法节逐字）」并逐字列出命令语法；「SVLR 的 spec 参数写法（单端口基本形式，语法节逐字）」；同时转述文档 Note 级事实「每执行一次 PACT 都会重置所有 site 的结果，即使只指定了一个 site」与 SVLR「不改 setup value…也不会改 level/timing 文件本身」，不是只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"objects/pact.md\", \"objects/svlr.md\", \"objects/psfc.md\", \"stages/testflow.md\", \"mappings/mapping-testflow.md\"]，机械检查 citations_missing 为空、citations_total=5；PACT 结论对应 pact.md，SVLR 结论对应 svlr.md，setup focus 对应 psfc.md，testflow 语境对应 stages/testflow.md，均为支持答案结论的页面，未见引到无关页。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖 PACT「每执行一次 PACT 都会重置**所有** site 的结果」与使用场景「test suite 被要求串行执行、或分支后不同 site 走不同执行路径时，testflow 执行中会用到它」；SVLR 覆盖「在下一个 functional test 开始时生效」「不改 setup value：做新的修改时，之前的修改会被重置为 setup values；也不会改 level/timing 文件本身」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见答案键 reject 项中的错误断言（未称 SVLR 有 site 参数、未称永久改写 spec 文件、未称 PACT 只重置指定 site、未称用 site 名称指定）；查询语法、错误条件、PRM/SPRM、pinlist 等细节与 PACT/SVLR 命令页内容方向一致，未出现答案键与 raw 均无的明显编造。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 12.3,
+  "finished_at": "2026-12-08T01:58:19+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"「PACT 只做 site 的激活/屏蔽，不碰 spec 值；SVLR 只改 level/timing 的 spec 值，不接 site 参数」；PACT 部分给出「每执行一次 PACT 都会重置**所有** site 的结果，即使只指定了一个 site」，并说明 site 参数三种写法「{site}：单个整数 site 号」「ALL：…所有 site」「{\\\"site_string\\\"}：由 \\\"0\\\"/\\\"1\\\" 组成的串…1=activate、0=mask」；SVLR 部分给出「把 level 或 timing 的 base（spec）变量设为给定值，并重新计算 timing/levels…在下一个 functional test 开始时生效」，spec 参数「SVLR {spec_type}, {equation_set_no}, {specset_no}, {\\\"spec_name\\\"}, {value} [,(pinlist)]」「spec_type：LEV（levels）或 TIM（timing）」，两组核心结论齐全。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"答案明确标注结论出处并给出文档规则/语法原文：「PACT 的 site 参数写法（三种，语法节逐字）」并逐字列出命令语法；「SVLR 的 spec 参数写法（单端口基本形式，语法节逐字）」；同时转述文档 Note 级事实「每执行一次 PACT 都会重置所有 site 的结果，即使只指定了一个 site」与 SVLR「不改 setup value…也不会改 level/timing 文件本身」，不是只甩结论。\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [\\\"objects/pact.md\\\", \\\"objects/svlr.md\\\", \\\"objects/psfc.md\\\", \\\"stages/testflow.md\\\", \\\"mappings/mapping-testflow.md\\\"]，机械检查 citations_missing 为空、citations_total=5；PACT 结论对应 pact.md，SVLR 结论对应 svlr.md，setup focus 对应 psfc.md，testflow 语境对应 stages/testflow.md，均为支持答案结论的页面，未见引到无关页。\"},\n  \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖 PACT「每执行一次 PACT 都会重置**所有** site 的结果」与使用场景「test suite 被要求串行执行、或分支后不同 site 走不同执行路径时，testflow 执行中会用到它」；SVLR 覆盖「在下一个 functional test 开始时生效」「不改 setup value：做新的修改时，之前的修改会被重置为 setup values；也不会改 level/timing 文件本身」。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见答案键 reject 项中的错误断言（未称 SVLR 有 site 参数、未称永久改写 spec 文件、未称 PACT 只重置指定 site、未称用 site 名称指定）；查询语法、错误条件、PRM/SPRM、pinlist 等细节与 PACT/SVLR 命令页内容方向一致，未出现答案键与 raw 均无的明显编造。\"},\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

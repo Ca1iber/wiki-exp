@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-fixedequation-001__anon03",
+  "task_id": "timing-fixedequation-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出了两组核心区别。fixed timing 这一组是：“fixed timing 的每个 setup element 用一条 firmware 命令逐项写死，period 与 edge delay 必须是常量”“fixed 下……waveform set→（一套 shape）+（1..n 个 timing set）”；equation-based timing 这一组是：“period 与 edge position 可以用变量/表达式”“三类集合：equation set、wavetable、timing specification 内的 spec set”。两组各命中 2 条以上（kp2/kp3/kp4/kp6/kp13/kp15/kp16）。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明了规则和结构来源：“fixed 下没有独立的 wavetable、equation set、spec set：shape 直接定义在 waveform set 里，period/edge 按 waveform set + timing set 用常量写死”，并给出 command 层对应“WFDS/WAVE/ETDS/PCLK”“EQNSET/WAVTBL/SPECSET”“EQFS/EQSP 整块下载”，不只是直接给出结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 非空且机械检查 citations_missing 为空、13/22 引文落在所引页面内；所引 concepts/waveform-set.md、concepts/timing-setup-commands.md、objects/timing-equation-set.md 等确实支持其 waveform set 结构、命令粒度、equation set/spec set 组织的叙述，未把无关章节作依据。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了多项前置与后果：“SmarTest 的标准 timing 是 equation-based，fixed 是另一种可选形式”（kp1）、“绑定层 = timing specification：用指针把 equation set、wavetable、spec set 绑成完整 timing”（kp10）、“集合本身不能用 firmware 命令编辑，只能查询或改 runtime 值”（kp14）、“WFDS/WAVE/ETDS/PCLK”（kp17），超过要求的 3 条。"
+    },
+    "幻觉": {
+      "penalty": -1,
+      "evidence": "出现答案键 reject 明列的 wavetable→waveform set 源/下载两层断言：“equation-based 的 specset 在下载时把 timing set、period resolution、wavetable 分配到硬件，硬件侧仍以 waveform set 承载……这个 waveform set 由哪套源集合填写”，而 uncovered 明确文档未说明 waveform set 与 wavetable 的生成/下载对应关系。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 20.0,
+  "finished_at": "2026-12-07T03:28:16+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案给出了两组核心区别。fixed timing 这一组是：“fixed timing 的每个 setup element 用一条 firmware 命令逐项写死，period 与 edge delay 必须是常量”“fixed 下……waveform set→（一套 shape）+（1..n 个 timing set）”；equation-based timing 这一组是：“period 与 edge position 可以用变量/表达式”“三类集合：equation set、wavetable、timing specification 内的 spec set”。两组各命中 2 条以上（kp2/kp3/kp4/kp6/kp13/kp15/kp16）。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明了规则和结构来源：“fixed 下没有独立的 wavetable、equation set、spec set：shape 直接定义在 waveform set 里，period/edge 按 waveform set + timing set 用常量写死”，并给出 command 层对应“WFDS/WAVE/ETDS/PCLK”“EQNSET/WAVTBL/SPECSET”“EQFS/EQSP 整块下载”，不只是直接给出结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 非空且机械检查 citations_missing 为空、13/22 引文落在所引页面内；所引 concepts/waveform-set.md、concepts/timing-setup-commands.md、objects/timing-equation-set.md 等确实支持其 waveform set 结构、命令粒度、equation set/spec set 组织的叙述，未把无关章节作依据。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了多项前置与后果：“SmarTest 的标准 timing 是 equation-based，fixed 是另一种可选形式”（kp1）、“绑定层 = timing specification：用指针把 equation set、wavetable、spec set 绑成完整 timing”（kp10）、“集合本身不能用 firmware 命令编辑，只能查询或改 runtime 值”（kp14）、“WFDS/WAVE/ETDS/PCLK”（kp17），超过要求的 3 条。\"}, \"幻觉\": {\"penalty\": -1, \"evidence\": \"出现答案键 reject 明列的 wavetable→waveform set 源/下载两层断言：“equation-based 的 specset 在下载时把 timing set、period resolution、wavetable 分配到硬件，硬件侧仍以 waveform set 承载……这个 waveform set 由哪套源集合填写”，而 uncovered 明确文档未说明 waveform set 与 wavetable 的生成/下载对应关系。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

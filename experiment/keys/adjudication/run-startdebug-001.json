@@ -1,0 +1,12 @@
+{
+  "task_id": "run-startdebug-001",
+  "decisions": [
+    {
+      "key_point_id": "kp6",
+      "issue": "Run 对话框入口在 98810 / 21595 / 120616 / 350751 有 Run configurations / Open Run Dialog / Run Configurations... 三种写法。",
+      "decision": "keep_primary_list_variants",
+      "rationale": "保留 kp6 的 98810 写法；accept 补另外两种菜单名，不写成唯一入口。",
+      "applied": "keys/final/run-startdebug-001.json"
+    }
+  ]
+}

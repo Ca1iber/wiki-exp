@@ -1,0 +1,136 @@
+{
+  "task_id": "timing-waveform-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 17791_2.htm 正文中连续出现（原文在 system memory 与 that holds 之间换行，归一化空白后一致），waveform set 是系统内存中的逻辑实体这一表述成立。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "A waveform set is a logical entity stored in system memory that holds:"
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "逐字核对：原文在同一段以列表形式给出 For all pins together: 下的 System clock period 与 Default device cycle name，去标签归一化后与 quote 连续一致，两项对应无误。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "For all pins together: System clock period Default device cycle name"
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "逐字核对：原文 Per pin: 下依次列出 device cycle table、physical waveform table、One or more timing sets；quote 为跨列表项连引，归一化后连续匹配，内容与结论一致。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "Per pin: Device cycle definitions in a device cycle table Physical waveform definitions in a physical waveform table One or more timing sets"
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "逐字核对：原文紧接上段的 A timing set forms a part of a waveform set and stores: 之后列出 The test system period 与 Edge placement delays for the configured pins；quote 取整段连续文本，既覆盖 part of 关系也覆盖两项存储内容。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "A timing set forms a part of a waveform set and stores: The test system period Edge placement delays for the configured pins"
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "逐字核对：两句在 17792.htm 中紧邻连续出现，仅原文在 in 与 several 之间换行，归一化后一致；timing set 不得跨 waveform set 复用的结论成立。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03.01_Relationship_between_waveform_sets_and_timing_sets.htm",
+      "quote": "A timing set always belongs to one waveform set. You cannot use the same timing set in several waveform sets."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "逐字核对：两句在同页连续出现（原文 TS 与 1 之间换行），去标签归一化后与 quote 一致；至少一个 timing set 且称 TS 1 的说法正确。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03.01_Relationship_between_waveform_sets_and_timing_sets.htm",
+      "quote": "Each waveform set contains at least one timing set. This is called Timing Set 1 (TS 1)."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 17792.htm 的要点列表中原文出现，256 的上限无误。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03.01_Relationship_between_waveform_sets_and_timing_sets.htm",
+      "quote": "You can store a maximum of 256 timing sets to a waveform set."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "逐字核对：quote 对应运行测试时总是一个 waveform set 配一个 timing set 的原句。kp 后半句“可在测试运行中切换其它 timing set”不在 quote 内，但同页另有逐字原文 you can switch to different timing sets while your test is running 支持，结论不外推；属复合 key point、quote 覆盖不全的形式瑕疵。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03.01_Relationship_between_waveform_sets_and_timing_sets.htm",
+      "quote": "When the system runs a test, it always uses one waveform set and one timing set."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "逐字核对：三句在 10597_2.htm 中连续出现，仅 They 与 are 之间换行；wavetable 定义 waveforms 与 device cycles、按名字标识、名字上限 40 字符均与原文一致。原文另有“含空格须加双引号、不得含分号”的细节，未收入但不影响结论。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Wavetables define waveforms and device cycles. They are identified by a name. The name can consist of up to 40 characters."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "逐字核对：quote 逐字来自 16904.htm，定义波形而不定义 edge timing 成立。kp 中“独立于 Timing Equation Component 与 Timing Specification Component”来自同页下一句 edge actions ... independently of the Timing Equation Component and the Timing Specification Component；严格说原文主语是 edge actions 集合，kp 转述为 wavetable 独立属于轻度概括，但同页上下文支持。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.04.03.03_Timing_Wavetables_-_Reference.htm",
+      "quote": "Wavetables are used to define the waveforms to be applied to specific pins without defining edge timings."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在同页原文出现，wavetable 还用于定义 default device cycles 与 display mode，结论正确。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.04.03.03_Timing_Wavetables_-_Reference.htm",
+      "quote": "Wavetables are also used to define default device cycles and display mode."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "逐字核对：quote 为冒号后与第一个列表项的连引，归一化后与原文连续匹配；同页随后两行原文分别说明 Waveforms are defined in a wavetable 与 The values for the variables are defined in a specification set within a timing specification，足以支持三类集合的完整结论。quote 只覆盖导语与第一项，属形式上的覆盖不全。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Equation based timing setups consist of three main types of data collections: Timing sets and variable definitions are contained in an equation set"
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 10597_2.htm 中连续出现（variables 与 is 之间换行），timing specification 组合 equation set、wavetable 与变量取值集合的结论成立。另发现 21705 glossary 对 timing specification 的描述与此不一致，见 disputes。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "A timing specification defines which equation set, wavetable, and value set for the variables is to be used in a test."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在同页原文出现（specification 与 (see 之间仅换行），变量取值定义于 timing specification 内 specification set 而非 timing set 的结论成立。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "The values for the variables are defined in a specification set within a timing specification"
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 10595_2.htm 中连续出现（多处换行，归一化后一致），fixed timing 下 waveform set 含一套 waveform shapes 与一个或多个 timing set、各 timing set 给不同 edge position 值，均与原文一致。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "dispute",
+      "reason": "quote 只支持“equation based timing 中波形形状定义在 wavetable”这一半；kp 的核心断言“wavetable 是源数据块、waveform set 是下载后在系统内存中的逻辑实体”在引用的 10585_2.htm 中没有对应原文，且 raw 另有页面把二者写成 fixed timing 与 equation-based timing 两种模式下的同类资源（49363：Total of waveform sets (fixed timing) and wavetables (equation-based timing)；10525：The base wavetable (base waveform set in fixed timing)），与“分层/下载”叙述方向不符。kp 标为 inference 并为此在 uncovered 留了余地，但 uncovered 只提 17838_2，未收录 10525/49363 这两处更直接的表述。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02_Timing_Setup_Commands.htm",
+      "quote": "In equation based timing, waveform shapes are defined in a wavetable"
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp16",
+      "issue": "draft 把 wavetable 定位为 equation based timing 的“源数据块”，把 waveform set 定位为“下载后在系统内存中的逻辑实体”，暗示两层/下载关系。raw 另有原文把二者描述为同一资源在两种 timing 模式下的对应物：49363 的资源参数表写 Total of waveform sets (fixed timing) and wavetables (equation-based timing)，并写 Maximum number of device cycles per waveform set or wavetable；10525 写 The base wavetable (base waveform set in fixed timing)；17838_2 写 Select which waveform sets and pins you want as part of the wavetable。这些句子与 kp16 的层级叙述方向相反或至少不支持“wavetable 是源、waveform set 是下载后产物”。draft 的 uncovered 只提到 17838_2，未提 10525/49363；建议把 kp16 改写为“两种 timing 模式下的对应概念/共享同类资源”，或降为 uncovered。",
+      "author_source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02_Timing_Setup_Commands.htm",
+      "reviewer_source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm；02_System_reference/02.06_Command_Reference/02.06.07.01.01.01_The_label_definition.htm；02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.06.01_Setting_up_the_wavetables.htm",
+      "reviewer_quote": "Total of waveform sets (fixed timing) and wavetables (equation-based timing) / The base wavetable (base waveform set in fixed timing). / Select which waveform sets and pins you want as part of the wavetable, and click create when satisfied with your setup."
+    },
+    {
+      "key_point_id": "kp13",
+      "issue": "10597_2.htm 说 timing specification 通过 pointer 引用 equation set 与 wavetable（A timing specification defines which equation set, wavetable, and value set ...）；21705 glossary 却写 Timing Specifications ... A timing setup component where wavetables are defined，并写 Timing Specset ... Also allocates wavetables in hardware。两处对 timing specification 与 wavetable 的关系表述不一致，draft 的 uncovered/notes 未记录该矛盾。建议 kp13 仍以 10597 为主结论，但在 uncovered 注明 glossary 的另一说法，供人工裁决。",
+      "author_source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.02_Data_organization_of_equation_based_timing.htm",
+      "reviewer_source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.04.03.07_Glossary_of_terms_-_timing_setup.htm",
+      "reviewer_quote": "Timing Specifications A timing setup component where wavetables are defined. / Timing Specset ... Also allocates wavetables in hardware from the information supplied in the Timing Wavetables component."
+    }
+  ],
+  "overall": "16 条 key point 中 15 条能在 raw 逐字对上且结论成立；kp16 的“wavetable 是源数据块、waveform set 是下载后内存实体”属于原文未支持的层级外推，且 raw 有 49363/10525 把二者写成 fixed/equation-based 两种模式的对应资源，建议改写入 uncovered 或改写结论；另发现 10597 与 21705 glossary 对 timing specification 与 wavetable 关系的描述不一致。",
+  "recommended_action": "revise"
+}

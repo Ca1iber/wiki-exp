@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-dscp-001__anon02",
+  "task_id": "project-dscp-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案开篇即命中核心：`DSCP`（Define System Control Parameter）是一条 L1 固件命令：它规定各类 parameter set「最多能有几个实例」，并据此在 Sequencer Memory 里为它们预留空间。；语法部分写明「九个都是位置参数、逗号分隔、顺序固定」，并给出 `DSCP [device_cycle], [waveform_set], ...`，同时命中 `DSCP?` 查询、timing_set 为 fixed 与 equation based 合计等要点。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确把结论挂到原文与页面：引用 raw 原句 `DSCP is called every time you switch to another device.`、`You can specify the parameter values of this call in the technology file...`，并说明「按规则只读了这个被点名的文件里那张 9 行 × 2 列参数表」，还指出 `02.06.01.04` 对复位后果的表述。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 objects/dscp.md、objects/technology-file-for-a-device.md、mappings/mapping-project.md、stages/project.md，机械检查 citations_missing 为空、citations_total 为 4；正文结论与这些页面主题一致（DSCP 定义/语法、`.technology` 对照表、DTCP 补充），未出现错页或不支持。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖 kp8：`每调一次就清空 Sequencer Memory 里原有的全部数据`，所以改完参数必须重载 device setup；覆盖 kp5/kp9/kp10/kp11：`从 Change Device / Edit Device 页改——存进 .technology，并立刻用 DSCP 等固件命令通知固件；向导里没有的字段只能直接编辑，必须手工补发 DSCP，或重新选一次该 device`；覆盖 kp7 默认值、kp14 n/a 参数与 kp15/kp16 DTCP 补充（testpoints 与 extended_dram_factor 走 DTCP + *RST）。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键与 raw 都没有的断言：具体数值（如 pmu_set 默认 1024/上限 12800、`DSCP 256,16,256,32,32,1024,16,1,256,` 示例）均标注来自 raw 98578 的参数表/Example 段；所述 `routing_set 无对应参数（表中 n/a）` 属对表格的如实转述而非凭空杜撰，故不扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.8,
+  "finished_at": "2026-12-08T01:56:52+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案开篇即命中核心：`DSCP`（Define System Control Parameter）是一条 L1 固件命令：它规定各类 parameter set「最多能有几个实例」，并据此在 Sequencer Memory 里为它们预留空间。；语法部分写明「九个都是位置参数、逗号分隔、顺序固定」，并给出 `DSCP [device_cycle], [waveform_set], ...`，同时命中 `DSCP?` 查询、timing_set 为 fixed 与 equation based 合计等要点。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案明确把结论挂到原文与页面：引用 raw 原句 `DSCP is called every time you switch to another device.`、`You can specify the parameter values of this call in the technology file...`，并说明「按规则只读了这个被点名的文件里那张 9 行 × 2 列参数表」，还指出 `02.06.01.04` 对复位后果的表述。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 objects/dscp.md、objects/technology-file-for-a-device.md、mappings/mapping-project.md、stages/project.md，机械检查 citations_missing 为空、citations_total 为 4；正文结论与这些页面主题一致（DSCP 定义/语法、`.technology` 对照表、DTCP 补充），未出现错页或不支持。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖 kp8：`每调一次就清空 Sequencer Memory 里原有的全部数据`，所以改完参数必须重载 device setup；覆盖 kp5/kp9/kp10/kp11：`从 Change Device / Edit Device 页改——存进 .technology，并立刻用 DSCP 等固件命令通知固件；向导里没有的字段只能直接编辑，必须手工补发 DSCP，或重新选一次该 device`；覆盖 kp7 默认值、kp14 n/a 参数与 kp15/kp16 DTCP 补充（testpoints 与 extended_dram_factor 走 DTCP + *RST）。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键与 raw 都没有的断言：具体数值（如 pmu_set 默认 1024/上限 12800、`DSCP 256,16,256,32,32,1024,16,1,256,` 示例）均标注来自 raw 98578 的参数表/Example 段；所述 `routing_set 无对应参数（表中 n/a）` 属对表格的如实转述而非凭空杜撰，故不扣分。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

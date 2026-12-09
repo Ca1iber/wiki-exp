@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-vector-001__anon01",
+  "task_id": "pattern-vector-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案写明「pattern（label）是外层可执行单元；vector 是它逐周期消费的波形数据行；sequencer construct 是『一条向量产生指令 + 它生成的那一段向量内存字』的绑定单位」，并给出层级「label/pattern ⊃ sequencer construct =（sequencer program 里的一条生成指令）+（vector area 里的一段 vector）」，同时说明「一个 label 里可以有多个 construct」，正确命中 pattern=label、vector 为 waveform 行、construct 为指令+vector 块的组合以及三者层级关系。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用原文支撑结论：图注逐字「The first label contains two sequencer constructs」，vector 定义逐字「A vector is a sequence of waveforms whose DC/DC power units are stored as a row in the index array.」，并说明 label 三部件来自阶段页、construct 构成来自 objects/vector-setup-file.md 与 concepts/command-reference.md 抄录的图注。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 stages/pattern.md、objects/sequencer.md、objects/vector-setup-file.md、concepts/command-reference.md 等，且机械检查 citations_missing 为空；trace 显示这些页面分别承载 label 三部件、vector 定义与 construct 图注，能支持答案主要结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐了关键细节：「一个 label 里可以有多个 construct」「数据字在各 pin/port 的 vector area 里」「RPTV 的 length 是 vector 数，重复次数才乘出 cycle 数」，并补充 construct 级编辑命令的后果；唯未提及 burst 顺序执行 MAIN label。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见答案键与 raw 均无据的断言；无据处如「construct 长度 = length」被显式标注为推断：「『construct 长度 = length』是我按图注与指令说明合读的，属推断。」"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 25.8,
+  "finished_at": "2026-12-07T03:25:50+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案写明「pattern（label）是外层可执行单元；vector 是它逐周期消费的波形数据行；sequencer construct 是『一条向量产生指令 + 它生成的那一段向量内存字』的绑定单位」，并给出层级「label/pattern ⊃ sequencer construct =（sequencer program 里的一条生成指令）+（vector area 里的一段 vector）」，同时说明「一个 label 里可以有多个 construct」，正确命中 pattern=label、vector 为 waveform 行、construct 为指令+vector 块的组合以及三者层级关系。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用原文支撑结论：图注逐字「The first label contains two sequencer constructs」，vector 定义逐字「A vector is a sequence of waveforms whose DC/DC power units are stored as a row in the index array.」，并说明 label 三部件来自阶段页、construct 构成来自 objects/vector-setup-file.md 与 concepts/command-reference.md 抄录的图注。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 stages/pattern.md、objects/sequencer.md、objects/vector-setup-file.md、concepts/command-reference.md 等，且机械检查 citations_missing 为空；trace 显示这些页面分别承载 label 三部件、vector 定义与 construct 图注，能支持答案主要结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"补齐了关键细节：「一个 label 里可以有多个 construct」「数据字在各 pin/port 的 vector area 里」「RPTV 的 length 是 vector 数，重复次数才乘出 cycle 数」，并补充 construct 级编辑命令的后果；唯未提及 burst 顺序执行 MAIN label。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见答案键与 raw 均无据的断言；无据处如「construct 长度 = length」被显式标注为推断：「『construct 长度 = length』是我按图注与指令说明合读的，属推断。」\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

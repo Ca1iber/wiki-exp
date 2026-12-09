@@ -1,0 +1,87 @@
+{
+  "run_id": "project-technology-001__B__r2",
+  "task_id": "project-technology-001",
+  "arm": "md",
+  "citations_total": 8,
+  "citations_missing": [],
+  "quotes_total": 15,
+  "quotes_in_cited_pages": 12,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "The .technology file defines the source directory for technology-related settings, some device specific system parameters and some maximum values for certain system parameters.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The hidden .technology file in the root folder of the device defines three basic types of information:",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "DSCP is called every time you switch to another device. You can specify the parameter values of this call in the technology file ( .technology ), which is located in the main directory of every device.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For parameters not defined in the technology file, DSCP uses the defaults specified below.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "All values entered in the Edit Device page are written to the .technology file of the selected device.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Changes made in this window are saved in the .technology file and communicated immediately to the firmware using the DSCP (Define System Control Parameter) and other firmware commands.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "These changes are permanent and apply each time the device is selected thereafter.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The parameters that are not present in the Change Device window can be changed permanently only by editing the .technology file directly.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "In this case, the DSCP command must be issued manually to define the new values to the firmware, or the device must be re-selected (which will reissue the DSCP command).",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Every call of DSCP deletes all data that were previously contained in the Sequencer Memory. Therefore, you have to reload the device setup after changing parameters using the DSCP command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Changing the .technology file may lead to problems when loading setup data or executing tests. Technology data specifies allocation of tester resources. If such specification does not match the device's needs, the device cannot be edited or tested later on.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "With the Change Device wizard, you can activate a device and edit the technology data of the device.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "DSCP command: The corresponding parameter of command DSCP in the Command Reference manual",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Change the device, see Changing the device with the Change Device button Load all setup data Execute TAT to determine the new sequencer memory sizes, see The Testflow Analyzer Tool",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

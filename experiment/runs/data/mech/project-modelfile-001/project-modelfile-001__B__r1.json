@@ -1,0 +1,107 @@
+{
+  "run_id": "project-modelfile-001__B__r1",
+  "task_id": "project-modelfile-001",
+  "arm": "md",
+  "citations_total": 2,
+  "citations_missing": [],
+  "quotes_total": 19,
+  "quotes_in_cited_pages": 11,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "Model file error messages, also called IOCHANNEL error messages, belong to one of four types:",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "They can be either either parser syntax errors, feature dependency errors, hardware compatibility errors, or license number errors.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A parser syntax error indicates that the model file does not have the correct syntax and mandatory settings.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "If a required feature is not defined in the model file - if the entry is left blank - a parser syntax error message will be displayed and SmarTest will not start.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "A feature dependency error indicates that parameters shown in the model file are not compatible with each other",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "If incompatible features are detected, a model file error window will be displayed and SmarTest will not start.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Since the same timing bundle configuration must be used for all channels in a model file, a feature dependency error will occur if different timing bundle configurations are entered in the model file.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "the requested hardware is not present, the wrong hardware is installed, or the model file contains an incorrect hardware description.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The error message, which will appear in the report window, tells you specifically which installed hardware is incompatible with your request.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Hardware errors do not apply in offline mode. Offline mode is a simulation mode and accepts all hardware assignments.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "A license number error indicates that not enough licenses are available for the requested configuration and capability.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The error message displays the number of required, available, and missing licenses.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "When a license number error occurs the license check-out process for that type is canceled. All licenses of that type, for example, all speed licenses, are returned to the server, and the system starts with reduced capabilities.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "These are either license server, license client, or license file errors.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "FLEXlm and FLEXnet provide error messages that can help guide you in diagnosing a problem. Note that FLEXlm and FLEXnet errors with the same numerical code are identical.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "-1 Cannot find license file.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Model file error messages, or IOCHANNEL error messages, relate to your test setup.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In offline mode, if no error has occurred, the requested system configuration and capability is set at this point. The subsequent checks are not performed.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In offline mode the license for SmarTest offline must be available. If the SmarTest offline license is not available an error message appears and SmarTest terminates.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

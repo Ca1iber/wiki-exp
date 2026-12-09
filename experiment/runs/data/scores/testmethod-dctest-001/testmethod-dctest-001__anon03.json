@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-dctest-001__anon03",
+  "task_id": "testmethod-dctest-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案按正确顺序给出完整流程：“PPMU 执行一次 DC 测试，本质是「先把测量参数定义成几个 task 对象，装进 TASK_LIST，再由 execute() 一次下载并执行，最后取结果」”，并在第 2–5 步依次写出 PPMU_SETTING（测量参数）→ PPMU_RELAY（relay）→ PPMU_MEASURE.execMode（测量模式）→ TASK_LIST.add().execute() → getValue/getPassFail 取结果 → TESTSET().judgeAndLog_PpmuMeasure 判定和 datalog；同时说明“这四类 API 各自实现一个 measurement set，一个 DC set 最多包含 10 个 measurement set”，覆盖了 DC set 与 measurement set 的层级关系及核心 API 集合，命中多数关键点。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确注明依据来源并使用文档规则/示例：“文档示例：```ppmuSetting.pin(\"S0\").iRange(1 mA)...```”“任务按加入顺序依次执行”“文档有明确说明的：① TASK_LIST.execute() 之后……”，并在 trace 中说明先读 concept 页再读 objects/task-list.md，结论有文档规则与示例支撑，而非只抛结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用的 concepts/dc-test-programming.md、objects/task-list.md、objects/connect.md、objects/testset.md、stages/testmethod.md 均与所述内容对应：PPMU 步骤与四类 API 关系来自 concepto/task-list 页，CONNECT 前置来自 connect 页，judgeAndLog_PpmuMeasure 来自 testset 页；机械检查显示 citations_missing 为空，无错页迹象。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了多数前置条件与限制：“DC 测量前要调用 CONNECT() 把 tester 资源接到 DUT”；“测量结束后，pin PMU 仍然连着 pin，并继续输出”故需 ALL_OFF/AC_ON 或 DISCONNECT；“要调用 getValue，测量就必须用 TM::PVAL 模式执行”；“PPMU_CLAMP（可选，仅 Pin Scale 系统）”。仅未明确展开 data logging 的 log_events_enable/output_on_pass/output_on_fail flag 条件，但整体后果说明已较完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键/reject 列表冲突的断言：未称 DC set 存结果、未把 measurement set 与 DC set 层级写反、未称 execute() 本身完成判定/logging、未称 relay 自动断开、未把 DPS_TASK 当 PPMU API；wait() 具体毫秒数与 m_sets 默认值等属文档细节，无明确反证。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 24.6,
+  "finished_at": "2026-12-08T02:34:38+00:00",
+  "raw_result": "{\"结论正确\":{\"points\":2,\"evidence\":\"答案按正确顺序给出完整流程：“PPMU 执行一次 DC 测试，本质是「先把测量参数定义成几个 task 对象，装进 TASK_LIST，再由 execute() 一次下载并执行，最后取结果」”，并在第 2–5 步依次写出 PPMU_SETTING（测量参数）→ PPMU_RELAY（relay）→ PPMU_MEASURE.execMode（测量模式）→ TASK_LIST.add().execute() → getValue/getPassFail 取结果 → TESTSET().judgeAndLog_PpmuMeasure 判定和 datalog；同时说明“这四类 API 各自实现一个 measurement set，一个 DC set 最多包含 10 个 measurement set”，覆盖了 DC set 与 measurement set 的层级关系及核心 API 集合，命中多数关键点。\"},\"给出依据\":{\"points\":1,\"evidence\":\"答案明确注明依据来源并使用文档规则/示例：“文档示例：```ppmuSetting.pin(\\\"S0\\\").iRange(1 mA)...```”“任务按加入顺序依次执行”“文档有明确说明的：① TASK_LIST.execute() 之后……”，并在 trace 中说明先读 concept 页再读 objects/task-list.md，结论有文档规则与示例支撑，而非只抛结论。\"},\"出处正确\":{\"points\":1,\"evidence\":\"引用的 concepts/dc-test-programming.md、objects/task-list.md、objects/connect.md、objects/testset.md、stages/testmethod.md 均与所述内容对应：PPMU 步骤与四类 API 关系来自 concepto/task-list 页，CONNECT 前置来自 connect 页，judgeAndLog_PpmuMeasure 来自 testset 页；机械检查显示 citations_missing 为空，无错页迹象。\"},\"后果完整\":{\"points\":1,\"evidence\":\"覆盖了多数前置条件与限制：“DC 测量前要调用 CONNECT() 把 tester 资源接到 DUT”；“测量结束后，pin PMU 仍然连着 pin，并继续输出”故需 ALL_OFF/AC_ON 或 DISCONNECT；“要调用 getValue，测量就必须用 TM::PVAL 模式执行”；“PPMU_CLAMP（可选，仅 Pin Scale 系统）”。仅未明确展开 data logging 的 log_events_enable/output_on_pass/output_on_fail flag 条件，但整体后果说明已较完整。\"},\"幻觉\":{\"penalty\":0,\"evidence\":\"未发现与答案键/reject 列表冲突的断言：未称 DC set 存结果、未把 measurement set 与 DC set 层级写反、未称 execute() 本身完成判定/logging、未称 relay 自动断开、未把 DPS_TASK 当 PPMU API；wait() 具体毫秒数与 m_sets 默认值等属文档细节，无明确反证。\"},\"total\":5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

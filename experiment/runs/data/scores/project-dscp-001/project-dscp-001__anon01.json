@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-dscp-001__anon01",
+  "task_id": "project-dscp-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案写明「用来为各类 parameter set 定义『最多能有几个实例』，并在 Sequencer Memory 里按实例数预留空间；`DSCP?` 是它的查询形式」，并给出固定顺序的九参数语法 `DSCP [device_cycle], [waveform_set], [timing_set], [level_set], [dps_set], [pmu_set], [devicecycle_set], [routing_set], [period_res_prec],`，命中 kp1/kp2/kp3；另述 timing_set 为 fixed 与 equation based 合计最大数（kp4）、每次切 device 自动调用（kp5）、值来自 .technology（kp6）、未定义用默认（kp7）。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案逐字引原句「The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory.」并指明出自 [[objects/dscp.md]]，又引「For parameters not defined in the technology file, DSCP uses the defaults specified below.」并指到 [[objects/technology-file-for-a-device.md]]、[[mappings/mapping-project.md]]、[[stages/project.md]]，说明结论来自哪条规则/原文。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 objects/dscp.md、mappings/mapping-project.md、objects/technology-file-for-a-device.md、stages/project.md，机械检查 citations_total=4、citations_missing 为空，所引页面与答案键所列 DSCP 页、Technology file 页及 System preparation 页对应，且核心定义句、.technology 对应表、Change Device 自动调用等结论均由这些页面支持。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖 kp8「每调用一次 `DSCP` 就删除 Sequencer Memory 里原有的全部数据……必须重载 device setup」；kp5/kp9「每次切换到另一个 device 都会调用 `DSCP`」「在 Change Device 向导里改字段，会写进 `.technology` 并立即用 `DSCP` 等固件命令通知固件」；kp10/kp11「手改 `.technology` 不会自动同步给固件：必须手工补发 `DSCP`，或重新选一次该 device」；kp7 未定义参数用默认值；kp14/kp15/kp16「`testpoints` 与 `extended_dram_factor` 不走 DSCP，走 DTCP（配 `*RST` 激活）」，两条调用路径与全部后果齐全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键与 raw 均无的断言：其将 DSCP 定位为定义 set 最大实例数而非具体电平值（符合 reject 项），明确参数名非一一相同（m_sets→pmu_set、pdc_sets→devicecycle_set），且「`routing_set` 在 `.technology` 参数表里没有对应参数」与答案键所述 49363 详细参数表未列 routing_sets 一致，不构成幻觉。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 28.2,
+  "finished_at": "2026-12-08T01:57:01+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案写明「用来为各类 parameter set 定义『最多能有几个实例』，并在 Sequencer Memory 里按实例数预留空间；`DSCP?` 是它的查询形式」，并给出固定顺序的九参数语法 `DSCP [device_cycle], [waveform_set], [timing_set], [level_set], [dps_set], [pmu_set], [devicecycle_set], [routing_set], [period_res_prec],`，命中 kp1/kp2/kp3；另述 timing_set 为 fixed 与 equation based 合计最大数（kp4）、每次切 device 自动调用（kp5）、值来自 .technology（kp6）、未定义用默认（kp7）。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案逐字引原句「The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory.」并指明出自 [[objects/dscp.md]]，又引「For parameters not defined in the technology file, DSCP uses the defaults specified below.」并指到 [[objects/technology-file-for-a-device.md]]、[[mappings/mapping-project.md]]、[[stages/project.md]]，说明结论来自哪条规则/原文。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 objects/dscp.md、mappings/mapping-project.md、objects/technology-file-for-a-device.md、stages/project.md，机械检查 citations_total=4、citations_missing 为空，所引页面与答案键所列 DSCP 页、Technology file 页及 System preparation 页对应，且核心定义句、.technology 对应表、Change Device 自动调用等结论均由这些页面支持。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖 kp8「每调用一次 `DSCP` 就删除 Sequencer Memory 里原有的全部数据……必须重载 device setup」；kp5/kp9「每次切换到另一个 device 都会调用 `DSCP`」「在 Change Device 向导里改字段，会写进 `.technology` 并立即用 `DSCP` 等固件命令通知固件」；kp10/kp11「手改 `.technology` 不会自动同步给固件：必须手工补发 `DSCP`，或重新选一次该 device」；kp7 未定义参数用默认值；kp14/kp15/kp16「`testpoints` 与 `extended_dram_factor` 不走 DSCP，走 DTCP（配 `*RST` 激活）」，两条调用路径与全部后果齐全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键与 raw 均无的断言：其将 DSCP 定位为定义 set 最大实例数而非具体电平值（符合 reject 项），明确参数名非一一相同（m_sets→pmu_set、pdc_sets→devicecycle_set），且「`routing_set` 在 `.technology` 参数表里没有对应参数」与答案键所述 49363 详细参数表未列 routing_sets 一致，不构成幻觉。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

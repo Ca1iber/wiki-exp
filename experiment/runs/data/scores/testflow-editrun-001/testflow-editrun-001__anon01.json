@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-editrun-001__anon01",
+  "task_id": "testflow-editrun-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案覆盖「创建」（kp2：「右键 testflow 项 → New，填写名字 → Finish」）、编辑（kp9：「在 Flow Data Editor 中编辑 test suite：Test Suites 页可改 name、primary sets……flags」）、运行（kp13/kp14：「打开 Run > Run configurations」「保持 Run dialog 打开并点 Run」），但分支环节薄弱：只列出节点类型「Run、Run and Branch、Good bin……If/Then、Repeat」，未表述 kp7 的「pass/fail 结果决定 testflow 后续流程」，故按缺一主环节扣为 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "trace 中逐步说明来源：「`mappings/mapping-testflow.md`：拿到「新建 testflow」「打开/加载」「选择 setup」「插入 test suite」「插入 bin」「运行 testflow」的 GUI 操作与文件落点」「运行步骤以 `run-dialog` 的具体 Procedure 为准」，属页面级依据，但未引原文句。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"stages/testflow.md\",\"mappings/mapping-testflow.md\",\"objects/testflow-tool.md\",\"objects/run-dialog.md\"]，机械检查 citations_missing 为空，且这些页面主题（testflow 工具、run dialog、映射）确与所答步骤对应；但 quotes_in_cited_pages 仅 2/14，支持度偏弱，故给 1 不给满分。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案提到前置条件（「所有 test setup 已加载」「选完后执行 `Load All Setups`」）、flags 之 debug_mode（「在 Flags 页把 `debug_mode` 设为 off 以外的值」）、结果输出（「Report Window 显示输出；……节点变绿、失败变红」），但完全未提 kp11「保存 testflow」这一关键收尾步骤，也未提 testflow flags / system flags（kp10），故未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现 reject 中的错误断言：未称须 compile、未称目录可自由选择（反而写明「目录自动设为 device_directory/testflow，且不可编辑」）、未称只能从 Run configurations 启动（给出右键 `Run Testflow`/`Run Selected` 备选）；新增的 SmarTest 6.5.2、test method build 等细节无法确证属 raw 无据，暂不扣分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 25.6,
+  "finished_at": "2026-12-08T02:33:15+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案覆盖「创建」（kp2：「右键 testflow 项 → New，填写名字 → Finish」）、编辑（kp9：「在 Flow Data Editor 中编辑 test suite：Test Suites 页可改 name、primary sets……flags」）、运行（kp13/kp14：「打开 Run > Run configurations」「保持 Run dialog 打开并点 Run」），但分支环节薄弱：只列出节点类型「Run、Run and Branch、Good bin……If/Then、Repeat」，未表述 kp7 的「pass/fail 结果决定 testflow 后续流程」，故按缺一主环节扣为 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"trace 中逐步说明来源：「`mappings/mapping-testflow.md`：拿到「新建 testflow」「打开/加载」「选择 setup」「插入 test suite」「插入 bin」「运行 testflow」的 GUI 操作与文件落点」「运行步骤以 `run-dialog` 的具体 Procedure 为准」，属页面级依据，但未引原文句。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [\\\"stages/testflow.md\\\",\\\"mappings/mapping-testflow.md\\\",\\\"objects/testflow-tool.md\\\",\\\"objects/run-dialog.md\\\"]，机械检查 citations_missing 为空，且这些页面主题（testflow 工具、run dialog、映射）确与所答步骤对应；但 quotes_in_cited_pages 仅 2/14，支持度偏弱，故给 1 不给满分。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案提到前置条件（「所有 test setup 已加载」「选完后执行 `Load All Setups`」）、flags 之 debug_mode（「在 Flags 页把 `debug_mode` 设为 off 以外的值」）、结果输出（「Report Window 显示输出；……节点变绿、失败变红」），但完全未提 kp11「保存 testflow」这一关键收尾步骤，也未提 testflow flags / system flags（kp10），故未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现 reject 中的错误断言：未称须 compile、未称目录可自由选择（反而写明「目录自动设为 device_directory/testflow，且不可编辑」）、未称只能从 Run configurations 启动（给出右键 `Run Testflow`/`Run Selected` 备选）；新增的 SmarTest 6.5.2、test method build 等细节无法确证属 raw 无据，暂不扣分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

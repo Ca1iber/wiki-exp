@@ -1,0 +1,198 @@
+{
+  "run_id": "pattern-smartrdi-001__B__r1",
+  "task_id": "pattern-smartrdi-001",
+  "trace": "步骤 1：先读 `index.md`，在「概念」一节找到 [[smartrdi-vector-and-protocol-programming]]，索引描述为「SmartRDI 下的**向量与协议编程模型**」；同时在对象索引里看到 [[protocol-editor]]（这是 GUI 的协议编辑器，与 SmartRDI 编程不是一回事）。\n\n步骤 2：读 `concepts/smartrdi-vector-and-protocol-programming.md`。它的标题是「SmartRDI: Vector and protocol programming」，但正文**只讲 Vector class（`rdi.smartVec()`）**：七条能力、三个层名、49 个 vector 方法子主题；全文除标题和一句「本页是它下面『vector 与 protocol 编程』这一支」外，**没有任何 protocol 内容**。再读 `objects/smartrdi.md`，得到关键对照：SmartRDI 的 14 个 class 表里 `smartVec()` → *Generating vector with SmartRDI*，`protocol()` → *Setting up protocol tests with SmartRDI*；其语法节含「SmartRDI: d2s-like protocol test setup」的 `rdi.protocol()` 示例。又读 `stages/testmethod.md`，确认 `02.07.13.10 SmartRDI: d2s-like protocol test setup` 属 SmartRDI 的框架扩展。\n\n步骤 3：页面之间有冲突——概念页标题和索引都说「vector 与 protocol」，但该页正文完全没有 protocol。我采信**正文与类表**：vector 有专页详述，protocol 在 wiki 里只有 `rdi.protocol()` 的类表指向和 d2s-like 示例，**没有专页**。标题只是原文文档名，不代表本 wiki 收录了两半。",
+  "final_answer": "**结论先行：在本 wiki 里，这两个东西的覆盖度差别很大。**\n- **vector programming 有实料**：指 SmartRDI 的 **Vector class（`rdi.smartVec()`）**，用简单命令生成 vector / pattern，并把 device 的数字输出读回来。\n- **protocol programming 只有零散线索**：指 SmartRDI 的 **`rdi.protocol()` class**，官方类表指向 *Setting up protocol tests with SmartRDI*，但该页未建，wiki 只留下「d2s-like protocol test setup」的几段示例。\n\n### Vector programming 是什么\n\n概念页对它的定位（原文两句话）：\n\n> The SmartRDI **Vector class** supports the **generation of vector and patterns with simple commands**. It provides an easy way to **read digital outputs of a device**.\n\n即**两个方向都管**：把 pattern 写出去 + 把 device 的数字输出读回来。\n\n原文列出的七条能力：\n\n1. 三种数据输入方式：`data block` / `bit stream` / `vector stream`（三选一的三条路，不是三个都要用）\n2. 自动处理 x mode 和 1/x mode\n3. 生成带 `structured burst data` 的 pattern\n4. 多 port 的并行数据 burst\n5. 用一串建 pattern 命令拼出 `big patterns`\n6. 取数有两种机制：`digital capture` 和 `error map`（为测试时间优化）\n7. 多次取数时把 upload 次数压到最少\n\n结构上原文只给了三个层名：`Vector layer` / `stream layer` / `data block layer`，**没有解释哪层调用哪层**。\n\n落到代码，就是形如 `rdi.smartVec().pin(\"DATA1\").writeData(0x54,8,4).execute();` 的链式 API，配合 `bitLength()`、`writeBit()`、`writeVec()`、`writePat()`、`fillBit()`、`defaultBit()`、`xMode()`、`expectBit()`、`expectData()`、`readBit()`、`readData()`、`label()` / `labelName()`、`burstLabel()`、`insertSub()` / `insertJmpe()`、match loop 系列等；结果用 `getReadBit()`、`getReadData()`、`getPassFail()`、`getFailCount()`、`getFailCyc()`、`getFFC()`、`getMultiFFC()` 取。\n\n### Protocol programming 是什么\n\nSmartRDI 父页的 14 class 表给出唯一一条定义性对应：\n\n| class | 本篇指到的那一篇 |\n|---|---|\n| `protocol()` | **Setting up protocol tests with SmartRDI** |\n| `smartVec()` | **Generating vector with SmartRDI** |\n\n同页「d2s-like protocol test setup」的示例显示它长这样：\n\n```cpp\nrdi.protocol().pname(\"i2c\").write(0x1,0x2).execute();\nrdi.protocol(\"id2\").pname(\"i2c\").read(0x1).execute();\nrdi.protocol(\"id3\").pname(\"i2c\").readExpect(0x1,0x03).execute();\nrdi.protocol(\"id4\").pname(\"i2c\").readExpect(0x1,0x03,0x1).execute();\n\nrdi.protocol().pname(\"prt\").writeBurst(0x1,data).execute();\nrdi.protocol(\"id1\").pname(\"prt\").regNum(3).read(0x01).execute();\n\nrdi.protocol().pname(\"i2c\").writeBurst(0x4,\"data\").execute(); // runtime 数据\n```\n\n结果取回示例为 `rdi.id(\"id2\").getData()`、`rdi.id(\"id1\").getDataStream()`、`rdi.id(\"id3\").getPassFail()`。\n\n可读出的要点：\n- 你要指定一个**协议名**（`pname(\"i2c\")` / `pname(\"prt\")`）；\n- 动作是**事务级**的 `write` / `read` / `readExpect` / `writeBurst`，参数是**寄存器地址与数据**（`regNum(3).read(0x01)` 还能批量读多个寄存器）；\n- 支持 runtime 数据：`rdi.runTimeVal(\"data\", write_data)` 后用 `writeBurst(0x4,\"data\")`；\n- 也支持多 port：`rdi.port(\"ptDATA\").protocol()...`。\n\n名称里的 **d2s-like**，wiki 只在 stage 页把 `02.07.13.10 SmartRDI: d2s-like protocol test setup` 列为 SmartRDI 的一部分，**没有定义「d2s-like」在 SmartRDI 里具体指什么**（d2s-framework 页只描述为 dynamic-to-static，两者关系 wiki 未写）。\n\n### 两者的区别（wiki 能支撑的部分）\n\n| 维度 | vector programming | protocol programming |\n|---|---|---|\n| API 入口 | `rdi.smartVec()` | `rdi.protocol()` |\n| 编程层次 | **位 / 向量 / data block 级**：`bitLength`、`xMode`、device cycle、pattern label | **协议事务级**：协议名 + 寄存器地址 + 数据 |\n| 典型方法 | `writeData` / `writeBit` / `writeVec` / `writePat` / `expectData` / `readData` / `label` / `burstLabel` / `insertSub` / `matchData` | `pname` / `write` / `read` / `readExpect` / `writeBurst` / `regNum` |\n| 结果取回 | `getReadBit` / `getReadData` / `getPassFail` / `getFailCount` / `getFailCyc` / `getFFC` / `getMultiFFC` | `getData` / `getDataStream` / `getPassFail` |\n| 共同点 | 都是 SmartRDI 的 class；示例都在 `RDI_BEGIN()` / `RDI_END()` 内；都可用 `rdi.port(...)` 限定端口；都属 SmartRDI 那套「pattern-based 生成 burst pattern」的编程模型 |\n\n一句话概括：**vector programming 是「自己按位/按向量/按 data block 描述波形与 pattern」；protocol programming 是「按协议名发读写事务，不自己描述位和 device cycle」**——后半句是**推断**，依据是 protocol 的示例里一个 `pin()` / `bitLength()` / `xMode()` 都没出现，但这层对比原文没有明写。\n\n另一个必须点出的差别是**覆盖度**：`concepts/smartrdi-vector-and-protocol-programming.md` 虽然标题带 protocol，**正文只写了 vector**；它的 `## 出处` 也承认 49 个子主题一篇没读、3000 行语法未验证。protocol 侧在本 wiki **没有专页**，只有 `objects/smartrdi.md` 的类表与示例片段。",
+  "citations": [
+    "concepts/smartrdi-vector-and-protocol-programming.md",
+    "objects/smartrdi.md",
+    "stages/testmethod.md",
+    "index.md"
+  ],
+  "uncertainty": "- **protocol programming 的完整定义与语法不在 wiki 覆盖范围**。`02.07.13.10_SmartRDI__d2s-like_protocol_test_setup.md` 这一篇未建页、wiki 未收录其定义句，需查 raw。\n- **「d2s-like」在 SmartRDI 协议编程里的确切含义 wiki 未写**；它与 `d2s-framework` 的 dynamic-to-static 是不是同一机制，wiki 没有连接，需查 raw。\n- **protocol 示例里 `readExpect(0x1,0x03,0x1)` 第三个参数的含义 wiki 未说明**，需查 raw。\n- **protocol 事务最终是否生成 mapping-pattern 里所说的「protocol pattern（由 transaction 生成）」**，wiki 没有把这两处连起来，需查 raw。\n- **vector 与 protocol 是否共用底层 pattern 生成机制、如何选择**，wiki 未写；`smartrdi-vector-and-protocol-programming.md` 的出处明确说 49 个子主题一篇没读，所以连 vector 侧的方法用法都只能算「脚本逐字抄入、未验证」。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\smartrdi-vector-and-protocol-programming.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/smartrdi-vector-and-protocol-programming.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*smartrdi*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\smartrdi-vector-and-protocol-programming.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\smartrdi.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "protocol",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "-i": true,
+        "glob": "*.md",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\smartrdi.md",
+        "pattern": "^#{1,4} .*(protocol|Protocol|d2s)",
+        "-n": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "pattern": "protocol|Protocol",
+        "-n": true,
+        "-i": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\smartrdi.md",
+        "pattern": "^## "
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\smartrdi.md",
+        "pattern": "d2s|protocol programming|Vector and protocol|rdi\\.protocol",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\smartrdi.md",
+        "offset": 4528,
+        "limit": 370
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "d2s|pname\\(|Setting up protocol tests|readExpect",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "pattern": "smartvec|smartVec|vector|protocol",
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testmethod.md",
+        "limit": 40,
+        "offset": 525
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*vector*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "head_limit": 30,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Generating vector with SmartRDI"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\smartrdi-vector-and-protocol-programming.md",
+        "pattern": "协议|protocol|Protocol"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "The index points to [[smartrdi-vector-and-protocol-programming]]. Let me read it.",
+    "Let me find the file.",
+    "The page title is \"SmartRDI: Vector and protocol programming\". But the page content is about the Vector class. Let me check whether there's anything about protocol programming. The page mentions \"vector 和 protocol 编程\" in \"和谁有关\": 「本页是它下面「vector 与 protocol 编程」这一支」. But the page mostly focuses on vector class. Need to check the smartrdi object page for protocol programming.\n\nLet me read [[smartrdi]] object page and maybe check for \"protocol\" across wiki.",
+    "The smartrdi object page contains protocol stuff. The question: \"SmartRDI 的 vector programming 和 protocol programming 分别是什么？有什么区别？\"\n\nThe wiki has a concept page [[smartrdi-vector-and-protocol-programming]] which is titled \"Vector and protocol programming\" but content is about Vector class only. Also the SmartRDI object page has a section \"SmartRDI d2s-like protocol test setup\" with rdi.protocol() examples.\n\nLet me search the smartrdi object page for \"protocol\" sections — maybe there's a parent topic 02.07.13.10. Also the \"smartrdi-vector-and-protocol-programming\" page's source is 02.07.13.24. Its subtopics cover vector programming. Where's protocol programming documented? Might be in 02.07.13.10 SmartRDI d2s-like protocol test setup (separate document). Let me grep in smartrdi.md for \"protocol\" and \"d2s\".\n\nAlso maybe there's an object page \"protocol-editor\" noted in log. Let me check index-objects for protocol.\n\nLet me search more precisely.",
+    "There's a [[protocol-editor]] object page. But the question asks specifically about \"vector programming\" and \"protocol programming\" in SmartRDI.\n\nLet me look at the smartrdi object page's prose sections. The 4897-line file: the first ~2770 lines are the syntax section of the smartrdi parent's subtopics, including \"d2s-like protocol test setup\" at line 1386. Then after the syntax section ends, prose sections probably start later. Let me find where the syntax section ends and the prose \"是什么\" begins for the smartrdi object page.\n\nAlso I need the section about protocol within the parent page's prose. Let me grep for \"d2s\" and \"rdi.protocol\" and headings around line 4500+.\n\nLet me read the tail portion of smartrdi.md, maybe from 4520 onwards where prose begins.",
+    "Now read the prose of smartrdi.md lines 4528-4897.",
+    "The SmartRDI parent page gives class table: `protocol()` → \"Setting up protocol tests with SmartRDI\"; `smartVec()` → \"Generating vector with SmartRDI\". Also vector programming → smartVec class, protocol programming → protocol class.\n\nThe question is about \"vector programming\" and \"protocol programming\" — likely referring to the two halves of the page title \"SmartRDI: Vector and protocol programming\". We need to explain what each is and their differences, based on wiki.\n\nAvailable evidence:\n1. concept page smartrdi-vector-and-protocol-programming: covers Vector class only (smartVec). Titled \"Vector and protocol programming,\" but its entire body is only about the vector class; protocol programming not covered at all there. It explicitly states \"本页是 SmartRDI 里那个「生成 vector 和 pattern」的类的总览页\" and 和谁有关 says 本页是 smartrdi 下面「vector 与 protocol 编程」这一支. So the page covers only vector half; protocol is missing (the page itself doesn't mention protocol programming at all except in title and relation line).\n\n2. smartrdi object page: 14 classes table includes `protocol()` → Setting up protocol tests with SmartRDI, `smartVec()` → Generating vector with SmartRDI. And syntax section has \"SmartRDI d2s-like protocol test setup\" with examples of rdi.protocol().pname(\"i2c\").write/read/readExpect/writeBurst/regNum. That's protocol programming.\n\n3. Maybe there is a separate object page \"protocol\" or \"setting-up-protocol-tests\". Let me check index-objects for \"protocol\". We saw [[protocol-editor]] only. Let me search wiki for \"Setting up protocol tests\" or \"d2s-like\".\n\nLet me grep for \"d2s-like\" across wiki, and for \"pname\".\n\nAlso check the smartrdi.md line 21 title source includes 02.07.13.10_SmartRDI__d2s-like_protocol_test_setup.md. So the parent's subtopic. Let me search whole wiki for \"Setting up protocol tests\".",
+    "There's no dedicated wiki page for \"Setting up protocol tests with SmartRDI\" (02.07.13.10). Only the parent SmartRDI page's syntax section includes d2s-like protocol test setup examples.\n\nNote that the topic \"02.07.13.10\" — \"SmartRDI: d2s-like protocol test setup\" — is a direct subtopic of the smartrdi page, not of the vector page. The concept page titled \"Vector and protocol programming\" (02.07.13.24) actually only documents vector. Interesting: the source page's name includes \"protocol programming\" but its subtopics are all vector methods. So the wiki's concept page notes that the title claims vector and protocol but the whole body is vector class.\n\nWait — the question is \"SmartRDI 的 vector programming 和 protocol programming 分别是什么？有什么区别？\" This likely comes from the index entry [[smartrdi-vector-and-protocol-programming]] \"SmartRDI 下的向量与协议编程模型\". The wiki answer:\n\n- Vector programming = the SmartRDI Vector class, `rdi.smartVec()`, which generates vector and patterns with simple commands and reads digital outputs. It's a L2 test-method API inside test method, code within RDI_BEGIN/RDI_END, generating burst patterns. Its operations: write/read/expect bit/data/vec/pat, labels, burst, xMode, match loops, etc.\n\n- Protocol programming = `rdi.protocol()` class, \"Setting up protocol tests with SmartRDI\", d2s-like protocol test setup. It provides transaction-level (d2s-like) protocol tests: pname(\"i2c\"), write/read/readExpect/writeBurst/regNum, getData/getDataStream/getPassFail. Protocol name (\"prt\", \"i2c\") selects a protocol; d2s-like means dynamic-to-static-like. But wiki's coverage of protocol programming is thin: only example snippets in smartrdi page syntax section, no dedicated page.\n\nDifferences (from wiki evidence):\n- API entry: smartVec() vs protocol().\n- What you program: vector-level (data block / bit stream / vector stream; write/read bits and data, device cycles, pattern labels) vs protocol/transaction-level (protocol name + register address/data, readExpect compare). \n- Output: vector creates/edits patterns and labels (pattern/vector level), protocol generates protocol patterns/transactions (d2s-like).\n- Results: smartVec getReadBit/getReadData/getPassFail/getFailCount etc.; protocol getData/getDataStream/getPassFail.\n- Both are SmartRDI classes in test method, both used inside RDI_BEGIN/RDI_END, both can be per port (rdi.port(...).protocol()).\n\nBut how much can I claim as \"documented\"? The parent says 14 classes: protocol() → Setting up protocol tests with SmartRDI; smartVec() → Generating vector with SmartRDI. That's the hardest evidence for distinction.\n\nAlso the index describes the concept page as \"向量与协议编程模型\" but the page itself only covers vector. The page's 出处 says the 49 subtopics are all method names and it read none. So \"protocol programming\" is not actually covered there. Note that the concept page's title says vector and protocol, but body only vector. Its 和谁有关 line says it's the vector-and-protocol branch of SmartRDI. Hmm, that's the page's own statement.\n\nLet me also check the \"是什么\" section of smartrdi — no additional. Perhaps there's a stage testmethod page mentioning d2s-like protocol test setup as framework extension. Lines 536-548. Let me read that small section to see if it describes protocol test setup.",
+    "Now I have enough. Let me also check whether there is a concept page named e.g. \"setting-up-protocol-tests-with-smartrdi\" — the glob earlier searched *smartrdi* and found only concepts smartrdi-tmu, setting-up-dc-scale, smartrdi-vector-and-protocol. And objects/smartrdi. So no dedicated protocol programming page.\n\nAlso check index entry for [[smartrdi-vector-and-protocol-programming]] says \"向量与协议编程模型\". The concept page's own frontmatter title \"SmartRDI: Vector and protocol programming\".\n\nI should also verify the \"是什么\" of the concept page - already read.\n\nLet me also check if there is any other concept page for \"generating vector with smartrdi\" (maybe [[smartrdi]] syntax has \"Generating vector with SmartRDI\"). Search for \"Generating vector\" filenames.",
+    "Now I need to also confirm that the concept page's \"是什么\" says it's the class that generates vector and patterns; yes.\n\nDo I need raw? The wiki page smartrdi-vector-and-protocol-programming source is 02.07.13.24. The pointers inside the syntax section are to raw htm files (e.g. tdc-html/raw/149048.htm) but those are table pointers. Question is conceptual; I don't need raw. However, the \"protocol programming\" description might benefit from raw 02.07.13.10, but the wiki doesn't point to a raw file for that document in a way I can read? The smartrdi.md line 21 includes `02.07.13.10_SmartRDI__d2s-like_protocol_test_setup.md` as a subtopic source, and the page contains verbatim examples. The rules say: page appearing with raw pointer — only allowed to read the file named by pointer. Is there a pointer to a raw file for protocol? Not directly; the syntax section of smartrdi.md lists sources paths but those are corpus paths, not `tdc-html/raw/<file>` pointers. Actually the page has \"…（raw: `02.07.13.04_RDI_Configure_file.md`）\" style pointers within text. For protocol examples at 1386, the heading says \"取自子主题 SmartRDI d2s-like protocol test setup\" but no raw pointer. So I should not read raw beyond pointers. The wiki content is sufficient.\n\nLet me think about whether the question expects an answer about the two programming models as described in the 02.07.13.24 document. The document title is \"SmartRDI: Vector and protocol programming\". Maybe the actual document contains sections on vector programming and protocol programming? But the wiki concept page says the main doc only had 7 capabilities + \"three layers\", all about vector class. And its subtopics all vector methods. So the \"protocol\" in the title might refer to... Hmm. Could be that 02.07.13.24 is about vector and protocol programming but wiki page only captured vector. The index note: \"⚠️ 本页 slug ...\". Not relevant.\n\nGiven hard rules: only use wiki. So the answer: wiki does not contain a dedicated account of \"protocol programming\"; the only protocol material is `rdi.protocol()` class + d2s-like protocol test setup examples in the smartrdi page, and the class table line pointing to an uncreated page \"Setting up protocol tests with SmartRDI.\"\n\nLet me formulate:\n\nVector programming:\n- SmartRDI's Vector class (`rdi.smartVec()`), the page says: supports generation of vector and patterns with simple commands; easy way to read digital outputs of a device. Both directions: write pattern out and read back digital outputs.\n- 7 capabilities: 3 data input options (data block, bit stream, vector stream), automatic x mode/1/x mode handling, structured burst data patterns, parallel data burst for multiple ports, big patterns, data retrieval via digital capture/error map, minimized uploads.\n- Three layers: Vector layer, stream layer, data block layer (names only).\n- Concrete methods: writeData/writeBit/writeVec/writePat/fillBit/fillVec/defaultBit/defaultVec/xMode/expectBit/expectData/readBit/readData/label/labelName/insertSub/insertJmpe/burstLabel/matchData etc.; results getReadBit/getReadData/getPassFail/getFailCount/getFailCyc/getFFC/getMultiFFC.\n- It works inside RDI_BEGIN/RDI_END as pattern-based mode (parent page says pattern-based = generate burst pattern).\n\nProtocol programming:\n- `rdi.protocol()` class, listed in SmartRDI's 14 classes as \"Setting up protocol tests with SmartRDI\".\n- The wiki only has example snippets from \"SmartRDI: d2s-like protocol test setup\": pname(\"i2c\")/pname(\"prt\"), write(addr,data), read(addr), readExpect(addr, expected [, mask?]), writeBurst(addr, ARRAY_I data), regNum(3).read(0x01), runtime data via rdi.runTimeVal(\"data\", write_data) and writeBurst(0x4,\"data\"), results getData(), getDataStream(), getPassFail().\n- d2s-like: the stage page says 02.07.13.10 SmartRDI d2s-like protocol test setup is part of SmartRDI; d2s-framework is dynamic-to-static automatic generation of static vector labels. But \"d2s-like\" precise meaning not defined in wiki — should mark as not covered.\n- Protocol programming = transaction level: you name a protocol (pname) and issue transactions (read/write/readExpect) at register/address level, rather than specifying bits/device cycles.\n\nDifferences:\n- Level of abstraction: vector = bit/vector/data level, device cycle and pattern labels; protocol = protocol transaction level (protocol name + register address + data), presumably generates protocol patterns.\n- API entry: smartVec() vs protocol().\n- Result retrieval: smartVec getReadBit/getReadData/getPassFail/getFailCount...; protocol getData/getDataStream/getPassFail.\n- Both: are SmartRDI classes, both inside RDI_BEGIN/RDI_END (examples), both can be scoped per port via rdi.port(...).\n- The wiki does not say how protocol pattern generation relates to vector generation, whether protocol uses vector underneath, or selection criteria. Mark as not covered.\n- Also important: the concept page titled \"Vector and protocol programming\" actually only covers vector; its own 出处 admits it read none of 49 subtopics and has no protocol content beyond title. So the wiki's \"protocol programming\" evidence is thin. Also note the page's 和谁有关 says it's the \"vector 与 protocol 编程\" branch, but the body only documents Vector class.\n\nWait: careful. The question might be based on the concept page, and the answer should point out that \"protocol programming\" isn't covered in that page. Good to say explicitly.\n\nAlso mention `smartrdi.md` line 4540: automated pattern burst generation for \"DC test, Analog/RF trigger, digital capture, error map, protocol, utility line control\" — so protocol is one of the test types SmartRDI covers.\n\nLet me double-check the exact wording of protocol examples to cite. Lines 1386-1427. readExpect(0x1,0x03) and readExpect(0x1,0x03,0x1). regNum(3).read(0x01). getData/getDataStream/getPassFail.\n\nAlso from line 4565: protocol() → Setting up protocol tests with SmartRDI.\n\nAlso line 556-572: \"Example 3: Protocol test - Changing the write data at runtime\": rdi.protocol().pname(\"i2c\").write(0x4,\"data\").execute(). Good evidence of runtime.\n\nDifference in result retrieval is documented: vector page has readBit/readData + getReadBit/getReadData; protocol examples get data via getData/getDataStream/getPassFail.\n\nCould also mention \"vector\" is also called \"smart vector class\" and lower-case discrepancies (page caveat ④) — minor.\n\nWhat about \"vector programming\" vs \"protocol programming\" perhaps from SmartRDI docs where vector = generating vectors directly; protocol = d2s-like protocol test. There might be a \"protocol\" class page missing. In wiki objects, protocol-editor is different (GUI protocol editor). I should mention that [[protocol-editor]] is a different thing (editing protocol timing/levels), not SmartRDI protocol programming, to avoid confusion.\n\nLet me also check index-objects for \"smartrdi\" entries? Not necessary.\n\nLet me check whether there is any note in the concept page about \"protocol\" beyond line 1966. Search the whole page for 协议.",
+    "Confirmed: the concept page has zero substantive protocol content. Only the title and one relation line.\n\nNow let me also check the smartrdi object page's \"和谁有关\" mention of protocol? No. It lists class table.\n\nAlso maybe there is a \"pattern\" stage page discussing protocol patterns. mapping-pattern has protocol pattern rows, but that's about pattern/transaction generation, not SmartRDI protocol programming. Could mention that protocol patterns are a separate concept (protocol pattern from transaction), but question is about SmartRDI programming. I could add a brief note in 不确定 that wiki doesn't connect SmartRDI protocol() to the protocol pattern machinery in mapping-pattern.\n\nLet me verify mapping-pattern line 128/130 to characterize protocol pattern. Already seen: \"protocol pattern（由 transaction 生成）的 instruction 列\" and \"protocol pattern 在 Pattern Explorer 里被删掉\". That's general protocol pattern, not SmartRDI. I might not need it; but the difference section could say protocol transactions presumably generate protocol patterns — but wiki doesn't explicitly connect. So mark as not covered.\n\nNow compose the answer with Trace, Final answer, Citations, Uncertainties.\n\nNeed to follow the exact output format.\n\nTrace:\nStep 1: read index.md → located [[smartrdi-vector-and-protocol-programming]] under 概念, described as \"SmartRDI 下的向量与协议编程模型\"; also index maps 14 SmartRDI class info indirectly.\nStep 2: read concepts/smartrdi-vector-and-protocol-programming.md → title \"Vector and protocol programming\"; entire body vector class only; 7 capabilities; three layers; all subtopics vector methods; protocol zero content. Then read objects/smartrdi.md → 14 class table: smartVec() → \"Generating vector with SmartRDI\", protocol() → \"Setting up protocol tests with SmartRDI\"; syntax section includes \"SmartRDI d2s-like protocol test setup\" examples rdi.protocol().pname(\"i2c\").write/read/readExpect/writeBurst/regNum, results getData/getDataStream/getPassFail. Also stage testmethod says 02.07.13.10 d2s-like protocol test setup belongs to SmartRDI.\nStep 3: conflicts: concept page title says \"vector and protocol\" but content only vector. I trust content over title: the wiki's actual coverage of protocol is only in smartrdi.md's class table and syntax examples; no dedicated protocol page. Also index calls the concept page \"向量与协议编程模型\" — an overstatement relative to the page body.\n\nFinal answer: conclusion first.\n\nStructure:\n- 一句话结论: 在本 wiki 里，vector programming 有专页详述（Vector class / rdi.smartVec()），protocol programming 没有专页，只有 rdi.protocol() 的类表和 d2s-like 示例。\n- vector programming:\n  * definition from page: Vector class supports generation of vector and patterns with simple commands; easy way to read digital outputs.\n  * 7 capabilities.\n  * how: API chain rdi.smartVec().pin(...).writeData(...).execute() inside RDI_BEGIN/RDI_END; label/burstLabel; match loops; results getReadBit/getReadData/getPassFail etc.\n  * three layers names.\n- protocol programming:\n  * rdi.protocol() class; SmartRDI class table says \"Setting up protocol tests with SmartRDI\".\n  * d2s-like protocol test setup examples: pname(\"i2c\"/\"prt\"), write(addr,data), read(addr), readExpect(addr, expected[, x]), writeBurst, regNum().read(), runtime data, results getData/getDataStream/getPassFail.\n  * level = protocol/transaction (protocol name + register address + data), no bit/device cycle writing in these examples.\n- differences table maybe.\n  | 维度 | vector | protocol |\n  | API 入口 | rdi.smartVec() | rdi.protocol() |\n  | 编程层次 | bit/vector/data block + device cycle + pattern label | 协议名 + 寄存器地址 + 数据（事务级） |\n  | 典型动作 | writeData/writeBit/writeVec/writePat/expectData/readData、label/burstLabel、insertSub/insertJmpe/match | pname/write/read/readExpect/writeBurst/regNum |\n  | 结果 | getReadBit/getReadData/getPassFail/getFailCount/getFailCyc/getFFC/getMultiFFC | getData/getDataStream/getPassFail |\n  | 共同点 | 都是 SmartRDI 的 class，都在 RDI_BEGIN/RDI_END 里用，都可 rdi.port(...) 限定 port，都是 pattern-based 模式生成 burst pattern |\n- 一句话: vector 是「自己拼位/向量/pattern」，protocol 是「按协议名发事务，不自己拼位」——this last phrasing \"不自己拼位\" is inference; the examples don't write bits. Mark as inference or phrase carefully. Better: \"在 wiki 给出的 protocol 示例里，代码只给协议名、地址、数据，没有出现 pin/bit/device cycle 这一类写法\" — factual observation. Then \"所以可读作事务级 vs 位/向量级（推断）\".\n\nCitations:\n- [[concepts/smartrdi-vector-and-protocol-programming]]\n- [[objects/smartrdi]]\n- [[stages/testmethod]]\n- maybe [[objects/index-objects]] for protocol-editor? Not necessary. Could cite index.md? Use relative paths. The instructions say [[页面相对路径 1]]. So use e.g. [[concepts/smartrdi-vector-and-protocol-programming.md]], [[objects/smartrdi.md]], [[stages/testmethod.md]].\n\nUncertain:\n- protocol programming 在 wiki 没有专页；「Setting up protocol tests with SmartRDI」(02.07.13.10) 未建页/未读，协议类的完整语法、参数、与 vector 的关系都不在 wiki 覆盖范围，需查 raw（02.07.13.10_SmartRDI__d2s-like_protocol_test_setup.md）。\n- \"d2s-like\" 具体含义 wiki 未定义（d2s-framework 描述为 dynamic-to-static，但 wiki 没说 SmartRDI 的 protocol 与它是否同一机制） -> 需查 raw.\n- SmartRDI protocol 是否最终生成 protocol pattern、和 mapping-pattern 里的 protocol pattern 是否同一物，wiki 未连接。\n- protocol 示例里的 readExpect 第三个参数含义 wiki 未说明（表指针指向 raw 149xxx? Actually no table pointer for readExpect; it's just example). Mark as not covered.\n- Also the concept page's 出处 says 49 subtopics unread; so vector method details not verified.\n\nDo we need raw pointer reading? The instructions allow reading pointers to raw only when page names them. No pointer relevant to protocol. So no raw read. State \"wiki 未收录，需查 raw\" for protocol details.\n\nOne more consideration: \"vector programming\" — the concept page's title \"Vector and protocol programming\" and the index label \"向量与协议编程模型\". Could the user be asking to distinguish the two as named in the page title. My answer should directly state the wiki's state: the page despite title only covers Vector; protocol has no dedicated page. Good.\n\nAlso mention that `smartVec()` is the class that \"Generating vector with SmartRDI\" per parent page. And the parent page's 14 classes list includes both. Cite line.\n\nMaybe also note the parent page lists five positioning bullets: \"automated sequencer based pattern burst generation for DC test, Analog/RF trigger, digital capture, error map, protocol, utility line control\" — protocol is one of the covered test types. Cite.\n\nAlso possibly mention vector programming page says \"两个方向都管：写 pattern 出去 + 把 device 的数字输出读回来\". Good.\n\nAnswer length: moderate. Desired oververbosity 5. Provide thorough but not too long.\n\nLet me write final in Chinese."
+  ],
+  "tool_result_chars": 219031
+}

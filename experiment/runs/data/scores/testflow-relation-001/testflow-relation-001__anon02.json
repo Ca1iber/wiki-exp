@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-relation-001__anon02",
+  "task_id": "testflow-relation-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "“三者是「自下而上装配」的关系——test method 是代码/能力，test suite 是把 test method 绑定到具体测试条件后的可执行单元，testflow 是把这些 test suite 按顺序和分支组装起来的完整测试流程”，并且分别给出了三者的定义和 testflow→test suite→test method 的层级，方向正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "“原文定义是 “A testflow is an interconnected collection of individual tests…””；“`[[test-suite]]` 页的定义原文是：“This is the collective name given to individual, independent, executable device tests… The test suite contains the various timing and level sets and equations and the set of test suite flags.””，并引用了阶段页中说明 suite 与 method 关系的句子。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 stages/testflow、stages/testmethod、objects/test-suite、objects/testflow-file 等，机械检查 citations_missing 为空；所引 testflow/test suite 定义与其出处页面一致，未见错挂。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "缺少 testflow 文件位于 `<device_dir>/testflow` 的位置说明；对“同一 test method 可被多个 linked/cloned suite 共用”明确写成“基数关系 wiki 未覆盖：语料没有明确说「一个 test method 能不能被多个 test suite 同时挂载」”，与 kp8 不符；执行结果 pass/fail 由 method 返回 Testflow 的流向也只以“按什么结果分支”笼统带过。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键与 raw 之外的凭空编造；关于 UTM 库的说法属框架描述，未见明显虚构的“test instance”定义或 suite 含多个 method 等断言。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 17.7,
+  "finished_at": "2026-12-07T03:33:45+00:00",
+  "raw_result": "{\"结论正确\":{\"points\":2,\"evidence\":\"“三者是「自下而上装配」的关系——test method 是代码/能力，test suite 是把 test method 绑定到具体测试条件后的可执行单元，testflow 是把这些 test suite 按顺序和分支组装起来的完整测试流程”，并且分别给出了三者的定义和 testflow→test suite→test method 的层级，方向正确。\"},\"给出依据\":{\"points\":1,\"evidence\":\"“原文定义是 “A testflow is an interconnected collection of individual tests…””；“`[[test-suite]]` 页的定义原文是：“This is the collective name given to individual, independent, executable device tests… The test suite contains the various timing and level sets and equations and the set of test suite flags.””，并引用了阶段页中说明 suite 与 method 关系的句子。\"},\"出处正确\":{\"points\":1,\"evidence\":\"citations 含 stages/testflow、stages/testmethod、objects/test-suite、objects/testflow-file 等，机械检查 citations_missing 为空；所引 testflow/test suite 定义与其出处页面一致，未见错挂。\"},\"后果完整\":{\"points\":0,\"evidence\":\"缺少 testflow 文件位于 `<device_dir>/testflow` 的位置说明；对“同一 test method 可被多个 linked/cloned suite 共用”明确写成“基数关系 wiki 未覆盖：语料没有明确说「一个 test method 能不能被多个 test suite 同时挂载」”，与 kp8 不符；执行结果 pass/fail 由 method 返回 Testflow 的流向也只以“按什么结果分支”笼统带过。\"},\"幻觉\":{\"penalty\":0,\"evidence\":\"未出现答案键与 raw 之外的凭空编造；关于 UTM 库的说法属框架描述，未见明显虚构的“test instance”定义或 suite 含多个 method 等断言。\"},\"total\":4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

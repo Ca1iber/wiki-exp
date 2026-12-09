@@ -1,0 +1,283 @@
+{
+  "run_id": "timing-wfds-001__A__r2",
+  "task_id": "timing-wfds-001",
+  "trace": "步骤 1：我先读 `index.md`，对象类页面被拆到 `index-objects.md`；索引里没有 `WFDS`/`WFDF`/`WAVE`/`ETDS` 的单独条目，但 `concepts/timing-setup-commands.md` 与 `stages/timing.md` 是 timing 命令的总入口。随后用 Glob/Grep 定位到 `objects/wfds.md`、`objects/wave.md`、`objects/etds.md`，没有找到 `objects/wfdf.md`。\n\n步骤 2：我读了四个来源：\n- `objects/wfds.md`：WFDS 的定义、与 WAVE 的强制后置关系、`ALLOW_EQ`。\n- `objects/wave.md`：WAVE 的定义、前置条件「逻辑波形必须先由 WFDS 或 WFDF 定义」。\n- `objects/etds.md`：ETDS 的定义、`already existing` 前提、与波形定义的一致性要求、生效时点。\n- `concepts/timing-setup-commands.md`：WFDF 的语法/示例（该页没有独立 WFDF 页），以及「waveform shape 与 edge position 分开定义」这一条。\n\n步骤 3：`WFDF` 在 wiki 里没有独立对象页，只有 `concepts/timing-setup-commands.md` 中的语法、示例和一张指向 `tdc-html/raw/98871_2.htm` 的参数表指针。我按指针只读了该文件里与 WFDF 定义相关的那张参数表，得到「WFDF 定义最多 6 条 edge 的逻辑波形」等原文。冲突方面：`stages/timing.md` 的 fixed timing 成组示例把 `ETDS` 排在 `WFDS`/`WAVE` 之前，但示例没有声明这是强制顺序；我采信各命令页里明确的 `must` / 前置条件 / `already existing` 语句，而不把示例顺序当规则。",
+  "final_answer": "**结论：WFDS 和 WFDF 都是「定义逻辑波形」的命令，二者是并列的可选写法；WAVE 定义「物理波形」，必须排在 WFDS/WFDF 之后；ETDS 定义的是「每条 edge 的延迟」，属于另一个层，不在 `WFDS/WFDF → WAVE` 这条链上，wiki 没有规定它与这三条命令的强制先后，只要求 waveform set/specification 已经存在，并且延迟要与波形定义保持一致。**\n\n| 命令 | 定义什么 | 关键点 |\n|---|---|---|\n| **WFDS**（WaveForm Definition String） | 定义**逻辑波形**：一个 device cycle 里每条 edge 做什么动作，以 `definition_string` 形式给出 | fixed timing 下定义；equation based 下加 `ALLOW_EQ` 可改 runtime 定义；`WFDS?` 回读。定义完**必须**再用 WAVE 定义物理波形，即使逻辑波形没有 data 参数 |\n| **WFDF**（WaveForm DeFinition） | 也定义**逻辑波形**，但用 `a1`..`a6` 六个「每条 edge 一个动作」的位置来写动作，且**最多 6 条 edge**（fixed timing） | wiki 无独立页；`WFDF?` 只回前 6 条 edge。与 WFDS 是并列的两种逻辑波形写法，WAVE 文档写的是「must have been defined with **WFDS or WFDF**」 |\n| **WAVE**（WAVEform） | 定义**物理波形**：给逻辑波形的 data 参数填具体物理状态（`DD1`/`DD2`/`ED1`/`ED2`），并分配物理波形号 `pwfIndex` | **只有物理波形会下到硬件、由 sequencer 执行**；每个逻辑波形**至少一条 WAVE**；前置条件是逻辑波形已用 WFDS 或 WFDF 定义 |\n| **ETDS**（Edge Timing Definition String） | 定义/修改**某个 timing set、选定 pin 上各 edge 的 delay**，即 edge 落在 tester cycle 的哪一刻 | **不定义波形形状**；前提是 waveform set / specification **已经存在**（ETDS 不创建它）；缺少的 delay 由数据库补、默认 `0.0 ns`；不做自动改正，非法值直接拒绝；下一次 functional test 开始时才真正生效 |\n\n**前后置顺序：**\n\n```text\nWFDS  ┐\n      ├──→ WAVE        （硬前置：WAVE 要求逻辑波形已由 WFDS 或 WFDF 定义）\nWFDF  ┘\n\nETDS：独立的一层（edge 位置 / 延迟），\n      不在这条链上；只要求 waveform set/spec 已存在，\n      并与波形定义保持一致（edge order / delay 不能和波形定义冲突）。\n```\n\n具体说：\n\n1. **WFDS/WFDF → WAVE 是硬顺序。** WAVE 页的 `## Prerequisites` 原文是：逻辑波形「must have been defined with WFDS or WFDF」；反过来 WFDS 页的 `## Postdependencies` 也写：定义完逻辑波形后「you must specify the physical waveforms that are based on it with the WAVE command」，且「即使逻辑波形没有 data 参数也必须做」。WFDF 的原文同样有这一段。\n2. **WFDS 与 WFDF 之间没有先后。** 二者是两种可选的逻辑波形定义写法：WFDF 用六个动作位、最多 6 条 edge；WFDS 用 definition string，且支持 equation based 的 `ALLOW_EQ`。wiki 没有说谁替代谁、谁必须先执行。\n3. **ETDS 不是 WAVE 的前置，也不是 WAVE 的后置。** 文档把「波形形状」和「edge 位置」明确分开：`These shapes are defined independently of the edge positions.` ETDS 只要求 `already existing waveform set/specification`，并在设置延迟时不能与 WFDS/BWDS 定义的波形发生 edge-order / delay 冲突。`stages/timing.md` 的 fixed timing 示例里 `ETDS` 写在 `WFDS`/`WAVE` 前面，但那只是成组示例，不是强制的流程顺序。\n4. **改逻辑波形会作废物理波形。** WFDS（以及 WFDF）覆盖已有逻辑波形时，该逻辑波形下已定义的物理波形全部变回未定义，必须用 WAVE 重新定义——这也是 WAVE 必须在 WFDS/WFDF 之后的实际原因之一。",
+  "citations": [
+    "objects/wfds.md",
+    "objects/wave.md",
+    "objects/etds.md",
+    "concepts/timing-setup-commands.md",
+    "mappings/mapping-timing.md",
+    "stages/timing.md"
+  ],
+  "uncertainty": "- **wiki 没有独立的 `WFDF` 对象页。** WFDF 的「定义逻辑波形、最多 6 条 edge」等语义来自 `concepts/timing-setup-commands.md` 指向的 `tdc-html/raw/98871_2.htm` 参数表；更深入的 WFDF 内容（如版本变化、与 WFDS 的正式替代关系）**wiki 未覆盖，需查 raw**。\n- **ETDS 与 WFDS/WFDF/WAVE 的严格命令顺序，wiki 未写死。** 能确定的只有：ETDS 要求 waveform set/spec 已存在，并且延迟要与波形定义一致；`stages/timing.md` 的示例顺序不能当作强制规则。\n- **WFDS 与 WFDF 是否有「新/旧」或「替代」关系，wiki 未写。** 只能确定二者都是逻辑波形的定义方式，WAVE 接受其中任一种。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "WFDS|WFDF|ETDS|WAVE",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\wfds.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\etds.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\wave.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects",
+        "pattern": "wfd*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "WFDF",
+        "glob": "*.md",
+        "-n": true,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\timing-setup-commands.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\timing-setup-commands.md",
+        "pattern": "WFDF|WFDS|WAVE|ETDS|顺序|先后|before|after",
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\timing.md",
+        "pattern": "WFDF|WFDS|WAVE|ETDS|顺序|先后",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-timing.md",
+        "offset": 150,
+        "limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\timing.md",
+        "offset": 250,
+        "limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\timing-setup-commands.md",
+        "limit": 70,
+        "offset": 1725
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\timing-setup-commands.md",
+        "limit": 60,
+        "offset": 1940
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "glob": "*.md",
+        "head_limit": 100,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "(先|再|然后|之后|以前|顺序|前置|后置).{0,40}(WFDS|WFDF|WAVE|ETDS)|(WFDS|WFDF|WAVE|ETDS).{0,40}(先|再|然后|之后|以前|顺序|前置|后置)"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\etim.md",
+        "limit": 50,
+        "offset": 205
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "glob": "*.md",
+        "head_limit": 60,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "a1.*a6|六个|6.*action|动作.*六个|WFDF.*动作"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\bwdf.md",
+        "limit": 130,
+        "offset": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "glob": "*.md",
+        "head_limit": 80,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "ETDS.{0,80}(WFDS|WAVE|波形定义)|(WFDS|WAVE|波形定义).{0,80}ETDS"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\timing.md",
+        "limit": 100,
+        "offset": 140
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "head_limit": 60,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\tdc-html\\raw\\98871_2.htm",
+        "pattern": "<table|a1|a2|Edge action|edge action|Waveform set|wfIndex|N[^a-zA-Z]"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\tdc-html\\raw\\98871_2.htm",
+        "limit": 115,
+        "offset": 20
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\tdc-html\\raw\\98871_2.htm",
+        "limit": 22
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "glob": "*.md",
+        "head_limit": 50,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "(WFDS|WFDF).{0,60}(replace|supersed|instead| obsolete)|(replace|supersed).{0,60}(WFDS|WFDF)"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "glob": "*.md",
+        "head_limit": 50,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "WFDS|WFDF",
+        "type": "md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading index.md to locate relevant pages.",
+    "The question asks about WFDS, WFDF, WAVE, ETDS. These are likely timing/wavetable commands. Let me grep across wiki.",
+    "The wiki has object pages for wfds.md, etds.md, wave.md. Let's read those. Also wfdf maybe? Let's glob objects for wfd*.",
+    "WFDF has no page (wfdf.md doesn't exist). There may be mention in other pages. Let me grep for WFDF across wiki (non-raw). Also, the question asks the ordering between them. Let's look at timing-setup-commands and timing stage page, and maybe wavetable-file. Also check objects/index-objects.md for WFDF listing (maybe it points to no page).\n\nLet me grep \"WFDF\" in md excluding raw.",
+    "I need specific sections about WFDF and ordering. Let me read around lines 1750-1820 of timing-setup-commands to get WFDF syntax and description. Also perhaps WFDS and WAVE entries in timing-setup-commands include relationship statements. Also, the question asks ordering: WFDS → WAVE, ETDS ordering? Need to check timing stage page / mapping-timing / wavetable-file. Let me grep \"WFDS\" in timing-setup-commands and mapping-timing for order statements.\n\nActually the important thing: WFDF defines logical waveform using a different string format (six action params), WFDS defines logical waveform string. Both are alternative \"define logical waveform\". WAVE defines physical waveform. ETDS defines edge delays (timing) within existing waveform set. Order: WFDS/WFDF first, then WAVE; ETDS modifies edge delays in an already existing waveform set; ETDS's error condition references WFDS ordering. But is ETDS before or after WFDS in the timing setup flow? Need wiki evidence.\n\nLet me check stage timing page and mapping-timing for flow order. Also check wavetable-file page maybe describes sequence. And the timing-setup-commands page may have conceptual sections about data organization. Let's grep relevant ordering terms.",
+    "Let me read timing stage lines 290-330 and maybe 1950-2000 in timing-setup-commands for three-layer explanation. Also read timing-setup-commands around 1780-1800 for WFDF description and around 1731-1800. Actually the timing-setup-commands page is a concept page with a lot of extracted syntax, but the prose at 1950+ may describe three layers. Let's read 1940-2000 and 1700-1830 perhaps. But we have WFDS/WAVE/ETDS object pages already with full detail. WFDF has no page, but timing-setup-commands includes its syntax and example, plus mapping-timing has a quote: \"Edge actions get defined by the WFDF command, and are ultimately programmed into the hardware using the WAVE command.\" That's key for WFDF.\n\nLet me read mapping-timing lines 150-240.",
+    "Now I have decent info. Need WFDF definition. No standalone page. But timing-setup-commands has syntax + example + parameter pointers, and mapping-timing quote says \"Edge actions get defined by the WFDF command, and are ultimately programmed into the hardware using the WAVE command.\" Also etim page mentions WFDF and ordering. But to describe WFDF's meaning we need more than syntax. Let me read timing-setup-commands lines 1767-1800 fully. Also perhaps command-reference has prose? command-reference is just syntax extracted, no prose likely. Let me check around 1767-1800.",
+    "Now, ordering. We have:\n- WFDF defines edge actions (waveform definition) per mapping quote.\n- WFDS defines logical waveform (action sequence) as a string.\n- WAVE defines physical waveform, requires logical waveform defined with WFDS or WFDF first (\"must have been defined\").\n- ETDS defines edge delays for a timing set within already existing waveform set/specification; postdependency: primary sets reactivated at next functional test; error references mismatch between edge delays and waveform definition. It \"does not care how many edges or what waveform looks like.\" Ordering between ETDS and WAVE? The wiki may not state a strict order. The fixed timing sample in stages/timing lists PCLK, ETDS, then WFDS, WAVE, BWDS — that suggests ETDS may come before WFDS in the example, but that is just \"成组例子\", not necessarily mandatory. The question asks \"它们之间的前后置顺序是什么?\" Probably expected: WFDS/WFDF (logical) → WAVE (physical), and ETDS is independent/parallel (edge delays, after waveform set exists, but can be set independently), not a strict chain with WAVE. Need be careful.\n\nLet me check if there is any page stating ordering among these four, e.g., wavetable-file or timing-file or etim. Grep \"WAVE\" plus \"ETDS\" in pages, or search \"WFDS.*WAVE.*ETDS\". Let me grep \"WAVE\" in concepts/waveform-set, objects/wavetable-file, objects/timing-file. Also check \"before\" in wfds etc. We have already read those.\n\nLet's search for statements about order: \"先.*WFDS\", \"再.*WAVE\", \"ETDS.*之后\" maybe.",
+    "No explicit WFDF→WAVE? mapping-timing quote says edge actions defined by WFDF and ultimately programmed using WAVE. WAVE page explicitly says logical waveform must have been defined with WFDS or WFDF. So WFDF/WFDS precede WAVE.\n\nETDS relative order: ETDS defines edge delays, waveform shape defined independently of edge positions (timing-setup-commands line 1959-1969: \"These shapes are defined independently of the edge positions\"). That's strong evidence that waveform definition (WFDS/WFDF/WAVE) and edge positions (ETDS) are independent layers. So ETDS is not strictly before/after WFDS or WAVE; it modifies delays in an existing waveform set. But ETDS does impose edge order consistency with waveform definition (error: mismatch between edge delays and waveform definition). So practical order could be waveform first then ETDS (to avoid order violations) but wiki may not state strict order.\n\nThe question wording \"它们之间的前后置顺序是什么\" suggests they expect a chain: WFDS defines logical, WAVE defines physical, ETDS... Hmm. Maybe there's a known ordering: ETDS is edge timing, which perhaps comes before WFDS? Actually in fixed timing flow, the sequence often is: WSUS, TSUS, PCLK, ETDS (edge delays), WFDS (waveform shapes), WAVE. But logically, ETDS can be set anytime after waveform set exists; it references waveform definition for order. The only explicit \"must\" relationships in the wiki:\n- WAVE requires WFDS or WFDF (WFDS/WFDF → WAVE).\n- WFDS requires WAVE afterwards (Postdependencies: must specify physical waveforms with WAVE) — so mutual statement: WFDS/WFDF then WAVE.\n- ETDS requires an already existing waveform set/specification (WSUS etc.), not specifically WFDS. And ETDS doesn't build waveform set.\n- WFDS has no requirement on ETDS.\n- ETDS's error mentions mismatch between edge delays and waveform definition (WFDS/BWDS) — so a consistency dependency, not a creation-order dependency.\n- ETDS postdependency: primary sets reactivated at next functional test, not relevant.\n\nSo answer: WFDF and WFDS are two alternative ways to define the logical waveform (WFDF: six action fields a1..a6, no definition string; WFDS: a single definition string with edge:action tokens). WAVE defines physical waveform and must be after WFDS/WFDF. ETDS defines edge delays for an existing waveform set/spec; it's a separate layer (edge position) from waveform shape, so it doesn't belong to the WFDS→WAVE chain; at most it requires the waveform set/spec to exist and is checked against the waveform definition for edge order. If forced to order, waveform definitions come first, then edge delays can be set/consistent; but wiki doesn't state a mandatory ETDS position.\n\nLet me also check `objects/etim.md` around 220-230, where it says \"最可能的读法是 ETIM + ETDS + WFDF + WAVE 这四条\". Maybe it describes workflow. Let's read that portion.",
+    "bwdf page describes BWDF (break waveform definition) analogous to WFDF. Could inform about WFDF's a1..a6 semantics? But careful: BWDF is break waveform, not WFDF. The wiki has no WFDF page. However bwdf page might note the analogy. Let's read bwdf relevant section to understand what a1..a6 mean and whether it is \"same family\" and maybe mentions WFDF.",
+    "BWDF page could help infer WFDF is analog but that would be inference across commands; must label. There's no WFDF page. The question specifically asks definitions of four. We can say WFDF has no page, wiki only has its syntax in timing-setup-commands/command-reference and two quotes in mapping-timing/etim: it defines edge actions (logical waveform via six action positions a1..a6), parallel/alternative to WFDS. We should state that the wiki doesn't have a dedicated WFDF page and doesn't give its semantics in depth. Actually does timing-setup-commands excerpt include the example WFDF 1,2,N,N,D11,N,N,N,(D0,D2,D2,D3), and the parameter table pointer lists WAVE / Restrictions for drive edges / DFGP. Only 12 rows x 4 columns. No prose. So definition of WFDF in wiki is limited to: title \"WFDF - WaveForm DeFinition\", syntax with a1..a6, example, and mapping-timing quote \"Edge actions get defined by the WFDF command, and are ultimately programmed into the hardware using the WAVE command.\" Also WAVE page says logical waveform may be defined with WFDS or WFDF.\n\nCould also check object index to see if WFDF is listed as unbuilt? Not necessary.\n\nNow, pre/post order. Let's identify precise citations:\n\n1. WFDS page: Postdependencies — after defining logical waveform with WFDS, must specify physical waveforms with WAVE, even if no data parameters. And \"三步顺序\" table: ① WFDS define logical, ② WAVE define physical, ③ query. That's explicit.\n\n2. WAVE page: Prerequisites — logical waveform must have been defined with WFDS or WFDF. So WFDS/WFDF → WAVE.\n\n3. WFDF page absent; mapping-timing quote: \"Edge actions get defined by the WFDF command, and are ultimately programmed into the hardware using the WAVE command.\" So WFDF → WAVE.\n\n4. ETDS page: defines/modifies edge delays for timing set and selected pins within an already existing waveform set/specification. `already existing` is precondition; ETDS doesn't create it (WSUS). Postdependency: primary sets reactivated at next functional test. Also `No auto-corrections; invalid values rejected`. It \"does not care how many edges or what the waveform looks like\" (page's summary, \"它不管有几个 edge、也不管波形长什么样\"). But error condition: mismatch between edge delays and waveform definition -> WFDS or BWDS; and edge order must be right.\n\n5. timing-setup-commands: waveform shape and edge positions defined independently (`defined independently of the edge positions`), supported by \"The order of the actions defines the waveform shape. These shapes are defined independently of the edge positions.\" So ETDS (edge position/delay) is conceptually separate from WFDS/WFDF/WAVE (waveform shape). This means no strict serial order; they are two layers. Yet ETDS has precondition waveform set exists and consistency with waveform definition.\n\n6. fixed timing example order in stage page: PCLK, ETDS first, then WFDS, WAVE, BWDS. But that's \"成组例子\" not a mandated order. Should mention this as an observed example ordering, but caution that it's not stated as mandatory. Hmm. The question likely expects \"WFDS/WFDF → WAVE; ETDS is independent / after waveform set exists\". We could present table and note ambiguity.\n\nLet me double-check whether ETDS has any prerequisite on WFDS explicitly? ETDS page: \"already existing waveform set/specification\" and errors reference WFDS mismatch. It doesn't say must define waveform first. It says edge delays \"need not be defined for all edges... missing supplied by database.\" So ETDS can be run before WFDS perhaps. But order restrictions refer to waveform definition. So no strict order stated.\n\nAlso check `objects/waveform-set.md` maybe mentions sequence of WSUS/TSUS/WFDS/WAVE/ETDS. Let me grep quickly.",
+    "No explicit ETDS relation. Also check `objects/etim.md` perhaps says ETIM/ETDS + WFDF/WAVE are all four required. But ETIM is replaced by ETDS; that's a different command family. The \"all four commands are required to generate DUT test signal timing\" quote supports that edge timing commands (ETIM/ETDS) and waveform commands (WFDF/WAVE) are both required, not serial.\n\nLet's read etim 160-205 maybe for \"all four\". We have enough. But maybe a statement about actions/edge delays being independent. The timing-setup-commands three-layer quote is the strongest.\n\nLet's also verify wfds page statement that WFDS covers fixed timing and equation based changes; WFDF likely just fixed? The syntax WFDF has specset_id/multiport_spec in second form but no ALLOW_EQ. WFDS has ALLOW_EQ. Interesting. We can say WFDF in wiki only shows a syntax with six action fields; no dedicated page/prose, so its exact full semantics is not covered.\n\nQuestion likely from an evaluation expecting definitions and ordering. We should deliver concise but complete, with citations. Need \"结论先行\". Trace section with steps. Uncertain section.\n\nLet me check whether there is an \"objects/index-objects.md\" entry for WFDF maybe says not built. Not necessary but could confirm no page. Already glob shows only wfds.md, no wfdf.md. Fine.\n\nAlso perhaps \"WAVE\" vs \"WAVEFORM\" confusion; WAVE is not the waveform-set concept. Fine.\n\nLet's formulate:\n\nDefinitions:\n- WFDS (WaveForm Definition String): L1 timing command, defines \"logical waveform\" within a waveform set (fixed timing), and under equation based timing can change runtime definitions (ALLOW_EQ). It writes action sequence/edge actions per cycle; does not give physical values. Query WFDS? returns existing definitions. After WFDS must use WAVE to define physical waveforms, even if no data parameters. (wfds page)\n- WFDF (WaveForm DeFinition): L1 timing command, another logical-waveform definition command; syntax takes six edge action positions a1..a6 instead of a definition string. Wiki has no dedicated page; only syntax/example in timing-setup-commands and a quote in mapping-timing: \"Edge actions get defined by the WFDF command, and are ultimately programmed into the hardware using the WAVE command.\" WAVE page lists it as one of the two commands that can define the logical waveform before WAVE.\n- WAVE (WAVEform): defines a physical waveform by filling values for the data parameters of a logical waveform and assigning a physical waveform index (pwfIndex); only physical waveforms are downloaded to hardware/executed by sequencer; at least one WAVE per logical waveform. Prereq: logical waveform must have been defined with WFDS or WFDF. Equation based needs ALLOW_EQ.\n- ETDS (Edge Timing Definition String): defines/modifies edge delays for a timing set and selected pins within an already existing waveform set/specification; doesn't create waveform set, doesn't define waveform shape; may use pdiv:n for fast pins, DELTA mode; missing delays from database default 0; no auto-correction, invalid rejected; effective next functional test. Precondition: waveform set/spec exists (WSUS), timing set within TSUS range.\n\nOrdering:\n- Hard order: WFDS or WFDF (logical waveform) → WAVE (physical waveform). WAVE prerequisite; WFDS postdependency says must.\n- WFDS vs WFDF: alternative/parallel ways to define logical waveform. Wiki doesn't say one comes before the other; they're mutually alternative (WAVE accepts \"WFDS or WFDF\"). No precedence between them.\n- ETDS: separate layer from waveform shape; source says waveform shapes defined independently of edge positions. So no strict serial order vs WFDS/WAVE. Its precondition is only that the waveform set/spec exists. But edge order/delay consistency is checked against the waveform definition, so if you want to avoid order mismatch you define waveform then set delays; the fixed timing example in stage page lists PCLK, ETDS before WFDS, WAVE, but that's an example grouping, not a documented mandatory order. Should we say \"wiki 未写死 ETDS 与它们的先后\"? Yes.\n\nActually maybe the expected answer from the wiki's design: WFDS/WFDF → WAVE, ETDS → ...? The question includes ETDS with WFDS/WFDF/WAVE. Could be asking \"definition and pre/post order\" of a timing command sequence. Let me search for a page that explicitly lists these four together maybe `timing.md` has a table with order. Let's read stage timing around lines 100-200 where it might describe L1 commands.",
+    "The stage page routes ETDS and WFDS/WAVE both to \"fixed timing route: define edge/period/waveform element by element\", but no chain. Good.\n\nAlso line 149: cannot start vectors if timing not finished. Not relevant.\n\nNow, do I need to read raw pointers? The WFDF parameter table pointer says raw/98871_2.htm. The rules: raw pointers only allow reading the named file, and only relevant sections. We already have enough from the wiki. But WFDF definition is thin in wiki. We might use the raw pointer to get the WFDF parameter table, which likely contains the definition/description of a1..a6. The user asks \"WFDF 定义什么\". The wiki page says \"wiki 未覆盖\" for WFDF semantics? Actually there is no page, but timing-setup-commands includes syntax and example and a parameter table pointer. The pointer is to `tdc-html/raw/98871_2.htm`, table 12x4 with first row wvf_set. Reading that table could give exact meaning of a1..a6. Is that allowed? Yes: page names raw/98871_2.htm and the table; we may read that file, relevant section. That would improve answer. Let's do it carefully: read the raw file 98871_2.htm, locate table. It's HTML, maybe large. We can read and search. But the rules say only read the named file and only relevant section. We'll read the file (maybe large). Use Grep on the file for \"a1\" etc. But the instruction says \"不得用 Grep/Glob 扫描 raw 目录\" — scanning the directory is prohibited; reading/grepping the named file might be acceptable? It says \"只允许读取该指针点名的那个文件... 并且只取与当前问题相关的小节/表格。不得用 Grep/Glob 扫描 raw 目录，不得读取页面未点名的 raw 文件。\" Grepping a single named file isn't scanning the directory, but to be safe use Read with offsets after locating? We can Grep the specific file path, that's not scanning directory. But maybe simpler: Read file 98871_2.htm with limit to find table. Let's inspect size via Read first 200 lines. Actually raw HTML may be huge. Use Grep on that exact file for \"Drive parameter\" / \"a1\" with context. That's reading the named file. Fine.\n\nBut wait, the question is about definitions; the wiki's own WFDS/WAVE/ETDS pages are detailed. For WFDF, the pointer table could yield the parameter meanings. Let's read it.",
+    "Let's read lines 20-135 and maybe the intro/description lines 1-30 and example 200-210. This gives WFDF exact semantics.",
+    "We need the opening lines 1-22 to see what WFDF is (description). Let's read 1-22.",
+    "Great. This gives exact WFDF definition: logical waveform with at most 6 edges, fixed timing; WFDF? returns existing definitions, only first 6 edges. Postrequisites: must define physical waveforms with WAVE; same overwrite semantics.\n\nNow ETDS exact wording we have.\n\nShould we also check WFDS raw? The page is detailed enough. WAVE page detailed. Fine.\n\nNow, do we need to inspect ETDS order relative to WFDS? Maybe raw ETDS doesn't mention. The wiki page says `already existing waveform set/specification`. Also \"It doesn't care how many edges, nor what waveform looks like.\" That's the page's summary, not a direct quote but supported by original first sentence. We can use it.\n\nPotential conflict: WFDS page says \"三步顺序\" ① WFDS ② WAVE ③ query, but also mentions ETDS in Related information only, no relation. ETDS page says no process order. So no conflict.\n\nNeed mention \"WFDF and WFDS are alternatives\" — WAVE page says \"must have been defined with WFDS or WFDF\"; so yes. WFDF is fixed timing only with max 6 edges; WFDS handles more/equation based with ALLOW_EQ. Could mention WFDF query only first 6 edges. And WFDF syntax lacks mode/definition string; a1..a6 are action per edge (six positions). From raw: drive and compare actions, one per edge; fixed drive/receive actions plus data parameters DD1/DD2/ED1/ED2; no tri-state on edges 2 or 5.\n\nNow ordering more nuanced: For WFDF, raw says \"Postrequisites\" (not Postdependencies) — after WFDF must specify physical waveforms with WAVE. So WFDF → WAVE hard.\n\nDoes WFDS/WFDF come before ETDS? In fixed timing, edge delays can be defined before or after waveform; but ETDS's edge order rules depend on waveform definition. ETDS page says \"On Pin Scale 800/3600 boards, the restrictions for edge ordering must be observed both in fixed and equation based timing. For example, you cannot assign a greater delay to d1 than to d3 if d1 precedes d3 in a waveform definition.\" This implies the waveform definition is already known when assigning delays, but not necessarily command order. Also ETDS error checks mismatch between edge delays and waveform definition. So we can state: ETDS is not a step in the WFDS→WAVE chain; it is the \"edge position\" layer. There is no documented mandatory order between ETDS and the waveform-definition commands; but if you want to satisfy edge-order checks, define/understand the waveform first, then set delays; the fixed timing sample actually lists PCLK/ETDS before WFDS/WAVE, so the wiki does not mandate one serial order.\n\nWait: \"先/后置\" maybe they expect \"WFDS/WFDF 是 WAVE 的前置；WAVE 是 WFDS/WFDF 的后置；ETDS 与它们并列（独立层）\". Good.\n\nCould mention WSUS is precondition for both (waveform set existence/count). WAVE requires WAVE? not.\n\nAlso mention ETDS preconditions: waveform set must exist (`already existing`), timing set count within TSUS. That's a precondition, but not one of these four.\n\nNow citations: [[objects/wfds.md]], [[objects/wave.md]], [[objects/etds.md]], [[concepts/timing-setup-commands.md]], [[mappings/mapping-timing.md]], [[stages/timing.md]]. For raw pointer, cite the page that points to it plus raw file? The citation format asks wiki relative paths. We can cite [[concepts/timing-setup-commands.md]] and mention the pointer raw/98871_2.htm in the trace. We can also cite [[objects/etim.md]] for four commands quote? Maybe not needed.\n\nNeed Trace section: step 1 index, no direct index entries for these, but index has concepts timing-setup-commands and object subindex. Step 2 read pages. Step 3 conflicts: WFDF no dedicated page; only syntax/example in timing-setup-commands and pointer to raw; ETDS vs WFDS ordering not stated; fixed timing example order differs from strict chain—we trust explicit \"must\"/prerequisite statements over example ordering. Mention that.\n\nUncertain:\n- wiki has no dedicated WFDF page; semantics obtained from pointer table raw/98871_2.htm linked by [[concepts/timing-setup-commands.md]]; if deeper WFDF details beyond first table needed, wiki未覆盖.\n- ETDS's exact position relative to WFDS/WAVE not stated in wiki; \"wiki 未写死\". The only explicit order is WAVE after logical waveform. \n- The wiki page WFDS mentions only WFDS/WFDF, while ETDS \"already existing waveform set\" requires WSUS not WFDS.\n- Maybe WFDF's exact relation to WFDS (mutual alternative vs one supersedes other) not stated. Since WAVE says \"with WFDS or WFDF\", alternatives. But \"or\" could mean either. Fine.\n\nAlso want to double check WFDF parameter's `a1..a6` says max 6 edges; WFDS supports 0-255 index and more edges. Fine.\n\nLet's perhaps verify WFDS raw's definition of \"logical waveform\" and WAVE, but pages do. No need.\n\nOne more consideration: The question uses `WFDS`、`WFDF`、`WAVE`、`ETDS`. It might expect \"WFDS and WFDF define logical waveforms; WAVE defines physical waveforms; ETDS defines edge timing/delays. Order: WFDS/WFDF → WAVE; ETDS earlier (edge timing) maybe? Actually in 93K timing setup, typical order is: define waveform (WFDS), define physical waveform (WAVE), then set edge timing (ETDS)? Hmm in fixed timing, waveform shape and edge positions are independent; ETDS can be anywhere. But the question asks \"前后置顺序\" perhaps wants a sequence like WFDS -> WFDF? Wait, WFDF is an older command (max 6 edges) and WFDS is newer string-based command (more edges). Maybe they are not alternatives but WFDS supersedes WFDF? The wiki doesn't say. Let's see if WFDS docs mention WFDF? WFDS page says `## Related information` only WAVE and ETDS, and the page says \"WFDF 与 WFUD 本篇其实一次都没点名\". WAVE says \"WFDS or WFDF\". Does any source say WFDS supersedes WFDF? Let's grep versions/log for WFDS/WFDF changes. Maybe version pages mention \"WFDS replaces WFDF\". Search all md for \"replaces WFDF\" or \"WFDS.*WFDF\" with \"replace\".",
+    "No supersede relation. Good.\n\nNow craft answer. Need precise trace and citations. Let's think about what \"定义什么\" should convey concisely:\n\nWFDS: 定义「逻辑波形」——一个 waveform set 里，一个 device cycle 内每条 edge 做什么动作（动作序列）；fixed timing 下定义，equation based 下可用 ALLOW_EQ 改 runtime 定义；WFDS? 回读。\nWFDF: 也定义「逻辑波形」，fixed timing，最多 6 条 edge；用 a1..a6 六个「每条 edge 一个动作」的位置写动作，而非 definition_string；WFDF? 只回前 6 条 edge。Note: no dedicated page; from raw pointer.\nWAVE: 定义「物理波形」——给逻辑波形的 data 参数填具体物理状态（DD1/DD2/ED1/ED2），并分配物理波形号 pwfIndex；硬件只执行物理波形，故每个逻辑波形至少一条 WAVE。\nETDS: 定义/修改某个 timing set、选定 pin 上各 edge 的 delay（edge 落在周期里的哪一刻）；不定义波形形状；在已存在的 waveform set/spec 里改；可 pdiv:n/DELTA；不做 auto-correction。\n\nOrder:\n1. WFDS/WFDF (logical) → WAVE (physical) is explicit hard order. WAVE's prerequisite is logical waveform defined by WFDS or WFDF; WFDS/ WFDF postrequisite says must specify physical waveforms with WAVE, even if no data params.\n2. WFDS vs WFDF: two alternative ways to define logical waveform; wiki doesn't state precedence; WAVE accepts either. WFDF limited to ≤6 edges/fixed timing; WFDS supports definition string and ALLOW_EQ. (Should I say WFDF is \"旧式\"/\"另一种\"? Avoid unless wiki says. The raw says at most 6 edges; no version note. BWDF page says BWDF replaced by BWDS from release 2.1 when 14-edge; not WFDF. So don't claim WFDF replaced by WFDS.)\n3. ETDS: belongs to the \"edge position\" layer, separate from \"waveform shape\"; source explicitly says shapes defined independently of edge positions. It requires an already existing waveform set/spec, but not specifically WFDS/WAVE. So no documented strict before/after with WFDS/WFDF/WAVE. Consistency check: edge delays must match waveform definition (error: mismatch between edge delays and waveform definition - WFDS/BWDS), and edge order restrictions apply. Practical order implied: know/define waveform then set delays if you want to avoid order mismatch; but wiki only gives the example group PCLK→ETDS→WFDS→WAVE, not a mandatory sequence. Mention this as \"example order, not a rule.\"\n\nWait, we should be careful: The stage page's example order shows ETDS before WFDS; if we say \"practical order waveform first\", that conflicts with the example. Better to say \"wiki 未写死 ETDS 在 WFDS/WAVE 之前还是之后；它只要求 waveform set/spec 已存在，并在设定延迟时与波形定义保持一致。fixed timing 示例中 ETDS 出现在 WFDS/WAVE 之前，但该示例只是成组示例，未声明为强制顺序。\" That's accurate and transparent. Avoid asserting a practical order beyond consistency.\n\nCould also say \"ETDS does not create the waveform set; WSUS defines count.\" That's from page.\n\nNeed mention \"ETDS 的生效时点\" maybe irrelevant but could add: next functional test. Not necessary, but \"前后置\" maybe postdependency: ETDS's postdependency says primary sets reactivated at next functional test. Could mention as postcondition (not a command ordering). Good to include briefly.\n\nLet's think about citations:\n- [[objects/wfds.md]] for WFDS definition, postdependency, three-step order.\n- [[objects/wave.md]] for WAVE definition, prerequisite \"WFDS or WFDF\", physical only, at least one WAVE.\n- [[objects/etds.md]] for ETDS definition, already existing, no auto-correction, postdependency, edge order/WFDS mismatch.\n- [[concepts/timing-setup-commands.md]] for WFDF syntax/example (no page), waveform shape vs edge position independent.\n- [[mappings/mapping-timing.md]] for WFDF quote \"Edge actions get defined by the WFDF command, and are ultimately programmed into the hardware using the WAVE command.\"\n- [[stages/timing.md]] for grouped example order and ETDS/WFDS/WAVE roles.\n\nShould mention raw pointer in trace: `tdc-html/raw/98871_2.htm` named in [[concepts/timing-setup-commands.md]] line 1786. We read first table. We can cite the wiki page that points there. Maybe in \"引用\" only wiki pages, per example. We can add parenthetical \"（表指针 raw/98871_2.htm）\" in trace.\n\nPotential issue: The output format says \"## 引用\" with wikilinks. We can include the pages. Good.\n\nLet's make final answer in Chinese. Structure:\n- 结论先行: one paragraph: WFDS/WFDF = logical waveform definitions (alternatives), WAVE = physical waveform, must after logical; ETDS = edge delays, separate layer, no strict chain, only requires existing waveform set/spec and consistency.\n- Table of definitions.\n- Order diagram:\n  `WFDS ┐`\n  `      ├─→ WAVE`\n  `WFDF ┘`\n  `ETDS：独立层（edge position），不在这条链上`\n- Then details for hard order and ETDS caveat.\n\nNeed note WFDF page not built: \"wiki 没有独立 WFDF 页；本回答依据 [[concepts/timing-setup-commands.md]] 的 WFDF 语法/示例及其指向的 raw/98871_2.htm 参数表第一表。\" This is transparent.\n- Also mention WFDS vs WFDF are alternatives, not a fixed sequence; wiki doesn't say one supersedes the other.\n- ETDS requires \"already existing waveform set/specification\", not created by ETDS (WSUS defines). It doesn't care how many edges or what waveform looks like; but edge order must be consistent with waveform definition. So set delays after waveform is known, or at least check; wiki doesn't mandate.\n- Postcondition: ETDS effective at start of next functional test.\n- WFDS/WAVE overwrite behavior maybe: WFDS overwrites a logical waveform and invalidates all physical waveforms → must redefine with WAVE. This is nice to explain \"order\". Add concise.\n\nUncertain:\n- no standalone WFDF page; wiki coverage limited.\n- ETDS vs WFDS/WAVE order not explicitly specified; raw not read beyond WFDF pointer.\n- The exact meaning of `a1..a6` \"one per edge\" from raw pointer; wiki's own WFDF semantics thin.\n- Maybe \"WFDF vs WFDS which is newer/supersedes\" wiki未写.\n\nLet's compose. Ensure no claims beyond wiki. For WFDF \"最多 6 条 edge\" from raw pointer. Fine.\n\nOne more check: WFDF \"fixed timing\" only—raw says \"within a waveform set (fixed timing)\". Yes. WFDF? can accept wavetable/specset_id/multiport but definition command is fixed timing. Fine.\n\nFor WFDS: \"equation based 下改 runtime 定义\" from page first quote. Good.\n\nETDS \"一个 timing set 里、选定的那些 pin 上的一组 edge delay\" and \"already existing waveform set/specification\" from page.\n\nLet's produce final in required format."
+  ],
+  "tool_result_chars": 240108
+}

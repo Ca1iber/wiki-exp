@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-multisite-001__anon03",
+  "task_id": "pin-multisite-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确给出三步顺序：「1. **先完成 site 1 的 pin 配置**……2. **用 `PSTE` 定义 site 数**……3. **用 `PALS` 给 site 2 及以后的 site 分配通道**」，并说清三条命令的分工（site 1 由 DFPN、PSTE 定 site 数、PALS 分配 site>1 的通道），命中 kp1/kp4/kp6。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用原文与规则支撑：「site 1 的通道由 `DFPN` 定义（`PALS` 的 `site` 参数说明里明确「channels for site 1 are defined by `DFPN`」）」以及「文档原话「PALS must be used before any other setup command (including CONF).」」。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用列表中的 `stages/pin.md`、`objects/pals.md`、`objects/pste.md` 分别对应三步流程与 PALS/PSTE 命令页内容，机械检查 `citations_missing` 为空；`concepts/controlling-multiple-sites.md` 虽只作背景，但答案已注明其不含 pin 分配步骤，核心结论均有对应来源支持。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐多项前置与限制：「其他配置数据……由各 site 与 site 1 共享」「`site` 必须是大于 1 的整数」「`PALS` 必须先于任何其他 setup 命令（包括 `CONF`）」「测试运行中不能改配置（firmware 不接受运行期配置变更）」以及 sequencer 处于 RUN/BREAK 报错。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键 reject 中的错误断言（未称 PALS 给 site 1 分配通道、未称 PSTE 分配通道、未称顺序任意）；额外细节如 DC Scale ganging、UHC4 物理约束属文档命令级内容，未被答案键否定，不判为无据断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.5,
+  "finished_at": "2026-12-08T02:28:58+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确给出三步顺序：「1. **先完成 site 1 的 pin 配置**……2. **用 `PSTE` 定义 site 数**……3. **用 `PALS` 给 site 2 及以后的 site 分配通道**」，并说清三条命令的分工（site 1 由 DFPN、PSTE 定 site 数、PALS 分配 site>1 的通道），命中 kp1/kp4/kp6。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用原文与规则支撑：「site 1 的通道由 `DFPN` 定义（`PALS` 的 `site` 参数说明里明确「channels for site 1 are defined by `DFPN`」）」以及「文档原话「PALS must be used before any other setup command (including CONF).」」。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用列表中的 `stages/pin.md`、`objects/pals.md`、`objects/pste.md` 分别对应三步流程与 PALS/PSTE 命令页内容，机械检查 `citations_missing` 为空；`concepts/controlling-multiple-sites.md` 虽只作背景，但答案已注明其不含 pin 分配步骤，核心结论均有对应来源支持。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"补齐多项前置与限制：「其他配置数据……由各 site 与 site 1 共享」「`site` 必须是大于 1 的整数」「`PALS` 必须先于任何其他 setup 命令（包括 `CONF`）」「测试运行中不能改配置（firmware 不接受运行期配置变更）」以及 sequencer 处于 RUN/BREAK 报错。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键 reject 中的错误断言（未称 PALS 给 site 1 分配通道、未称 PSTE 分配通道、未称顺序任意）；额外细节如 DC Scale ganging、UHC4 物理约束属文档命令级内容，未被答案键否定，不判为无据断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

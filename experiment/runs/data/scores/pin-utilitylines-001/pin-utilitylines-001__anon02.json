@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-utilitylines-001__anon02",
+  "task_id": "pin-utilitylines-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「静态访问由主机（workstation）写寄存器/发命令直接控制，与 pattern 无关；动态访问由 pattern sequencer 控制，唯一的好处和目的就是让 utility line 的动作与 pattern 同步。」并给出通路：「V93000 EXA Scale + Utility Card，SmarTest 8：内部数据通路」「Smart Scale / Pin Scale，SmarTest 7 或 8：utility pogo block 的串行接口」"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "「用 `UTILITY_SEQ_MODE`，如 `utiSeqModeOn.pogoBlock(1).mode(TM::SEQ_POGO_MODE_RW); ... execute();`」「静态 mask 用 `UTILITY_SEQ_STATIC_MASK`」，并引原文 `controlled statically (workstation-controlled) or dynamically (sequencer-controlled)`"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "「按 [[concepts/sequencer-controlled-utility-lines]] 的表」；citations 列有 concepts/utility-lines、concepts/sequencer-controlled-utility-lines 等相关页，citations_missing 为空"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "未说明动态激活时静态访问被阻断（kp10/kp11），并在 uncertainty 自承「SmarTest 7 下静态与动态之间是否有依赖…… wiki 未覆盖」，仅在 model file 处提到 128 条/每块 16 条"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": ""
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 16.5,
+  "finished_at": "2026-12-04T03:21:41+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"「静态访问由主机（workstation）写寄存器/发命令直接控制，与 pattern 无关；动态访问由 pattern sequencer 控制，唯一的好处和目的就是让 utility line 的动作与 pattern 同步。」并给出通路：「V93000 EXA Scale + Utility Card，SmarTest 8：内部数据通路」「Smart Scale / Pin Scale，SmarTest 7 或 8：utility pogo block 的串行接口」\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"「用 `UTILITY_SEQ_MODE`，如 `utiSeqModeOn.pogoBlock(1).mode(TM::SEQ_POGO_MODE_RW); ... execute();`」「静态 mask 用 `UTILITY_SEQ_STATIC_MASK`」，并引原文 `controlled statically (workstation-controlled) or dynamically (sequencer-controlled)`\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"「按 [[concepts/sequencer-controlled-utility-lines]] 的表」；citations 列有 concepts/utility-lines、concepts/sequencer-controlled-utility-lines 等相关页，citations_missing 为空\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"未说明动态激活时静态访问被阻断（kp10/kp11），并在 uncertainty 自承「SmarTest 7 下静态与动态之间是否有依赖…… wiki 未覆盖」，仅在 model file 处提到 128 条/每块 16 条\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

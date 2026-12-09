@@ -1,0 +1,18 @@
+{
+  "task_id": "results-errorstdf-001",
+  "decisions": [
+    {
+      "key_point_id": "kp18",
+      "issue": "draft 的 uncovered 称“文档没有 Error Map→STDF 的明确链路”，但 ScanTest（scan_tml）页给出 error map→EDL stream→STDF-V4/2007 的链路。",
+      "decision": "add_doc_fact_and_fix_uncovered",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.07_Test_Method_Reference/02.07.05.05_ScanTest__scan_tml.htm",
+          "quote": "Performs a functional test using the specified primaries, retrieves the fail cycles on the scanPins from the error map and sends them to the EDL stream for logging in STDF-V4/2007 format."
+        }
+      ],
+      "rationale": "补 kp18 记录该链路；uncovered 改为“通用/完整转换流程未写成单页”，不再声称没有明确链路。",
+      "applied": "keys/final/results-errorstdf-001.json"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "task_id": "level-fixedflow-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "quote 与 10639 原文逐字一致：Before creating a level set, use the LSUS? query ... next available number。同页紧接着的 The firmware will then be updated to include the new number of sets 可补足固件更新一步，draft 已放进 accept。结论未外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01_Create_a_fixed_level_set.htm",
+      "quote": "Before creating a level set, use the LSUS? query to determine the number of sets currently in use. You can then identify the new set using the next available number."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "quote 与 LSUS 命令页首句逐字一致。同页另有 This number is automatically updated to include any new level set as it is created 以及 You can use the LSUS command to delete sets，因此 point 的“由它决定当前使用多少个”宜理解为设定/分配，不是排他控制，建议弱化措辞但不影响结论。另同页对数量上限给出 CONF 与 DSCP 两种口径，draft 已在 uncovered 并列记录。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.02.12_LSUS__LSUS__-__Level_Sets_USed.htm",
+      "quote": "The LSUS (Level Sets USed) command sets the number of defined level sets to the given value."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "dispute",
+      "reason": "RCLV 页确有该句，RCLV 场景成立。但 point 把主体写成“某条 level 命令（如 RCLV）”，属跨命令推广：TERM 命令页的 level_set_no 明确要求编号不超过 the level sets used (as defined by LSUS)，即 TERM 不会因越界自动建 set；DRLV/CLMP 页只对查询形式报 used-range 越界，未写自动创建。建议把结论限定在 RCLV（或补证同类命令），并把 TERM 列为例外。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.02.18_RCLV__RCLV__-__ReCeive_LeVel.htm",
+      "quote": "If you enter a level set number that is outside the used range of sets defined by the LSUS command, a new level set is created."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "quote 与 10640 首句逐字一致。DRLV 命令页（98577_2.htm）另表述为 defines the low and the high voltage levels for the driver amplifiers，与本页互证。point 未超出原文。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.01_Set_fixed_driver_levels.htm",
+      "quote": "The command DRLV, DRLV? - (DRive LeVel) sets the low and high voltage levels of the driver amplifiers for the named pins or groups of pins. These voltages become part of the level set which you specify."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "quote 与 10641 首句逐字一致。RCLV 命令页（98717_2.htm）另表述为 defines the logic 1 and logic 0 threshold levels for the comparator，顺序不同但语义相同。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.02_Set_fixed_receiver_levels.htm",
+      "quote": "The command RCLV, RCLV? - (ReCeive LeVel) sets the logic 0 and logic 1 threshold levels of the receive comparators for any named pins or groups of pins. The levels will become part of the level set you specify."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "quote 由一个引导句加三个列表项去标签连成，机械可匹配，属跨 list item 连引的形式瑕疵。三项内容（output pin 端接电压 / IO pin 端接到 driver 高低电平 / output 与 IO pin 的高低位 clamp 电压）逐项在原文中，结论未外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.03_Set_the_termination_mode_of_a_Fixed_Level_Set.htm",
+      "quote": "The termination mode lets you set the: termination voltage for output pins termination to high or low driver levels for IO pins high and low clamp voltages for output and IO pins The command TERM, TERM? - (TERMination mode) defines the termination mode."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "quote 与 CLMP 命令页首段逐字一致。同页另有 equation based 场景的限定（CLMP 只改 runtime 值），本题 scope 为 fixed level，不构成冲突。source 的 02.06.05.02.02 与 02.06.02.02.26 两个副本 md5 相同。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.02.02_CLMP__CLMP__-__CLaMP_level.htm",
+      "quote": "The CLMP (CLaMP level) command defines the low and the high clamp voltage levels and switches the clamp on and off for the specified pins. These levels are included in the level set you specify."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "quote 与 56937 首句逐字一致。TERM 命令页 param_1/param_2 分别给出 clamp low/high level voltage，可互证 TERM 也能设 clamp。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.03_Set_fixed_clamping_levels.htm",
+      "quote": "To set the low and high voltage levels for the clamps of the specified pins you can use either the CLMP or the TERM command."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "quote 逐字存在。“而不是 TERM”是对前半句 independently from the termination mode 的自然对读，未外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.03_Set_fixed_clamping_levels.htm",
+      "quote": "Use the CLMP command if you want to set the clamps independently from the termination mode."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "quote 由清单引导句加六个条目去标签连成，属跨列表项连引；六项与原文一致。EQFC 的“均衡与低通滤波”由 EQFC 命令页 configure the equalization and the low pass filter parameters 支撑。注意 EQFC 页限定仅 PS1600/PS5000，draft 已在 uncovered 记录。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01_Create_a_fixed_level_set.htm",
+      "quote": "The commands associated with creating a level set are as follows: LSUS, LSUS? - (Level Sets USed) DRLV, DRLV? - (DRive LeVel) RCLV, RCLV? - (ReCeive LeVel) TERM, TERM? - (TERMination mode) CLMP, CLMP? - (CLaMP level) EQFC, EQFC? - (EQualization and Filter Configuration)"
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "quote 与 10644 清单句逐字一致。“PSLV 不是创建 level set 命令清单中的命令”的 absence 已回查 10639 清单（LSUS/DRLV/RCLV/TERM/CLMP/EQFC，确无 PSLV），成立。DPS set 与 level set 两套清单分列邻页。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.04_Set_Fixed_Power_Supply_Levels.htm",
+      "quote": "The commands associated with creating a DPS set are as follows: DSUS, DSUS? - (Dps Sets USed) PSLV, PSLV? - (Power Supply LeVel)"
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "quote 与 56936 首段逐字一致，支撑“fixed level setup 命令同时定义 DPS 电压”。后半句“因此 PSLV 可属于整个 fixed level setup、但对应 DPS set 而非 level set 编号体系”是跨 10639/10644/10645 的综合（10645 的 levels 文件含 PSLV 行，10644 把 PSLV 归 DPS set），建议拆条或标 inference；作为结论本身有据，不判错。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "The fixed level setup commands specify the required driver amplifier and receiver comparator voltage levels, set termination modes, load currents, or the clamp voltage. They also define the device power supply (DPS) voltage levels."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "quote 与 10639 Note 逐字一致。同一 Note 也出现在 10643/10644/10645/56936，引用其中一页即可。“自 7.4.1T 起停止”与原文 discontinued with SmarTest version 7.4.1T 对读一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01_Create_a_fixed_level_set.htm",
+      "quote": "The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "quote 为 10645 的引导句加示例代码各行去标签连引（原为多行/换行），机械可匹配，属跨行连引。hp93330,level,0.1 及 PSLV/DRLV/RCLV/TERM 四行均在原文；示例中确实没有 CLMP/EQFC 行，point 未声称有。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.07_Example_of_a_Fixed_Level_Setup_File.htm",
+      "quote": "The following example shows a levels file for a fixed level setup. hp93330,level,0.1 PSLV 1,-4.5,0.4,HIZ,10,(Vee) - set Power Supply LeVels DRLV 1,-1700,-950,(CP,D3,D0_NCET,MR,NCEP,P3,P2,P1,P0,S2,S1,S0)-set DRiver LeVels RCLV 1,-1300,-750,(NQ3,NQ2,NQ1,NQ0,NTC,Q3,Q2,Q1,Q0) - set ReCeiver LeVels TERM 1,a,-800,3000,4000,I5E3,I5E3,(Q0,Q1,Q2,Q3) - set TERMination mode"
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "标 inference 恰当：Create 页只对 LSUS? 用 Before creating a level set，DRLV/RCLV/TERM/CLMP 各页未给出相互先后要求；10645 示例顺序（PSLV→DRLV→RCLV→TERM）与 10639 清单顺序（LSUS→DRLV→RCLV→TERM→CLMP→EQFC）也不同，可支撑“列举/示例顺序非强制”。补充：119431 对 level set 0 写出 following sequence of steps must be observed，但仅限 level set 0 的 BRK/pull-down 场景；RCLV 页 Example 2 先 TERM 后 RCLV 也可作顺序可变旁证。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01_Create_a_fixed_level_set.htm",
+      "quote": "The commands associated with creating a level set are as follows: LSUS, LSUS? - (Level Sets USed) DRLV, DRLV? - (DRive LeVel) RCLV, RCLV? - (ReCeive LeVel) TERM, TERM? - (TERMination mode) CLMP, CLMP? - (CLaMP level) EQFC, EQFC? - (EQualization and Filter Configuration)"
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp3",
+      "issue": "point 把 RCLV 页的“越界编号自动建 set”推广为“某条 level 命令”。TERM 命令页的 level_set_no 参数明确要求编号不超过 LSUS 已定义的使用范围，与这种推广不一致；DRLV/CLMP 页也没有同样的自动创建句（仅对查询形式报 used-range 越界）。建议把该条限定为 RCLV，或把 TERM 列为例外，不要写成通用规则。",
+      "author_source": "02_System_reference/02.06_Command_Reference/02.06.05.02.18_RCLV__RCLV__-__ReCeive_LeVel.htm",
+      "reviewer_source": "02_System_reference/02.06_Command_Reference/02.06.05.02.25_TERM__TERM__-__TERMination_mode.htm",
+      "reviewer_quote": "The number must not exceed the maximum number of level sets allowed (as defined by DSCP ) and the level sets used (as defined by LSUS )."
+    }
+  ],
+  "overall": "15 条中 14 条通过；kp3 把 RCLV 页的越界自动建 set 推广到“某条 level 命令”，与 TERM 命令页要求编号不超过 LSUS 已用范围相左，建议限定措辞。draft 对 LSUS 页 CONF/DSCP 两种上限口径的矛盾已在 uncovered 并列记录、未选边，符合“指出两处出处”的要求。",
+  "recommended_action": "revise"
+}

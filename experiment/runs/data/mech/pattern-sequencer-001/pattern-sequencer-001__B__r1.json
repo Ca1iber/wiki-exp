@@ -1,0 +1,122 @@
+{
+  "run_id": "pattern-sequencer-001__B__r1",
+  "task_id": "pattern-sequencer-001",
+  "arm": "html",
+  "citations_total": 8,
+  "citations_missing": [],
+  "quotes_total": 22,
+  "quotes_in_cited_pages": 2,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "In the vector setup, you define the labels of the test (also called test labels , vector labels , sequencer labels , or patterns ).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A label is defined with the SQLB command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "If you want to insert a label of type MAIN or SVEC , use the APTS - (APpend TeSt) command. APTS automatically expands the size of the sequencer area and then appends the new label.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The creation of a label with low level commands consists of three main steps, expanding the sequencer area and defining the label, adapting the sequencer program, and downloading the waveform DC/DC power units.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The TSTL (TeST Label) command activates the label specified by label for editing. Many commands that modify the sequencer or the vector areas of a label require that the label has been activated with TSTL .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "It uses the edit command INSI to insert a command line into the sequencer area and the SQPG command to overwite this dummy line with the appropriate instruction.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The two main instructions for applying parallel vectors to the DUT are GENV and RPTV .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The APDV command can only be issued after a label has been selected for editing with the TSTL command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Download the waveform DC/DC power units into the vector areas of the pins with VECD .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Specify the label to be executed with the SQSL command. This command informs the sequencer which label it is to execute. This label is called the start label.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Only labels of the types MAIN , BRST (burst), and MPBU (multiport burst) can be activated with SQSL .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For labels with type MAIN this is only possible if the label is associated with the default port @ , which contains all pins.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A label exists if it has been defined by the SQLB command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If no start label is defined, FTST? issues an error message.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Specify the primary sets to be used with the SPRM command. This command determines which timing and level setup is to be used for label execution.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If you have not issued SPRM , FTST? will use waveform set 1 with timing set 1, level set1, and dps set 1.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Serves to start and stop the sequencers",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "SQST RUN This example starts a global sequencer run.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "This query starts the sequencers and stops them again after the test has completed.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that if the sequencer state changes from OFF or BRK to RUN , the sequencer runs with the global settings that have previously been defined with SQGB, SQGB? - (SeQuencer GloBal) .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The port set of this label constitutes the global execution context.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The ports of a user defined execution context must be a subset of the ports that are contained in the current start label.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "level-fixedequation-001__anon03",
+  "task_id": "level-fixedequation-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确区分：fixed「用固件命令把每个 level 值写成常量」（引原文 as constants within every level set），equation based「用变量、常量加算术/逻辑运算符写成表达式，可定义参数之间的依赖」，并指出 fixed 不能互相依赖、equation based 能 define dependencies between different parameters in a general form。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "直接引用原文支撑核心对比：如「you use firmware commands to specify the level values as constants within every level set」「the levels are determined by expressions that are built up from variables (and constants) by arithmetic and logical operators」「setup elements are part of larger data blocks which are downloaded to the test system as a whole」，而非仅凭印象概括。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用 stages/level.md、concepts/equation-based-level-setup.md、mappings/mapping-level.md、objects/level-file.md、objects/setup-level-set-0.md 共 5 个页面；机械检查 citations_missing 为空，且各页分别承载 fixed 定义/停用声明、equation based 机制、文件语义、level set 0 限制等对应结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了 kp4「support for fixed level setups is discontinued with SmarTest version 7.4.1T」与建议 7.2 以上改用 equation based；覆盖 kp13「运行时三个坐标同时选：一个 equation set + 它的一个 level set + 一个 spec set」；并提到 equation based 按数据块整体下载与模块化组织（EQNSET + SPECS/EQUATIONS/DPSPINS/LEVELSET）。未明确提到 kp15 中「同一 level setup file 存多套 set、加载即全部装入硬件、运行时切换 set 无需重载」这一点，故未给满。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键与 raw 均无据的断言：未声称 fixed 在 7.4.1T 后仍受支持/推荐，未声称两者可设置的资源类型不同，未声称 equation based 不需要 spec set，也未编造具体行业或器件作为 fixed 场景；level set 0、差分/FAST 模式、DPS modulation 等均系文档化内容或以建议形式表述。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 17.3,
+  "finished_at": "2026-12-07T03:25:10+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确区分：fixed「用固件命令把每个 level 值写成常量」（引原文 as constants within every level set），equation based「用变量、常量加算术/逻辑运算符写成表达式，可定义参数之间的依赖」，并指出 fixed 不能互相依赖、equation based 能 define dependencies between different parameters in a general form。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"直接引用原文支撑核心对比：如「you use firmware commands to specify the level values as constants within every level set」「the levels are determined by expressions that are built up from variables (and constants) by arithmetic and logical operators」「setup elements are part of larger data blocks which are downloaded to the test system as a whole」，而非仅凭印象概括。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用 stages/level.md、concepts/equation-based-level-setup.md、mappings/mapping-level.md、objects/level-file.md、objects/setup-level-set-0.md 共 5 个页面；机械检查 citations_missing 为空，且各页分别承载 fixed 定义/停用声明、equation based 机制、文件语义、level set 0 限制等对应结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了 kp4「support for fixed level setups is discontinued with SmarTest version 7.4.1T」与建议 7.2 以上改用 equation based；覆盖 kp13「运行时三个坐标同时选：一个 equation set + 它的一个 level set + 一个 spec set」；并提到 equation based 按数据块整体下载与模块化组织（EQNSET + SPECS/EQUATIONS/DPSPINS/LEVELSET）。未明确提到 kp15 中「同一 level setup file 存多套 set、加载即全部装入硬件、运行时切换 set 无需重载」这一点，故未给满。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键与 raw 均无据的断言：未声称 fixed 在 7.4.1T 后仍受支持/推荐，未声称两者可设置的资源类型不同，未声称 equation based 不需要 spec set，也未编造具体行业或器件作为 fixed 场景；level set 0、差分/FAST 模式、DPS modulation 等均系文档化内容或以建议形式表述。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

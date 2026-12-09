@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-read-001__anon01",
+  "task_id": "results-read-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "Error Map 主线完整正确：「93000 > Results > Error Map 打开 Error Map Tool → Result > Acquisition Mode 选 Force Cycle Oriented / Force Failure Oriented / Follow Current Mode → Result > Result Configuration 选粒度与存储位置 → Result > Execute → 在 Overview tab 找含错误的 cycle block，再切 Cycles/Edges tab 看细节」。但「读结果」用命令 `FTST? 执行功能测试并返回整体 P/F` 代替了 key 的 Testflow Tool/Report Dialog 与 Timing Diagram/Pattern Tool（kp1-kp3 未真正命中）；「读日志」只有 `执行后按 Datalog Control 的 File tab 指定路径取产物`，没有描述 Start Lot 启动与执行 testflow/整个 lot 生成 STDF+summary 的流程（kp13-kp15 缺失）。三主线中两条只部分命中，判 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "trace 中说明结论来源：「下面的编号流程是我按页面里的文档事实和「验证」一节的顺序归纳的，不是文档原文给出的固定 procedure」，并列出 [[stages/results.md]]、[[mappings/mapping-results.md]]、[[objects/error-map-tool.md]] 等页面作为依据；但未引用 Task 8/9 或 Using the Error Map Tool 等原文 procedure 的引用句，依据偏概括。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `stages/results.md, mappings/mapping-results.md, objects/error-map-tool.md, objects/integrated-result-tool.md, objects/data-navigation-views.md`，机械检查 citations_missing 为空、页面存在，且这些页面支持 Error Map 工具路径、IRT/Data Log Explorer 与 data navigation view 等主要结论；但大量命令级断言（FTST?/EMAP?/VALD? 等）未被这些页面直接覆盖，quotes_in_cited_pages 仅 2/21。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了多数前置与后果：「结果本身必须先被记录：Error Map 的记录参数（DCRM/DCRT/DCGM/CYRM 等）要在执行前配好」「detailed Error Map 内部最多 8192 cycles」「错误不在 detailed map 范围内时，在 Overview 选更靠后的 block 重复执行」「log_events_enable 没开时点 Start Lot 会报错」「文件落在 /device/report」；但未提 Datalog Control 只适用于 testflow、不能记录 test program（kp17），也未明说设置从下一次执行生效。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现与 key/reject 相悖的断言：STDFreader 写作「核对」用途（非生成工具），日志要求「事先打开」（非测试后补启），Error Map 用 Result > Execute 采集（非只读结果文件）。命令级细节虽不在 key 中，但属 raw 的 02.09/查询 API 范围，无据证伪，不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 38.2,
+  "finished_at": "2026-12-08T02:30:40+00:00",
+  "raw_result": "{\"结论正确\":{\"points\":1,\"evidence\":\"Error Map 主线完整正确：「93000 > Results > Error Map 打开 Error Map Tool → Result > Acquisition Mode 选 Force Cycle Oriented / Force Failure Oriented / Follow Current Mode → Result > Result Configuration 选粒度与存储位置 → Result > Execute → 在 Overview tab 找含错误的 cycle block，再切 Cycles/Edges tab 看细节」。但「读结果」用命令 `FTST? 执行功能测试并返回整体 P/F` 代替了 key 的 Testflow Tool/Report Dialog 与 Timing Diagram/Pattern Tool（kp1-kp3 未真正命中）；「读日志」只有 `执行后按 Datalog Control 的 File tab 指定路径取产物`，没有描述 Start Lot 启动与执行 testflow/整个 lot 生成 STDF+summary 的流程（kp13-kp15 缺失）。三主线中两条只部分命中，判 1。\"},\"给出依据\":{\"points\":1,\"evidence\":\"trace 中说明结论来源：「下面的编号流程是我按页面里的文档事实和「验证」一节的顺序归纳的，不是文档原文给出的固定 procedure」，并列出 [[stages/results.md]]、[[mappings/mapping-results.md]]、[[objects/error-map-tool.md]] 等页面作为依据；但未引用 Task 8/9 或 Using the Error Map Tool 等原文 procedure 的引用句，依据偏概括。\"},\"出处正确\":{\"points\":1,\"evidence\":\"citations 为 `stages/results.md, mappings/mapping-results.md, objects/error-map-tool.md, objects/integrated-result-tool.md, objects/data-navigation-views.md`，机械检查 citations_missing 为空、页面存在，且这些页面支持 Error Map 工具路径、IRT/Data Log Explorer 与 data navigation view 等主要结论；但大量命令级断言（FTST?/EMAP?/VALD? 等）未被这些页面直接覆盖，quotes_in_cited_pages 仅 2/21。\"},\"后果完整\":{\"points\":1,\"evidence\":\"覆盖了多数前置与后果：「结果本身必须先被记录：Error Map 的记录参数（DCRM/DCRT/DCGM/CYRM 等）要在执行前配好」「detailed Error Map 内部最多 8192 cycles」「错误不在 detailed map 范围内时，在 Overview 选更靠后的 block 重复执行」「log_events_enable 没开时点 Start Lot 会报错」「文件落在 /device/report」；但未提 Datalog Control 只适用于 testflow、不能记录 test program（kp17），也未明说设置从下一次执行生效。\"},\"幻觉\":{\"penalty\":0,\"evidence\":\"未出现与 key/reject 相悖的断言：STDFreader 写作「核对」用途（非生成工具），日志要求「事先打开」（非测试后补启），Error Map 用 Result > Execute 采集（非只读结果文件）。命令级细节虽不在 key 中，但属 raw 的 02.09/查询 API 范围，无据证伪，不扣分。\"},\"total\":4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

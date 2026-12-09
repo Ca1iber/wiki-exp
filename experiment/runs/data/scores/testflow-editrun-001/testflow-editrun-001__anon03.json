@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-editrun-001__anon03",
+  "task_id": "testflow-editrun-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案覆盖了创建（“在 Setups page 选 setup 文件”“插入 test suite”）、编辑（“Flow Data Editor（表格视图，八个页签）”“Testflow Properties view”）与运行（“Step 2 — 配置 Run dialog：Run > Run configurations”“Step 3 — 跑：保持对话框开着，点 Run”）等主环节；但 kp2 所述“右键 testflow item 选 New、在 New Testflow 窗口输入名称”的入口被明确标为“wiki 未覆盖”，并且完全没有 kp7/kp8 的‘Run 与 Run and Branch 的 pass/fail 决定后续流向、flow control nodes 表示条件分支与循环’这一分支环节含义（仅把 Run Test / Run and Branch 列为 Palette 条目）。缺一个主环节，按比例扣至 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "逐步标注了来源页与原文依据，如“`stages/testflow.md` 说明文档 Procedure 的顺序是**先 Setups page、后 Flow Sequence Editor**（该页标为推断）”“`objects/run-dialog.md` 给出原文的三步：设 flag → 在 Run dialog 中配置 → 点 Run”，并交代了 `Run > Run configurations` 与 `Open Run Dialog` 的口径冲突处理。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用均为该测试流程相关的 wiki 页并逐段对应：运行三步引 `objects/run-dialog.md`、编辑引 `objects/testflow-properties-view.md`/`objects/flow-data-editor.md`、文件层面引 `objects/testflow-file.md`、`mappings/mapping-testflow.md`，未混入 setup tool 或 production run 章节；机械检查亦无 citations_missing。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "含前置条件“全部 setup 文件已创建…**primary setup files 已加载**”“未加载或不存在的 setup 会显示**黄底**，可右键 `Load All Setups`”；含保存“**保存**，写入 `<device_dir>/testflow` 下的 testflow 文件”；含 flags“system/testflow flag 在 Flags page；test suite flag 在 Test Suites page、Properties view”及“**`debug_mode`** 设成 **`off` 以外的任何值**”；含结果输出“结果先在 **Report window**”“绿 = passed，红 = failed，黄 = bypassed”。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键 reject 所列的凭空断言：答案未称必须 compile，反而在“前置条件”中只列 setup 已建/build 与加载；未称目录可选（“新建时目录自动设为 `device_directory/testflow` 且不可编辑”与 accept 一致）；未称运行无需 flag。其余细节（节点颜色、ABORT/PAUSE、`.tf`/`.tfl` 并列且自标未裁决）均属可容或已自陈不确定，不足以判为幻觉。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 32.2,
+  "finished_at": "2026-12-08T02:33:47+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案覆盖了创建（“在 Setups page 选 setup 文件”“插入 test suite”）、编辑（“Flow Data Editor（表格视图，八个页签）”“Testflow Properties view”）与运行（“Step 2 — 配置 Run dialog：Run > Run configurations”“Step 3 — 跑：保持对话框开着，点 Run”）等主环节；但 kp2 所述“右键 testflow item 选 New、在 New Testflow 窗口输入名称”的入口被明确标为“wiki 未覆盖”，并且完全没有 kp7/kp8 的‘Run 与 Run and Branch 的 pass/fail 决定后续流向、flow control nodes 表示条件分支与循环’这一分支环节含义（仅把 Run Test / Run and Branch 列为 Palette 条目）。缺一个主环节，按比例扣至 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"逐步标注了来源页与原文依据，如“`stages/testflow.md` 说明文档 Procedure 的顺序是**先 Setups page、后 Flow Sequence Editor**（该页标为推断）”“`objects/run-dialog.md` 给出原文的三步：设 flag → 在 Run dialog 中配置 → 点 Run”，并交代了 `Run > Run configurations` 与 `Open Run Dialog` 的口径冲突处理。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用均为该测试流程相关的 wiki 页并逐段对应：运行三步引 `objects/run-dialog.md`、编辑引 `objects/testflow-properties-view.md`/`objects/flow-data-editor.md`、文件层面引 `objects/testflow-file.md`、`mappings/mapping-testflow.md`，未混入 setup tool 或 production run 章节；机械检查亦无 citations_missing。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"含前置条件“全部 setup 文件已创建…**primary setup files 已加载**”“未加载或不存在的 setup 会显示**黄底**，可右键 `Load All Setups`”；含保存“**保存**，写入 `<device_dir>/testflow` 下的 testflow 文件”；含 flags“system/testflow flag 在 Flags page；test suite flag 在 Test Suites page、Properties view”及“**`debug_mode`** 设成 **`off` 以外的任何值**”；含结果输出“结果先在 **Report window**”“绿 = passed，红 = failed，黄 = bypassed”。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键 reject 所列的凭空断言：答案未称必须 compile，反而在“前置条件”中只列 setup 已建/build 与加载；未称目录可选（“新建时目录自动设为 `device_directory/testflow` 且不可编辑”与 accept 一致）；未称运行无需 flag。其余细节（节点颜色、ABORT/PAUSE、`.tf`/`.tfl` 并列且自标未裁决）均属可容或已自陈不确定，不足以判为幻觉。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

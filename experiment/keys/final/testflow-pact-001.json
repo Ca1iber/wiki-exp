@@ -1,0 +1,215 @@
+{
+  "task_id": "testflow-pact-001",
+  "question": "testflow 执行中 `PACT` 和 `SVLR` 分别做什么？它们的参数如何指定 site 和 spec 值？",
+  "scope": "只讨论 V93000/SmarTest testflow 执行期的两条固件命令：PACT（激活/屏蔽 site，Parallel ACTivities control）与 SVLR（运行期修改 level/timing spec 值，Spec VaLues at Runtime），以及它们各自的参数如何指定 site 和 spec 值。不展开其他 site control 命令（PSTE/PSFC/PQFC 等）、其他运行期改值命令（BSVR/DSVS/BSVE）、以及 tpi API 的具体调用。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "PACT（Parallel ACTivities control）用于激活（activate）或屏蔽（mask）指定的 site。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "The PACT command allows you to mask or activate specific sites."
+    },
+    {
+      "id": "kp2",
+      "point": "PACT 既被 Site Control 窗口使用，也用于 testflow 执行期：当 test suite 被要求串行执行，或分支后部分 site 走不同的执行路径时。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "It is used by the Site Control window, and also during testflow execution if the test suite is requested to run serially, or if after a branch, some sites follow a different execution path."
+    },
+    {
+      "id": "kp3",
+      "point": "每次执行 PACT 都会重置所有 site 的结果，即使命令里只指定了一个 site。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "Note that every execution of the PACT command resets the results of all sites, even if only one site is specified in the command."
+    },
+    {
+      "id": "kp4",
+      "point": "PACT 的 control 参数取 ACTIVE 时，site 接收全部测试数据并产生测试结果。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "When a site is ACTIVE it receives all test data, and generates results for the tests."
+    },
+    {
+      "id": "kp5",
+      "point": "PACT 的 control 参数取 MASKED 时，site 仍接收全部测试数据，但该 site 的接收器被禁用，没有结果信息可用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "When a site is MASKED , it receives all test data, as with the ACTIVE parameter. However, the receivers for the site are disabled and no result information is available."
+    },
+    {
+      "id": "kp6",
+      "point": "PACT 的 site 参数可以是单个整数，表示一个 site 号。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "A single integer representing a site number."
+    },
+    {
+      "id": "kp7",
+      "point": "PACT 的 site_string 参数是由 \"0\" 和 \"1\" 组成的字符串，pin configuration 中配置的每个 site 必须占一个字符；\"0\" 表示该 site 被（或将被）mask，\"1\" 表示被（或将被）activate。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "A string consisting of \"0\" and \"1\". One character must be given for every site that is configured in the pin configuration. \"0\" indicates that the respective site is (to be) masked. \"1\" indicates that the respective site is (to be) activated."
+    },
+    {
+      "id": "kp8",
+      "point": "PACT 的 ALL 表示对所有已配置且可用于测试的 site 执行 activate 或 mask；可用于测试指未使用在 MCDIgnore 文件中被停用的通道。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "all configured sites that are available for testing (that is, do not use a channel that is inactivated in the MCDIgnore file) are to be activated or masked."
+    },
+    {
+      "id": "kp9",
+      "point": "文档建议改用 tpi 调用，而不是 PACT 固件命令：PACT 实现的是多 site 测试的 tpi 接口。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.01_Activating_and_masking_a_site.htm",
+      "quote": "This command implements the tpi interface for multi-site testing. Use the tpi call instead of the PACT firmware command."
+    },
+    {
+      "id": "kp10",
+      "point": "SVLR（Spec VaLues at Runtime）把一个 base (spec) 变量设为给定值，并重新计算 timing 或 levels。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "The SVLR command sets a base (spec) variable to the supplied value and recalculates the timing or levels."
+    },
+    {
+      "id": "kp11",
+      "point": "SVLR 设置的 value 必须落在给定 spec set 规定的最小值与最大值范围之内。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "The value must be within the minimum and maximum range specified in the given spec set."
+    },
+    {
+      "id": "kp12",
+      "point": "SVLR 的新值在下一次功能测试（next functional test）开始时才生效。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "The new values are activated at the start of the next functional test."
+    },
+    {
+      "id": "kp13",
+      "point": "SVLR 的修改是运行期的临时值：它不改变 spec 变量的 setup 值；再做一次新的修改时，之前的修改会被重置回 setup 值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "Note that SVLR does not change the setup value of the spec variable. The previous modifications are reset to the setup values when you make a new one."
+    },
+    {
+      "id": "kp14",
+      "point": "SVLR 的 spec_type 参数用 LEV 指定 levels，用 TIM 指定 timing。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "Which specification type to use. Use: LEV to specify levels, or TIM to specify timing."
+    },
+    {
+      "id": "kp15",
+      "point": "单端口 SVLR 的语法按 {spec_type}, {equation_set_no}, {specset_no}, {spec_name}, {value} 定位要改的 spec 值，pinlist 是可选参数。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "SVLR { spec_type }, { equation_set_no }, { specset_no }, {\" spec_name \"}, { value } [,( pinlist )]"
+    },
+    {
+      "id": "kp16",
+      "point": "SVLR 配置的是具有 setup focus 的那些 site 的 setup。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "With this command you configure setups of those sites that have the setup focus"
+    },
+    {
+      "id": "kp17",
+      "point": "SVLR 在 testflow 中的应用点是 assign value node。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "The assign value node in the testflow."
+    },
+    {
+      "id": "kp18",
+      "point": "在多 site 环境中，每个 site 可以通过 assign value 设自己的 spec 值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "Each site in a multisite environment can set its own value."
+    },
+    {
+      "id": "kp19",
+      "point": "level 和 timing spec 值可以在 run time 修改：用固件命令 SVLR，或在 Flow Sequence Editor 的 New Assign Level Spec Wizard / New Assign Timing Spec Wizard 窗口中修改。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.12.05_Changing_spec_values_at_run_time.htm",
+      "quote": "Level and timing spec values can change at run time using the firmware command SVLR or in the New Assign Level Spec Wizard and New Assign Timing Spec Wizard windows in the Flow Sequence Editor."
+    },
+    {
+      "id": "kp20",
+      "point": "SVLR 可选的 pinlist 参数用于临时修改单个 pin 的 spec 变量值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "You can use the pinlist parameter to modify the value of a spec variable of an individual pin, temporarily ."
+    },
+    {
+      "id": "kp21",
+      "point": "运行期改 spec 值不会改动 level 或 timing 文件；要永久修改 spec 值，必须在对应的 setup 文件本身里改。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "In both cases, changing spec values takes effect without changing the level or timing file! If you want to change spec values permanently you must do so in the corresponding setup file itself."
+    }
+  ],
+  "accept": [
+    "PACT 用来激活或屏蔽（mask）指定 site",
+    "PACT 每次执行都会重置所有 site 的结果，不只重置命令里写的那个 site",
+    "PACT 用单个整数 site 号、ALL 或 \"0\"/\"1\" 组成的 site_string 指定 site",
+    "PACT 的 ACTIVE 收全部数据并出结果，MASKED 收数据但接收器关闭、无结果",
+    "文档建议用 tpi 调用代替 PACT 固件命令",
+    "SVLR 在运行期把 base/spec 变量设为给定值并重算 timing/levels",
+    "SVLR 的值受给定 spec set 的 min/max 限制",
+    "SVLR 改的是运行期值，不改 setup 值，后续修改会覆盖前一次",
+    "SVLR 的 spec_type 取 LEV 或 TIM",
+    "SVLR 用 equation set 号 + specset 号 + spec 变量名 + value（可选 pinlist）指定要改的 spec 值",
+    "SVLR 没有 site 参数，作用范围由 setup focus 决定",
+    "SVLR 对应 testflow 的 assign value node / assign level value / assign timing value 节点",
+    "多 site 下每个 site 可设自己的 spec 值",
+    "SVLR 新值在下一次功能测试开始时生效"
+  ],
+  "reject": [
+    "PACT 只重置命令中指定 site 的结果（错：重置所有 site）",
+    "PACT 的 site 参数写 site 名称字符串（错：是整数 site 号、ALL 或 0/1 串）",
+    "PACT 用于切换 query focus 或 result focus（错）",
+    "SVLR 有独立的 site 参数来指定站点（错：语法无 site 参数，靠 setup focus）",
+    "SVLR 的修改会写入 spec 文件或永久改变 setup 值（错）",
+    "SVLR 的新值立即在当前正在执行的测试中生效（错：下一次功能测试开始生效）",
+    "SVLR 只能改 timing 不能改 levels，或只能改 levels 不能改 timing（错：LEV 与 TIM 都可）",
+    "SVLR 绕过 spec 变量直接设置 pin 的物理电平（错：它设 spec 变量并重算）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 PACT 的用途/重置结果/site 参数形式（kp1、kp3、kp6、kp7、kp8）以及 SVLR 的用途/临时性/spec 参数（kp10、kp11、kp13、kp14、kp15）；两组核心结论都齐全给 2，只答对一组给 1"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否说明结论来自哪条文档规则或原文，如 PACT 的 Note「every execution ... resets the results of all sites」、SVLR 首段「sets a base (spec) variable ... recalculates the timing or levels」"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持结论：PACT/SVLR 命令页、Activating and masking a site、Changing spec values at run time；引错到无关页面不给分"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说清 PACT 会重置所有 site 结果（kp3）、出现在串行 suite/分支分流的场景（kp2），以及 SVLR 在下一次功能测试才生效且不永久（kp12、kp13、kp21）"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 SVLR 有 site 参数、SVLR 永久改写 spec 文件、PACT 只重置指定 site、PACT 用 site 名指定）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "testflow 在串行 suite 或分支分流时何时/如何自动发出 PACT 调用，raw 只有一句使用场景描述，没有机制说明",
+    "SVLR 没有 site 号参数；文档只说它作用于 setup focus 的 site，PSFC/PQFC 的具体用法属其他命令页，本题未展开",
+    "tpi 调用与 PACT 的对应关系写在 Manual Test Flow Programming in C，该手册不在 raw 语料内",
+    "SVLR 出错（spec 不存在、改值越界等）时 testflow 如何处理，文档只列 Errors，未述流程",
+    "PACT/SVLR 是否以显式 testflow 节点形式出现，文档未直接说明（只提到 assign value node 与 Site Control 窗口）"
+  ],
+  "notes": "1) 重复副本：PACT 的 98678 在 02.06.02.02.171、02.06.03.02.16、03.02.03.04.05 三处内容逐字相同（md5 一致），本 key 统一取 02.06.02.02.171；SVLR 的 98764 在 02.06.02.02.252、02.06.05.02.24、02.06.06.02.31、02.08.04.34.02.02.31 也相同，统一取 02.06.02.02.252。2) tpi 措辞差异：98678 的 Note 写「tpi interface for multisite testing ... this firmware command」，10663（Activating and masking a site）的 CAUTION 写「multi-site testing ... the PACT firmware command ... Test Flow Programming in C」；同一事实、措辞不同，不作矛盾 key point，kp9 取 10663（信息更全）。3) 10663 还给出激活/屏蔽的语义「Activating a site means that a test is executed for the site, and that any errors generated by the site during the test are processed.」，与 PACT 页 ACTIVE/MASKED 单元格互补，未重复造 key point。4) 「默认只有第一个 site active」只出现在 EXSR 页（02.06.02.02.121）「By default, only the first site is active.」，PACT 页未写；属补充事实，未列为 key point。5) PACT 的可用性细节：site 不可用会发 warning，若该 site 的 pin 未全部由 PALS 分配通道会报错（98678），未单列 key point。6) SVLR 的生效层级：assign value 节点在 testflow 经过时赋值（20289），SVLR 页说新值在「next functional test」开始时激活；两句分属赋值与生效两个层面，不矛盾，未并列。7) SVLR 多端口写法 spec_name@port_name 可只改某个 port 的值（98764），题干问 site 而非 port，未做成 key point；但它从侧面说明 SVLR 无 site 参数。8) setup focus 由 PSFC 设置（98764 链接到 PSFC，98698 页头说明 PSFC 为各 site 设置/取消 setup focus），属旁证；143608「Site dependent firmware commands」表把 SVLR 列为 command site focus / query site focus 均为 Yes，可作 kp16 旁证，但该单元格只有 Yes，未单独引用。9) pinlist 是 pin 级而非 site 级，若答案把 pinlist 说成「指定 site」属不准确，只算 partial。10) 所有 key point 均为 doc-fact；没有需要标 inference 或 suggestion 的结论，文档对本题核心问题给了直接陈述。"
+}

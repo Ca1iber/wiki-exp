@@ -1,0 +1,90 @@
+{
+  "run_id": "testflow-flag-001__B__r1",
+  "task_id": "testflow-flag-001",
+  "trace": "步骤 1：先读 `index.md`，在「概念」区定位到 `[[flag]]` — flag 机制：作用域、存放位置与生效时机；同时看到阶段页 `[[testflow]]` 与映射页 `[[mapping-testflow]]`。用 Glob 确认三页实际路径为 `concepts/flag.md`、`stages/testflow.md`、`mappings/mapping-testflow.md`。\n\n步骤 2：读 `concepts/flag.md`（机制页，含四类 flag 的作用域、文件段落、读写入口与生效时机）、`stages/testflow.md`（阶段页，含「四类 flag 的名字清单」与 L2 API 表）、`mappings/mapping-testflow.md`（映射页，含 62 个 flag 字段的 GUI/文件/L2/L3 对照与分组）。\n\n步骤 3：三页无冲突。机制页与映射页对「四类」的划分一致（testflow / data logging(system) / test suite / site control）；差异只在口径上——映射页额外把 user flag 归到变量族（`SET_USER_FLAG`），机制页明确说 user flags 是第五类、不在 Tool 的四类里。采信机制页的口径（它直接引种子页原文 \"four types of flags\"），并说明 user flag 的例外。",
+  "final_answer": "**结论：Testflow Tool 的 flag 分四类**（种子页原文 `The Testflow Tool provides four types of flags for debugging and controlling the execution of a test.`）：**testflow flags、data logging flags（文档又称 system flags）、test suite flags、site control flags**。另有第五类 **user flags** 不在这四类里，由 `user` 关键字定义。\n\n| 类别 | 作用域 | 用来做什么 | 存放在哪 | 主要读写入口 |\n|---|---|---|---|---|\n| **Testflow flags** | 每个 testflow | 调试 testflow 本身（如 `debug_mode`、`global_hold`、`global_overon`、`unburst_mode`） | 文件 `flags` 段 | `SET_TESTFLOW_FLAG` / `GET_TESTFLOW_FLAG`；Flags 页 |\n| **Data logging flags**（文档称 system flags） | 每个 testflow | 控制测试程序全局的数据记录/监视（`datalog_formatter`、`datalog_sample_size`、`calib_age_monitor` 等） | 文件 `flags` 段 | `SET_SYSTEM_FLAG` / `GET_SYSTEM_FLAG`；Flags 页 |\n| **Test suite flags** | 每个 test suite | 控制该 suite 采什么结果、怎么输出（`set_pass`、`set_fail`、`bypass`、`output_on_pass/fail`、`per_pin_on_*` 等）；直接影响执行时间 | 文件 `test_suites` 段（`local_flags` 等） | `SET_TESTSUITE_FLAG` / `GET_TESTSUITE_FLAG`；Test Suite Flags tool |\n| **Site control flags** | 每个 test suite | 改 site focus、并行/串行执行、site 顺序（`force_serial`、`site_match`、`site_control`） | 文件 `test_suites` 段 | Test Suite Flags tool / Properties view；部分经 `SET_TESTSUITE_FLAG` |\n| **User flags**（不属于 Tool 的四类） | 每 site / 每 testflow | 用户自定义的状态位 | 文件 `flags` 段，`user <name> = <value>;` | `SET_USER_FLAG` / `GET_USER_FLAG`；User Flags 窗口 |\n\n**命名陷阱**：「system flag」不是 testflow flag 之外的另一套东西，而是 **data logging flag 的别名**，两者共用 `flags` 段但走不同 API。\n\n### 生效时机（这是本题的关键）\n\n1. **统一存放、加载时校验**：所有 flag 状态都存在 testflow 文件里，加载时做范围检查；`flags` 段里出现未定义的名字会打印警告，自定义名字必须用 `user` 关键字声明。\n2. **test method 里设 ≠ 立即生效**：文档明确不建议在 test method 里设 system / testflow / testsuite flag，因为 `the flags are only checked at certain point in time during the execution`。\n3. **三个设置 API 的粒度都是「下一个 test suite」**：\n   - `SET_SYSTEM_FLAG` / `SET_TESTSUITE_FLAG`：`Change of any flag state will be valid when the next testsuite is executed.`\n   - `SET_TESTFLOW_FLAG`：`Changing the flag state will be valid at the execution of the next test suite.`\n   - 即当前 suite 在开始时就已按旧值解析完自己的行为，中途改值影响的是下一个 suite。\n4. **但各 flag 的读取点并不统一**：文档补了一句 `When the flag value is queried is different from flag to flag`，不能把「下一个 test suite 开始」当成对每个 flag 都精确成立。\n5. **GUI 改动先进内存工作副本**：用 Test Suite Flags tool 改的只影响本次运行的内存副本，不保存就不写文件；保存后当前值成为下次运行的初始值。\n6. **data logging profile 优先级最高**：profile 一旦加载，其定义最高优先级，执行时所有 flag 被 profile 值覆盖；带 context selector 的规则要到 test execution 才设值。这是「设了没反应」的常见来源。此外 Event Formatter 的 trigger mode 也会临时改 test suite flags，并在保存 testflow 时被一并保存。\n7. **取值冲突两条规则**：pass level 与 fail level 冲突时 pass level 优先；单 suite 的 Set pass / Set fail / Bypass 优先于全局 testflow flag。\n8. **不是所有 flag 都能写**：`force_serial`、`executed`、`passed` 是只读，不能用 `SET_TESTSUITE_FLAG` 设置。\n9. **另一套独立时机**：驱动侧轮询 system flags 的参数 `flag_check_interval`（2000–7000 ms），只决定操作员级 PAUSE/ABORT 被感知的延迟，与「下一个 test suite」不是同一回事。\n\n### 选类速查\n- 调 testflow 本身 → testflow flags（文档建议调试优先用 single step，而非 `global_hold`）。\n- 控制某 suite 采什么结果 → test suite flags（只开必要的，影响执行时间）。\n- 多 site 串/并行、site 顺序 → site control flags。\n- 数据记录/监视 → data logging（system）flags + profile。\n- 运行期动态改 → 三个 `SET_*_FLAG`，按「下一个 test suite」设计。",
+  "citations": [
+    "concepts/flag.md",
+    "stages/testflow.md",
+    "mappings/mapping-testflow.md"
+  ],
+  "uncertainty": "- **BNF 与 flag 清单不一致**：testflow 文件 BNF 的 `<ts_flag>` 只列 11 个（`bypass`、`set_pass`、…、`per_pin_on_fail`），而 Test suite flags 页列举了 21 个（还含 `mx_waves_enable`、`fail_per_label`、`ffc_*`、`ffv_*`、`frg_*`、`site_match` 等）。两者为何不一致、多余项是否仍走 `local_flags`，**文档未覆盖**，wiki 也未给出结论。\n- **per-site flag 如何落盘**：文档说 flag 可按 site 取值（CPI 有 `Get*FlagOfSite`），但 testflow 文件 BNF 没有 per-site 的对应语法，**wiki 未覆盖，需查 raw**。\n- 逐步 flag 的完整清单（名字、Area、默认值）在 `[[alphabetical-list-of-flags]]`，本次未读该页，清单细节以该页为准。\n- 本页所有内容为 doc-only 整理，未在机台上验证。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\flag.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\testflow.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mapping-testflow.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/flag.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/testflow*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/mapping-testflow.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\flag.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\testflow.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-testflow.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "There's a [[flag]] concept page and [[testflow]] page and [[mapping-testflow]]. Let me read them.",
+    "The pages are likely in subdirectories. Let me find them.",
+    "I have enough. The flag concept page fully covers the question: four types + user flags, purpose, and when they take effect.\n\nLet me check if there's an alphabetical-list-of-flags page for more detail? The question asks \"分成哪几类？每一类用来做什么、在什么时候生效？\" The flag.md page answers thoroughly. I could also check whether there's a per-flag timing detail. The concept page notes \"When the flag value is queried is different from flag to flag\" — not covered per flag.\n\nI think I have enough. Maybe quickly check if objects/flags-page.md and alphabetical-list-of-flags exist for completeness—but not needed. The answer is well-supported.\n\nLet me compose answer.\n\nKey content:\n- Testflow Tool provides four types of flags (seed doc quote): testflow flags, data logging flags (aka system flags), test suite flags, site control flags. Plus a fifth: user flags, defined with `user` keyword, not among Tool's four.\n- Each category: purpose, scope, file location, read/write entry.\n- Timing of effect:\n  - All flags stored in testflow file, range checked at load.\n  - SET_*_FLAG: change valid at execution of next test suite (both \"next testsuite is executed\" and \"next test suite\").\n  - Not recommended to set in test method; flags only checked at certain points; query points differ per flag.\n  - GUI changes go to working copy in memory; not saved → only this run; saved → becomes new initial values.\n  - data logging profile highest priority, overwrites at test execution; some flags set immediately on load, others at test execution (context selector ones).\n  - Event Formatter trigger mode can change test suite flags and saved.\n  - Priority rules: pass level over fail level; individual suite set_pass/set_fail/bypass over global testflow flags.\n  - flag_check_interval (driver polling) 2000-7000 ms for system flags for PAUSE/ABORT — a separate timing.\n  - Read-only flags force_serial/executed/passed cannot be set.\n\nAlso note per-site: user flags per site; GET_*OfSite.\n\nNote gaps: BNF ts_flag only 11 vs listed more; per-site storage BNF not covered.\n\nI'll structure the answer with a table.\n\nCitations: concepts/flag.md, stages/testflow.md, mappings/mapping-testflow.md. Also maybe concepts pages of alphabetical-list-of-flags — I didn't read them, so don't cite. I can cite testflow stage and mapping. Should I cite pages I didn't read? No.\n\nLet me write."
+  ],
+  "tool_result_chars": 110648
+}

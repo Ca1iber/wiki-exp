@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-utm-001__anon01",
+  "task_id": "testmethod-utm-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "final_answer：「UTM 类是一个独立于 device 的纯 C++ 工程中的 C++ 类实现文件，类固定派生自 testmethod::TestMethod，并在类定义末尾用 REGISTER_TESTMETHOD(\"identifier\", class); 注册」；结构表列出 initialize()/run()/postParameterChange()/getComment() 及职责，生命周期给出各函数调用时机，覆盖 kp1–kp12 核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "trace：「精读 concept 页,得到类成员表、initialize()/run()/postParameterChange()/getComment() 的调用时机、两段式 API 边界、executor 进程生命周期」；final_answer 亦以「按『always contains』表述」回指原文措辞，说明结论出自文档规则而非凭空。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 concepts/how-to-create-a-universal-test-method-class.md、stages/testmethod.md、mappings/mapping-testmethod.md，均实际支撑 UTM 类结构/生命周期与 REGISTER_TESTMETHOD 映射；虽然同时列入的 objects/test-method-class.md、objects/universal-test-method-library.md 被答案自述为空骨架，但核心结论另有实质页面支撑。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "「initialize():……运行时每个 test suite 开始时调用一次。……它不是每个 site 调一次」「run():每个 test suite 执行期间,对每个 active site 调用一次。每次调用前 SmarTest 会把参数重置为默认值」「增删参数并重新构建后,既有 testflow 文件不会失效」覆盖生命周期频率与参数重置、testflow 有效性；但未明确「UTM 源码在 device 目录外、只有共享库被复制进 testmethod/sh_lib-EL7-64bit」这一条，故扣部分完整性。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": ""
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 35.0,
+  "finished_at": "2026-12-07T03:34:36+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"final_answer：「UTM 类是一个独立于 device 的纯 C++ 工程中的 C++ 类实现文件，类固定派生自 testmethod::TestMethod，并在类定义末尾用 REGISTER_TESTMETHOD(\\\"identifier\\\", class); 注册」；结构表列出 initialize()/run()/postParameterChange()/getComment() 及职责，生命周期给出各函数调用时机，覆盖 kp1–kp12 核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"trace：「精读 concept 页,得到类成员表、initialize()/run()/postParameterChange()/getComment() 的调用时机、两段式 API 边界、executor 进程生命周期」；final_answer 亦以「按『always contains』表述」回指原文措辞，说明结论出自文档规则而非凭空。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 含 concepts/how-to-create-a-universal-test-method-class.md、stages/testmethod.md、mappings/mapping-testmethod.md，均实际支撑 UTM 类结构/生命周期与 REGISTER_TESTMETHOD 映射；虽然同时列入的 objects/test-method-class.md、objects/universal-test-method-library.md 被答案自述为空骨架，但核心结论另有实质页面支撑。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"「initialize():……运行时每个 test suite 开始时调用一次。……它不是每个 site 调一次」「run():每个 test suite 执行期间,对每个 active site 调用一次。每次调用前 SmarTest 会把参数重置为默认值」「增删参数并重新构建后,既有 testflow 文件不会失效」覆盖生命周期频率与参数重置、testflow 有效性；但未明确「UTM 源码在 device 目录外、只有共享库被复制进 testmethod/sh_lib-EL7-64bit」这一条，故扣部分完整性。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

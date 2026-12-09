@@ -1,0 +1,91 @@
+{
+  "run_id": "level-fixedequation-001__A__r2",
+  "task_id": "level-fixedequation-001",
+  "trace": "步骤 1：先读 `index.md`，定位到 level 阶段的三类相关页：概念页 `concepts/equation-based-level-setup.md`、阶段页 `stages/level.md`、对照表 `mappings/mapping-level.md`；另用 Grep 确认 `level-file`、`eqsp`、`level-equation-file`、`constraint-level-mode-context-match` 这几页的存在。\n\n步骤 2：读了上述五页。得到两条硬事实：① `stages/level.md`「L1」节把 level setup 标成两条路线，fixed 那一侧的命令表（`DRLV`/`RCLV`/`TERM`/`CLMP`/`PSLV`/`PSSR`）与「常见错误 10」的停用声明；② `mappings/mapping-level.md` 开头两句地基引文——equation based 的文件是 `EQSP` 的字符串参数，fixed 的文件是「一行一条固件命令」，并明确说「L1 列填具体命令的行只在 fixed 路线成立」。又读 `objects/level-file.md`（两条路线的模块结构 + fixed 定义页的两句原文 + 7.4.1T 停用 Note）、`objects/eqsp.md`（`EQSP` 是整块二进制搬运，`LEV`/`TIM` 两用）、`constraints/constraint-level-mode-context-match.md`（fast / fast differential 必须 equation based）。\n\n步骤 3：几处提法有粒度差，采信更靠近原文的那一档：`mapping-level` 说 equation based 是「整块搬运」，`objects/level-file.md` 明确说这一点「本页没有依据、不照抄」，而 `concepts/equation-based-level-setup.md` 把「整块下发」标成（推断，依据是 timing 页的同一句话）。所以我在答案里把「整块下发」写成原文有依据、但「level 与 timing 共用同一机制」是推断。fixed 的「一行 = 一条固件命令」三页一致，直接采信。",
+  "final_answer": "**一句话：fixed 是把每个 level 值当常量、用固件命令一条条写进去；equation based 是把 level 值写成表达式与模块化的一组文件，整体下载。前者是「最容易」的路（文档原话），后者是标准路线；而且 fixed 自 SmarTest 7.4.1T 起已停用。**\n\n**1. 值的形态与文件结构**\n\n- **fixed**：文档定义页原句是「用固件命令把 level 值作为常量写进每一个 level set 里」。文件里一行就是一条命令，典型四行就是 `PSLV` / `DRLV` / `RCLV` / `TERM`，没有 `EQNSET` / `SPECS` / `EQUATIONS` 这套模块。\n- **equation based**：level 值由表达式算出，「表达式由变量（和常量）经算术与逻辑运算符搭成」，可以在参数之间定义依赖。文件按模块组织：`EQNSET` 头 + `SPECS` + `EQUATIONS` + `DPSPINS` + `LEVELSET`/`PINS`，外加在 Spec Tool 里定义的 spec set。\n\n**2. 数据怎么进机器（这是机制层面的关键差别）**\n\n- **fixed**：「each setup element is defined by calling a firmware command」——逐个元素下发。\n- **equation based**：「the setup elements are part of larger data blocks which are downloaded to the test system as a whole」——整块下发。文件在磁盘上不以命令序列存在，而是 `EQSP` 命令的一个字符串参数；`EQSP` 搬的是「an equation based collection of setup data」的二进制块。\n\n**3. 连带后果：三层对照怎么读**\n\n`mapping-level` 明写：同一个 level 文件，equation based 时是数据块、fixed 时是命令序列。所以对照表里 **L1 填具体命令（`DRLV`/`RCLV`/`TERM`/`CLMP`/`PSLV`/`PSSR`）的那些行，只在 fixed 路线成立**；equation based 路线对应的 L1 格是 `EQSP` / `EQFS`。同一件事的两个独立证据：`mapping-level` 的 `EQSP` 引文，和 fixed 定义页的常量引文。\n\n**4. 支持状态（选型时最硬的一条）**\n\nfixed 定义页的 Note：**「The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions.」** 本 wiki 面向 7.10.3。所以：\n\n- **新程序、7.2 以上、本 wiki 的目标版本 → 用 equation based**（这是文档给的建议，不是 wiki 自己的建议）。\n- **fixed 适合当「读老程序 / 调试」的知识**，不作为新程序的写法。\n\n**5. 两条不互斥**\n\n文档明写：「fixed and equation based level setups do not exclude each other」，同一个 level 文件里可以同时定义。所以老程序里混着两种写法是合法的。\n\n**6. 强制只能走 equation based 的场景**\n\n- **fast 与 fast differential pin**：「A level setup with fast and fast differential pins must be equation based.」差分 / FAST 模式属这一类。\n- **DPS modulation**：必须通过 Level Equation 实现，不能走别的路。\n- 反过来，**level set 0（sequencer OFF 时数字 pin 的高阻态）只能用 fixed 定义，不能 equation based**——这是唯一一处 fixed 被强制的地方，且不能用 `SPRM` 指成 primary。\n\n**7. 依赖与前置的差别**\n\nequation based 多出两件套：**equation set + spec set**，且 spec set 必须关联到某个 equation set；建 spec set 前必须先有 equation set。若用 mode context，`MODECONTEXT` 行必须紧跟 `EQNSET` 行，且 context 必须与 pin configuration 里 `CTXT` 定义的一致（系统不报错，靠 `GCTX?` 自查）。fixed 这条路没有 equation set / spec set 这套结构。\n\n**8. 运行期改值**\n\n- equation based：`LEVEL_SPEC(eqnset, specset)` L2 API 读/改 primary level spec set，再 `FLUSH(TM::APRM)` 落到硬件；也可以 `SVLR`。\n- fixed：`DRLV`/`RCLV`/`TERM`/`PSLV` 改完后**必须激活**（用 `SVLR`），`SPST?` 的 bit 8 会被置位——这是文档点名的排查入口。\n\n**9. 各自适合的场景（综合上面，wiki 能支撑的）**\n\n- **equation based 适合**：新程序（7.2+，本 wiki 的 7.10.3）；参数之间存在依赖、需要「一个 level 从别的 level 算出来」；需要多组 spec set（nominal / min / max）复用同一套 equation；fast / 差分 / mixed level 器件；DPS modulation；需要整体下载、按 equation set + spec set + level set 三个坐标切换。\n- **fixed 适合**：读、维护老程序；调试时对单个 pin 或 `DFGP` 预定义 pin 组直接写常量；以及在 7.10.3 上仍必须用 fixed 的 **level set 0**。**不建议作为新程序的写法**，因为它已停用。\n\n**10. 一句话记住**：题目问的是「怎么写 level」，不是「level 里有哪些资源」——六类资源（drive / compare / termination / load currents / clamp / power supply voltage）两条路线都要覆盖，差别只在「常量 + 逐条命令」还是「表达式 + 模块化整块数据」。",
+  "citations": [
+    "stages/level.md",
+    "mappings/mapping-level.md",
+    "objects/level-file.md",
+    "concepts/equation-based-level-setup.md",
+    "constraints/constraint-level-mode-context-match.md",
+    "objects/eqsp.md",
+    "objects/level-equation-file.md"
+  ],
+  "uncertainty": "- **7.10.3 上 fixed 到底还能不能用、已存在的 fixed level setup 会不会失效**：文档只写 `discontinued` 和 `We recommend`，没写范围。`objects/level-file.md` 明说这两条「各自覆盖什么范围、已存在的 fixed level setup 会不会失效，原文一个字没写」——**wiki 未覆盖，需实机确认**。\n- **「level 与 timing 共用同一套 equation based 下发机制」**：`concepts/equation-based-level-setup.md` 标为（推断），依据只是两篇文档用了几乎同一致的措辞；level 那篇没说这是标准做法还是可选做法。\n- **equation based 的「优势」原始子主题**（`The advantage of using level setup file to store all the level sets`）：wiki 只知道标题、没读正文，所以「用文件存全部 level set 的具体好处」wiki 给不出。\n- **文档没有给过一张「何时用 fixed、何时用 equation based」的对照表**：上面第 9 点的场景划分是 wiki 从停用声明、强制条款、依赖关系合成的，不是原文的清单。\n- 全部页面 `verified: doc-only`，wiki 没有任何一条在机台上验过。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "level setup|level-setup|Level Setup|fixed level|equation-based|Equation-based",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\equation-based-level-setup.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\level-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\level-equation-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\eqsp.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\constraints\\constraint-level-mode-context-match.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Read the key pages: concepts/equation-based-level-setup.md, stages/level.md, mappings/mapping-level.md. Also objects/level-setup-tool, objects/level-file, objects/eqsp.",
+    "Now read mapping-level.md and maybe objects/level-file.md, objects/eqsp.md for extra. Also concepts/timing-setup-commands for the parallel. Let's read mapping-level and level-file.",
+    "I have quite comprehensive material. Maybe also check objects/eqsp.md briefly to mention EQSP/EQFS, and objects/level-equation-file. But the question is about difference and scenarios. The stage/level page already gives: equation based standard, fixed discontinued at 7.4.1T, not mutually exclusive (can coexist in same level file), level set 0 must be fixed, differential/FAST must be equation based, DPS modulation must use Level Equation, migration advice, per-set download granularity, L1 commands only valid for fixed.\n\nLet me consider checking objects/level-setup-tool or level-equation-file for \"advantage of using level setup file to store all level sets\" — the concept page's subtopic title hints. Could strengthen \"scenarios\". But the concept page says it only knows the title. Let me check objects/level-equation-file and eqsp quickly for relevant details.\n\nAlso there's the constraint-level-mode-context-match (equation based context). Maybe not necessary.\n\nLet me read objects/level-equation-file.md and objects/eqsp.md quickly.",
+    "I now have enough. Let me also check constraint-level-mode-context-match for the mode context requirement (equation based requires context matching with pin config), useful for scenarios. And maybe \"level-setup-tool\" not needed.\n\nLet me quickly read constraint-level-mode-context-match.",
+    "Now I can compose an answer. Key points:\n\nDifferences:\n1. Value form: fixed = constants via firmware commands per level set (DRLV/RCLV/TERM/CLMP/PSLV/PSSR per element); equation based = expressions/variables/spec variables, with dependencies between parameters, modular file (EQNSET/SPECS/EQUATIONS/DPSPINS/LEVELSET+PINS).\n2. How data reaches machine: fixed = each setup element is defined by calling a firmware command; equation based = larger data blocks downloaded as a whole (EQSP string parameter / EQFS load-save).\n3. File semantics / mapping: fixed = one line = one firmware command; equation based = whole file = one EQSP parameter; L1 column specific commands only valid for fixed route; equation based L1 = EQSP/EQFS.\n4. Support status: fixed discontinued with SmarTest 7.4.1T; recommendation to use equation based for 7.2+. Wiki targets 7.10.3.\n5. Not mutually exclusive: can define both in same level file.\n6. Prerequisites: equation based needs EQNSET + spec set (spec set must reference equation set); mode context (CTXT) must match pin config; fast/fast differential must be equation based; level set 0 can only be fixed; DPS modulation must be via Level Equation.\n7. Activation/change at runtime: fixed uses DRLV etc + SVLR activation + SPST bit 8; equation based uses LEVEL_SPEC API / SVLR.\n8. Verification: equation based three Show ... Eqn & Specs Results windows; fixed readback commands DRLV?/RCLV? etc.\n\nScenarios:\n- New programs / 7.2+ / 7.10.3: equation based.\n- Need parameter dependencies (e.g. vih = Vcc - 0.5), one equation set with multiple spec sets (nominal/min/max), reuse across levels → equation based.\n- Fast / differential / mixed level devices → equation based.\n- DPS modulation → equation based.\n- level set 0 (sequencer off high-Z) → fixed mandatory (this is not a choice).\n- Reading/maintaining old programs, debugging, single pin/group-level direct constant override via commands → fixed (but discontinued in current version).\n- Both can coexist in same level file — so a 7.10.3 program may contain fixed definitions (level set 0) alongside equation based.\n\nCaveats: wiki doesn't state whether fixed still works on 7.10.3; \"discontinued\" vs \"cannot read\" not stated. Also, per-pin fixed commands once per activation; DRLV requires activation via SVLR. Also \"The easiest way to achieve this is to assign fixed values\" — doc itself says easiest but doesn't satisfy many apps.\n\nAlso equation based advantage: level setup file stores all level sets (subtopic title only), but page says only title known. Should I mention? Maybe with caveat \"只知道标题\".\n\nAlso note that fixed route is documented in a paired chapter Data Organization of Fixed Levels.\n\nCite pages: stages/level.md, mappings/mapping-level.md, objects/level-file.md, concepts/equation-based-level-setup.md, constraints/constraint-level-mode-context-match.md, objects/eqsp.md, objects/level-equation-file.md.\n\nUncertainties: wiki doesn't give a \"when to use which\" table from docs (level page says doc doesn't give such table for level set vs DPS set; here, migration advice is doc's). Also equation-based \"整块下发\" mechanism is from timing parallel; concept page flags inference. Also whether fixed still runs on 7.10.3 unknown, no field verification. Also the comparison \"advantage\" subtopic not read.\n\nLet me write in Chinese, following format."
+  ],
+  "tool_result_chars": 170045
+}

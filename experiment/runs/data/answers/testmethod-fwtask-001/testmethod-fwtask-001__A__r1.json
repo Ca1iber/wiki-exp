@@ -1,0 +1,117 @@
+{
+  "run_id": "testmethod-fwtask-001__A__r1",
+  "task_id": "testmethod-fwtask-001",
+  "trace": "步骤 1：先读 `index.md`。在「概念/对象」区看到 `[[fw-task]]` 不在索引里（索引把 289 个对象页搬到子索引 `index-objects.md`），但「阶段」区指向 `[[testmethod]]`，且「映射」区 `[[mapping-testmethod]]` 是 test method 的 GUI↔L1↔L2↔L3 对照。用 Grep 搜 `FW_TASK` 命中 24 个 md，其中最直接的是 `objects/fw-task.md`。\n\n步骤 2：\n- 读 `stages/testmethod.md`：它在「L1 — Firmware / Setup Command」节给出入口句——`02.07.03.10` 原文「You can execute firmware command ... by using the **FW_TASK, BEGIN_EXTENSION and END_EXTENSION** APIs」，并附 `dfcm`/`ptstq` 的最小示例、`FLUSH` 与 caching 被临时关闭两条。\n- 读 `objects/fw-task.md`：全文逐字语法节 + 四个 Example + 返回值三枚举 + 两条出参边界。\n- 读 `objects/begin-extension.md`、`objects/end-extension.md`：扩展块的五条 `## Important points`（配对、只放 FW_TASK 与自己写的函数、进块前 FLUSH、`sites` 参数与嵌套、出块还原 site focus）。\n- Grep `objects/on-first-invocation-begin.md` 里的 `FW_TASK`：多 site 场景下 `FW_TASK` 必须裹在**带 site 参数**的 `BEGIN_EXTENSION/END_EXTENSION` 里，不许用不带参数的那对。\n\n步骤 3：冲突处理——① `fw-task.md` 的 `## Application note` 说 `BEGIN_EXTENSION and END_EXTENSION APIs are always used together with the FW_TASK function`，但该页明确声明「原文没有说 FW_TASK 必须包在块里」，故不加强为硬约束；而 `on-first-invocation-begin.md` 的多 site 禁令是另一篇文档的独立原文，只在多 site 场景成立。② Example 1 要求命令串必须以 `\\n`/`;` 结尾，而 Example 3 三条命令都没结尾——`fw-task.md` 明确「不替原文调和」，我照实转述两种形态并标为不确定。③ `stage` 页与 `fw-task` 的对象页细节一致（都源于 `02.07.03.10` / `02.07.04.01.77`），无实质冲突。",
+  "final_answer": "**入口是 `FW_TASK` 这个 L2 API**——它是「从 test method 直接对系统硬件说固件命令」的唯一口子；配套的框是 `BEGIN_EXTENSION` / `END_EXTENSION` 划出的 **extension block**。原文的定义句是 `This API allows direct access from the test method to the system hardware at firmware level.` 头文件 `/opt/hp93000/soc/prod_com/include/MAPI/Extension.h`（`BEGIN_EXTENSION`/`END_EXTENSION` 同在这个头里）。\n\n**三个重载 = 三种用途（选择规则：只下命令用第一个，读回字符串用第二个，读回二进制用第三个）**\n\n| 用途 | 签名 |\n|---|---|\n| For setting | `FWTASK_STATUS FW_TASK(const STRING& command);` |\n| For query | `FWTASK_STATUS FW_TASK(const STRING& command, STRING& answer);` |\n| To retrieve binary data | `FWTASK_STATUS FW_TASK(const STRING& command, FW_ResultData & resultdata);` |\n\n**参数**\n\n| I/O | 参数 | 说明 |\n|---|---|---|\n| I | `command` | 一条或多条固件命令组成的**命令串**；多条之间用 `\\n` 或 `;` 分隔 |\n| O | `answer` | 固件命令的回答串，**上限 1 MB**；超过上限**不是截断，是 `a system error`** |\n| O | `resultdata` | 必须是**一个已存在的** `FW_ResultData` 对象的引用，函数把取回的数据填进去 |\n\n`FW_ResultData` 三个字段：`Answer`（String，**去掉二进制段之后**的回答串）、`BinaryDataLength`（unsigned int）、`BinaryData`（char*）。读二进制是**循环 `BinaryDataLength` 次、逐字节取 `BinaryData[i]`**，不是当字符串读。\n\n**返回值 `FWTASK_STATUS` 三个枚举**\n- `FW_PASSED` — 成功执行。\n- `FW_WARNING` — 由 MCD 生成 warning 并输出到 report window；原文说你「可能要去看内容、可能改测试方法程序」。\n- `FW_BREAK` — 按了 SmarTest 主菜单的 Break：break 信号送 MCD、数字 sequencer 进 `BRK` 状态 → 硬件停但数字通道继续输出 break vectors → 控制权回到测试方法，**程序继续跑**（`will be continued`，不是中止）。\n- 上述之外的失败 → error，**`the test method execution aborts`（程序在此终止）**；report window 会有两条消息：一条来自测试方法（**前提是先用 `ENABLE_ERROR_MESSAGE` 打开**）、一条来自 MCD。\n\n**命令串三条硬规矩**\n1. **必须以 `\\n` 或 `;` 结尾——哪怕只有一条命令**（原文专门点了 `even if the only single command string is used`）。\n2. 多条命令可以合成一个串，分隔符同样是 `\\n` 或 `;`。\n3. 串里要插带引号的字符串，用**反斜杠 `\\` 转义**（写 `\\\"`），Example 4 演示了用 `+` 把变量拼进命令串。\n\n**搭法（extension block 侧）**\n- `BEGIN_EXTENSION()` / `END_EXTENSION()` **成对使用**，中间叫 `extension block`；`END_EXTENSION` 无参数。\n- 块里**可以**放：`FW_TASK`（一条或多条不限）、你自己写的函数；**不要**放其它 test method API（原文 `should not`）。\n- **进块前应先执行 `FLUSH`**——`ANALOG`/`ANALOG_STATUS`/`PRIMARY_STATUS`/`ROUTING_STATUS` 的 setup 数据存在 caching 里，`FLUSH` 把它们下载到硬件/MCD；块内 caching 由系统**隐式关闭**。这一条针对「块外的 test method API setup 与块内固件命令打架」。\n- 多 site：`BEGIN_EXTENSION` 有 `STRING& sites` / `ARRAY_I& sites` 两个带参数重载，用来设 setup focus sites（原文例：四 site 要 1–3 号 → STRING `\"1110\"`；ARRAY_I 为 **0 基** `sites[0]=1, sites[1]=2, sites[2]=3`）；块可以嵌套；`END_EXTENSION` 会把 setup focus 还原成进块前的设置，嵌套不正确则到 test suite 执行结束时自动初始化 nest 信息并在 report window 出 warning。\n- **多 site 且在 first-invocation 块内**：`FW_TASK` **必须**裹在**带 site 参数**的那对里，`you should not describe it enclosed by the BEGIN_EXTENSION API with no parameter and END_EXTENSION API`（原文没说会怎样，措辞只是 `should not`）。\n\n**最小示例（`stages/testmethod` 逐字，来自 `02.07.03.10`）**\n```cpp\nSTRING dfcm(\"DFCM 1,4000,50,-1.0,1.00,4000,5,NGNG,(CP)\\n\");\nSTRING ptstq(\"PTST? 1,NONE,CVAL\\n\");\n\nBEGIN_EXTENSION();\n  FW_TASK(dfcm);\n  STRING answer;\n  FW_TASK(ptstq, answer);\nEND_EXTENSION();\n```\n其它三种用法：`FW_TASK(\"UTOT 1, 65535, 12345\\n\");`（只下命令）、`if (FW_TASK(\"DFPS?(@)\\n\", answer) == FW_PASSED) {...}`（读字符串，标准姿势是判 `== FW_PASSED` 再往下走）、`FW_ResultData data; ... FW_TASK(\"PSER? 1,pval\", data);`（读二进制，只有最后那条 `PSER?` 带 `data`）。\n\n**版本**：`## Functional changes` 两条——`Introduced before SmarTest 6.3.2`（哨兵值，只说明「很早就有」，回答不了「哪一版起有」）与 `SmarTest 7.1.0: New class: FW_ResultData`。据此 wik 推断：第三个重载**不可能早于 7.1.0**，即 7.1.0 之前只有前两个重载（这是推断，不是文档事实）。\n\n**命令本体不在这里**：具体有哪些固件命令、每条什么参数，在 `02.06_Command_Reference`（见 `[[command-reference]]`）；本页只讲「怎么把命令送出去、怎么收结果」。",
+  "citations": [
+    "objects/fw-task.md",
+    "stages/testmethod.md",
+    "objects/begin-extension.md",
+    "objects/end-extension.md",
+    "objects/on-first-invocation-begin.md",
+    "concepts/command-reference.md"
+  ],
+  "uncertainty": "- **`FW_TASK` 是否必须写在 `BEGIN_EXTENSION`/`END_EXTENSION` 里，wiki 自己声明原文没有这句话**（只有 `always used together with`，被 `fw-task.md` 明确拒绝加强为「必须包在里面」）。只有多 site + first-invocation 块这个特定场景才有硬措辞。\n- **命令串结尾 `\\n`/`;` 的规矩与 Example 3 不一致**：Example 1 说必须加，Example 3 的 `DPSE`/`PSST ON`/`PSEE` 三条都没有结尾符。`fw-task.md` 明确不替原文调和，「例子省了」与「规矩不普适」两种可能都不断言。\n- `FW_TASK` 的 `## Syntax` / `FW_ResultData` 两张表在 wiki 里是**指向上游 HTML 的表格指针**（`tdc-html/raw/29362.htm`），我只读了 wiki 里的散文转述与逐字语法节，**未打开该 raw 文件核对表格格子**。\n- `FW_ResultData` 的**完整定义**（有没有其它成员、要不要释放）wiki 未收录，需查 raw。\n- `BEGIN_EXTENSION` 的 `STRING` 型 `sites` 参数**位序、串长不够时怎么办、site 数多于串长时怎么办**——原文与 wiki 都未写。\n- `GET_ENABLED_SITES` 的签名与返回形态、`FLUSH` 的调用语法——wiki 未覆盖，需查 raw。",
+  "tool_calls": [
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "concepts/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "FW_TASK",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*task*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\fw-task.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testmethod.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\begin-extension.md",
+        "limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\end-extension.md",
+        "limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\begin-extension.md",
+        "offset": 100,
+        "limit": 160
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "pattern": "FW_TASK",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\on-first-invocation-begin.md",
+        "-C": 3
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "FW_TASK — related to SPMU_PIN_TASK. Let me search.",
+    "The question: \"在 test method 中执行 firmware command 的入口是什么？`FW_TASK` 的用法和参数是什么？\"\n\nI have most info. Should also check begin-extension/end-extension pages for the FLUSH requirement etc. And maybe check command-reference for additional info. Let me read begin-extension and end-extension briefly.\n\nAlso check the raw pointer? Not necessary. But the fw-task page has a table pointer to tdc-html/raw/29362.htm — the parameter table. I've got the parameters from the page's prose. That's sufficient. Could read the raw for the FW_ResultData table but not needed.\n\nLet me read begin-extension and end-extension.",
+    "Let me read the rest of begin-extension for the FLUSH / caching details and multisite rule.",
+    "Good. Also maybe check command-reference for whether it mentions the entry. And also on-first-invocation-begin page for the multisite rule. Not strictly necessary. Let me quickly check on-first-invocation-begin for FW_TASK detail.\n\nAlso maybe check \"how-to-create-a-universal-test-method-class\" - no.\n\nLet me grep FW_TASK in on-first-invocation-begin.",
+    "I have enough. Let me also check command-reference briefly for how firmware commands are organized, since question partly about \"入口\". Also mapping-testmethod might mention. But enough.\n\nLet me now write the answer.\n\nKey points:\n- Entry: FW_TASK API (L2), together with BEGIN_EXTENSION/END_EXTENSION extension block. Source: testmethod stage L1 section, `02.07.03.10`.\n- FW_TASK syntax: 3 overloads.\n- Parameters: command (I), answer (O, max 1MB, exceed → system error), resultdata (O, FW_ResultData with Answer/BinaryDataLength/BinaryData).\n- Return: FWTASK_STATUS: FW_PASSED, FW_WARNING, FW_BREAK; other errors → abort.\n- Rules: terminate with \\n or ; even for single command; multiple commands ; or \\n; escape quotes with backslash.\n- Usage: BEGIN_EXTENSION/END_EXTENSION pair, FLUSH before entering, no other test method APIs in block, caching disabled implicitly, multisite use sites param and in first-invocation block must use param version.\n- Header: /opt/hp93000/soc/prod_com/include/MAPI/Extension.h\n- Examples.\n- Version: FW_ResultData introduced 7.1.0 (inference third overload not before 7.1.0).\n- Caveat: Example 3 lacks \\n — wiki does not reconcile.\n\nUncertainties: whether FW_TASK necessarily inside extension block (original doesn't state), the exact table in raw 29362.htm not read; FW_ResultData full definition not in wiki.\n\nAlso the raw pointer: page points to tdc-html/raw/29362.htm for the tables. I didn't read it. Should I? The question asks about parameters — the page's prose covers parameters. I could read the raw table to confirm, but the guard says only that file allowed. It's optional. I'll mention I consulted only the wiki prose; the syntax table is a pointer. Actually to be thorough, could read 29362.htm table 1. But the page already has the parameter descriptions verbatim. I'll skip and note.\n\nActually might be good to verify the FW_ResultData table. The wiki page lists it. Fine.\n\nLet me write output."
+  ],
+  "tool_result_chars": 93705
+}

@@ -1,0 +1,142 @@
+{
+  "task_id": "project-modelfile-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "79162 首段逐字一致（原文 'one of four' 后换行，归一化空白后可匹配）；source 正确，结论即原句字面意思。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01_Model_file_error_messages.htm",
+      "quote": "Model file error messages, also called IOCHANNEL error messages, belong to one of four types:"
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "112184 的 'Model file errors' 表格行逐字一致，连原文笔误 'either either' 也按 raw 保留。同一四类在 79162 也以列表形式出现（'hardware compatibility error' 单数），两处一致。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09_Error_handling.htm",
+      "quote": "They can be either either parser syntax errors, feature dependency errors, hardware compatibility errors, or license number errors."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "79163 首句逐字一致；『语法和 mandatory settings 不正确』即原句字面意思。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.01_Parser_syntax_error.htm",
+      "quote": "A parser syntax error indicates that the model file does not have the correct syntax and mandatory settings."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "79163 的 About this task 段逐字一致（原文在 'parser' 后换行），结论正确，未外推。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.01_Parser_syntax_error.htm",
+      "quote": "If a required feature is not defined in the model file - if the entry is left blank - a parser syntax error message will be displayed and SmarTest will not start."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "79164 首段逐字一致；『model file 中列出的参数彼此不兼容』即原句字面意思。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.02_Feature_dependency_error.htm",
+      "quote": "A feature dependency error indicates that parameters shown in the model file are not compatible with each other"
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "79164 首段紧接着的句子逐字一致；结论有原文直接支撑。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.02_Feature_dependency_error.htm",
+      "quote": "If incompatible features are detected, a model file error window will be displayed and SmarTest will not start."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "79164 的 Example 段逐字一致（原文两处换行，归一化后可匹配）；timing bundle 必须全 channel 一致的说法确由原文给出。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.02_Feature_dependency_error.htm",
+      "quote": "Since the same timing bundle configuration must be used for all channels in a model file, a feature dependency error will occur if different timing bundle configurations are entered in the model file."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "79165 的 About this task 段逐字一致。quote 由该段三个 li 条目连成（'the requested hardware is not present,' / 'the wrong hardware is installed, or' / 'the model file contains an incorrect hardware description.'），去标签归一化后为连续文本；严格按『表格/列表引单元格文本』的口径，属跨条目连引的形式瑕疵，但三项含义与顺序均与原文一致，不影响结论。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.03_Hardware_error.htm",
+      "quote": "the requested hardware is not present, the wrong hardware is installed, or the model file contains an incorrect hardware description."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "79165 紧接段首句逐字一致；『出现在 report window 并指出哪台已装硬件不兼容』即原句，未外推。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.03_Hardware_error.htm",
+      "quote": "The error message, which will appear in the report window, tells you specifically which installed hardware is incompatible with your request."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "79165 该段末两句逐字一致（原文换行），结论与原句完全对应。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.03_Hardware_error.htm",
+      "quote": "Hardware errors do not apply in offline mode. Offline mode is a simulation mode and accepts all hardware assignments."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "79167 首段首句逐字一致；结论为原句字面意思。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.04_License_number_error.htm",
+      "quote": "A license number error indicates that not enough licenses are available for the requested configuration and capability."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "79167 首段第二句逐字一致。需注意：同页 Example 表头用的是 Required / Acquired / Missing，而此处 prose 用 required / available / missing；draft 依 prose 表述，两处不构成矛盾，原因是表格 Acquired 语义等同 prose 的 available。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.04_License_number_error.htm",
+      "quote": "The error message displays the number of required, available, and missing licenses."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "79167 的 About this task 段逐字一致；『系统以缩减后的能力启动』是原句字面意思。point 末尾『而不是完全启动不了』是对 'the system starts with reduced capabilities' 的释义，非原句但未超出原文语义，可作为可接受的解释。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.04_License_number_error.htm",
+      "quote": "When a license number error occurs the license check-out process for that type is canceled. All licenses of that type, for example, all speed licenses, are returned to the server, and the system starts with reduced capabilities."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "112184 的 'FlexNet licensing errors' 表格行逐字一致；该行前文即 'FlexNet licensing errors'，quote 的 'These' 指代明确，结论由原文支撑。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09_Error_handling.htm",
+      "quote": "These are either license server, license client, or license file errors."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "56455 首段逐字一致（原文两处换行）；『同一数字码在 FLEXlm 与 FLEXnet 中相同』即原句。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "FLEXlm and FLEXnet provide error messages that can help guide you in diagnosing a problem. Note that FLEXlm and FLEXnet errors with the same numerical code are identical."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "56455 错误码表首行：Error Code 列为 '-1'，Description 列为 'Cannot find license file.'；quote 是把两格连起来（归一化后可匹配），结论正确。需提示：point 中『文档表格列出 -1 至 -26 的常见码』措辞略宽——表格只列了 -1、-2、-3、-4、-5、-8、-9、-10、-11、-13、-14、-15、-16、-18、-21、-26 共 16 个常见码，并非连续的 -1 至 -26；draft 的 notes 已逐一列出这些码，未构成事实错误，但建议定稿时把『列出 -1 至 -26』改为『列出 -1 到 -26 中的常见码』以免读者误解为全量列表。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "-1 Cannot find license file."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "112184 的 'Model file errors' 行确有该句，逐字一致；同页把 'Model file errors' 与 'FlexNet licensing errors' 并列为两类，支持『不同错误家族』的结论。但该 quote 本身只说 IOCHANNEL 错误与 test setup 相关，并未提数字码；『按名称分类 vs 按 -1～-26 数字码』的另一半依据来自 79162（belong to one of four types）与 56455（same numerical code），属跨页推断，draft 的 notes 已如实说明并标 inference，未过度外推。建议：若要单条 key point 自洽，可在 point 里直接点明依据页，或把这句与 79162/56455 的证据并列写进 notes（现 notes 已列出，仅 source 字段只覆盖一半）。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09_Error_handling.htm",
+      "quote": "Model file error messages, or IOCHANNEL error messages, relate to your test setup."
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "dispute",
+      "reason": "quote 本身逐字匹配，『offline 下后续检查不执行』是 79161 原句。但 point 的括注『即 hardware 与 license 检查只在 online 模式进行』对 license 部分过度外推：同一页 License check 段明确写 'In offline mode the license for SmarTest offline must be available. If the SmarTest offline license is not available an error message appears and SmarTest terminates.'，即 offline 模式也有（针对 SmarTest offline 许可证的）license 检查，且失败会终止。hardware 部分则有 kp10 的 'Hardware errors do not apply in offline mode.' 支撑。该页『The subsequent checks are not performed』与后文 offline license 要求本身存在张力，draft 只引了前半句而未处理后半句，故列 dispute，不替作者选边。建议把 point 改为：hardware status check 仅在 online 进行；offline 仍需 SmarTest offline 许可证，缺失会终止。",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.04.01.01_How_SmarTest_sets_the_system_configuration__for_SmarTest_7.htm",
+      "quote": "In offline mode the license for SmarTest offline must be available. If the SmarTest offline license is not available an error message appears and SmarTest terminates."
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp18",
+      "issue": "draft 由 'The subsequent checks are not performed' 推出『hardware 与 license 检查只在 online 模式进行』；hardware 部分有 79165 'Hardware errors do not apply in offline mode.' 支撑，但 license 部分与同页后文冲突：79161 的 License check 段明说 offline 模式仍需 SmarTest offline 许可证，缺失即报错并终止 SmarTest。draft 只引前半句，未处理这一处页内张力。",
+      "author_source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.04.01.01_How_SmarTest_sets_the_system_configuration__for_SmarTest_7.htm —— \"In offline mode, if no error has occurred, the requested system configuration and capability is set at this point. The subsequent checks are not performed.\"",
+      "reviewer_source": "同一页 02.04.04.01.01 —— \"In offline mode the license for SmarTest offline must be available. If the SmarTest offline license is not available an error message appears and SmarTest terminates.\""
+    }
+  ],
+  "overall": "18 条 key point 的 quote 全部能在对应 raw 页逐字匹配，source 均正确；kp1–kp17 的结论有原文直接或跨页明确支撑（kp17 为已声明的跨页 inference），仅 kp18 把 license 检查一概说成『只在 online 进行』，与同页 offline 仍需 SmarTest offline 许可证的原文冲突，属过度外推，需修订。",
+  "recommended_action": "revise"
+}

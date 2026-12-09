@@ -1,0 +1,108 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 5,
+      "total_sd": 0.0,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 105810.5,
+      "cache_read_tokens_mean": 1066496,
+      "output_tokens_mean": 12371,
+      "total_tokens_mean": 1184677.5,
+      "thinking_tokens_mean": 6829.5,
+      "cost_usd_mean": 1.371576,
+      "cost_usd_total": 2.743151,
+      "num_turns_mean": 33.5,
+      "tool_calls_mean": 32.5,
+      "reads_mean": 23,
+      "greps_mean": 5.5,
+      "unique_read_files_mean": 20,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 1,
+      "wiki_reads_mean": 21,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 4.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 259864.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 2,
+      "failed_reads_mean": 2,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 2.0,
+        "constraints": 1.0,
+        "mappings": 1.0,
+        "objects": 14.0,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 4.5,
+        "files_with_matches": 1.0
+      }
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 3.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 0.5,
+      "后果完整_mean": 0,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 131865.5,
+      "cache_read_tokens_mean": 799552,
+      "output_tokens_mean": 9260,
+      "total_tokens_mean": 940677.5,
+      "thinking_tokens_mean": 4398.5,
+      "cost_usd_mean": 1.290604,
+      "cost_usd_total": 2.581207,
+      "num_turns_mean": 23,
+      "tool_calls_mean": 22,
+      "reads_mean": 12.5,
+      "greps_mean": 6,
+      "unique_read_files_mean": 10.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 1.5,
+      "wiki_reads_mean": 12,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 315344.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 0.5,
+      "failed_reads_mean": 0.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 1.5,
+        "mappings": 0.5,
+        "objects": 6.5,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 4.5,
+        "files_with_matches": 1.5
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "timing-fixedflow-001",
+      "html": 5,
+      "md": 3.5,
+      "diff_md_minus_html": -1.5
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": -1.5,
+    "md": 0,
+    "html": 1,
+    "tie": 0
+  }
+}

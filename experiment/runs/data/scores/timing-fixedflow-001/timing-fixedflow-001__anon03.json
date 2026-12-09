@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-fixedflow-001__anon03",
+  "task_id": "timing-fixedflow-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出正确的命令—元素映射：「容器用 `WSUS`/`TSUS`，周期用 `PCLK`，边沿用 `ETDS`，逻辑波形用 `WFDS`，物理波形用 `WAVE`，break waveform 用 `BWDS`（或 `BWDF`）」；并明确硬顺序「必须先有 `WFDS`/`WFDF`，再 `WAVE`」，用 waveform_set / timing_set 编号组织（如 `PCLK {waveform_set},{timing_set},...`）。仅缺少「timing set 编号在其 waveform set 内计数」的显式表述，但映射与步骤命令基本齐全。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用原文规则：「原文 `Postdependencies`：『After you have defined the logical waveform with WFDS, you must specify the physical waveforms that are based on it with the WAVE command.』」，并逐条标注「文档事实」还是「推断」，说明结论来源。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 objects/wfds.md、objects/wave.md、objects/pclk.md、objects/etds.md 等对应命令页，且 answer 中「[[objects/wave.md]] — `WAVE` 的前置是已有逻辑波形（`WFDS`/`WFDF`）；每个逻辑波形至少一条 `WAVE`」确由所引页面支持；机械检查 citations_missing 为空。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案虽提到「边沿位置与 period 都写成常量」和「每个逻辑波形至少一条 `WAVE`」，但未说明「覆写 logical waveform 后已有 physical waveforms 失效、必须重新用 WAVE 定义」（kp12），也未说明「ETDS 新值在下一次 functional test 开始时生效」（kp17），四项后果缺两项。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键冲突的无据断言；额外提到的 `DCDT`/`CLKR`/`SPRM`/`APRM` 均标注为「是否必做未写」或命令用途，未虚构 fixed timing 用 EQSP/EQFS 整块下载或 period 可为变量等错误结论。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 20.7,
+  "finished_at": "2026-12-08T02:35:27+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案给出正确的命令—元素映射：「容器用 `WSUS`/`TSUS`，周期用 `PCLK`，边沿用 `ETDS`，逻辑波形用 `WFDS`，物理波形用 `WAVE`，break waveform 用 `BWDS`（或 `BWDF`）」；并明确硬顺序「必须先有 `WFDS`/`WFDF`，再 `WAVE`」，用 waveform_set / timing_set 编号组织（如 `PCLK {waveform_set},{timing_set},...`）。仅缺少「timing set 编号在其 waveform set 内计数」的显式表述，但映射与步骤命令基本齐全。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案引用原文规则：「原文 `Postdependencies`：『After you have defined the logical waveform with WFDS, you must specify the physical waveforms that are based on it with the WAVE command.』」，并逐条标注「文档事实」还是「推断」，说明结论来源。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 为 objects/wfds.md、objects/wave.md、objects/pclk.md、objects/etds.md 等对应命令页，且 answer 中「[[objects/wave.md]] — `WAVE` 的前置是已有逻辑波形（`WFDS`/`WFDF`）；每个逻辑波形至少一条 `WAVE`」确由所引页面支持；机械检查 citations_missing 为空。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"答案虽提到「边沿位置与 period 都写成常量」和「每个逻辑波形至少一条 `WAVE`」，但未说明「覆写 logical waveform 后已有 physical waveforms 失效、必须重新用 WAVE 定义」（kp12），也未说明「ETDS 新值在下一次 functional test 开始时生效」（kp17），四项后果缺两项。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未发现与答案键冲突的无据断言；额外提到的 `DCDT`/`CLKR`/`SPRM`/`APRM` 均标注为「是否必做未写」或命令用途，未虚构 fixed timing 用 EQSP/EQFS 整块下载或 period 可为变量等错误结论。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

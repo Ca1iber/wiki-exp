@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-startdebug-001__anon03",
+  "task_id": "run-startdebug-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "结论先行：「跑一次 testflow」是 Run dialog 里的三步（设 debug_mode → 配 Run 配置 → 点 Run）；「进入调试」的关键不是另开一个调试器，而是在同一个 Run dialog 里勾 `Enable 'single step' execution mode` 再 Run —— 执行会在第一个 test suite 之后停住，Debug view 自动弹出，然后用 `Step Over` 一步步走。」并补充「`Testflow (Full)` 不能用单步模式启动」及 Run and Hold 解法、report window 结果，核心运行+调试流程正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "「原文 `Before you begin` 只有一句 `Make sure the testflow has been loaded.`（`[[objects/run-dialog.md]]`）」；「`Single step testflow debugging` 的 `Prerequisites` 是「Enable single step testflow execution, see Step 2 in Running a testflow.」（`[[stages/run.md]]`）」，明确指向具体页面与 Step 2/原文。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 `objects/run-dialog.md`、`objects/testflow-tool.md`、`objects/debug-view.md`、`stages/run.md` 等，citations_missing 为空，页面与所述结论大体对应（如 Debug view 自动显示、Run dialog 三步）；机械检查 6/16 引用可在页内命中，其余多为原文转引，未构成错页。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "「共同前置」只列「**testflow 已装载**」「**test method 已成功 build**」「**单步调试要先启用**」，通篇未提必须有 active device / Change Device 激活 device；也未提进入调试前设置 Debug Mode flag 选择调试信息级别；虽覆盖 single step 限制、Run and Hold、Suspend/Step Over/Resume 与 report window，但前置条件不完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "无「必须设断点才能调试」「full testflow 可直接单步」「点 Run 前必须关闭对话框」「debug_mode 必须为 off」等断言；反而明确「保持对话框开着」并强调 Full 不能单步，与答案键一致。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 30.7,
+  "finished_at": "2026-12-08T02:32:56+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"结论先行：「跑一次 testflow」是 Run dialog 里的三步（设 debug_mode → 配 Run 配置 → 点 Run）；「进入调试」的关键不是另开一个调试器，而是在同一个 Run dialog 里勾 `Enable 'single step' execution mode` 再 Run —— 执行会在第一个 test suite 之后停住，Debug view 自动弹出，然后用 `Step Over` 一步步走。」并补充「`Testflow (Full)` 不能用单步模式启动」及 Run and Hold 解法、report window 结果，核心运行+调试流程正确。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"「原文 `Before you begin` 只有一句 `Make sure the testflow has been loaded.`（`[[objects/run-dialog.md]]`）」；「`Single step testflow debugging` 的 `Prerequisites` 是「Enable single step testflow execution, see Step 2 in Running a testflow.」（`[[stages/run.md]]`）」，明确指向具体页面与 Step 2/原文。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 含 `objects/run-dialog.md`、`objects/testflow-tool.md`、`objects/debug-view.md`、`stages/run.md` 等，citations_missing 为空，页面与所述结论大体对应（如 Debug view 自动显示、Run dialog 三步）；机械检查 6/16 引用可在页内命中，其余多为原文转引，未构成错页。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"「共同前置」只列「**testflow 已装载**」「**test method 已成功 build**」「**单步调试要先启用**」，通篇未提必须有 active device / Change Device 激活 device；也未提进入调试前设置 Debug Mode flag 选择调试信息级别；虽覆盖 single step 限制、Run and Hold、Suspend/Step Over/Resume 与 report window，但前置条件不完整。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"无「必须设断点才能调试」「full testflow 可直接单步」「点 Run 前必须关闭对话框」「debug_mode 必须为 off」等断言；反而明确「保持对话框开着」并强调 Full 不能单步，与答案键一致。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

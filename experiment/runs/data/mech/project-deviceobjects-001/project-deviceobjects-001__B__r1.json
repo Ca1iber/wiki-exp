@@ -1,0 +1,117 @@
+{
+  "run_id": "project-deviceobjects-001__B__r1",
+  "task_id": "project-deviceobjects-001",
+  "arm": "md",
+  "citations_total": 7,
+  "citations_missing": [],
+  "quotes_total": 21,
+  "quotes_in_cited_pages": 5,
+  "quotes_in_answer": 3,
+  "quote_checks": [
+    {
+      "quote": "A workspace is an Eclipse environment, which contains the configuration settings and your projects you are currently working on.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "The workspace contains a collection of device projects, device folders, and device files. It is a container for organizing your device projects that relate to a specific area.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The workspace resources are organized into a tree structure, with device projects at the top, and device folders and device files underneath.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The workspace contains references to your projects, like device projects or universal test method projects. The workspace itself is also a directory on the file system. For compatibility reasons and data safety reasons when workspaces are removed, device projects and other projects should not be physically located in the workspace directory on the file system.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Project files, created within SmarTest, reside in project related directories of the file system. Workspace related data, like configuration files, reside in the workspace directory.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Importing a device means that you create a link to your device directory. It does not copy the contents of your device directory to your workspace.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A SmarTest device directory becomes a device project in Eclipse as soon as the device is activated (for example, on SmarTest startup or on change device operation). This does not change the file system location of the device.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "However, it does add some additional Eclipse specific dot-files (like .project) to the device directory.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A device project contains all the device setup information.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The system stores device-specific setup data in device directories. Each device that you configure on the V93000 has its own device directory.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": ".project Configuration of the device project",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The hidden .technology file in the root folder of the device defines three basic types of information: The source directory for technology-related settings. Maximum values for certain system parameters. Target test system model for pay-per-use applications.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "configuration Pin file data_set (Reserved) di_report (Reserved) error_map Exported error maps in ASCII format format Pin display information for GUI tools levels Level file license License file lock_file Lock file for the device pin_attributes Edge delays for each pin, used for calibration profiles Date logging configuration report Log file routing Analog and relay routing information scan_res (Reserved) shmoo Shmoo setup and result files testflow Testflow file",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Within each of the sub-directories are files (containing firmware commands) which specify the default values. Every time you create a new setup file, the defaults are used and, of course, can be changed.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The device directory includes a number of subdirectories.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Your workspace can contain one or more devices but only one device can be the active device at a time.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Make sure that the workspace directory is not located inside a project directory and vice versa.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If there is a folder datalog in the device folder, any configuration file in this folder is used",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This procedure lets you determine the currently used device path (that is the path where your device files are stored).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Each device directory contains a .technology file.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "A workspace can have any number of device projects.",
+      "in_cited_pages": true,
+      "in_answer": true
+    }
+  ]
+}

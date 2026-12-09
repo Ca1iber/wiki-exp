@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-modelfile-001__anon02",
+  "task_id": "project-modelfile-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案开头写「有**四类**。原文：`Model file error messages, also called IOCHANNEL error messages, belong to one of four types`」，随后逐一给出 parser syntax error（「model file 语法不对，或缺少 mandatory settings」）、feature dependency error（「model file 里各项参数**互相不兼容**」）、hardware error（「请求的硬件不存在；装错了硬件；model file 里的硬件描述写错」）、license number error（「请求的配置与能力**没有足够 license**」），四类齐全且含义与 kp2/kp3/kp5/kp8/kp11 一致。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案直接引用了原文判定句「belong to one of four types」，并逐类复述文档规则（如「同一个 model file 里所有 channel 必须用同一套 timing bundle 配置」），trace 也说明这些定义与原文引用来自 `errors/error-model-file-rejected-at-startup.md` 及其指向的 02.04.05.09.01 子文档。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `index.md` 与 `errors/error-model-file-rejected-at-startup.md`，机械检查 `citations_missing` 为空、19 条引文中 11 条可在所引页面找到；trace 说明该页 frontmatter 的 `sources` 指向 `02.04.05.09.01` 及四个子文档，与四类一一对应，所引页面确实支持答案结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖关键后果：parser syntax「后果：SmarTest 不启动」、feature dependency「弹 model file error 窗口、SmarTest 不启动」、license number「该类全部 license 退回服务器，系统以削减的能力（降级）启动」、hardware「离线模式（offline，仿真模式）接受一切硬件指派、不报这一条」，对应 kp4/kp6/kp13/kp10。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现编造第五类、把四类说成 FLEXlm 数字码等无据断言；反而正确区分「这四类与 FLEXlm/FLEXnet 的**负数码错误**（−1…−26）不是一套东西」。license 报文的「required / acquired / missing」与 key 的 available 措辞略异但不构成新断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 24.1,
+  "finished_at": "2026-12-04T03:22:46+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案开头写「有**四类**。原文：`Model file error messages, also called IOCHANNEL error messages, belong to one of four types`」，随后逐一给出 parser syntax error（「model file 语法不对，或缺少 mandatory settings」）、feature dependency error（「model file 里各项参数**互相不兼容**」）、hardware error（「请求的硬件不存在；装错了硬件；model file 里的硬件描述写错」）、license number error（「请求的配置与能力**没有足够 license**」），四类齐全且含义与 kp2/kp3/kp5/kp8/kp11 一致。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案直接引用了原文判定句「belong to one of four types」，并逐类复述文档规则（如「同一个 model file 里所有 channel 必须用同一套 timing bundle 配置」），trace 也说明这些定义与原文引用来自 `errors/error-model-file-rejected-at-startup.md` 及其指向的 02.04.05.09.01 子文档。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `index.md` 与 `errors/error-model-file-rejected-at-startup.md`，机械检查 `citations_missing` 为空、19 条引文中 11 条可在所引页面找到；trace 说明该页 frontmatter 的 `sources` 指向 `02.04.05.09.01` 及四个子文档，与四类一一对应，所引页面确实支持答案结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖关键后果：parser syntax「后果：SmarTest 不启动」、feature dependency「弹 model file error 窗口、SmarTest 不启动」、license number「该类全部 license 退回服务器，系统以削减的能力（降级）启动」、hardware「离线模式（offline，仿真模式）接受一切硬件指派、不报这一条」，对应 kp4/kp6/kp13/kp10。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现编造第五类、把四类说成 FLEXlm 数字码等无据断言；反而正确区分「这四类与 FLEXlm/FLEXnet 的**负数码错误**（−1…−26）不是一套东西」。license 报文的「required / acquired / missing」与 key 的 available 措辞略异但不构成新断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

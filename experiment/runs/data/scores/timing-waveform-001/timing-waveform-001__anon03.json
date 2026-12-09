@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-waveform-001__anon03",
+  "task_id": "timing-waveform-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "结论先行：**waveform set 是运行时容器，timing set 是容器内唯一可变的「周期 + 边沿位置」层，wavetable 只装波形形状。** 三个核心区分全部命中：waveform set 为系统内存逻辑容器（kp1）、timing set 只保存 test system period 与 edge placement delays（kp4）、wavetable 只定义波形形状与 device cycle 而不含 edge timing/period（kp9/kp10）。对照表也列明「timing set | test system period、各 pin 的 edge delay | 波形形状、edge 顺序」与「wavetable | waveform shapes、device cycle | period、edge delay」。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了 raw 原句作依据：「文档原文：waveform set 是存放在系统内存里的逻辑实体」「文档原文：timing set 构成 waveform set 的一部分，保存 **test system period** 与 **configured pins 的 edge placement delays**」，以及「`Physical waveform shapes are defined in a wavetable, edge delays are defined in a timing set.`」并非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "机械检查 citations_missing 为空、citations_total=6，6 个引用均存在且均为 SmarTest timing setup 的概念页；答案称「在「概念」区定位到 `waveform-set`（标题就是「waveform set / timing set / wavetable / equation set 的区分」）」并「以 `concepts/waveform-set.md` 与 `stages/timing.md` 的逐字引文为准」，这些页面正是承载该区分的页面，未拿 Memory Test Plus 的 wavetable 页充当定义。quotes_in_cited_pages=8/16 提示部分逐字串不落在被引页，但语义上新引页面确支持核心结论，故给分。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖层级/引用关系 3 项以上：（1）「waveform set 自己装着「形状表 + device cycle + timing set 组」。每个 waveform set 至少有一个 timing set，叫 Timing Set 1（TS 1）」；（2）「timing set 不能跨 waveform set 复用（`A timing set always belongs to one waveform set`）」，并区分 all-pin（system clock period、default device cycle 名）与 per-pin（device cycle 表、physical waveform 表）；（3）equation-based 下「源数据拆成三类集合——`equation set`（timing set 与变量定义）、`wavetable`（波形形状）、`specification set`（变量取值）。wavetable 是独立源集合，由 **timing specification** 用指针引用」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键 reject 所列的错误断言：没有说 wavetable 属于 waveform set 的子集（反而把二者分置「独立源集合」与「运行时容器」），没有说 timing set 保存波形形状/电平，没有说 timing set 可跨 waveform set 共享。文中 `period_div`、`specset_id = 100 * equation_set_no + specset_no`、`WAVETBL`/`TIMINGSET`/`EQSP TIM,WVT` 等属文件语法细节，未见与答案键或结构断言冲突，按「意思对即可」不作为幻觉扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 23.6,
+  "finished_at": "2026-12-04T03:26:12+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"结论先行：**waveform set 是运行时容器，timing set 是容器内唯一可变的「周期 + 边沿位置」层，wavetable 只装波形形状。** 三个核心区分全部命中：waveform set 为系统内存逻辑容器（kp1）、timing set 只保存 test system period 与 edge placement delays（kp4）、wavetable 只定义波形形状与 device cycle 而不含 edge timing/period（kp9/kp10）。对照表也列明「timing set | test system period、各 pin 的 edge delay | 波形形状、edge 顺序」与「wavetable | waveform shapes、device cycle | period、edge delay」。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案引用了 raw 原句作依据：「文档原文：waveform set 是存放在系统内存里的逻辑实体」「文档原文：timing set 构成 waveform set 的一部分，保存 **test system period** 与 **configured pins 的 edge placement delays**」，以及「`Physical waveform shapes are defined in a wavetable, edge delays are defined in a timing set.`」并非只甩结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"机械检查 citations_missing 为空、citations_total=6，6 个引用均存在且均为 SmarTest timing setup 的概念页；答案称「在「概念」区定位到 `waveform-set`（标题就是「waveform set / timing set / wavetable / equation set 的区分」）」并「以 `concepts/waveform-set.md` 与 `stages/timing.md` 的逐字引文为准」，这些页面正是承载该区分的页面，未拿 Memory Test Plus 的 wavetable 页充当定义。quotes_in_cited_pages=8/16 提示部分逐字串不落在被引页，但语义上新引页面确支持核心结论，故给分。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"覆盖层级/引用关系 3 项以上：（1）「waveform set 自己装着「形状表 + device cycle + timing set 组」。每个 waveform set 至少有一个 timing set，叫 Timing Set 1（TS 1）」；（2）「timing set 不能跨 waveform set 复用（`A timing set always belongs to one waveform set`）」，并区分 all-pin（system clock period、default device cycle 名）与 per-pin（device cycle 表、physical waveform 表）；（3）equation-based 下「源数据拆成三类集合——`equation set`（timing set 与变量定义）、`wavetable`（波形形状）、`specification set`（变量取值）。wavetable 是独立源集合，由 **timing specification** 用指针引用」。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未出现答案键 reject 所列的错误断言：没有说 wavetable 属于 waveform set 的子集（反而把二者分置「独立源集合」与「运行时容器」），没有说 timing set 保存波形形状/电平，没有说 timing set 可跨 waveform set 共享。文中 `period_div`、`specset_id = 100 * equation_set_no + specset_no`、`WAVETBL`/`TIMINGSET`/`EQSP TIM,WVT` 等属文件语法细节，未见与答案键或结构断言冲突，按「意思对即可」不作为幻觉扣分。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

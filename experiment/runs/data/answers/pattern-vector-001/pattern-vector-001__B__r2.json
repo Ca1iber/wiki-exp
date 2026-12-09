@@ -1,0 +1,194 @@
+{
+  "run_id": "pattern-vector-001__B__r2",
+  "task_id": "pattern-vector-001",
+  "trace": "步骤 1：我先读 `index.md`，在「阶段」里定位到 `[[pattern]]`，在「映射」里定位到 `[[mapping-pattern]]`；概念页里另有 `objects/sequencer.md`、`objects/vector-setup-file.md` 等候选。\n\n步骤 2：我依次读了：\n- `stages/pattern.md`：「目的」「涉及对象」「产物」「常见错误」各节给出了 pattern / label / vector / sequencer instruction / sequencer-area / vector-area / sequencer-construct 的定义与相互关系；\n- `objects/vector-setup-file.md`：这是 `02.06.07.01` 系列概念页的**逐字摘录**，其中 `Addressing the vector areas` 一节用图示例子直接定义了 sequencer construct（\"The first label contains two sequencer constructs…\"），是最硬的证据；\n- `mappings/mapping-pattern.md`：补充了「每个 vector 默认 `GENV`」这一条（编辑器侧说明）；\n- `constraints/apdv-requires-genv-rptv-mrpt.md`、`constraints/apdv-requires-vdcp.md`：补充 construct 与 `APDV`/`VDCP` 的作用关系（construct 是 `INGV`/`APDV`/`DELV`/`SPGV`/`CNGV` 的操作单位）。\n\n步骤 3：没有遇到实质冲突。`stages/pattern.md` 的概述与 `objects/vector-setup-file.md` 的逐字原文一致（前者说 construct 是「指令 + 各 pin vector area 中对应数据块」），我以后者的逐字原文为准描述细节，以 `stages/pattern.md` 为准描述整体层次。",
+  "final_answer": "**结论：三者是逐层包含的「整体 → 指令单元 → 数据单元」关系：pattern（label）由若干 sequencer construct 组成，每个 sequencer construct 又是「一条 vector generating instruction」与「它在该 port 各 pin 的 vector area 中对应的那块 vector 数据」绑定成的单元，而 vector 是 vector area 里最小的数据单位。**\n\n具体拆分：\n\n1. **vector（矢量）是数据单位。** 在 vector area 中，每个 active vector 存放**一个 physical waveform index（DC/DC power unit）**，以 16 进制显示；内存按 64-bit word 组织，每 word 分 8 个 8-bit cell，每 cell 一个 index，最大 255。padding / inactive vector 在图中留空（`objects/vector-setup-file.md` 的 `Addressing the vector areas` 摘录、`stages/pattern.md` 的「产物」）。同一 port 的各 pin 内容通常不同（`stages/pattern.md`）。\n\n2. **sequencer construct = 一条 vector generating instruction 与其 vector 数据的配对。** 文档原句是：第一个 label 包含 **两个** sequencer construct——第一个 construct 由 `RPTV` 指令加上「两个 pin 的 vector area 中从地址 408 开始的那个 word」组成（只有前 7 个 data cell 有 waveform DC/DC power unit）；第二个 construct 由 `GENV` 指令加上从地址 416、424 开始的两个 word 组成（第二个 word 后 7 个 cell 没有用户数据）。第二个 label 只有一个 construct（虚线框内，占两个 word）（`objects/vector-setup-file.md`）。\n   - 所以 construct 是**指令与数据的绑定**，不是单独的指令，也不是单独的数据块；它把「执行多少/多少次」和「具体波形是什么」合成一个可编辑单位。\n   - 正因如此，`INGV`（插入）、`APDV`（末尾追加 vector）、`DELV`（末尾删 vector）、`SPGV`（拆分 `GENV` construct）、`CNGV`（合并两个 `GENV` construct）、`CPYV`（construct 内复制）才都以 construct 为操作对象；`APDV` 还要求「该 construct 的指令必须是 `GENV`/`RPTV`/`MRPT`」（`stages/pattern.md`、`constraints/apdv-requires-genv-rptv-mrpt.md`）。\n\n3. **pattern / label 是整体。** 文档事实：`pattern` 是「vector 与 sequencer instruction 的序列」，`label` 是 pattern 的名字；一个 label 由三部分组成——label definition（名字、类型、base wavetable、port）、一个 waveform DC/DC power unit 数组（即 vector）、一个把 vector 施加到各 pin 的 sequencer program（`stages/pattern.md`，源自 `02.06.07.01.01`、`02.08.04.16.04.01`）。这个 sequencer program 除了 STVA/STSA/STOP 等非生成类指令外，真正产生 vector 的部分就由一个个 sequencer construct 构成。实践中 Pattern Editor 里「每个 vector 默认就是 `GENV`」（`mappings/mapping-pattern.md`），所以一段连续的普通 vector 在 sequencer 里表现为一个 `GENV` construct。\n\n一句话的层次：**pattern(label) ⊃ sequencer construct ⊃ vector**；construct 是「执行指令 ↔ 数据块」的对应点，vector 是末端的数据单元。注意 construct 与其数据块不是简单「一条指令一个 vector」——一个 `GENV`/`RPTV` construct 可覆盖多个 word、多个 vector，且块内可含 padding/无用户数据的 cell（`objects/vector-setup-file.md`）。",
+  "citations": [
+    "stages/pattern.md",
+    "objects/vector-setup-file.md",
+    "mappings/mapping-pattern.md",
+    "constraints/apdv-requires-genv-rptv-mrpt.md",
+    "constraints/apdv-requires-vdcp.md"
+  ],
+  "uncertainty": "- 「Definitions: Vector, Pattern, Burst, etc.」(`02.08.04.16.04.01`) 在 wiki 里只被当作来源引用，**其逐条定义原文未被收录**；本答案对 pattern/vector 的定义转引自 `stages/pattern.md` 的概述和 `objects/vector-setup-file.md` 的逐字摘录。若要该定义页的完整措辞（尤其 X-vector 的定义），wiki 未收录，需查 raw。\n- 「sequencer construct」是否在文档中另有更严格的正式定义（例如是否必须只对应单条 `GENV`/`RPTV`/`MRPT`），wiki 只给出「指令 + 对应数据块」和若干命令上的 `GENV`/`RPTV`/`MRPT` 限制；counted match loop 里 `MACT`+`GENV`+`MRPT` 的边界如何算 construct，wiki 未说明。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\pattern.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\sequencer.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "sequencer construct|sequencer-construct|construct",
+        "output_mode": "content",
+        "-n": true,
+        "glob": "**/*.md",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\vector-setup-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\pattern.md",
+        "offset": 562,
+        "limit": 230
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mapping\\mapping-pattern.md",
+        "limit": 120
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*pattern*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/mapping*/**"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-pattern.md",
+        "limit": 150
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\pattern-object.md",
+        "limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "X-vector|physical waveform|active vector|logical vector",
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "vector is|A vector|X-vector|Vector:|vector consists|label is|pattern is",
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "construct",
+        "path": "objects",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "consists of|sequence of vectors|set of vectors|Vector.*Pattern.*Burst|pattern.*label",
+        "path": "objects\\pattern-tool.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "sequencer construct|construct",
+        "path": "constraints\\apdv-requires-genv-rptv-mrpt.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Definitions|X-vector|burst",
+        "path": "objects\\pattern-editor.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 30
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\pattern-tool.md",
+        "offset": 270,
+        "limit": 40
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let's read stages/pattern.md, objects/sequencer.md, objects/vector-setup-file.md, mapping-pattern.md.",
+    "I need the specific relationship of pattern, vector, and sequencer construct. Let me search for \"sequencer construct\" across wiki pages. Also read objects/vector-setup-file.md, objects/sequencer.md is a stub. Let me grep.",
+    "The vector-setup-file.md has an excellent verbatim excerpt about sequencer constructs (from Addressing the vector areas): \"The first label contains two sequencer constructs: The first construct consists of the RPTV instruction and the single words ... The second construct consists of the GENV instruction and the two words...\"\n\nThat directly answers the relationship. Also the pattern stage page defines pattern, label, vector, sequencer-construct.\n\nLet me also check whether mapping-pattern.md has more, and maybe the pattern.md rest (sections on relationships / concepts). Let me read remaining part of stages/pattern.md (lines 562-783) plus mapping-pattern.md.\n\nAlso check objects/pattern-master-file.md perhaps. But the main answer needs: vector = one physical waveform DC/DC power unit per pin (cell in vector area, 8 bit); pattern = sequence of vectors + sequencer instructions = label; sequencer construct = one vector-generating instruction (GENV/RPTV/MRPT) plus its corresponding data blocks in each pin's vector area. So a label/pattern is composed of sequencer instructions; a construct pairs instruction with vectors. Vectors are the data; sequencer construct binds instruction to vectors; pattern/label is the full sequence.\n\nLet me read the rest of pattern.md and mapping-pattern.md.",
+    "mapping-pattern.md path — let me find it.\n\nAlso check the raw? The page mentions sources. But allowed only raw files pointed by page. pattern.md references many raw source category numbers, but not raw file paths. Actually \"raw/...\" pointers—search for \"raw:\" in pattern pages. The vector-setup-file.md had \"raw: 119995.htm\". Not needed.\n\nMaybe there's a concept page for \"pattern\" definitions: objects/pattern.md? Let me glob for pattern files and read the definitions page if exists.",
+    "The mapping file doesn't add concept relationships. Let me check if there's a raw file with definitions (02.08.04.16.04.01) pointed in wiki pages. The pages reference \"raw: 119995.htm\" etc. Maybe there's a raw directory with tdc-html files. Are there any raw pointers relevant? pattern.md sources are category IDs, not raw filenames. But maybe a definitions page in objects? Let me search wiki for \"vector\" definition page and \"X-vector\".\n\nLet me grep for \"X-vector\" and \"physical waveform\" plus definitions in wiki.",
+    "Good. Now the key relationship. Do we need to look at \"sequencer construct\" exact definition in wiki? The pattern stage page says: sequencer-construct（concept）— 一条 vector generating instruction 与它在各 pin vector area 中对应数据块的组合 (`02.06.07.01.04`).\n\nAnd vector-setup-file.md verbatim: \"The first label contains two sequencer constructs: The first construct consists of the RPTV instruction and the single words starting at address 408 ... Only the first 7 data cells of this block contain waveform DC/DC power units. The second construct consists of the GENV instruction and the two words...\"\n\nVector definition: is there a dedicated page for \"vector\" object? Search for head \"Vector\" definitions maybe objects/vec-events.md or pattern-tool. Let's grep for \"A vector is\" or \"vector is\".",
+    "Only vector-setup-file contains the construct text (verbatim). Also constraints pages contain useful quotes about APDV. I have enough.\n\nBut perhaps the \"Definitions: Vector, Pattern, Burst, etc.\" content is embedded somewhere in wiki pages. Let's grep for \"Definitions\" or \"Vectors are\" etc. Maybe objects/pattern-tool.md has verbatim definitions. Search \"A pattern is\". Actually earlier grep for \"pattern is\" found matched lines only in unrelated. Let's search for \"consists of\" in pattern-tool.",
+    "Now, do the \"Definitions\" page contents exist anywhere in wiki? Maybe objects/pattern-editor.md starts with a definitions section? Let's check quickly first ~60 lines and search \"Definitions\".",
+    "The wiki doesn't have the definitions page content transcribed except what's in stages/pattern.md (summary). So I should answer based on:\n\n1. stages/pattern.md: pattern = vector + sequencer instruction 序列; label = pattern 的名字; label consists of label definition, waveform DC/DC power unit 数组 (vector), sequencer program.\n2. object/vector-setup-file.md verbatim: vector area 每 cell = 8 bits = one physical waveform index (an active vector); sequencer construct = one vector-generating instruction + its corresponding words/data block in each pin's vector area. First label contains two constructs (RPTV + words at 408; GENV + two words at 416/424). Second label contains one construct (two words). Padding/inactive vectors left blank.\n3. pattern stage page: sequencer-construct = 一条 vector generating instruction 与它在各 pin vector area 中对应数据块的组合.\n\nRelationship: vectors are data units in vector area; a sequencer instruction (GENV/RPTV/MRPT) plus the block of vectors it generates = sequencer construct (the unit that commands edit — INGV/APDV/DELV/SPGV/CNGV operate on constructs). A label/pattern is made of one or more sequencer constructs (plus non-vector instructions like STVA/STSA/STOP). So containment hierarchy: pattern(label) ⊃ sequencer constructs ⊃ vectors. Note nuance: a construct's vector block may include padding/inactive cells; only data cells hold waveform units; vectors are not 1:1 with construct necessarily.\n\nAlso note vector generating instructions are only GENV/RPTV/MRPT (and match loop uses MACT/GENV/MRPT). The definitions page (02.08.04.16.04.01) defines vector/pattern—wiki only summary says it lists definitions, not detail. I should say wiki didn't transcribe full definitions; but the pattern stage page gives pattern definition from that source (pattern 是 vector 与 sequencer instruction 的序列；label 是 pattern 的名字).\n\nAlso mention vector = one physical waveform DC/DC power unit per active vector, per pin; 64-bit word, 8 cells, max 255.\n\nAlso note default instruction GENV for every vector (mapping-pattern quote: \"The default instruction is GENV for every vector...\"). That reinforces that in editor every vector row is GENV, so a run of vectors is one GENV construct.\n\nLet me make trace and answer. References: stages/pattern.md, objects/vector-setup-file.md, mappings/mapping-pattern.md, constraints/apdv-requires-genv-rptv-mrpt.md, objects/wave.md maybe not needed.\n\nUncertainty: exact definition page 02.08.04.16.04.01 not fully transcribed; whether \"sequencer construct\" is a formal named concept distinct from \"block\"; the wiki page says construct = instruction + corresponding data blocks. No raw pointer. Also the relationship for match loop MRPT nuance.\n\nI'll write answer in Chinese, conclusion first."
+  ],
+  "tool_result_chars": 139335
+}

@@ -1,0 +1,98 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 5,
+      "total_sd": 0.0,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 18904,
+      "cache_read_tokens_mean": 18560,
+      "output_tokens_mean": 1384.5,
+      "total_tokens_mean": 38848.5,
+      "thinking_tokens_mean": 278,
+      "cost_usd_mean": 0.138412,
+      "cost_usd_total": 0.276825,
+      "num_turns_mean": 7.5,
+      "tool_calls_mean": 6.5,
+      "reads_mean": 5.5,
+      "greps_mean": 0,
+      "unique_read_files_mean": 4,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 4,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 0,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 38665.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1.5,
+      "failed_reads_mean": 1.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 3.0
+      },
+      "grep_modes_mean": {}
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 4.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0.5,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 20655.5,
+      "cache_read_tokens_mean": 51136,
+      "output_tokens_mean": 1799,
+      "total_tokens_mean": 73590.5,
+      "thinking_tokens_mean": 395,
+      "cost_usd_mean": 0.17382,
+      "cost_usd_total": 0.347641,
+      "num_turns_mean": 7.5,
+      "tool_calls_mean": 6.5,
+      "reads_mean": 4.5,
+      "greps_mean": 0.5,
+      "unique_read_files_mean": 3.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 3.5,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 0.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 37729,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1,
+      "failed_reads_mean": 1,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 2.0,
+        "stages": 0.5
+      },
+      "grep_modes_mean": {
+        "content": 0.5
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "results-edf-001",
+      "html": 5,
+      "md": 4.5,
+      "diff_md_minus_html": -0.5
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": -0.5,
+    "md": 0,
+    "html": 1,
+    "tie": 0
+  }
+}

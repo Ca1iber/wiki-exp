@@ -1,0 +1,97 @@
+{
+  "run_id": "level-equation-001__A__r1",
+  "task_id": "level-equation-001",
+  "arm": "md",
+  "citations_total": 8,
+  "citations_missing": [],
+  "quotes_total": 17,
+  "quotes_in_cited_pages": 1,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "With this setup, the levels are determined by expressions that are built up from variables (and constants) by arithmetic and logical operators.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Level equation set Defines sets of logical test system level resource settings. Logical because they are specified in terms of specs and/or equations which are only evaluated when the equation set is referenced by a level specset - which is where the spec values are assigned.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "When setting up a level equation set, the following components are required: Equation set header A list of the specs These specs are used within the level equation set. These must correspond with level specs defined in the Level Specification Component. Equation definitions These are derived specs and can be defined as expressions which can reference the specs mentioned above. They are local to an equation set. An optional DPS set This DPS set defines the levels of all DPS pins and can be used by all level sets within the equation set. A number of level sets Each level set must define the input and/or output levels of all I/O pins. plus Spec Sets (defined in Spec Tool)",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Each level equation set must declare a list of the specs referenced. These must correspond to the specs listed in the level specset.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A specs module declares the spec variables and its units used in the equations module, the level sets, or in the DPS module. It does not specify the values of the spec variables. This is done in the SPECSET (or Spec Tool ).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Each spec set contains one equation set reference and a list of spec value assignments.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "An equations module defines an equation system to determine the values of the equation variables. It starts with the EQUATIONS header keyword. The number of equations must equal the number of equation variables. The left hand side of an equation is given by an equation variable, the right hand side is given by an expression.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The expression can contain specs, other equation variables and fixed values.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "An equation is simply a spec which is derived from other specs and/or constant values.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The level sets module assigns values to the level resources of i, o and io pins using expressions.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Where vih is the level resource, and Vcc is either an equation variable or a spec variable.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In the level set module and the DPS module you would use these equation variables to specify the power supply voltage vout and the drive levels vih and vil .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Level sets are created when a specset defined in the Level Specification Component references an equation set defined in the Level Equation Component. The number of level sets created is determined by the number of level sets defined within the referenced equation set.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Level Specset Allocates level sets and one DPS set in hardware by applying spec values to the logical assignments set up in the level equation sets.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "When defining these specs in the respective specification component, they must be declared under the same equation sets in which they are referenced here. If they are not, an error will be reported.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "An optional DPS set This DPS set defines the levels of all DPS pins and can be used by all level sets within the equation set.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The required modules of a level equation set are: Equation set number Specs module Equations module DPS module Level sets module plus Spec Sets (defined in Spec Tool)",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

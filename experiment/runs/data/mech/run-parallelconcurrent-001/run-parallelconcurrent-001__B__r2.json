@@ -1,0 +1,107 @@
+{
+  "run_id": "run-parallelconcurrent-001__B__r2",
+  "task_id": "run-parallelconcurrent-001",
+  "arm": "html",
+  "citations_total": 7,
+  "citations_missing": [],
+  "quotes_total": 19,
+  "quotes_in_cited_pages": 0,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "By running a multisite test on the V93000 you can test multiple identical devices in parallel.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A test is configured for multi-site testing in three steps: Define the pin configuration for site 1 (which always exists). Use the PSTE command to define the required number of sites. Use the PALS command to assign channels to the pins of the new sites.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "All the other configuration data will be shared with site 1.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Testing multiple sites in parallel is only possible if the hardware supplies the required resources.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "One and the same channel is shared by the same pin on different sites.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The multisite test suites can be executed the following ways depending on how you set the test suite / test flow flags: Parallel Semi-parallel Serially",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Everything in this block is executed only at the first invocation of the test method; all setup and actions in it are performed for all sites in parallel.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Retrieval and post-processing of the resulting measurement values, however, is only possible serially.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Use semi-parallel when you have not enough analog resources for full parallelism multisite testing to improve throughput with limited resources",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The concept of concurrent testing is quite simple; you test independent blocks of a DUT at the same time by allocating separate ports to pins or groups of pins for each independent block.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "CCT, or concurrent test, is the V93000 test system's capability to test in parallel different groups of pins, called ports.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Concurrent Test requires a multi-port setup to allow each pin, where necessary, to have access to separate resources such as, digital test (with or without scan), memory algorithm generation, digital capture and digital source as well as access to the analog Arbitrary Waveform Generator and Digitizer depending on how you allocate the pins to the ports.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A port is a group of pins that can be tested in parallel with, but independently of the other configured pins.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "You can also apply the concurrent test procedure to a multi-site setup, which improves your test times even more.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Concurrent testing allows you to test the functional blocks in your DUT in parallel, hence reducing the test time to the longest single path of all the blocks.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The execution of concurrent test is implemented in the format of concurrent test framework block (CCF block). A CCF block is a group of test suites to be executed under the control of CCF. The block can be executed in concurrent mode or serial mode.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "By the way, do not confuse this successive start with serial execution, where the second site is only started after the first site has finished its test.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "multisite test should be considered first and when possible combined with parallel test for maximum benefit on test time reduction.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To reduce test times, you should use multisite and multiport tests wherever possible and do concurrent tests if your device allows it.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

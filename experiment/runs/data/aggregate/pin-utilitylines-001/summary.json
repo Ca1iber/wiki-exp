@@ -1,0 +1,100 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 5,
+      "total_sd": 0.0,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 20915,
+      "cache_read_tokens_mean": 36992,
+      "output_tokens_mean": 2857.5,
+      "total_tokens_mean": 60764.5,
+      "thinking_tokens_mean": 643,
+      "cost_usd_mean": 0.194508,
+      "cost_usd_total": 0.389017,
+      "num_turns_mean": 10.5,
+      "tool_calls_mean": 9.5,
+      "reads_mean": 6,
+      "greps_mean": 0,
+      "unique_read_files_mean": 4,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 4,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 0,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 46321.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 2,
+      "failed_reads_mean": 2,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 2.5,
+        "objects": 0.5
+      },
+      "grep_modes_mean": {}
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 4,
+      "total_sd": 0.0,
+      "结论正确_mean": 1.5,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0.5,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 56549.5,
+      "cache_read_tokens_mean": 243904,
+      "output_tokens_mean": 5298.5,
+      "total_tokens_mean": 305752,
+      "thinking_tokens_mean": 2274.5,
+      "cost_usd_mean": 0.537162,
+      "cost_usd_total": 1.074324,
+      "num_turns_mean": 14,
+      "tool_calls_mean": 13,
+      "reads_mean": 8,
+      "greps_mean": 3,
+      "unique_read_files_mean": 8,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 8,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 3,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 133167.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 0,
+      "failed_reads_mean": 0,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 2.0,
+        "objects": 5.0
+      },
+      "grep_modes_mean": {
+        "content": 2.5,
+        "files_with_matches": 0.5
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "pin-utilitylines-001",
+      "html": 5,
+      "md": 4,
+      "diff_md_minus_html": -1
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": -1,
+    "md": 0,
+    "html": 1,
+    "tie": 0
+  }
+}

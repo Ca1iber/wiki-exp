@@ -1,0 +1,72 @@
+{
+  "run_id": "level-drlv-001__B__r2",
+  "task_id": "level-drlv-001",
+  "trace": "步骤 1：先读 `index.md`，在「阶段」与「对象」索引里定位 level 相关入口（`stages/level.md`、`objects/index-objects.md`）。\n步骤 2：用 Grep 搜 `DRLV|RCLV|CLMP`，命中对象页 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md`，三页均含逐字抽取的语法/参数表与示例；另读 `stages/level.md` 的阶段综述做交叉核对（其中把三者分别归为 driver 电平 / comparator 阈值 / clamp 电平）。\n步骤 3：三页表述一致，无实质冲突；仅 RCLV 的 `range` 参数在源码中一处写 “currently not available”、功能变更又写 7.4.0 新增，该矛盾已在页面内标注，我在「不确定」里转述。",
+  "final_answer": "**结论：三者都是往指定 level set 里写不同类别的通道资源——`DRLV` 写 driver（驱动）电平，`RCLV` 写 comparator（接收/比较）阈值，`CLMP` 写 clamp（钳位）电平。pin 都在命令末尾用括号 `(pinlist)` 指定，电平值按各命令的固定位置参数以 mV 整数给出。**\n\n三者共同的 set 标识方式（文档事实）：\n\n- 第一个参数是 `{level_set_no | level_set_id}`。`level_set_id` 用于 equation-based level setup，按 `100000*equation_set_no + 1000*specset_no + level_set_no` 推导；此时只改 runtime 值，不改 level set 里保存的 setup 值。\n- `level_set_no` 不得超过 `DSCP` 定义的最大 level set 数；`ALL` 作用于所有已有 level set（RCLV/CLMP 明确为“除 level set 0 外”），`PRM` 作用于 primary level set。\n- 查询形式统一为 `<命令>? {level_set_no | level_set_id}, {(pinlist)}`。\n\n### 1. DRLV / DRLV? —— 驱动电平（Drive Level）\n\n- **资源类别**：driver amplifier 的低电平（logic 0）与高电平（logic 1）驱动电压，写入指定 level set。\n- **语法**：`DRLV {level_set_no | level_set_id}, [logic_0_level], [logic_1_level], [v3h_level | range,] {(pinlist)}`\n- **电平值**：`logic_0_level`、`logic_1_level` 是 mV 整数，分别是驱动低/高电平。第 4 个可选参数历史上是 `v3h_level`（第三个驱动电平/高电平位移，**文档注明已不再使用**），SmarTest 7.4.0 起该位置也可用于 `range`（-8000.0…8000.0 选 8 V 量程，-30000.0…30000.0 选 30 V 量程，其他值选 -40 V…+80 V；未指定则按 logic_0/1 自动选最佳量程；参数说明同时标注 “currently not available”）。\n- **pin 指定**：末尾 `(pinlist)`，可写单个/多个 pin 名（逗号分隔），也可引用 `DFGP` 定义的 group；`@` 表示该 level set 中**所有 input pin**；pinlist 可包含 **I 和 IO** 类型。\n- **示例**：`DRLV 1,-1750,-850,(Q0,Q1,Q2,Q3)` → level set 1 的 Q0–Q3，logic 0 = -1750 mV、logic 1 = -850 mV；`DRLV 1,-1750,-850,8000,(avi64Pin1)` → 选 8 V 驱动量程。\n\n### 2. RCLV / RCLV? —— 接收阈值（Receive Level）\n\n- **资源类别**：比较器（comparator / receiver）的 logic 0、logic 1 阈值电平，写入指定 level set。\n- **语法**：`RCLV {level_set_no | level_set_id}, [vth | logic_0_level], [logic_1_level], [range,] {(pinlist)}`\n- **电平值**：第 2 参数二选一——`vth` 是 FAST comparator 的**单阈值**（代替高低两个阈值）；或 `logic_0_level`（区分 logic 0 与中间电平的阈值点）。第 3 参数 `logic_1_level` 是区分 logic 1 与中间电平的阈值点。均为 mV。第 4 参数 `range` 选接收量程：高速电压比较器 8 V 或 -40…+80 V；高分辨率电压比较器 3 V/10 V/30 V/-40…+80 V；高分辨率电流比较器固定 200 mA（为它指定 range 会被忽略）。\n- **pin 指定**：末尾 `(pinlist)`，同样支持逗号分隔多个 pin 和 `DFGP` group；但 `@` 表示**所有 output pin**；pinlist 可包含 **O 或 IO** 类型（与 DRLV 的方向相反）。\n- **示例**：`RCLV 1,-1300,-750,(Q0)` → Q0 的 logic 0 阈值 -1300 mV、logic 1 阈值 -750 mV；AVI64 例中先 `TERM 1,,,,,,HRV,(avi64Pin1)` 再 `RCLV 1,-1300,-750,3000,(avi64Pin1)`，量程设为 3 V。\n- 补充文档事实：DUT 板上用串联电阻时，接收电平会自动补偿串联电阻上的压降。\n\n### 3. CLMP / CLMP? —— 钳位电平（Clamp Level）\n\n- **资源类别**：指定 pin 的低/高 clamp 电压，并开关 clamp；这些电平包含在指定 level set 中。\n- **语法**：`CLMP {level_set|level_set_id}, [clamp_mode], [low_clamp_level], [high_clamp_level], {(pinlist)}`\n- **电平值**：第 2 参数 `clamp_mode` 取 `ON` / `OFF`；第 3、4 参数 `low_clamp_level`、`high_clamp_level` 为 mV 整数。以 Pin Scale 800 为例，范围 -1800 至 6800，上电时 low_clamp_level 默认 -250，且 `high_clamp_level - low_clamp_level` 必须在 0 至 8.6 V 之间。\n- **pin 指定**：末尾 `(pinlist)`，支持逗号分隔与 `DFGP` group；`@` 表示**所有 pin**；pinlist 可包含 **O 与 IO** 类型。\n- **示例**：`CLMP 1,ON,-10,5100,(Q0,Q1,Q2,Q3)` → level set 1 的 Q0–Q3，clamp 打开，低 -10 mV、高 5100 mV。\n- 卡相关约束（文档事实）：Pin Scale 3600 仅当 std/fast mode 为 std、termination mode 为 OFF 或 A 时才能把 clamp 设为 ON；Pin Scale 9G 无 clamp，设置 clamp 电平会被忽略。\n\n### 记忆要点\n\n| 命令 | 资源 | 电平参数（mV） | pin 位置 | `@` 的含义 | 允许 pin 类型 |\n|---|---|---|---|---|---|\n| DRLV | driver 驱动高低电平 | logic_0_level, logic_1_level（+可选 v3h/range） | 末尾 `(pinlist)` | 全部 input pin | I、IO |\n| RCLV | comparator 比较阈值 | [vth \\| logic_0_level], logic_1_level（+可选 range） | 末尾 `(pinlist)` | 全部 output pin | O、IO |\n| CLMP | clamp 低/高钳位 | clamp_mode, low_clamp_level, high_clamp_level | 末尾 `(pinlist)` | 全部 pin | O、IO |\n\n另可作为实践背景：`stages/level.md` 指出 fixed level setup（这三条命令所属的用法）自 SmarTest 7.4.1T 起停止支持，7.10.3 新建设置应以 equation-based level setup 为主；level set 0 只能用 fixed 命令中的 `TERM`/`CLMP` 编程，且不在 `ALL` 范围、不能作 primary。",
+  "citations": [
+    "index.md",
+    "objects/drlv.md",
+    "objects/rclv.md",
+    "objects/clmp.md",
+    "stages/level.md"
+  ],
+  "uncertainty": "- RCLV 的 `range` 参数存在源文内部矛盾：参数表标 “This parameter is currently not available.”，而 Functional changes 记 SmarTest 7.4.0 新增 `range`；wiki 未裁决，实际版本可用性需查 raw 或上机确认。\n- DRLV 第 4 参数究竟是 `v3h_level` 还是 `range` 取决于版本（v3h 已废弃、range 标“当前不可用”），wiki 只记录了这一沿革，未给出 7.10.3 下的确定行为。\n- 各卡的具体电平范围（如 Pin Scale 1600 / Pins Scale 5000）wiki 只指向 Digital Cards 页，未在本地展开；需要精确量程时须查对应卡页。\n- 三页的 pin 类型表述基于文档原文（DRLV 可含 I/IO、RCLV 可含 O/IO、CLMP 可含 O/IO），wiki 未覆盖将 `@` 与显式 pin 混用时固件的确切行为。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "DRLV|RCLV|CLMP",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\level.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\drlv.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\rclv.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\clmp.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\level.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Need to find DRLV, RCLV, CLMP. Search.",
+    "The question: \"DRLV、RCLV、CLMP 分别设置哪类 level 资源？它们的参数如何指定 pin 和电平值？\"\n\nWe have answers. Also perhaps stage/level page and mapping-level. Let me check stages/level.md for organization maybe. But enough. Let me check equation-based-level-setup? Not necessary. Maybe check the stage page for level resources categories (drive level, receive threshold, clamp). Let's read stages/level.md briefly.",
+    "Now answer. The question asks which \"level resource\" each sets: DRLV = driver levels; RCLV = receive/comparator thresholds; CLMP = clamp levels. And how parameters specify pin and voltage.\n\nPin specification: pinlist in final parenthesized argument; comma-separated pin names or DFGP groups; @ meaning differs: DRLV @ = all input pins in the level set (I and IO); RCLV @ = all output pins (O or IO); CLMP @ = all pins (O and IO). Voltage: DRLV logic_0_level, logic_1_level integers mV (drive low/high), optional v3h (deprecated) or range; RCLV [vth | logic_0_level], logic_1_level; vth = FAST comparator single threshold; CLMP low_clamp_level, high_clamp_level, clamp_mode ON|OFF. Sets are identified with level_set_no or level_set_id (equation-based formula), ALL/PRM.\n\nAlso note the ranges and order. Include examples.\n\nCite pages: objects/drlv.md, objects/rclv.md, objects/clmp.md, stages/level.md.\n\nNote the citation format [[页面相对路径]] — relative paths from root? Use [[objects/drlv.md]] etc.\n\nUncertain: v3h deprecated; range currently not available conflicts; pin qualifier. Also note wiki conflict: RCLV range \"currently not available\" vs 7.4.0 added. Mention in uncertainty? Maybe.\n\nLet me write concise answer."
+  ],
+  "tool_result_chars": 87697
+}

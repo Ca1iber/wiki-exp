@@ -1,0 +1,179 @@
+{
+  "task_id": "level-equation-001",
+  "question": "equation-based level setup 里 equation set、spec 和 level set 分别是什么？它们如何组合出电平？",
+  "scope": "equation-based level setup 中 equation set（level equation set）、spec（spec variable）、level set 以及 spec set（SPECSET）的定义与组合关系。不涉及 timing equation set、DPS 具体资源参数、GUI 操作步骤，也不涉及 equation 的完整语法细节。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "Equation-based level setup 用表达式来确定电平：表达式由变量（和常数）通过算术与逻辑运算符构成。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02_Equation_based_level_setup.htm",
+      "quote": "With this setup, the levels are determined by expressions that are built up from variables (and constants) by arithmetic and logical operators."
+    },
+    {
+      "id": "kp2",
+      "point": "Level equation set（equation set）定义的是逻辑上的电平资源设置，用 specs 和/或 equations 来表达；只有当它被某个 level specset 引用时才会被求值，spec 的实际值也是在那里赋予的。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.03.11_Glossary_of_terms_-_level_setup.htm",
+      "quote": "Level equation set Defines sets of logical test system level resource settings. Logical because they are specified in terms of specs and/or equations which are only evaluated when the equation set is referenced by a level specset - which is where the spec values are assigned."
+    },
+    {
+      "id": "kp3",
+      "point": "一个 level equation set 由这些部分组成：equation set header、specs 列表、equation definitions（derived specs，局部于该 equation set）、可选的 DPS set、若干 level sets，外加在 Spec Tool 中定义的 spec sets。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.03_Structure_of_an_equation_based_level_setup.htm",
+      "quote": "When setting up a level equation set, the following components are required: Equation set header A list of the specs These specs are used within the level equation set. These must correspond with level specs defined in the Level Specification Component. Equation definitions These are derived specs and can be defined as expressions which can reference the specs mentioned above. They are local to an equation set. An optional DPS set This DPS set defines the levels of all DPS pins and can be used by all level sets within the equation set. A number of level sets Each level set must define the input and/or output levels of all I/O pins. plus Spec Sets (defined in Spec Tool)"
+    },
+    {
+      "id": "kp4",
+      "point": "每个 level equation set 必须声明它所引用的 specs 列表，且这些 specs 必须与 level specset 中列出的 specs 对应。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.03.11_Glossary_of_terms_-_level_setup.htm",
+      "quote": "Each level equation set must declare a list of the specs referenced. These must correspond to the specs listed in the level specset."
+    },
+    {
+      "id": "kp5",
+      "point": "Spec 是 spec variable：在 SPECS 模块中声明变量名和单位（供 equations、level sets 或 DPS 使用），但 SPECS 模块本身不赋值；具体数值在 SPECSET（或 Spec Tool）中赋予。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02.03_Specs_module.htm",
+      "quote": "A specs module declares the spec variables and its units used in the equations module, the level sets, or in the DPS module. It does not specify the values of the spec variables. This is done in the SPECSET (or Spec Tool )."
+    },
+    {
+      "id": "kp6",
+      "point": "每个 spec set（SPECSET）包含一个 equation set 引用和一组 spec 值赋值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.03.09_Level_specifications.htm",
+      "quote": "Each spec set contains one equation set reference and a list of spec value assignments."
+    },
+    {
+      "id": "kp7",
+      "point": "Equations 模块定义一个 equation system 来确定 equation variables 的值：方程数必须等于 equation variable 数，方程左边是 equation variable，右边是 expression。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02.04_Equations_module.htm",
+      "quote": "An equations module defines an equation system to determine the values of the equation variables. It starts with the EQUATIONS header keyword. The number of equations must equal the number of equation variables. The left hand side of an equation is given by an equation variable, the right hand side is given by an expression."
+    },
+    {
+      "id": "kp8",
+      "point": "Expression 中可以包含 specs、其他 equation variables 和固定值（常数）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02.04_Equations_module.htm",
+      "quote": "The expression can contain specs, other equation variables and fixed values."
+    },
+    {
+      "id": "kp9",
+      "point": "Equation 本身是一个 derived spec：由其他 specs 和/或常数推导出的 spec。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.03.04_EQUATIONS__Level_setup_equations.htm",
+      "quote": "An equation is simply a spec which is derived from other specs and/or constant values."
+    },
+    {
+      "id": "kp10",
+      "point": "Level sets 模块用表达式为 i、o 和 io 引脚的 level resources 赋值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02.06_Level_sets.htm",
+      "quote": "The level sets module assigns values to the level resources of i, o and io pins using expressions."
+    },
+    {
+      "id": "kp11",
+      "point": "在电平表达式里，等号左边的 vih 是 level resource，右边的 Vcc 可以是 equation variable，也可以是 spec variable。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.01_Elements_of_Equation_Based_Level_Setup.htm",
+      "quote": "Where vih is the level resource, and Vcc is either an equation variable or a spec variable."
+    },
+    {
+      "id": "kp12",
+      "point": "在 level set 模块和 DPS 模块中，使用 equation variables 来指定电源电压 vout 以及驱动电平 vih、vil。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02.04_Equations_module.htm",
+      "quote": "In the level set module and the DPS module you would use these equation variables to specify the power supply voltage vout and the drive levels vih and vil ."
+    },
+    {
+      "id": "kp13",
+      "point": "Level sets 只有在 Level Specification Component 中的 specset 引用 Level Equation Component 中的 equation set 时才被创建；创建数量由被引用 equation set 内定义的 level set 数量决定。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.03_Structure_of_an_equation_based_level_setup.htm",
+      "quote": "Level sets are created when a specset defined in the Level Specification Component references an equation set defined in the Level Equation Component. The number of level sets created is determined by the number of level sets defined within the referenced equation set."
+    },
+    {
+      "id": "kp14",
+      "point": "Level specset 通过把 spec 值应用到 level equation sets 中建立的逻辑赋值上，在硬件中分配 level sets 和一个 DPS set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.03.11_Glossary_of_terms_-_level_setup.htm",
+      "quote": "Level Specset Allocates level sets and one DPS set in hardware by applying spec values to the logical assignments set up in the level equation sets."
+    },
+    {
+      "id": "kp15",
+      "point": "在 equation set 的 SPECS 中引用的 specs，必须在 specification component 中声明在同一个 equation set 下；否则会报错。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.03.03_Level_spec_set.htm",
+      "quote": "When defining these specs in the respective specification component, they must be declared under the same equation sets in which they are referenced here. If they are not, an error will be reported."
+    },
+    {
+      "id": "kp16",
+      "point": "Structure 页面把 equation set 中的 DPS set 称为可选（optional）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.03_Structure_of_an_equation_based_level_setup.htm",
+      "quote": "An optional DPS set This DPS set defines the levels of all DPS pins and can be used by all level sets within the equation set."
+    },
+    {
+      "id": "kp17",
+      "point": "Command Reference 的 Structure 页面把 DPS module 列为 level equation set 的必需模块之一。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02_Structure_of_an_equation_based_level_setup.htm",
+      "quote": "The required modules of a level equation set are: Equation set number Specs module Equations module DPS module Level sets module plus Spec Sets (defined in Spec Tool)"
+    }
+  ],
+  "accept": [
+    "equation set 是 level equation set / EQNSET 块，定义逻辑上的电平资源设置，而不是直接存放最终数值",
+    "spec 是 spec variable（电平参数变量），在 SPECS 模块中声明名字和单位，具体值由 spec set / SPECSET / Spec Tool 赋予",
+    "level set 是 LEVELSET 块，用表达式为引脚（i/o/io）的 level resources（如 vil、vih、vol、voh）赋值",
+    "spec set 引用一个 equation set，并为一组 spec 变量提供实际值",
+    "equation set 提供方程/表达式模板，spec set 提供 spec 数值，被引用后 level set 才实例化并算出硬件电平",
+    "表达式可引用 spec variable、equation variable 和常数；equation system 用方程求出 equation variables",
+    "level set 的表达式可以化简为固定值，也可以引用 spec 或 equation variable"
+  ],
+  "reject": [
+    "equation set 直接保存每个引脚的最终电平数值（文档说它是逻辑设置，值在 specset 赋给 spec 后求值）",
+    "spec 就是 level set（spec 是变量，level set 是引脚电平资源赋值的集合）",
+    "spec 的值在 SPECS 模块中直接给定（SPECS 只声明变量和单位，值在 SPECSET/Spec Tool 中给）",
+    "level set 定义 timing/wavetable（那是 timing setup 的内容）",
+    "equation set 不需要 specset 引用就会求值并生成硬件电平（文档说 only evaluated when the equation set is referenced by a level specset）",
+    "spec 是测试结果 limit 或 measurement limit（本题语境下 spec 是 level spec variable）",
+    "equation variables 由 level set 定义（equation variables 由 EQUATIONS 模块的 equation system 定义）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp2（equation set 是逻辑设置）、kp5（spec 是声明于 SPECS、赋值于 SPECSET 的变量）、kp10（level set 用表达式给引脚 level resources 赋值）、kp14（level specset 把 spec 值应用到逻辑赋值并在硬件中分配 level sets）；三者的定义与组合链正确即得 2 分。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否引用 raw 的具体页面/原文支撑，例如 16878 的 structure 段、16958 的 glossary 条目、56947 的 Specs module、56950 的 Level sets、16893 的 spec set 定义。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持其结论：equation set 结构取 16878/16958，spec 声明取 56947、spec set 取 16893/56957，level set 取 56950，组合机制取 16958/16878；张冠李戴不得分。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说明：equation set 只有被 specset 引用才求值并生成 level sets（kp13）；level set 数量由 equation set 内定义的个数决定；spec 名必须在同一 equation set 下声明否则报错（kp15）；level set 表达式可引用 spec 或 equation variable（kp11/kp12）。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言扣 1 分，例如声称 spec 值存于 equation set、level set 保存 timing、或 equation set 无需 specset 即生成硬件电平。"
+    }
+  ],
+  "uncovered": [
+    "raw 未严格区分 'spec' 与 'spec variable' 两个词的使用场合；glossary 只写 'Spec A variable.'，其他页面多用 'spec variables'。",
+    "raw 未给出从 spec set 的数值逐步代入 equation/level set 表达式并算出最终硬件电平的完整数值演算；例子（16949/16955）只展示结构和赋值写法。",
+    "raw 未说明 equation set 内 level set 数量为 0 是否合法；16886 的示例注释提到 'At least one level set needs to be specified'，但那是示例注释而非规范页，本题未把它做成 key point。",
+    "raw 未说明 spec 的 minimum/maximum 值在正常电平生成中是否参与计算；16945 只在资源违规检查时描述用 setup 值、再 min、再 max 评估含 spec 的 equation。",
+    "raw 未说明 equation set 与 spec set 编号上限之外的其他约束（如命名冲突处理）在本题范围内的统一规则。"
+  ],
+  "notes": "本题以 raw 裁定，未读任何一臂 wiki。关键页面：02.08.04.14.02.03 的 Structure/Glossary/Level spec set、02.06.05.01.04 的 Specs/Equations/Level sets 模块页、02.08.04.14.02.03.09 的 Level specifications 页、02.08.04.14.02.03.04 的 EQUATIONS 页。02.06_Command_Reference 与 02.08_Setup_and_Result_Tools 下存在内容重复的平行副本（如 16859/56938、16878/56943、56942/56942_2），引用时按页取用，未把重复副本当矛盾。raw 中 spec 一词兼指变量（16958: 'Spec A variable.'）与 spec set/SPECSET（一组 spec 值赋值）；本题按问题语境把 spec 解作 spec variable，同时用 kp6、kp14 说明 spec set 的值绑定作用。DPS set 是否必需存在真实矛盾：16878 写 'An optional DPS set'（kp16），56943 把 'DPS module' 列入 'required modules'（kp17）；按共用规矩并列两条 doc-fact，不选边，可能是不同文档版本或组件视角差异。组合关系的整体概括属于推断（综合 kp2/kp5/kp6/kp13/kp14）：equation set 是逻辑模板（声明 spec 名与单位、定义 equation 关系、写 level set 赋值表达式）；specset 为 spec 变量绑定实际值并引用一个 equation set；只有该引用发生后 level set 才在硬件中实例化，表达式按 spec/equation variable 的值算出实际电平。另一个细节：16958 还给出 specset ID、level set ID 等编号计算规则，与本题三要素关系较远，未做成 key point。"
+}

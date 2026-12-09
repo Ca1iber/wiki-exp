@@ -1,0 +1,178 @@
+{
+  "run_id": "timing-fixedequation-001__A__r1",
+  "task_id": "timing-fixedequation-001",
+  "trace": "步骤 1：先读 `index.md`，定位到 Timing 阶段页 `stages/timing.md`、概念页 `concepts/timing-setup-commands.md`、对照页 `mappings/mapping-timing.md`，以及 equation set 对象页 `objects/timing-equation-set.md`。\n\n步骤 2：读了以下页面：\n- `stages/timing.md`：给出两种路线的总定义、equation based 的三块数据、fixed timing 的逐元素命令，以及 `WSUS`/`TSUS` 的计数作用。\n- `concepts/timing-setup-commands.md`：给出两种路线在命令语法上的分叉，例如 `PCLK`、`ETDS`、`WFDS`、`WAVE` 都接受 `waveform_set` 或 `specset_id`。\n- `objects/timing-file.md`（标题为 “Data organization of equation based timing”）：讲清 equation based 的三块数据、文件里的三条 `EQSP`、`specset_id` 公式与容量上限。\n- `objects/timing-equation-set.md`：equation set 内部六段的顺序、`SPECS`/`EQUATIONS`/`TIMINGSET` 的分工、变量与边沿上限。\n- `objects/pclk.md`、`objects/etds.md`、`objects/wfds.md`、`objects/wave.md`：fixed timing 侧逐元素命令的定位方式与行为，并给出“equation based 下只改 runtime 值”的原文。\n- `mappings/mapping-timing.md`：确认 timing setup file 本身就是命令行脚本，三块数据以 `EQSP` 字符串参数嵌入。\n\n步骤 3：没有发现会改变结论的页面冲突。只有一处与本题无关的措辞不一致：`stages/timing.md` 的验证表里仍写“任何 timing setup 命令”会把 `UPTD` 标志打回 0，而同页前置条件处已明确更正为原文点名的 `PCLK`/`DFPN`/`CONF` 三条；我采信后者，但本题不使用这一条。",
+  "final_answer": "结论先行：**fixed timing 是“逐个元素、直接用固件命令写常量”的扁平路线；equation-based timing 是“用变量表达式描述关系、把三块数据绑成 timing specification 后整块下载”的分层路线。** SmarTest 的标准做法是 equation based，fixed timing 是另一条独立路线。\n\n### 一、核心区别\n\n| 维度 | fixed timing | equation-based timing |\n|---|---|---|\n| 地位 | 独立路线，不走 equation | SmarTest 的标准做法 |\n| 定义方式 | 每个 setup element 由一条 firmware command 定义，值必须是常量 | setup elements 是更大的数据块的一部分，整块下载到 tester |\n| 有没有“方程层” | 没有 equation set / spec set 这层 | 有 equation set、wavetable、spec set 三块数据，再用 timing specification 绑定 |\n| 值 | 常量 | 表达式，由 base variables、derived variables、常量与运算符构成 |\n| 定位坐标 | `waveform_set + timing_set + pinlist` | `specset_id + timing_set + pinlist`；多端口用具名 multiport spec |\n| 改值的语义 | 命令直接定义/修改 setup | 同一批逐元素命令（如 `PCLK`、`ETDS`）在 equation based 下只改 runtime 值，不改 timing set 里的 setup 值 |\n\n### 二、fixed timing 的数据怎么组织\n\n**组织单位是 waveform set → timing set → 每个 pin 上的元素，没有 equation/spec 数据块。**\n\n- **容器计数**：`WSUS` 定 waveform set 的个数（默认 16、最大 16）；`TSUS` 定某个 waveform set 里 timing set 的个数（单个 waveform set 最多 256，全部最多 512）。\n- **定位方式**：命令的第一个参数是 `{waveform_set}`，第二个是 `{timing_set}`，再用 `pinlist` 选 pin；`PRM` 表示 primary waveform set。\n- **逐元素定义**：\n  - 逻辑波形（动作序）：`WFDS` / `WFDF`\n  - 物理波形（给 data 参数填具体状态、分配物理波形号）：`WAVE`；只有物理波形会下载到硬件并由 sequencer 执行，所以每个逻辑波形至少要有一条 `WAVE`\n  - break waveform：`BWDS` / `BWDF`\n  - 边沿延迟：`ETDS`（较早的 `ETIM` 已被它取代）\n  - 周期：`PCLK`\n  - 周期分辨率 / 周期分频 / 默认 device cycle：`CLKR` / `PDIV` / `DCDT`\n- **行为特点**：`PCLK` 页明确写，fixed timing 下如果 timing set / waveform set 编号超过 `TSUS`/`WSUS` 当前允许的数，会**新建** set（正文与 `## Errors` 段的口径另有一处相反记载，见“不确定”）。\n- **文件形态**：wiki 没有一页专门讲“fixed timing 的 setup 文件怎么组织”；现有文件组织页讲的是 equation based。fixed timing 在 wiki 里只落到命令层。\n\n### 三、equation-based timing 的数据怎么组织\n\n**三块数据 + 一个绑定层：equation set / wavetable / spec set，由 timing specification 绑成一条完整 timing。**\n\n1. **equation set（方程集）**：存“关系”，不存具体值。内部顺序固定：\n   - `MODECONTEXT`（可选）\n   - `DEFINES`（可选，端口声明，供完整性检查）\n   - `SPECS`（可选，只声明 base variables / spec variables，不赋值；方括号里的单位只给 GUI 显示看）\n   - `EQUATIONS`（可选，派生变量，`var = expression`，只能引用前面已定义过的变量）\n   - `period_res` / `clocksrc`（可选）\n   - `TIMINGSET`（**唯一必需**，一个或多个；`period` 与 `d1`–`d8` / `r1`–`r8` 都写成表达式）\n\n   容量：一个 setup file 最多 256 个 equation set；base + derived 变量总数最多 4096；驱动边沿与接收边沿各最多 8 个。\n\n2. **wavetable（波形表）**：定义 waveform 与 device cycle，**用名字标识而不是编号**；名字最多 40 字符，含空格必须加双引号，不许有分号。\n\n3. **spec set（值集）**：给 equation set 里声明的 base variables 赋固定值；编号从 1 起，一个 equation set 最多 99 个 spec set。**spec set 只存在于一条 timing specification 内部。**\n\n4. **timing specification（绑定层）**：包含指向一个 equation set 与一个 wavetable 的指针，再加一组 spec set 值。于是：\n   - `(equation_set_no, specset_no)` 这一对唯一确定该 specification 用的 wavetable；\n   - 固件命令里用 `specset_id = 100 * equation_set_no + specset_no` 引用它（例如 equation set 1 的 spec set 1 就是 `101`）。\n   - 一致性硬约束：一个 primary timing setup 指向的 equation set 与 base wavetable 必须属于**同一个 mode context**。\n\n**文件长什么样**：timing setup file 本身就是一份固件命令脚本，三块数据作为 `EQSP` 的字符串参数嵌在里面，典型骨架是：\n\n```text\nEQSP TIM,WVT,#...     ← wavetable 正文\nEQSP TIM,EQN,#...     ← equation set 正文\nEQSP TIM,SPS,#...     ← spec set / timing specification 正文\n```\n\n下载/上传用 `EQFS` / `EQSP`。关键硬边界：**这三块数据能被下载、查询、运行期改定义，但不能用固件命令编辑正文**——原文是 `The collections themselves cannot be edited with firmware commands.`\n\n### 四、两条路线容易混的地方\n\n- **同一个命令可以服务两种路线，但第一个参数不同**：`PCLK`、`ETDS`、`WFDS`、`WAVE` 的语法都写成 `{waveform_set|specset_id|\"multi-port_spec\"}`。fixed timing 填 `waveform_set`，equation based 填 `specset_id`，多端口填具名 spec。\n- **“逐元素命令”在 equation based 下通常是运行时修改**：`PCLK` 与 `ETDS` 都明说，在 equation based timing 下只改 runtime 值，不改 timing set 里的 setup 值；要永久生效必须改 setup 文件本身。\n- **多端口的组织不同**：equation based 要求每个 port 分别做一遍，并用具名 multiport specification / `timing_set_list` 组织；fixed timing 仍是 waveform set / timing set 那套编号。",
+  "citations": [
+    "stages/timing.md",
+    "concepts/timing-setup-commands.md",
+    "objects/timing-file.md",
+    "objects/timing-equation-set.md",
+    "objects/pclk.md",
+    "objects/etds.md",
+    "objects/wfds.md",
+    "objects/wave.md",
+    "mappings/mapping-timing.md"
+  ],
+  "uncertainty": "- **wiki 没有收录“fixed timing 的 setup 文件/数据文件如何组织”**：现有 `objects/timing-file.md` 明确是 “Data organization of equation based timing”。fixed timing 侧只有逐条命令的页面，没有对应的文件组织页；若要确认 fixed timing 是否也有同样的 timing setup file / master file 结构，**wiki 未覆盖，需查 raw**。\n- **fixed timing 下编号超范围的行为，语料自相矛盾**：`objects/pclk.md` 记录正文说“会新建 timing set / waveform set”，而同一篇的 `## Errors` 说“编号超范围会报错”；该页没有替语料裁决。本题只转述这个矛盾，不判断哪边对。\n- **equation based 下编号超范围会怎样**：`objects/pclk.md` 明说“新建”这条行为只给了 fixed timing 一侧，equation based 场合语料未写。\n- **两条路线能否在同一个 setup 里混用**：wiki 只说明命令语法同时接受两种定位方式，没有一页明确讲“同一套 timing 里能否一部分 pin 用 fixed、一部分用 equation based”；**wiki 未覆盖**。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\timing.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\equation-based-level-setup.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/timing.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*equation*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/wiki/**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\timing.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\equation-based-level-setup.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\timing-equation-set.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "fixed timing|Fixed timing|fixed-timing",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*timing*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\timing-setup-commands.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-timing.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pclk.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\etds.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\timing-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "fixed timing|Fixed timing|fixed-timing",
+        "glob": "{concepts,objects,stages,mappings,constraints,errors}/**/*.md",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "{concepts,objects}/**/*fixed*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\wfds.md",
+        "limit": 130
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\wave.md",
+        "limit": 150
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading index.md.",
+    "The question is about fixed timing vs equation-based timing. Let me look at the timing page, level pages (equation-based-level-setup), mapping-level, timing-setup-commands, and constraint-timing-mode-context-match.\n\nLet me find the relevant pages.",
+    "Let me find files.",
+    "Directory structure different. Let me read stages/timing.md, concepts/equation-based-level-setup.md. Also find mapping-level, constraint-timing-mode-context-match, timing-setup-commands.",
+    "Now I need the data organization of fixed timing vs equation-based. Let's read objects/timing-equation-set.md and maybe timing-setup-commands concept, and mapping-level / mapping-timing. Also there might be a concept page on fixed timing. Let me search.",
+    "Let me read concepts/timing-setup-commands.md and mappings/mapping-timing.md, and maybe objects/timing-file.md and objects/timing-specification.md. Also maybe mapping-level page for the fixed vs equation contrast.\n\nLet me read timing-setup-commands and mapping-timing.",
+    "I have enough on the equation-based side and fixed timing. But the question also asks \"各自的数据怎么组织\" — data organization. The timing page mentions equation-based data organization: three data collections downloaded via EQFS/EQSP, specset_id formula, wavetable + equation set + spec set. Fixed timing: each setup element defined by a firmware command, values constants, organized by waveform_set + timing_set numbers.\n\nLet me check the objects pages for etds, pclk, wfds, wave to see whether wiki has fixed timing data organization details. Also maybe the timing-setup-commands page beyond 1571 has more. But likely not needed.\n\nLet me check a couple object pages: objects/pclk.md, objects/etds.md, objects/wfds.md, objects/wave.md. These are likely generated syntax pages. Also check the raw pointer for fixed timing 02.06.06.01.07. The timing stage page cites it. But we may rely on wiki.\n\nLet me read pclk and etds quickly, plus maybe objects/timing-file.md for file organization.",
+    "I now have a lot. Need to answer: difference between fixed timing and equation-based timing; how each organizes its data.\n\nLet me make sure I capture fixed timing's data organization accurately from wiki. The timing stage page says:\n- fixed timing: each setup element defined by calling a firmware command; values must be constants; doesn't use equations. Data organized per element via commands: WFDS define logical waveform, WAVE maps logical action to physical waveform, BWDS/BWDF break waveform, ETDS edge delays, PCLK period. Addressing: waveform_set + timing_set + pinlist. Waveform set counts via WSUS, timing set counts via TSUS. Fixed timing creates new timing/waveform sets if number exceeds max (PCLK page). \n- equation based: three data collections: equation set (SPECS/EQUATIONS/TIMINGSET), wavetable (waveforms + device cycles), spec set (values), bound by timing specification (EQNSET + WAVETBL + SPECSET). Downloaded as whole blocks via EQFS/EQSP (three EQSP strings TIM,WVT / TIM,EQN / TIM,SPS). Cannot be edited by firmware commands; can query and change runtime. specset_id = 100*equation_set_no + specset_no; max 99 spec sets per equation set, 256 equation sets per file, 4096 variables, 8 drive + 8 receive edges. Timing sets are the only mandatory part of equation set. Wavetable named (≤40 chars), equation set and spec set numbered. Values are expressions in variables; equation sets store relationships not values. Timing specification has pointers to equation set and wavetable + spec set values (actual/min/max).\n\nAlso note both use waveform sets/timing sets? Equation-based: wavetables and timing sets; the commands accept specset_id or multiport spec instead of waveform_set. And the mapping page shows for primary sets selection: fixed uses SPRM waveform_set_no, equation uses specset_id.\n\nNeed to mention the contrast in mechanism: fixed = one firmware command per setup element, values constants; equation = elements part of larger data blocks downloaded as whole. Quoted in stage page.\n\nAlso both routes coexist; standard is equation-based. Under fixed timing, ETDS etc can still accept specset_id actually (ETDS syntax has waveform_set|specset_id|multi-port_spec). Hmm, the ETDS page says three addressing modes: fixed timing -> waveform_set, equation-based -> specset_id, multi-port -> name. So the same command works in both modes but the addressing differs. That's useful for \"数据怎么组织\".\n\nNeed to check whether there's a dedicated fixed-timing page or object. Search showed files; maybe \"objects/timing-file.md\" is equation-based file. There might be no fixed timing data organization page. Let me search for \"Data organization of fixed\" or maybe fixed timing page in raw. The stage page cites 02.06.06.01.07_Fixed_timing. We can potentially read the raw pointer? The hard rule: pages may have raw pointers; only allowed to read the named file. The stage page names source `02.06.06.01.07_Fixed_timing.md` but not as a raw pointer. The rule says \"页面若出现 `raw/...` 或 `tdc-html/raw/...` 指针：只允许读取该指针点名的那个文件\". The stage page doesn't have a raw pointer to that file. So I shouldn't read raw. I can rely on wiki.\n\nBut perhaps there is a dedicated object page for fixed timing data organization. Let me grep \"fixed timing\" content in wiki excluding raw. Already grep found 72 files, many raw. Let me grep in .md excluding tdc-html. Use glob \"**/*.md\" maybe with path excluding? Grep path root, glob \"*.md\" only in subdirectories? Use glob \"{concepts,objects,stages,mappings,constraints}/**/*.md\". Let's search \"fixed timing\" content to find a page perhaps.",
+    "No dedicated fixed timing data organization page. Let me read objects/wfds.md and maybe objects/wave.md to get fixed timing waveform data organization. Also objects/timing-set-selector maybe. But maybe enough. Let me read wfds and wave (likely short). Also maybe tsus/wsus for data organization of fixed timing.\n\nLet's read wfds and wave portions.",
+    "Good. I have plenty. Now I should check the mapping-level page because it has a key line: level equation based vs fixed route, not timing, but may be useful analogy. The question is timing, so mapping-timing has relevant info about L1 column for fixed vs equation. Actually mapping-timing table mostly equation based. But it has a note: \"L1 能碰的是...\" and \"fixed timing row?\" Hmm.\n\nMaybe the stage timing page enough. But the question \"各自的数据怎么组织\" deserves a structured answer:\n\nFixed timing:\n- Organizing unit: waveform set (by WSUS count) → timing set (by TSUS count) → per-pin element.\n- Data elements defined individually and directly by firmware commands; values are constants (no variables/expressions).\n- Waveform: logical waveform (WFDS/WFDF: actions per edge, data params) + physical waveform (WAVE: fills data params), break waveform (BWDS/BWDF), edge delays (ETDS/ETIM), period (PCLK), period resolution (CLKR?), period divider (PDIV), default device cycle (DCDT).\n- Addressing: {waveform_set, timing_set, pinlist}. In equation-based, same commands accept specset_id or multiport spec name.\n- Fixed timing creates new timing/waveform sets if index exceeds max.\n- No whole-block data collection / no file-level three-piece structure mentioned in wiki? The wiki's timing stage says fixed timing values must be constants. The mapping/timing-file page's data organization is explicitly \"Data organization of equation based timing\"; the wiki does not have an equivalent page for fixed timing data organization. Note that as a gap: \"wiki 未覆盖 fixed timing 在文件里的组织（是逐条命令脚本还是怎样），只有命令层面的逐元素定义\". However, PCLK page says \"In fixed timing, new timing sets are created...\" so fixed timing is organized by waveform set/timing set counters in firmware.\n\nEquation-based:\n- Three data collections: equation set, wavetable, spec set. Timing specification binds them.\n- Equation set: SPECS (base/spec variables, declared only, not assigned; units display-only), EQUATIONS (derived variables), TIMINGSET (mandatory, edge delays and period as expressions). Order fixed. Max 256 equation sets per setup file, variables total 4096, 8 drive/8 receive edges. Timing sets numbered within equation set. Mode context.\n- Wavetable: defines waveforms and device cycles, identified by name (≤40 chars, quotes if spaces, no semicolon).\n- spec set: assigns fixed values to base variables; numbered from 1, up to 99 per equation set; lives only inside a timing specification.\n- timing specification: contains pointers to equation set and wavetable + spec set values (actual/min/max). Pair (equation_set_no, specset_no) uniquely identifies specification/wavetable. specset_id = 100*equation_set_no + specset_no.\n- Download: three blocks as EQSP string parameters in timing setup file: EQSP TIM,WVT, EQSP TIM,EQN, EQSP TIM,SPS. Or EQFS load/save. Data collections can't be edited by firmware commands; can query and change at runtime. Also full timing setup file is itself a firmware command script (per mapping-timing).\n- Multi-port: each port separately, named multiport spec.\n\nDifference in one sentence: fixed = flat, element-by-element, constant values, addressed by waveform_set/timing_set/pinlist; equation = layered three data blocks + binding spec, expressions in variables, addressed by specset_id, downloaded as whole blocks.\n\nAlso mention standard route is equation based (SmarTest standard). Fixed timing is independent alternative, not equation.\n\nAlso runtime difference: under equation-based, PCLK and ETDS only change runtime values, not setup values in timing set. Under fixed timing, commands define the setup directly. This is a good distinction to mention.\n\nAlso the mode-context constraint applies to equation-based (equation set + base wavetable same mode context). Fixed timing probably doesn't have that.\n\nLet me verify the mapping-level? Not needed but maybe the index mentions \"equation based 时 level 是 EQSP 的一个字符串参数；fixed 时要用固件命令逐 set 写常量\" — that's level, not timing. Could mention as analogy? Better not confuse. The question is timing. The stage timing page says fixed timing each setup element defined by a firmware command; equation based setup elements are part of larger data blocks downloaded as a whole. That's the core.\n\nI should cite pages. Use relative paths from md root:\n- stages/timing.md\n- objects/timing-file.md (Data organization of equation based timing)\n- objects/timing-equation-set.md\n- objects/pclk.md\n- objects/etds.md\n- objects/wfds.md\n- objects/wave.md\n- concepts/timing-setup-commands.md\n- mappings/mapping-timing.md\n- maybe index.md\n\nI need to be careful: the wiki says \"fixed timing route: ETIM ETDS PCLK CLKR WAVE WFDS WFDF BWDS BWDF PDIV DCDT\". Good.\n\nUncertainties:\n- Wiki doesn't have a dedicated page \"Data organization of fixed timing\"; the file-level organization of fixed timing isn't covered (whether fixed timing has an equivalent file structure). The wiki only covers command-level. Also \"fixed timing 与 equation based 是否互斥/能否混用\" not clearly stated; actually they coexist and commands accept both addressing modes, but whether a setup can mix is not covered. Note.\n- PCLK page notes fixed timing creates new timing sets when index exceeds max; equation-based behavior on over-range not stated.\n- Whether fixed timing is \"values must be constants\" comes from stage page quoting fixed timing doc. Fine.\n- Maybe the exact file/section names: the object page title is \"Data organization of equation based timing\" at objects/timing-file.md. Note the wikilink [[timing-file]] maps to it? The frontmatter says timing-file. Actually file name is objects/timing-file.md, title \"Data organization of equation based timing\". So cite [[objects/timing-file.md]].\n\nLet me double-check the raw pointers in these pages: The object pages have raw pointers like tdc-html/raw/98682.htm but I didn't read them. Fine.\n\nPotential issue: the equation-based timing page says \"The data collections are downloaded with the EQFS and EQSP commands.\" So fixed timing data is defined directly by commands, but is it downloaded? Fixed timing commands directly program the firmware. The stage page quote: \"With fixed timing, each setup element is defined by calling a firmware command. With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole.\" So fixed timing is element-by-element firmware command; equation-based is block download.\n\nNeed to mention \"timing setup file\" for equation-based: three EQSP blocks. For fixed timing, wiki doesn't describe a timing setup file. Though PCLK and ETDS work on waveform set, and there is a timing setup file in general? Fixed timing likely also uses file commands but wiki doesn't cover. So state gap.\n\nShould I read stages/level.md or mapping-level for the analogy? Not necessary. The question is specifically timing. Maybe mention \"level 也有同样两分\" as a side note only if useful. The index says equation-based level setup exists. But stick to timing.\n\nLet me verify one nuance: Is \"waveform set\" part of equation-based or only fixed? In equation-based, there are wavetables and timing sets; the firmware commands accept specset_id. The concept waveform-set page says it contains device cycle table and one or more timing sets, and is a memory container. It may apply to both. The stage page says in equation-based, \"wavetable + device cycle table + timing sets\" and uses WSUS/TSUS. Actually stage page's \"容量与计数\" section states WSUS sets number of waveform sets, TSUS number of timing sets, and \"equation based 场合用 specset_id\". So waveform sets/timing sets exist in both. Fixed timing addresses by waveform_set + timing_set; equation-based addresses by specset_id + timing_set. Both have timing sets. Good.\n\nBut note: in equation-based, timing sets live inside equation sets (TIMINGSET in equation set) and spec set numbering; the WSUS/TSUS counters still manage counts. Hmm, there is potential complexity: equation set has up to 256 timing sets? The timing-equation-set page says timing sets are identified by number within a given equation set. The stage page says TSUS defines number of timing sets in a waveform set. There's a relation. I'll present carefully: WSUS/TSUS manage the waveform-set/timing-set container counts in both routes; in equation-based, the timing set content is defined in the equation set's TIMINGSET section and referenced via specset_id + timing set number. This is supported by stage page and object pages. Avoid overclaiming.\n\nWait, is TSUS for equation-based? The stage page says \"equation based 场合用 specset_id\", and TSUS syntax `TSUS {waveform_set},{timing_set}`; TSUS? `{specset_id}`. So yes both.\n\nNow, answer structure:\n- 结论先行: two routes; difference in one sentence.\n- 核心区别 table maybe.\n- Fixed timing data organization (how data organized): counts, elements, commands, addressing, constants, no equation layer; maybe \"flat\".\n- Equation-based data organization: three blocks + binding, expression, ID, file layout with three EQSP, counts/limits, runtime changes.\n- 共同点 / 容易混淆: both are timing setup routes; same waveform/timing set container; same commands can address both modes (ETDS, WFDS, WAVE syntax has waveform_set|specset_id); primary set selection SPRM with waveform_set_no vs specset_id; standard is equation-based.\n- 引用\n- 不确定.\n\nLet me ensure quote accuracy:\n- stage timing: \"In equation based timing, waveform shapes are defined in a wavetable, and edge positions are defined in an equation set. Wavetable and equation set are brought together in a timing specification. In a multi-port setup, this must be done separately for every involved port.\"\n- \"With fixed timing, each setup element is defined by calling a firmware command. With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole.\"\n- \"The data collections are downloaded with the EQFS and EQSP commands. The collections themselves cannot be edited with firmware commands. But you can query their content with firmware commands, and also change definitions at runtime.\"\n- standard timing setup is equation based (from timing page: \"SmarTest 的标准做法是 equation based timing，它由三个任务组成\").\n- specset_id = 100*equation_set_no + specset_no.\n- equation set sections order: MODECONTEXT, DEFINES, SPECS, EQUATIONS, period_res/clocksrc, TIMINGSET. (timing-equation-set page). Note the data organization page says three main blocks SPECS/EQUATIONS/timing sets; the reference adds MODECONTEXT/DEFINES/period_res/clocksrc.\n- limits: 256 equation sets per setup file; 4096 total variables; 8 drive/8 receive edges; 99 spec sets per equation set; wavetable name ≤40; spec set numbering from 1.\n- file: example setup file starts `hp93000,timing,0.1`, then firmware commands, with three EQSP: TIM,WVT; TIM,EQN; TIM,SPS; ends NOOP \"6.5.3\",,,. The mapping page says timing setup file itself is a firmware command script, three blocks embedded as EQSP string parameters. Good.\n- fixed timing commands: PCLK period; ETDS edge delays; WFDS logical waveform; WAVE physical waveform; BWDS/BWDF break waveform; DCDT default device cycle; CLKR period resolution; PDIV period divider. Values constants. Addressing waveform_set/timing_set/pinlist.\n- Fixed timing can create new timing sets / waveform sets if index exceeds max; equation-based over-range not stated (PCLK page).\n- equation-based ETDS/PCLK only change runtime values, not setup values in timing set (PCLK and ETDS pages). This is a nice difference: fixed timing commands define setup directly; equation-based same commands change runtime only. But careful: WFDS says it can be used to change runtime definitions in equation based. So in equation-based, per-element commands are runtime only. In fixed, they define setup. This is a strong contrast.\n\nPotential caveat: Is fixed timing \"data organization\" described as flat? The wiki says \"each setup element is defined by calling a firmware command\" and \"values must be constants\" (from 02.06.06.01.07 as summarized in stage page). It doesn't explicitly call it flat, but fair to describe as \"逐元素、按 waveform set/timing set/pin 定位，没有 equation set/spec set 这层\". That's a reasonable synthesis from documents. Mark as synthesis.\n\nAlso \"fixed timing 的 setup 数据有没有对应的文件\" is not covered by wiki: the wiki's file organization page is explicitly equation-based. State.\n\nOne more: the timing stage page's \"产物\" lists wavetable file, equation set, spec set, timing file, timing master file — all equation-based. So fixed timing's artifact/file representation not covered. Good.\n\nLet me also note \"timing setup file 本身就是一份命令脚本\" for equation-based; that's from mapping-timing, an important point: even equation-based file contains firmware commands (EQSP) and is a script. This could surprise. Mention.\n\nShould I check whether fixed timing data organization actually is the same \"timing setup file\" with commands? The mapping page says the example file is equation-based and contains EQSP. It doesn't cover fixed timing files. So gap.\n\nNow write the answer in Chinese, with Trace, Final, References, Uncertainties. Citations use [[stages/timing.md]] etc.\n\nLet me keep the final answer reasonably detailed but not huge. Use tables.\n\nNeed to follow exact format:\n\n## Trace\n步骤 1...\n步骤 2...\n步骤 3...\n\n## 最终答案\n...\n\n## 引用\n- [[...]]\n\n## 不确定\n- ...\n\nLet's produce.\n\nIn Trace, mention index.md located timing stage and concept pages; read stages/timing.md, concepts/timing-setup-commands.md, objects/timing-file.md, objects/timing-equation-set.md, objects/pclk.md, objects/etds.md, objects/wfds.md, objects/wave.md, mappings/mapping-timing.md. No conflicts; where page and object differ? Let me identify any conflict:\n- Stage page says fixed timing \"值必须是常量\" (from fixed timing doc). ETDS page says fixed timing edge delays are set by ETDS; values are constants? ETDS supports DELTA mode even in fixed? It doesn't say equation-based only; DELTA for fast pins. Hmm, DELTA adds offsets to calculated default, still constants. Fine.\n- Stage page says \"WSUS 被 93 篇引用\" vs index says WSUS dropped out of top 20 (after dedup). That's a conflict but irrelevant. Not worth mentioning.\n- Conflict: stage page says \"UPTD? TIM ... CONF / DFPN / 任何 timing setup 命令把它打回 0\" in the validation table, but the precondition quote says only PCLK/DFPN/CONF and explicitly corrected that \"任何 timing setup 命令\" was wrong. The validation table still says \"CONF / DFPN / 任何 timing setup 命令把它打回 0\" — this seems a leftover inconsistency within the page. Irrelevant to question; skip or mention? The Trace step 3 asks where conflicts, which I trust and why. I can mention a minor conflict not relevant: stage page's UPTD table says \"任何 timing setup 命令\", same page's earlier note corrected that to PCLK/DFPN/CONF. I'd trust the earlier explicit correction and the PCLK page's note. But not needed for the answer. Maybe mention in Trace to show diligence? It might be overkill and distract. The instruction says \"页面之间有冲突时\" — only if conflicts. There is no substantive conflict on the question. I can say no substantive conflict; note the UPTD wording issue as minor and not used. Good.\n\nLet me also ensure \"equation-based timing standard route\" and \"fixed timing independent route\" are from stage page. Yes.\n\nOne subtlety: The stage page says \"另一条独立路线是 fixed timing（02.06.06.01.07_Fixed_timing，文档事实）：不走 equation，每个 setup 元素...各由一条 firmware 命令定义，值必须是常量\". Good.\n\nLet me write final.\n\nDetailed content:\n\n### 一句话\nFixed timing: 逐个元素、直接用固件命令写常量；equation based: 三块数据（equation set / wavetable / spec set）用变量表达式描述关系，绑成 timing specification 后整块下载。\n\n### 对比表\n| 维度 | fixed timing | equation-based timing |\n| 地位 | 独立/替代路线 | SmarTest 标准做法 |\n| 定义方式 | 每个 setup element 一条 firmware command; values constants | setup elements part of larger data blocks downloaded as whole |\n| 数据分层 | 无 equation set/spec set; 直接是 waveform set/timing set/pin 下的元素 | 三块数据 + binding |\n| 值 | 常量 | 表达式，base/derived variables |\n| 定位坐标 | waveform_set + timing_set + pinlist (or PRM) | specset_id (=100*eqn+specset) + timing_set + pinlist; multiport named spec |\n| 修改语义 | 命令直接定义/改 setup | per-element commands (PCLK/ETDS/WFDS) only change runtime, not setup values; permanent change via file/spec |\n| 产物/文件 | wiki 未覆盖 | timing setup file with three EQSP blocks; also master file splits |\n| 上限/计数 | WSUS/TSUS; over-range may create new sets | WSUS/TSUS same container; 256 eq sets/file, 99 spec sets/eq set, 4096 vars, 8+8 edges |\n\nWait \"fixed timing over-range may create new sets\" is from PCLK page: \"In fixed timing, new timing sets are created, if the timing set number specified is greater than the maximum number...\" Good.\n\n### Fixed timing data organization details\n- container hierarchy: waveform set count by WSUS (default/max 16), timing set count by TSUS (default 256, max 512 total, max 256 per waveform set). Fixed timing addresses by waveform_set/timing_set.\n- elements:\n  - logical waveform: WFDS/WFDF (action sequence)\n  - physical waveform: WAVE (fills DD1/DD2/ED1/ED2, assigns pwfIndex; only physical waveforms downloaded/executed)\n  - break waveform: BWDS/BWDF\n  - edge delays: ETDS (ETIM older, superseded)\n  - period: PCLK\n  - period resolution / divider / default device cycle: CLKR / PDIV / DCDT\n- values constants; no variables. Note that ETDS's `e1` expands to d/r; not necessary.\n- no equation set/spec set layer, no timing specification binding; wiki doesn't describe a fixed timing setup file.\n\n### Equation-based data organization details\n- three data collections:\n  1. equation set: SPECS (base variables declared only; units display-only), EQUATIONS (derived vars; only previous definitions), TIMINGSET (at least one, mandatory; period and edge expressions). Order: MODECONTEXT, DEFINES, SPECS, EQUATIONS, period_res/clocksrc, TIMINGSET. Limits 256 eq sets/file, 4096 vars, 8 drive/8 receive edges.\n  2. wavetable: waveforms and device cycles, named ≤40 chars, quotes if spaces, no semicolon.\n  3. spec set: assigns fixed values to base variables; numbered from 1, ≤99 per equation set; only exists inside a timing specification.\n  binding: timing specification contains pointers to equation set + wavetable + spec set; (eqnset_no, specset_no) uniquely determines specification; specset_id = 100*eqn + specset.\n- file: timing setup file is a firmware command script. Example: PCLK/CLKR/... then EQSP TIM,WVT (wavetable), EQSP TIM,EQN (equation sets), EQSP TIM,SPS (spec sets/timing specification); ends NOOP. Whole blocks downloaded via EQFS/EQSP, cannot be edited by firmware, can query and change runtime.\n- multi-port: separate per port, named multiport spec; timing set list.\n- mode context: equation set and base wavetable must same mode context.\n\nNeed to be careful: \"spec set 编号从 1，最多 99\" and \"specset_id = 100*equation_set_no + specset_no\". Good.\n\nI think the answer is solid. Keep citations to relevant pages.\n\nLet me write the final."
+  ],
+  "tool_result_chars": 256961
+}

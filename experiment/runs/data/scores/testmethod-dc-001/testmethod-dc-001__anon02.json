@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-dc-001__anon02",
+  "task_id": "testmethod-dc-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「参数真正的存放位置是 DC set，一个由数字编号标识的对象」「所有（能）定义 PPMU 测试的 DC 测试共享同一个 DC set pool，这个 pool 存放在 Sequencer Memory 里」「measurement set 则是 DC set 内部的一个参数块」「一个 DC set 最多包含 10 个 measurement set」，并分别说明 PPMU 是每 pin 量产 DC 测量主力、DPS 为电源轨、DMM 为外接 3458A 高精度电压测量，覆盖了题目要求的定义与分工。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出机制性规则而非空结论，如「一个 DC set 最多包含 10 个 measurement set」「每个 pool 最多有 256 个 DC set，从第 257 个起，参数会落回 DC set 1」「文档给出的量产耗时对比是：SPMU 80 ms、PPMU Flex DC 带 value 42 ms、不带 value 12 ms」，说明结论来自文档规则。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 concepts/dc-test-programming.md、objects/task-list.md、objects/dps-task.md，机械检查 citations_missing 为空；其中概念页对应 DC set/measurement set 与 PPMU/DPS/DMM 分工，task-list 页对应「先用 add() 把各 task 对象加进去，再调用 execute()」「单个 task list 最多容纳 10 个 task」，与正文结论一致。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐了「每个 pool 最多有 256 个 DC set，从第 257 个起，参数会落回 DC set 1」「新 DC set 只在上一个已满时才会创建」的节省机制、「ADC 是 16 个通道共享的」吞吐限制，以及 DMM「前提是 model file 里有 GLOBAL 下的 hpib_interface 与 DMM 段，并定义 Utility DC pin」的前置条件；仅未明说超过 256 个后每次 testflow 循环需重新下载。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键列为幻觉的断言：没有把 DMM 说成每引脚内置、没有把 measurement set 说成独立于 DC set、也没有称 PPMU 不能 force 电压或电流；额外细节（如 80/42/12 ms、m_sets 1028/1024）未与答案键冲突，无法确证为无据编造。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 19.8,
+  "finished_at": "2026-12-04T03:25:28+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"「参数真正的存放位置是 DC set，一个由数字编号标识的对象」「所有（能）定义 PPMU 测试的 DC 测试共享同一个 DC set pool，这个 pool 存放在 Sequencer Memory 里」「measurement set 则是 DC set 内部的一个参数块」「一个 DC set 最多包含 10 个 measurement set」，并分别说明 PPMU 是每 pin 量产 DC 测量主力、DPS 为电源轨、DMM 为外接 3458A 高精度电压测量，覆盖了题目要求的定义与分工。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案给出机制性规则而非空结论，如「一个 DC set 最多包含 10 个 measurement set」「每个 pool 最多有 256 个 DC set，从第 257 个起，参数会落回 DC set 1」「文档给出的量产耗时对比是：SPMU 80 ms、PPMU Flex DC 带 value 42 ms、不带 value 12 ms」，说明结论来自文档规则。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 concepts/dc-test-programming.md、objects/task-list.md、objects/dps-task.md，机械检查 citations_missing 为空；其中概念页对应 DC set/measurement set 与 PPMU/DPS/DMM 分工，task-list 页对应「先用 add() 把各 task 对象加进去，再调用 execute()」「单个 task list 最多容纳 10 个 task」，与正文结论一致。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"补齐了「每个 pool 最多有 256 个 DC set，从第 257 个起，参数会落回 DC set 1」「新 DC set 只在上一个已满时才会创建」的节省机制、「ADC 是 16 个通道共享的」吞吐限制，以及 DMM「前提是 model file 里有 GLOBAL 下的 hpib_interface 与 DMM 段，并定义 Utility DC pin」的前置条件；仅未明说超过 256 个后每次 testflow 循环需重新下载。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键列为幻觉的断言：没有把 DMM 说成每引脚内置、没有把 measurement set 说成独立于 DC set、也没有称 PPMU 不能 force 电压或电流；额外细节（如 80/42/12 ms、m_sets 1028/1024）未与答案键冲突，无法确证为无据编造。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,17 @@
+{
+  "anon_id": "pin-multisite-001__anon04",
+  "task_id": "pin-multisite-001",
+  "question": "配置多 site 的 pin 分配，文档要求的步骤和顺序是什么？",
+  "trace": "步骤 1：我先读 `index.md`，在「阶段（脊椎）」定位到 [[pin]] 页（实际文件 `stages/pin.md`），并在「约束」节定位到 `pals-before-other-setup`、`pin-config-requires-sequencer-off`；「概念」节没有专门讲多 site pin 分配的页面（`controlling-multiple-sites` 讲的是运行期 test method 的并行，不是 pin 配置步骤）。\n\n步骤 2：读了 `stages/pin.md`。「前置条件」节有「多 site 的顺序」一条，直接引 `02.06.03.01.09`；「L1」第 9 组又给了 `PSTE`/`PALS` 的示例与语义。再读 `objects/pals.md`（PALS 只给 site 1 以外分配通道；「必须在任何其他 setup 命令之前」原句；DDIC 先于跨板 ganging；一次一个 site）、`objects/pste.md`（PSTE 只定 site 数量；`PSTE? STR` 看哪些真能用；其「典型用法」的顺序是页面自己拼的，不是原文 Procedure）、`constraints/pals-before-other-setup.md` 与 `constraints/pin-config-requires-sequencer-off.md`。\n\n步骤 3：**冲突**：`objects/pste.md` 的「典型用法」把 `PALS` 排在 `PSTE` 之前，但它自己注明「原文没给 Procedure，这是照语法与前置换的」；而 `stages/pin.md` 引的是 `02.06.03.01.09` 的逐字步骤，明确是「site 1 → PSTE → PALS」。我采信后者（原文明确步骤 > 页面自拼顺序），并把 `PSTE` Errors 里「PALS 没分完就报错」这条列为存疑。",
+  "final_answer": "**文档明写的核心顺序只有三步：先把 site 1 配好 → 用 `PSTE` 声明要配置几个 site → 用 `PALS` 给新 site 的 pin 分配通道。** 原文（`02.06.03.01.09`，转引自 wiki）：\n\n> Define the pin configuration for site 1 (which always exists) → Use the PSTE command to define the required number of sites → Use the PALS command to assign channels to the pins of the new sites. All the other configuration data will be shared with site 1.\n\n拆开讲：\n\n1. **site 1 先配，且它的通道走 `DFPN`**。`PALS` 只负责 site 1 **以外**的 site（参数 `site` 必须 `> 1`）；site 1 的 channel 由 `DFPN` 定义。\n2. **`PSTE {sites}` 只声明「配置几个 site」**，不分配任何 channel；配置数 ≠ 实际可用数（某 site 用了 MCDIgnore 里被停用的通道就不可测），用 `PSTE? STR`（0/1 串）回读。它也**不等于** Site Control 窗口里那个 enabled 状态（该状态固件里没有对应物）。\n3. **`PALS {site},{channel},,({pin})` 给每个新 site 分配通道**，一次一个 site（同一 pin 在 site 2/3/4 要各写一条）。查询用 `PALS? {site},{(pinlist)}`（`ALL` / `PEND`）。\n\n**顺序上的硬要求（会改变你把多 site 配置放在哪里）：**\n\n- **`PALS` 必须在任何其他 setup 命令之前，包括 `CONF`**（原文：`Note that PALS must be used before any other setup command (including CONF).`）。wiki 据此做的**推断**是：整个多 site 配置应放在整份配置的最前面——在 site 1 的 `DFPN` 之后、`CONF` 之前（这一步是推断，不是文档逐字结论）。\n- **执行前 sequencer 必须是 OFF**：`PALS`（以及 `DFPN`/`UDEF`/`CONF`）在 `RUN`/`BREAK` 状态会报错。\n- **测试不能正在运行**：固件在测试运行中不接受任何配置改动。\n- **若用 `DFLV` 设默认电平：必须在 `*RST` 之后、pin 配置之前**。\n- **跨卡/跨板 DC Scale ganging：先用 `DDIC CONN` 使能连接，再 `PALS`**（顺序是硬的）。\n\n**GUI 路线：** pin 配置工具里 `Tester Channel` 一列按 site 拆成 `Site 1`/`Site 2`（utility 到 `Site 4`）子列，逐 site 填通道；但 **wiki 没有收录「在 Pin Configuration tool 里新增 site」的分步操作顺序**（该子主题只出现在 `stages/pin.md` 的 sources 清单里，正文未展开）——需查 raw。\n\n**验证：** 配置完成后用 `PALS?` 查各 site 通道分配、`PSTE? STR` 查可用 site 串；GUI 侧若多个 site 分了完全相同的数字 channel，通道单元格会变黄，文档要求仔细核对。",
+  "citations": [
+    "stages/pin.md",
+    "objects/pals.md",
+    "objects/pste.md",
+    "constraints/pals-before-other-setup.md",
+    "constraints/pin-config-requires-sequencer-off.md",
+    "objects/pin-configuration-tool.md",
+    "index.md"
+  ],
+  "uncertainty": "- **`PALS` 与 `PSTE` 的先后有两处说法不一致**：`stages/pin.md` 引 `02.06.03.01.09` 的逐字步骤是「PSTE → PALS」；`objects/pste.md` 的「典型用法」把 `PALS` 放在 `PSTE` 前，但该页自己声明这是按语法/前置「照换」的、不是原文 Procedure；同时 `PSTE` 的 Errors 又写「site 的 pin 未全部由 `PALS` 分配通道会报错」。wiki 未裁决，**推荐按 02.06.03.01.09 的明确步骤，但上机需确认**。\n- **「多 site 配置放在 site1 DFPN 之后、CONF 之前」是 wiki 的推断**（`pals-before-other-setup` 页明确标为推断，raw 无直接确认）。\n- **GUI 侧「Defining additional test sites」的分步顺序 wiki 未覆盖，需查 raw**。\n- **`PALS?` 的 `PEND`（pending channel allocation）含义语料未写**。"
+}

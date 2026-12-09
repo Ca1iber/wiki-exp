@@ -1,0 +1,221 @@
+{
+  "task_id": "pattern-sequencer-001",
+  "question": "从定义 label 到启动 sequencer 执行 pattern，需要哪些步骤和命令？",
+  "scope": "SmarTest 7 固件命令（hpt/firmware）层面：从定义 label 到启动 sequencer 执行 pattern 的步骤与命令。GUI Pattern Tool 操作、测试方法 API（StartSequencer）与 testflow 层执行不在本题评分范围内；若答案混用这些层次但没有固件命令主线，不算命中本题核心。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "raw 把 vector setup 中定义的 label 也称为 test label、vector label、sequencer label 或 pattern；本题说的“执行 pattern”就是执行 label。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07_Vector_Setup_Commands.htm",
+      "quote": "In the vector setup, you define the labels of the test (also called test labels , vector labels , sequencer labels , or patterns )."
+    },
+    {
+      "id": "kp2",
+      "point": "label 由 SQLB 命令定义。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.01.01_The_label_definition.htm",
+      "quote": "A label is defined with the SQLB command."
+    },
+    {
+      "id": "kp3",
+      "point": "对 MAIN 或 SVEC 类型，可用高层命令 APTS 追加 label；APTS 会自动扩展 sequencer area，然后追加新 label。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.236_SQLB__SQLB__-__SeQuencer_LaBel_definition.htm",
+      "quote": "If you want to insert a label of type MAIN or SVEC , use the APTS - (APpend TeSt) command. APTS automatically expands the size of the sequencer area and then appends the new label."
+    },
+    {
+      "id": "kp4",
+      "point": "用低层命令创建一个 label 分三步：扩展 sequencer area 并定义 label、改编 sequencer program、下载 waveform DC/DC power units（向量数据）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.01.01_Creating_a_label_with_low_level_commands.htm",
+      "quote": "The creation of a label with low level commands consists of three main steps, expanding the sequencer area and defining the label, adapting the sequencer program, and downloading the waveform DC/DC power units."
+    },
+    {
+      "id": "kp5",
+      "point": "TSTL 命令把指定 label 激活为正在编辑的 label；许多修改 label 的 sequencer area 或 vector area 的命令要求先用 TSTL 激活。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.281_TSTL__TSTL__-__TeST_Label.htm",
+      "quote": "The TSTL (TeST Label) command activates the label specified by label for editing. Many commands that modify the sequencer or the vector areas of a label require that the label has been activated with TSTL ."
+    },
+    {
+      "id": "kp6",
+      "point": "插入 sequencer 指令的一般做法是：用编辑命令 INSI 在 sequencer area 插入命令行，再用 SQPG 把这条哑行覆盖成目标指令。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.03.01_Inserting_a_sequencer_instruction.htm",
+      "quote": "It uses the edit command INSI to insert a command line into the sequencer area and the SQPG command to overwite this dummy line with the appropriate instruction."
+    },
+    {
+      "id": "kp7",
+      "point": "向 DUT 施加并行向量的两条主要 sequencer 指令是 GENV 和 RPTV。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.08.01_Vector_generating_instructions.htm",
+      "quote": "The two main instructions for applying parallel vectors to the DUT are GENV and RPTV ."
+    },
+    {
+      "id": "kp8",
+      "point": "APDV 是编辑命令，必须在用 TSTL 选中 label 之后才能发出。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The APDV command can only be issued after a label has been selected for editing with the TSTL command."
+    },
+    {
+      "id": "kp9",
+      "point": "波形 DC/DC power units 要用 VECD 下载到各 pin 的 vector area（低层创建流程的下载步骤）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.01.01_Creating_a_label_with_low_level_commands.htm",
+      "quote": "Download the waveform DC/DC power units into the vector areas of the pins with VECD ."
+    },
+    {
+      "id": "kp10",
+      "point": "SQSL 命令指定 sequencer 要执行的 label；被指定的这个 label 称为 start label。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.04_Executing_a_label.htm",
+      "quote": "Specify the label to be executed with the SQSL command. This command informs the sequencer which label it is to execute. This label is called the start label."
+    },
+    {
+      "id": "kp11",
+      "point": "只有 MAIN、BRST（burst）和 MPBU（multiport burst）三种类型的 label 可以用 SQSL 激活为 start label。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.240_SQSL__SQSL__-__SeQuencer_Start_Label.htm",
+      "quote": "Only labels of the types MAIN , BRST (burst), and MPBU (multiport burst) can be activated with SQSL ."
+    },
+    {
+      "id": "kp12",
+      "point": "MAIN 类型的 label 只有在关联到包含全部 pin 的默认端口 @ 时，才能用 SQSL 激活为 start label。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.240_SQSL__SQSL__-__SeQuencer_Start_Label.htm",
+      "quote": "For labels with type MAIN this is only possible if the label is associated with the default port @ , which contains all pins."
+    },
+    {
+      "id": "kp13",
+      "point": "SQSL 的前提是该 label 已经存在，而 label 是否存在取决于它是否已用 SQLB 定义。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.240_SQSL__SQSL__-__SeQuencer_Start_Label.htm",
+      "quote": "A label exists if it has been defined by the SQLB command."
+    },
+    {
+      "id": "kp14",
+      "point": "如果没有定义 start label，FTST? 会报错。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.240_SQSL__SQSL__-__SeQuencer_Start_Label.htm",
+      "quote": "If no start label is defined, FTST? issues an error message."
+    },
+    {
+      "id": "kp15",
+      "point": "SPRM 命令设定执行 label 时使用的 primary sets，即决定用哪套 timing 和 level setup。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.04_Executing_a_label.htm",
+      "quote": "Specify the primary sets to be used with the SPRM command. This command determines which timing and level setup is to be used for label execution."
+    },
+    {
+      "id": "kp16",
+      "point": "如果没有发 SPRM，FTST? 会默认使用 waveform set 1、timing set 1、level set 1 和 dps set 1。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.04_Executing_a_label.htm",
+      "quote": "If you have not issued SPRM , FTST? will use waveform set 1 with timing set 1, level set1, and dps set 1."
+    },
+    {
+      "id": "kp17",
+      "point": "SQST 命令用于启动和停止 sequencers。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.06.02_Controlling_the_sequencers.htm",
+      "quote": "Serves to start and stop the sequencers"
+    },
+    {
+      "id": "kp18",
+      "point": "SQST RUN 启动一次全局 sequencer run。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.241_SQST__SQST__-__SeQuencer_STate.htm",
+      "quote": "SQST RUN This example starts a global sequencer run."
+    },
+    {
+      "id": "kp19",
+      "point": "FTST? 会启动 sequencers，并在测试完成后再次把它们停下来。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.06.02_Controlling_the_sequencers.htm",
+      "quote": "This query starts the sequencers and stops them again after the test has completed."
+    },
+    {
+      "id": "kp20",
+      "point": "sequencer 状态从 OFF 或 BRK 变为 RUN 时，会沿用此前用 SQGB 定义好的全局设置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.241_SQST__SQST__-__SeQuencer_STate.htm",
+      "quote": "Note that if the sequencer state changes from OFF or BRK to RUN , the sequencer runs with the global settings that have previously been defined with SQGB, SQGB? - (SeQuencer GloBal) ."
+    },
+    {
+      "id": "kp21",
+      "point": "全局 execution context 由当前 start label 的端口集构成。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.241_SQST__SQST__-__SeQuencer_STate.htm",
+      "quote": "The port set of this label constitutes the global execution context."
+    },
+    {
+      "id": "kp22",
+      "point": "推断：SQST 的 execution context 以当前 start label 的端口为界（用户定义的 context 端口必须是 start label 端口的子集），因此用 SQST RUN 启动 sequencer 之前应先由 SQSL 设好 start label。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.241_SQST__SQST__-__SeQuencer_STate.htm",
+      "quote": "The ports of a user defined execution context must be a subset of the ports that are contained in the current start label."
+    }
+  ],
+  "accept": [
+    "SQLB 用来定义 label（指定 label 名、类型、sequencer program 的起止命令号、base wavetable 和端口）",
+    "APTS 用于 MAIN/SVEC，自动扩展 sequencer area 并追加 label；低层方式则先用 DMAS 扩 sequencer area 再 SQLB",
+    "TSTL 选中/激活 label 后才能用编辑命令修改它的 sequencer area 或 vector area（INSI、SQPG、INGV、APDV、VDCP 等）",
+    "用 INSI 插入后接 SQPG 覆盖；对 GENV 也可用 INGV 一步插入并扩展 vector area",
+    "APDV 把向量追加到 sequencer construct 末尾，构造必须是 GENV/RPTV/MRPT；追加后还需用 VDCP 写入波形 DC/DC power units",
+    "用 VECD 或 VECC（压缩二进制）下载向量；用 VDCP/VDCN 以 device cycle 名写波形",
+    "用 SQSL 设 start label，再用 SQST RUN 启动 sequencer；或按 SQSL→SPRM→FTST? 的顺序执行 label 并拿 PASS/FAIL",
+    "未发 SPRM 时 FTST? 使用 waveform set 1 / timing set 1 / level set 1 / dps set 1",
+    "start label 只能在 MAIN（须 default port @）/ BRST / MPBU 中选",
+    "SQST RUN 前 sequencer 若在 OFF 或 BRK，RUN 使用此前 SQGB 定义的全局设置",
+    "FTST? 执行的是 SQSL 指定的 label，并使用 SPRM 指定的 timing/level setup"
+  ],
+  "reject": [
+    "说 TSTL 用来定义 label（定义 label 的是 SQLB）",
+    "说 TSTL 是启动 sequencer 的命令（TSTL 只把 label 激活供编辑）",
+    "说 SQSL 直接启动 sequencer 执行 pattern（SQSL 只指定 start label）",
+    "说 SQST 用来设置 start label（设 start label 的是 SQSL）",
+    "说任意类型的 label 都能被 SQSL 设为 start label（只有 MAIN/BRST/MPBU，且 MAIN 须在 default port @）",
+    "说没有 start label 时 FTST? 仍会正常执行（文档说会报错）",
+    "说 FTST? 会让 sequencer 一直运行到手动停止（FTST? 在测试完成后停止 sequencers；无限循环是 SQGB 的 EL 等模式或 StartSequencer 的行为）",
+    "说 APDV 直接生成/下载有效波形数据、无需再用 VDCP 覆盖（文档要求追加后再用 VDCP 写物理波形数据）",
+    "把顺序说成先 SQSL 再 SQLB/SQLB 在 SQSL 之后才定义 label"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "是否按顺序命中核心步骤链：SQLB（或 APTS）定义 label →（需要编辑时）TSTL 激活 → INSI/SQPG（GENV、APDV 等）构建 sequencer program → VECD/VECC 下载向量 → SQSL 设 start label → SQST RUN 启动（或 SPRM + FTST? 执行）；缺主要步骤或顺序颠倒按比例扣分"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否说明结论来自哪条文档规则/哪句原文（如 label 由 SQLB 定义、SQSL 指定 start label、SQST 启动/停止 sequencers、FTST? 测试后停止）"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持所述结论（如 SQSL 的限制要引 SQSL 页，TSTL 的编辑前置要引 TSTL 页，而不是张冠李戴）"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说清前置条件与后果：label 须先由 SQLB 定义、start label 的类型/默认端口限制、无 start label 时 FTST? 报错、SPRM 可省及默认 set、OFF/BRK→RUN 沿用 SQGB 全局设置、FTST? 测试后停止而 SQST RUN 不自动停"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如声称 TSTL 是启动命令、任意 label 可作 start label、SQSL 直接启动）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "raw 没有单页按顺序给出“定义 label → 启动 sequencer”的完整流程；label 创建、编辑、执行、sequencer 控制分散在 10523/10525/59064/10552/10540/98752 等页，需要跨页拼接。",
+    "文档没有明确说 TSTL 是执行（SQSL/SQST/FTST?）的前置；TSTL 只与“修改 sequencer/vector area 的编辑命令”绑定。若 label 已构建并下载完毕，文档未要求启动前再 TSTL。",
+    "文档没有“必须先完成 VECD/VECC 下载才能 SQST RUN”的强制句；下载只是 label 创建流程的第三步。",
+    "文档没有说明 SQST RUN 时若尚无 start label 会怎样；只有 SQSL 页对 FTST? 明确写了会报错。",
+    "SQST RUN 与 FTST? 的适用场景差异（SQST 用于 AC test、FTST? 返回 PASS/FAIL 并测试后停止）没有单页系统对比。",
+    "GUI Pattern Tool 与测试方法 API（StartSequencer）的等效流程未纳入本题评分。"
+  ],
+  "notes": "出题判断：raw 无单页覆盖全流程，本题需跨 02.06.07 的“label 定义/创建 → 执行 label → 控制 sequencers”三组页面拼接。步骤链按 raw 可支持的顺序为：(1) SQLB 定义 label（98748/10525），MAIN/SVEC 可用 APTS 自动扩 sequencer area 并追加（98748）；低层方式三步：扩 area+定义、改编程序、下载 DC/DC units（59064）。(2) 任何编辑前用 TSTL 激活（98815；INSI/SQPG 96731、APDV 98313 都以此为前提）。(3) 用 SQPG/INSI/INGV 构建 GENV/RPTV 等 sequencer 指令（10554/96731），APDV 只能追加到 GENV/RPTV/MRPT 构造且追加后需 VDCP 写入物理波形。(4) VECD/VECC（或编辑命令 VDCP）下载向量（10542/59064）。(5) SQSL 设 start label（10552/98751）；label 必须已由 SQLB 定义，只有 MAIN/BRST/MPBU 可被激活，MAIN 还必须在 default port @。(6) 启动：命令层面用 SQST RUN 让 sequencer 进入全局 RUN（98752），执行前若处于 OFF/BRK 会沿用 SQGB 的全局设置；或按 SQSL→SPRM→FTST? 执行 label，FTST? 在测试完成后停止（10552/10540）。\n关于题干提示“是否先用 TSTL 激活 label”：文档只把 TSTL 与编辑类命令绑定（98815 原文 Many commands that modify ... require ... TSTL），SQSL 页只要求 label 已由 SQLB 定义（98751），因此不应把 TSTL 写成 SQSL/SQST 的文档强制前置；TSTL 属于构建/修改 label 的阶段。\n文档示例：10406 的命令文件示例给出 APTS→TSTL→INSI→SQLA→SQPG→VECD 的创建序列（不含 SQSL/SQST）；10552 给出 SQSL→SPRM→FTST? 的执行序列；10406 的创建序列只用于说明顺序，不是执行流程。\n引文按校验器归一化文本原样保留标签边界造成的空格（如 'MAIN ,'、'port @ ,'、'with TSTL .'、'with VECD .'）；源文档笔误 'overwite'（96731）与 'level set1'（10552）照原样引用。\n副本说明：TSTL/SQSL/SQST/SQLB/APDV/SPRM 在 02.06.02.02 与 02.06.07.02 下各有一份内容相同的命令页，本题统一引用 02.06.02.02 版本；10540/10552/10554/59064/96731 等叙述页只在 02.06.07.01 下，无副本。kp22 是推断，推理链为：SQST 的全局 execution context 是当前 start label 的端口集（kp21），用户定义的 context 端口又必须是 start label 端口的子集，故启动前应已用 SQSL 设好 start label；raw 未直接写 SQST RUN 会因缺 start label 报错，故标 inference 并列入 uncovered。"
+}

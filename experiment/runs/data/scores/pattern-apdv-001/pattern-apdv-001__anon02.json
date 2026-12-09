@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-apdv-001__anon02",
+  "task_id": "pattern-apdv-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出语法 `APDV {cmd_No}, {vect_length}`，并说明 `cmd_No` 是「所选 label 内某条 `GENV` 或 `RPTV` 指令的命令号」，属于 label 所属 port 的 sequencer 区域；`vect_length` 是「要追加的向量数量；填写一个整数，范围从 0 到最大向量长度」，三项均命中答案键。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案在 trace 中说明依据来源：「`concepts/command-reference.md` 的相关小节。APDV 的语法段在页面两处重复出现……两处的语法都是 `APDV {cmd_No}, {vect_length}`；参数表……页面明确给出表格指针『真表见 tdc-html/raw/98313.htm』」，并据此取得参数释义，非泛泛描述。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `concepts/command-reference.md`、`stages/pattern.md`、`constraints/label-edit-requires-tstl-selection.md`，机械检查显示三处均存在（`citations_missing` 为空），且按 trace 所述，这三个页面分别支持语法、命令族归属与 TSTL 前置条件，未发现引用与结论矛盾。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案只提到前置条件「必须先用 `TSTL` 把 label 选为编辑态……之后才能发 `APDV`」，但没有提到「被追加的 construct 的指令必须为 GENV、RPTV 或 MRPT」，也没有提到后置条件「追加出的向量需用 VDCP 写入合适的 physical waveform DC/DC power units」，前置与后置两组信息均缺失，因此给 0。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键直接冲突的断言；答案中「第 4 条命令的起始地址随之改变（504 → 544）」属示例细节，无法从现有材料断定其无据，依从严但不臆断的原则不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 19.2,
+  "finished_at": "2026-12-08T01:55:58+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案给出语法 `APDV {cmd_No}, {vect_length}`，并说明 `cmd_No` 是「所选 label 内某条 `GENV` 或 `RPTV` 指令的命令号」，属于 label 所属 port 的 sequencer 区域；`vect_length` 是「要追加的向量数量；填写一个整数，范围从 0 到最大向量长度」，三项均命中答案键。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案在 trace 中说明依据来源：「`concepts/command-reference.md` 的相关小节。APDV 的语法段在页面两处重复出现……两处的语法都是 `APDV {cmd_No}, {vect_length}`；参数表……页面明确给出表格指针『真表见 tdc-html/raw/98313.htm』」，并据此取得参数释义，非泛泛描述。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `concepts/command-reference.md`、`stages/pattern.md`、`constraints/label-edit-requires-tstl-selection.md`，机械检查显示三处均存在（`citations_missing` 为空），且按 trace 所述，这三个页面分别支持语法、命令族归属与 TSTL 前置条件，未发现引用与结论矛盾。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案只提到前置条件「必须先用 `TSTL` 把 label 选为编辑态……之后才能发 `APDV`」，但没有提到「被追加的 construct 的指令必须为 GENV、RPTV 或 MRPT」，也没有提到后置条件「追加出的向量需用 VDCP 写入合适的 physical waveform DC/DC power units」，前置与后置两组信息均缺失，因此给 0。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键直接冲突的断言；答案中「第 4 条命令的起始地址随之改变（504 → 544）」属示例细节，无法从现有材料断定其无据，依从严但不臆断的原则不扣分。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

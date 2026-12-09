@@ -1,0 +1,110 @@
+{
+  "run_id": "testmethod-utm-001__A__r2",
+  "task_id": "testmethod-utm-001",
+  "trace": "步骤 1：我先读根目录的 `index.md`。按索引定位，直接相关的页面是概念页 `concepts/how-to-create-a-universal-test-method-class.md`，索引第 39 行把它列为「UTM 类的结构与生命周期」；同时，`stages/testmethod.md`（第 282–321 行的「生命周期一：定义」）和 `mappings/mapping-testmethod.md`（第 82 行「实现 test method 类」等）也覆盖同一主题。\n\n步骤 2：我读了这三页。概念页给出了类的固定成员表、每个成员的调用时机、调用频率模型、API 使用边界、`REGISTER_TESTMETHOD` 语法、三种向导模板、executor 进程生命周期。阶段页的「生命周期一」表逐行列出四个成员函数的调用时机，与概念页一致。映射页说明了同一个类在 GUI 向导、`.cpp` 文件、`REGISTER_TESTMETHOD`、`TestsuiteProxy.attachTestmethod()` 之间的对应关系，并给出 testflow 文件里 `testmethod_class` 的写法。\n\n步骤 3：我另外打开了两个相关对象页 `objects/test-method-class.md` 与 `objects/universal-test-method-library.md`。两页都是未补完的骨架，其中 `（待补）` 正文和「脚本未抽到语法段」说明不构成额外事实，因此我没有采用它们的内容。三份有效页之间没有冲突；概念页与阶段页对 `initialize()`/`run()` 调用频率的描述逐条吻合，我以概念页为主、阶段页为辅来组织答案。",
+  "final_answer": "UTM 类是一个**纯 C++ 类**，它固定派生自 `testmethod::TestMethod`，固定包含四个成员函数（其中一个可选）以及类末尾的注册宏；它的生命周期就是这四个成员在不同时机被调用，其中 `initialize()` 只声明接口，`run()` 才执行测量。\n\n### 一、结构\n\n**1. 工程与产物形态（文档事实）**\n\nUTM 项目是一个纯 C++ 工程，独立于所有 device；一个 test method 类就是该项目里的 C++ class implementation file（`.cpp`，可选 `.h`）。构建产物不是可执行程序，而是 plain C++ shared library（`lib<ProjectName>.so`，落在 `Debug/` 下）。因此「类」和「库」是两层：类是源码，库是构建产物，testflow 通过注册名引用后者。\n\n**2. 固定成员（文档事实，来自 `02.07.02.01` / `02.07.04.01.181`）**\n\n| 成员 | 是否必需 | 文档给出的形式 | 职责 |\n|---|---|---|---|\n| `initialize()` | 是 | 只给函数名，未给完整 C++ 签名 | 定义参数与 limit 接口 |\n| `run()` | 是 | 只给函数名，未给完整 C++ 签名 | 定义测试设置与测量 |\n| `postParameterChange()` | 否 | `postParameterChange(const std::string& parameterIdentifier)` | 参数变化后的自定义检查 |\n| `getComment()` | 是（按 “always contains” 表述） | 只给函数名 | 返回类的注释 |\n| `REGISTER_TESTMETHOD` | 是 | `REGISTER_TESTMETHOD(\"identifier\", class);` | 让类在 testflow 中以 `identifier` 可见 |\n\n- 类必须派生自 `testmethod::TestMethod`；`REGISTER_TESTMETHOD(\"identifier\", class)` 放在**类定义末尾**。\n- `identifier` 可带 `.`，testflow 编辑器把它当层级分隔符（例如 `\"AcTest.FunctionalTest\"`，全名还会带库前缀，如 `\"ac_tml.AcTest.FunctionalTest\"`）。\n- 参数与 limit 的声明 API 只能出现在 `initialize()` 里：\n  - `addParameter(\"parameterIdentifier\",\"parameterType\", &pValueObject, mode = TM_PARAMETER_INPUT).function1()...`\n  - `addLimit(const std::string& testName)`（只声明名字，默认值 `NA`，实际值在 testflow 里填）\n\n**3. 向导模板（文档事实）**\n\n建类向导提供三种模板：`Normal test method class`、`Concurrent test method class`（CCF-based）、`Customized shmoo test method class`。文档建议不要把普通与并发 test method 放进同一项目。\n\n**4. 三处硬边界**\n\n- `initialize()` 里只能用 `addParameter()` / `addLimit()`；其它 setup/execution/result 类 test method API 不能用。\n- `run()` 之外不能使用除 `addParameter()`/`addLimit()` 之外的 test method API。\n- `postParameterChange()` 里也不能用 test method API（文档明说 “Do not use the test method APIs in this function.”）。\n- 一个 test method 不能调用另一个 test method，但可以调用自己的 C/C++ 函数。\n\n### 二、生命周期\n\n**1. `initialize()` 的调用时机（按 test suite 计）**\n\n- testflow 打开时、或新增一个 test method 时调用一次；\n- 已加载的 test method 被修改并重新编译时调用一次；\n- 运行时，每个 test suite 开始时调用一次；\n- 循环特例：loop testflow 时只在第一次迭代开始时调用一次；loop 单个 test suite 时每次迭代都调用；第一次运行 loop testflow 时，被 bypass 的 test suite 也会调用。\n\n**2. `run()` 的调用时机（按「test suite × active site」计）**\n\n- 每个 test suite 执行期间，对每个 active site 调用一次；\n- 每次调用前，SmarTest 会把参数重置为 `initialize()` 里定义的默认值——所以 `run()` 不能假设参数值会保留到下一个 site 或下一个 test suite；\n- 若不需要 per-site 设置/结果处理，可用 `setStopSiteLoop()` 让后续 site 不再执行 `run()` 以省时间。\n\n**3. `postParameterChange()` 的调用时机（可选）**\n\n- testflow 打开或新增 test method 时一次；\n- 运行时若参数被 `getParameter(...).setValueAsString(...)` 改动时；\n- 每个 test suite 开始时，对每个已定义参数各调用一次（在 SmarTest 把参数重置为默认值之后）；\n- 由 `initialize()` 调用**两次**：第一次把参数初始化为 `addParameter` 的默认值，第二次设为 Parameters page / Properties view 里的值。\n\n**4. `getComment()` 的调用时机**\n\n在 `New Run Node Wizard` 的 `Select Test Method` 对话框打开并选中该测试方法时，注释显示在对话框的 Info 区。\n\n**5. 参数定义顺序有语义**\n\n从外部改参数值时按 `initialize()` 中的定义顺序生效，Properties view 也按该顺序显示。改动参数/limit 后重建，已存在的 testflow 文件不会失效，但 Properties view 会变灰；点 `Inconsistency Check` 按代码更新即可。\n\n**6. 进程生命周期（与类实例相关的重要边界）**\n\nUTM 有两个 test method executor 进程。第一个用于生产执行，**testflow 结束后不终止**，因此 UTM 里的 global/static 变量下次运行不会重新初始化；要在每次运行前重置，可在 testflow 里插入 `initialize` 或 `download` 型 **special test suite**（注意它和类的 `initialize()` 成员函数同名但不同层）。调试时 UTM Debugger 始终挂第一个 executor；被断点阻塞时要跑单 suite 或 Shmoo，用第二个 executor，两者的全局/静态状态不会自动同步。\n\n### 三、最小骨架（示意，非文档逐字代码）\n\n```cpp\nclass MyTest : public testmethod::TestMethod {\n    void initialize() {\n        addParameter(\"pinList\", \"PinString\", &mPinList);  // 只能在这里声明参数/limit\n        addLimit(\"limit\");                                 // 只声明名字\n    }\n    void run() {\n        // 其余所有 test method API 只能在这里用\n    }\n};\nREGISTER_TESTMETHOD(\"MyTest\", MyTest);   // 放在类末尾\n```\n\n### 四、文档未覆盖\n\n类的**构造函数/析构函数何时被调用**、**类对象是否在多个 test suite 之间复用**、**向导生成模板的具体代码**，文档均未说明；本 wiki 只写文档明确给出的调用时机，不据此推断机台内部实现。",
+  "citations": [
+    "concepts/how-to-create-a-universal-test-method-class",
+    "stages/testmethod",
+    "mappings/mapping-testmethod"
+  ],
+  "uncertainty": "- 概念页明确写「文档未覆盖」构造函数/析构函数调用时机、类对象跨 test suite 是否复用、向导模板源码；这些无法从 wiki 得到答案，如需确认需查 raw。\n- 两个相关对象页 `objects/test-method-class.md`、`objects/universal-test-method-library.md` 是未完成的骨架（正文为「待补」），不能作为结构细节的补充来源。\n- `getComment()` 的「是（按 “always contains” 表述）」是概念页对文档措辞的保留，其是否在所有模板中强制实现，wiki 未进一步说明。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\how-to-create-a-universal-test-method-class.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\testmethod.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*universal-test*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*testmethod*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\how-to-create-a-universal-test-method-class.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\testmethod.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*test-method-class*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\universal-test-method-library.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\test-method-class.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "postParameterChange|getComment|REGISTER_TESTMETHOD",
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-testmethod.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "I need to find the page on UTM classes. The index references [[how-to-create-a-universal-test-method-class]]. Let me also check testmethod page and mapping-testmethod.\n\nLet me read the concept page and testmethod page.",
+    "Files not in root. Let's list directory structure.",
+    "I have a very detailed concept page. There's also object page universal-test-method-library and test-method-class. Let me read those to check for additional structure/lifecycle details, and context-pins maybe. The question asks \"UTM 类的结构和生命周期\" - structure and lifecycle. The concept page covers this comprehensively. Maybe check test-method-class and universal-test-method-library for anything extra, and mapping-testmethod. But careful not to overdo. Let's read the object pages since they may have specifics about class members/wizard.\n\nLet me glob test-method-class.",
+    "The library page is stub, not useful. Let's read test-method-class.md.",
+    "These object pages are stubs. The concept page is the main source. I should maybe check mapping-testmethod for complementary mapping details (like testmethod_class in testflow file), but question is structure and lifecycle. Concept page is complete. Perhaps check whether there is another page, e.g., \"test-method-executor\" or \"test-suite\". Let me quickly grep for \"getComment\" or \"postParameterChange\" across wiki to see if other pages add details.",
+    "Let me read mapping-testmethod for the mapping details, which likely has useful structure/lifecycle mapping.",
+    "I now have sufficient material. The question: \"Universal Test Method（UTM）类的结构和生命周期是什么？\" Answer should cover:\n\nStructure:\n- UTM class is a C++ class, derived from testmethod::TestMethod\n- fixed members: initialize(), run(), optional postParameterChange(const std::string&), getComment(), REGISTER_TESTMETHOD macro at end\n- prototype class form, pure C++ project, shared library\n- three templates: Normal, Concurrent, Customized shmoo\n- parameter types\n\nLifecycle:\n- initialize(): called once when testflow opened or new test method added; once when loaded test method changed and recompiled; at runtime once at beginning of each test suite; loop special cases; only addParameter/addLimit; params reset to default before each run()\n- run(): called once per active site per test suite; setup/measurement; all other APIs only here\n- postParameterChange: optional; called twice by initialize (default + actual), called on open/new, at runtime when getParameter.setValueAsString changes, at each test suite beginning per parameter; no TM APIs\n- getComment(): when New Run Node Wizard Select Test Method dialog opened/selected\n- executor process not terminated after testflow -> globals/statics persist\n- parameters definition order matters\n- registration: REGISTER_TESTMETHOD(\"identifier\", class) at end, identifier can contain '.'\n- interface sync: Inconsistency Check\n\nAlso mention doc gaps: constructor/destructor not covered.\n\nNow, citations must use relative paths. The format says [[页面相对路径]]. Use [[concepts/how-to-create-a-universal-test-method-class]], [[stages/testmethod]], [[mappings/mapping-testmethod]].\n\nNeed Trace section, final answer, references, uncertainty.\n\nNote the wiki's page itself notes documentation not covered: constructor/destructor timing, class object reuse across test suites, wizard template code. And object pages are stubs.\n\nLet me write a well-structured answer in Chinese, conclusion first.\n\nCareful: \"getComment()\" is required \"always contains\" per docs, returns comment. I should note its calling point.\n\nAlso mention initialize() loop semantics exceptions. run() parameter default per invocation. setStopSiteLoop.\n\nAlso mention no calling another test method from a test method.\n\nI'll be thorough but not overly long. Structure the final answer with subheadings."
+  ],
+  "tool_result_chars": 105365
+}

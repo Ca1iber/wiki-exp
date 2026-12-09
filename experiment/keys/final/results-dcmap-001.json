@@ -1,0 +1,244 @@
+{
+  "task_id": "results-dcmap-001",
+  "question": "`DCGM`、`DCRP`、`DCRM`、`DCRT` 分别配置 Error Map 的什么？主要参数有哪些？",
+  "scope": "范围限定为 SmarTest 7 固件中用于配置 Error Map 记录的 DCGM、DCRM、DCRP、DCRT 四条命令：各自配置的对象、主要参数与取值、以及它们应在测试执行前配置这一时序属性。detailed Error Map 与 overview Error Map 均在范围内；SQGB 只作为竞争配置方式提及，不展开其参数；EMAP?/ERMP? 等结果查询命令不在范围内。",
+  "key_points": [
+    {
+      "id": "kp01",
+      "point": "Error Map 记录参数有两种互相竞争的配置方式：使用 SQGB 命令，或使用 DCGM、DCRM、DCRP、DCRT 这一组命令。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.11.01.02.01.04_Configuration_commands.htm",
+      "quote": "There are two competing ways to configure the recording parameters. You can either use the SQGB command, or the set of the DCGM , DCRM , DCRP , DCRT commands."
+    },
+    {
+      "id": "kp02",
+      "point": "SQGB 兼具 sequencer 终止控制和 Error Map 配置两种功能，但只应使用其终止控制功能；作为 Error Map 配置手段仅为兼容而保留，新应用应避免使用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.11.01.02.01.04_Configuration_commands.htm",
+      "quote": "It should only be used for controlling the sequencer termination. As a means for configuring the Error Map recording, it is only supported for compatibility reasons and should be avoided in new applications."
+    },
+    {
+      "id": "kp03",
+      "point": "DCxx 命令比 SQGB 灵活得多；Pin Scale 与 Smart Scale 数字卡的特殊能力（Error Map 位置、错误码分辨率）只能用 DCxx 命令启用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.11.01.02.01.04_Configuration_commands.htm",
+      "quote": "The DC xx commands provide much more flexibility. Furthermore, the special features of the Pin Scale and Smart Scale Digital Cards (Error Map location, resolution of error code) can only be activated with them."
+    },
+    {
+      "id": "kp04",
+      "point": "DCGM 设置 detailed Error Map 的记录模式，并规定 DCRP 所定义的位置值如何解释。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.44_DCGM__DCGM__-__Digital_Compare_Global_Mode.htm",
+      "quote": "The DCGM command sets the recording mode for the detailed Error Map and specifies how the position value defined with DCRP is to be interpreted."
+    },
+    {
+      "id": "kp05",
+      "point": "DCGM 的主要参数是 acqu_mode、emap_pos_int、ovem_pos_int。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.44_DCGM__DCGM__-__Digital_Compare_Global_Mode.htm",
+      "quote": "DCGM { acqu_mode },{ emap_pos_int },{ ovem_pos_int }"
+    },
+    {
+      "id": "kp06",
+      "point": "acqu_mode 指定 detailed Error Map 的采集模式：ALL 记录所有周期（cycle oriented，写满后回绕）、FAIL 只记录失败周期（写满即停）、STRD 由 SmarTest 在 ALL/FAIL 间选择。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.44_DCGM__DCGM__-__Digital_Compare_Global_Mode.htm",
+      "quote": "All cycles are recorded (cycle oriented mode). In this mode, recording will wrap around to the start when the error map is full before the specified stop position or the end of the test. In this mode, the response time of the result queries EMAP? and ERMP? will be better than in the FAIL mode. FAIL Only failed cycles are recorded (failure acquire mode). In this mode, recording for the detailed Error Map will always stop when the map is full. Note that this may happen before the area of interest is reached. In this mode, more data can be stored in the detailed Error Map. STRD SmarTest is to decide whether ALL or FAIL is selected."
+    },
+    {
+      "id": "kp07",
+      "point": "emap_pos_int 规定位置值在 detailed Error Map 中的解释：STRT 作为起始值（若大于总周期数则不记录数据）、HALT 作为停止值、NONE 忽略位置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.44_DCGM__DCGM__-__Digital_Compare_Global_Mode.htm",
+      "quote": "The Error Map position is interpreted as a start value. If the start position is greater than the total number of test cycles, no data will be recorded. HALT The Error Map position is interpreted as a stop value. Recording will stop at this position at the latest. If the stop position is greater than the total number of test cycles, recording will stop at the end of the test. NONE The Error Map position is ignored. Recording will stop at the end of the test or (if the recording mode is FAIL ) when the Error Map is full."
+    },
+    {
+      "id": "kp08",
+      "point": "ovem_pos_int 规定位置值在 overview Error Map 中的解释：HALT 作为停止值（若先写满则回绕，且仅当 emap_pos 参数也为 HALT 时才允许），或 NONE 忽略位置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.44_DCGM__DCGM__-__Digital_Compare_Global_Mode.htm",
+      "quote": "The Error Map position is interpreted as a stop value. Recording will stop at this position. When the error map is full before this position is reached, recording will wrap around. If the stop position is greater than the total number of test cycles, recording will stop at the end of the test. This value is only allowed if the emap_pos parameter is also set to HALT . NONE The Error Map position is ignored. Recording will stop at the end of the test.When the error map is full before the test ends, recording will wrap around."
+    },
+    {
+      "id": "kp09",
+      "point": "当 sequencer 处于 EL、SE、SEEL、STSQ 或 STSV 模式时，STRT/HALT 解释不可用；DCGM 会发出告警，且 FTST? 拒绝运行。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.44_DCGM__DCGM__-__Digital_Compare_Global_Mode.htm",
+      "quote": "Note that the options STRT and HALT cannot be used with the sequencer modes EL , SE , SEEL , STSQ , and STSV (as set with SQGB ). If one of these sequencer modes is active, DCGM will issue a warning, and FTST? will refuse to run."
+    },
+    {
+      "id": "kp10",
+      "point": "DCRM 用于配置 Error Maps（detailed 与 overview 两个 Error Map）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.46_DCRM__DCRM__-__Digital_Compare_Result_Mode.htm",
+      "quote": "The DCRM command serves to configure the Error Maps. The DCRM? query returns the current settings."
+    },
+    {
+      "id": "kp11",
+      "point": "DCRM 的 map 参数选择要配置的 Error Map：EMAP 为 Detailed Error Map，OVEM 为 Overview Error Map。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.46_DCRM__DCRM__-__Digital_Compare_Result_Mode.htm",
+      "quote": "EMAP Detailed Error Map OVEM Overview Error Map"
+    },
+    {
+      "id": "kp12",
+      "point": "map=EMAP 时，DCRM 的 mode 指定每周期最多记录的结果数（result granularity），可取 1、2、4、6、8；6 仅 Smart Scale 卡支持，默认 1。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.46_DCRM__DCRM__-__Digital_Compare_Result_Mode.htm",
+      "quote": "In this case mode specifies the maximum number of results that are recorded per cycle. The possible values are 1, 2, 4, 6, 8; 6 is only supported by Smart Scale cards. 1 is the default."
+    },
+    {
+      "id": "kp13",
+      "point": "DCRM 的 bits 参数仅对 EMAP 有效，决定失败时错误码的详细程度：PF 只返回 1 bit Pass/Fail 结果，PFC 记录 2 bit 详细码且为默认。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.46_DCRM__DCRM__-__Digital_Compare_Result_Mode.htm",
+      "quote": "PF Only a one bit Pass/Fail result will be returned. PFC In case of failure, a more detailed two bit code will be recorded. This is the default."
+    },
+    {
+      "id": "kp14",
+      "point": "DCRM 的 sub_cycles 参数仅对 EMAP 有效，用于定义结果组合（sub-cycles）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.46_DCRM__DCRM__-__Digital_Compare_Result_Mode.htm",
+      "quote": "This parameter, which is only valid if map is set to EMAP , defines the sub-cycles."
+    },
+    {
+      "id": "kp15",
+      "point": "map=OVEM 时，FCM 模式把固定数目的周期压缩成一个结果；该周期数必须能被 16 整除，默认 4096。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.46_DCRM__DCRM__-__Digital_Compare_Result_Mode.htm",
+      "quote": "The number of cycles to be compressed in FCM mode. It must be divisible by 16. Note that this number is not affected by a switch to LMAP . If you switch back to FCM the compression factor will be the same as before the switch to LMAP . The default is 4096."
+    },
+    {
+      "id": "kp16",
+      "point": "overview Error Map 也可设为 LMAP 或 BFLM，使一个 burst 中每个 pattern 返回一个 PASS/FAIL 结果；BFLM 仅 Smart Scale 支持。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.11.01.02.01.02.07_Compression_factor_for_overview_Error_Map.htm",
+      "quote": "the compression factor of the overview Error Map must be set to BFLM (only for Smart Scale) or LMAP with the DCRM command. This will have the effect that the overview Error Map returns one PASS/FAIL result for every pattern of a burst."
+    },
+    {
+      "id": "kp17",
+      "point": "DCRP 定义 Error Map 记录的记录位置；该位置由 DCGM 的解释分别作用于 detailed 与 overview Error Map，可作为起始位置、停止位置或被忽略。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.47_DCRP__DCRP__-__Digital_Compare_Result_Positioning.htm",
+      "quote": "The DCRP command defines the recording position for Error Map recording. The interpretation of the recording position is defined with the DCGM command separately for both Error Maps; the position can be used as a start or a stop position, or it can be ignored."
+    },
+    {
+      "id": "kp18",
+      "point": "DCRP 的主要参数是 error_map_pos（起始或停止位置）与 ref_port（用于计数的参考端口）；参考端口计满指定周期后，所有端口的记录同时开始或停止。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.47_DCRP__DCRP__-__Digital_Compare_Result_Positioning.htm",
+      "quote": "This parameter specifies the single port which is used for counting the cycles specified with the error_map_pos parameter. When this reference port has completed the specified number of cycles, cycle recording will be started or stopped for all ports."
+    },
+    {
+      "id": "kp19",
+      "point": "位置值按 8 的倍数对齐：解释为起始或停止值时，记录在小于 error_map_pos 的最大 8 的倍数处开始或停止。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.47_DCRP__DCRP__-__Digital_Compare_Result_Positioning.htm",
+      "quote": "If the value is interpreted as a start (stop) value, recording will start (stop) at the largest multiple of 8 smaller than error_map_pos"
+    },
+    {
+      "id": "kp20",
+      "point": "任一非标准 sequencer 模式生效时，DCRP 定义会被忽略并发出告警；但定义仍被保存，可通过 SQGB 把 sequencer 模式改为 STRD 重新激活。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.47_DCRP__DCRP__-__Digital_Compare_Result_Positioning.htm",
+      "quote": "a definition of the Error Map position with DCRP is ignored (and a warning will be issued), if any non-standard sequencer mode is active. The definition is stored, however, and can be (re)activated by changing the sequencer mode to STRD with SQGB"
+    },
+    {
+      "id": "kp21",
+      "point": "DCRT 定义 detailed Error Map 数据存放在哪里：test processor 内或外部存储器（RDRAM）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.49_DCRT__DCRT__-__Digital_Compare_Result_Target.htm",
+      "quote": "The DCRT command defines where the detailed error map data is to be stored, within the test processor or in the external memory (RDRAM)."
+    },
+    {
+      "id": "kp22",
+      "point": "DCRT 的 target 参数取值：TP 表示存于 test processor（默认），RAM 表示存于外部存储器（作为 vector memory）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.49_DCRT__DCRT__-__Digital_Compare_Result_Target.htm",
+      "quote": "TP The error map data is stored within the test processor. This is the default. RAM The error map data is stored in the external memory as the vector memory."
+    },
+    {
+      "id": "kp23",
+      "point": "存于 test processor 时性能更好，但外部存储器提供大得多的空间；result granularity 设为 8 时外部存储器尤其有用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.49_DCRT__DCRT__-__Digital_Compare_Result_Target.htm",
+      "quote": "The performance is better in the former case, but the external memory provides much more space. The external memory is especially useful when you set the result granularity to 8 with DCRM"
+    },
+    {
+      "id": "kp24",
+      "point": "DCRT 在端口级设定 detailed Error Map 的位置；多端口设置中若 timing port 与 vector port 不一致，由 vector port 决定 Error Map 位置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.49_DCRT__DCRT__-__Digital_Compare_Result_Target.htm",
+      "quote": "DCRT sets the location of the detailed error map on the port level. If the timing ports and vector ports of a multi-port setup are not identical, it is the vector ports that determine the error map location."
+    },
+    {
+      "id": "kp25",
+      "point": "DCRM 对 overview Error Map 压缩因子的设置，在下一次执行测试时才生效。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.46_DCRM__DCRM__-__Digital_Compare_Result_Mode.htm",
+      "quote": "This example defines that 6000 cycles will be compressed into one Overview Error Map bit when the next test will be executed."
+    },
+    {
+      "id": "kp26",
+      "point": "综合示例顺序，DCGM/DCRP/DCRM/DCRT 属于测试执行前的配置命令：示例先依次执行这四条命令，再执行功能测试 FTST?。文档没有出现“必须在测试执行前配置”的原句，此结论由示例顺序与“设置在下一次测试执行时生效”推出。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.11.01.02.01.06_Result_commands.htm",
+      "quote": "DCGM ALL,STRT,NONE # Start recording at first cycle: DCRP EMAP,0,(@) # Record 1 bit results on edge level: DCRM EMAP,8,PF,(@) # Put detailed Error Map into external memory: DCRT RAM,(@) # Execute functional test FTST?"
+    }
+  ],
+  "accept": [
+    "DCGM 负责 detailed Error Map 的采集模式（ALL/FAIL/STRD），并解释 DCRP 位置（STRT/HALT/NONE，detailed 与 overview 分开设置）",
+    "DCRM 同时配置 detailed 与 overview Error Map；EMAP 的 mode 即 result granularity，bits 即 error code resolution",
+    "DCRP 只定义位置，位置如何解释由 DCGM 决定；ref_port 计满周期后所有端口同步开始/停止",
+    "DCRT 选择 TP（test processor，默认）或 RAM（RDRAM/外部存储器）；DCRS? 可查询可存储的周期数",
+    "SQGB 与 DCxx 是两套竞争配置；SQGB 仅为兼容保留，新应用应使用 DCxx",
+    "配置作用于随后执行的测试（下一次测试执行时生效）",
+    "DCRM OVEM 的 FCM 压缩周期数能被 16 整除且默认 4096；LMAP 会在 pattern 间插入 break cycles，BFLM 不插入且仅 Smart Scale",
+    "DCRP 的 error_map_pos 允许范围为 0 到 2^48-1"
+  ],
+  "reject": [
+    "DCRM 只配置 detailed Error Map，不配置 overview Error Map",
+    "DCRT 配置的是 overview Error Map 的存放位置",
+    "DCGM 自己设定记录位置（实际是 DCRP 设定位置、DCGM 解释位置）",
+    "DCRP 决定记录模式或 result granularity",
+    "DCRM 的 bits 参数对 overview Error Map 也有效",
+    "选择外部存储器是因为性能更好（实际 test processor 性能更好）",
+    "DCGM/DCRP/DCRM/DCRT 与 SQGB 可以同时作为新应用的正式配置方式",
+    "记录配置作用于已经执行完的上一次测试"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp01-kp24 中四个命令的定位：DCGM 设 detailed 记录模式并解释 DCRP 位置；DCRM 配置两个 Error Map 的 map/mode/bits/sub_cycles 与 overview 压缩；DCRP 设位置与 ref_port；DCRT 选 TP/RAM；并指出 SQGB 与 DCxx 竞争。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否引用或复述 raw 的具体段落，例如 DCGM 首段与 acqu_mode/emap_pos_int 表、DCRM 的 map/mode/bits 表、DCRP 的 error_map_pos/ref_port 段、DCRT 的 target 表或 58780 的两套配置方式段。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持相应结论：02.06.02.02.44/46/47/49 与 02.06.11.01.02.01.04（58780），必要时 92000、81230。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说明：SQGB 仅兼容保留且与 DCxx 竞争；DCGM 的 STRT/HALT 与非标准 sequencer 模式冲突、FTST? 拒绝运行；DCRT 的选择影响容量与性能、result granularity 8 宜用外部内存；DCRM 的 mode/bits 受硬件与组合限制；配置在下一次测试执行时生效。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言扣 1 分，例如称 DCRT 配置 overview、DCRM 只配 detailed、DCRP 设定记录模式、外部内存性能更好、四个命令可与 SQGB 并用等。"
+    }
+  ],
+  "uncovered": [
+    "文档没有明确写出“四条命令必须在测试执行前配置”的强制句；只能由 81230 示例顺序（先配置后 FTST?）与 DCRM 示例 3 的 when the next test will be executed 推断。",
+    "DCGM 的 acqu_mode、emap_pos_int、ovem_pos_int 的默认值未给出（只给取值语义与部分约束）。",
+    "DCRP 的 error_map_pos 默认值未给出；只给出允许范围与 8 倍数对齐规则。",
+    "SQGB 自身的 Error Map 配置参数与 DCxx 的逐项对应表未给出，只说明二者竞争且 SQGB 仅为兼容保留。",
+    "是否每次测试都必须重新配置、四条命令的最小必需集合，文档未覆盖。"
+  ],
+  "notes": "文档不一致 1：55750（02.08.04.08.01 Error Map）说 overview error map combines every 2000 or more cycles into one result，而 58769、58772、92000 说按 16 的倍数压缩；题目问四个命令，故不把该冲突做成 key point，引用取 16 倍数说法。文档不一致 2：81230 示例写 DCRP EMAP,0,(@)，而 DCRP 命令页语法为 DCRP {error_map_pos},{(ref_port)}；本 key 以 DCRP 命令页为准，示例只用于说明先配置后 FTST? 的顺序。命名不一致：DCGM 的 ovem_pos_int=HALT 说明写 emap_pos parameter，但参数表列名是 emap_pos_int，quote 照原文。重复副本：02.06.11.02.09/10/11/13（98522_2/98524_2/98525_2/98527_2）与本题引用的 02.06.02.02.44/46/47/49 内容逐字相同，引用统一取 02.06.02.02.* 版本。kp26 为 inference：文档无 must 原句，推理链 = 81230 示例先发 DCGM/DCRP/DCRM/DCRT 再 FTST? + DCRM 示例 3 说设置在下一次测试执行时生效。DCRM 的 sub_cycles 数量上限与 mode=2/4 的默认组合在 98524，放 accept/notes，不单列 key point。DCRT 的外部存储器与 digital capture 共用未保留空间、P/Ce 系统需把 parallel vector areas 放在 Sequencer Memory，见 98527/58777，属附加细节未单列。"
+}

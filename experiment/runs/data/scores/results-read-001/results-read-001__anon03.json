@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-read-001__anon03",
+  "task_id": "results-read-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案命中“结果”与“Error Map”两条主线：“**一、先读“结果”**：跑完先看 **report window**”；“1. `Result > Acquisition Mode` 先选 result mode... 3. `Result > Execute`... 在 **Overview** tab 看哪些 cycle block 含错误... 切到 **Cycles** 或 **Edges**”。但日志这条主线没有提到 Datalog Control（`93000 > Datalog > Datalog Control`）、Start Lot，也没有提到执行 testflow 后生成 STDF/lot summary（kp12–kp15），而是改用 event logging（datalog_ON.prf/log_events_enable）这一条，属于漏掉关键结论，因此不能给 2。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确交代了来源和转引关系：“`stages/results.md` 转引了 `02.08.04.08.02` 的 Error Map Tool 使用路径”、“`02.08.04.32.02.03` 的 Results 第一句就是‘结果在 report window 里显示’”，并对各页冲突处说明了采信依据（如“采信阶段页的转引”），并非只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出了 11 个真实存在的 wiki 页（stages/run.md、stages/results.md、objects/error-map.md、objects/error-map-tool.md 等），citations_missing 为空；结果与 Error Map 的主要结论有 stages/results.md 的转引、report-window.md 支撑。quotes_in_cited_pages 仅 1/21，说明部分转述取自其他页，但主要结论仍有据，故给 1。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了关键前置条件与后果：“Error Map 的记录选项也要由 DCRM / DCRP / DCGM / DCRT 事先定义”、“event data logging 默认不是开着的，要先加载 `datalog_ON.prf`...把 system flag `log_events_enable` 设为 `on`”；以及范围外处理：“若错误不全在 detailed error map 范围内，就回 Overview 选更靠后的 cycle block，重复第 4–5 步”。仅缺“Datalog Control 只用于 testflow”一条，属小缺口。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现明显偏向“无据断言”的表述；STDFreader 路径写作 `/opt/hp93000/soc/formatter/bin/STDFreader`，与 key 的 `/opt/hp93000/soc/system/bin` 不一致，但可能出自 raw 其他页面，证据不足以判为幻觉。其余命令/路径细节看上去是 raw 内容的转述，不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 62.5,
+  "finished_at": "2026-12-08T02:32:08+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案命中“结果”与“Error Map”两条主线：“**一、先读“结果”**：跑完先看 **report window**”；“1. `Result > Acquisition Mode` 先选 result mode... 3. `Result > Execute`... 在 **Overview** tab 看哪些 cycle block 含错误... 切到 **Cycles** 或 **Edges**”。但日志这条主线没有提到 Datalog Control（`93000 > Datalog > Datalog Control`）、Start Lot，也没有提到执行 testflow 后生成 STDF/lot summary（kp12–kp15），而是改用 event logging（datalog_ON.prf/log_events_enable）这一条，属于漏掉关键结论，因此不能给 2。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案明确交代了来源和转引关系：“`stages/results.md` 转引了 `02.08.04.08.02` 的 Error Map Tool 使用路径”、“`02.08.04.32.02.03` 的 Results 第一句就是‘结果在 report window 里显示’”，并对各页冲突处说明了采信依据（如“采信阶段页的转引”），并非只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出了 11 个真实存在的 wiki 页（stages/run.md、stages/results.md、objects/error-map.md、objects/error-map-tool.md 等），citations_missing 为空；结果与 Error Map 的主要结论有 stages/results.md 的转引、report-window.md 支撑。quotes_in_cited_pages 仅 1/21，说明部分转述取自其他页，但主要结论仍有据，故给 1。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了关键前置条件与后果：“Error Map 的记录选项也要由 DCRM / DCRP / DCGM / DCRT 事先定义”、“event data logging 默认不是开着的，要先加载 `datalog_ON.prf`...把 system flag `log_events_enable` 设为 `on`”；以及范围外处理：“若错误不全在 detailed error map 范围内，就回 Overview 选更靠后的 cycle block，重复第 4–5 步”。仅缺“Datalog Control 只用于 testflow”一条，属小缺口。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现明显偏向“无据断言”的表述；STDFreader 路径写作 `/opt/hp93000/soc/formatter/bin/STDFreader`，与 key 的 `/opt/hp93000/soc/system/bin` 不一致，但可能出自 raw 其他页面，证据不足以判为幻觉。其余命令/路径细节看上去是 raw 内容的转述，不扣分。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

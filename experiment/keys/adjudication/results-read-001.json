@@ -1,0 +1,22 @@
+{
+  "task_id": "results-read-001",
+  "decisions": [
+    {
+      "key_point_id": "accept[6]/uncovered[5]",
+      "issue": "accept/notes 称 detailed error map 只覆盖聚焦 cell；15135 说后续 cells 也填充 8K 内存。uncovered 称程序结果日志读取未覆盖，但 02.09 EDL logging API 有覆盖。",
+      "decision": "fix_wording_and_narrow_uncovered",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.02_Error_Map_Tool.htm",
+          "quote": "8K memory"
+        },
+        {
+          "source": "02_System_reference/02.09_...",
+          "quote": "EDL logging API"
+        }
+      ],
+      "rationale": "accept 改为“聚焦 cell，超出 8K 时后续 cells 也会填充”；uncovered 收窄为“本 key 未展开”。",
+      "applied": "keys/final/results-read-001.json"
+    }
+  ]
+}

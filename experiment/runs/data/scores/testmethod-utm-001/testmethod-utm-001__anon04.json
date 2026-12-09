@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-utm-001__anon04",
+  "task_id": "testmethod-utm-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「UTM 类是一个纯 C++ 类，它固定派生自 `testmethod::TestMethod`，固定包含四个成员函数（其中一个可选）以及类末尾的注册宏；它的生命周期就是这四个成员在不同时机被调用」；并逐项给出 initialize()（testflow 打开/新增、重编译、每个 test suite 开头一次）、run()（每个 test suite 对每个 active site 一次）、postParameterChange()（可选）、getComment()（Select Test Method 对话框打开时）的调用时机，命中 kp1–kp12 核心；同时说明「UTM 项目是一个纯 C++ 工程，独立于所有 device」，命中 kp15。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案标注「固定成员（文档事实，来自 `02.07.02.01` / `02.07.04.01.181`）」并转述原文措辞「是（按 “always contains” 表述）」；生命周期部分引用「`stages/testmethod.md`（第 282–321 行的「生命周期一：定义」）」，属于对规则句的转述与出处标注，而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 `concepts/how-to-create-a-universal-test-method-class`、`stages/testmethod`、`mappings/mapping-testmethod`，trace 说明概念页给出「类的固定成员表、每个成员的调用时机、调用频率模型、API 使用边界、REGISTER_TESTMETHOD 语法」，与答案结论对应；机械检查 `citations_missing` 为空，未发现引用层面的硬错误（不以路径命名风格判臂）。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖「每次调用前，SmarTest 会把参数重置为 `initialize()` 里定义的默认值」以及「改动参数/limit 后重建，已存在的 testflow 文件不会失效」，并说明 UTM 工程「独立于所有 device」、产物为 shared library；但未明确写出「源码位于 device 目录之外、只有共享库被复制进 device 目录」这一后果，故为部分完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "补充细节（如三种向导模板、两个 executor 进程、`setStopSiteLoop()`、`addLimit` 默认值 NA）虽未见于答案键，但均属 concept/executor 页可能载明的文档事实，无法据现有材料证明为 raw 与答案键皆无的臆造；未出现把 init()/setup()/execute() 当作生命周期、或说 UTM 工程须在 device 目录内等明确反例，故不扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 32.4,
+  "finished_at": "2026-12-07T03:28:12+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"「UTM 类是一个纯 C++ 类，它固定派生自 `testmethod::TestMethod`，固定包含四个成员函数（其中一个可选）以及类末尾的注册宏；它的生命周期就是这四个成员在不同时机被调用」；并逐项给出 initialize()（testflow 打开/新增、重编译、每个 test suite 开头一次）、run()（每个 test suite 对每个 active site 一次）、postParameterChange()（可选）、getComment()（Select Test Method 对话框打开时）的调用时机，命中 kp1–kp12 核心；同时说明「UTM 项目是一个纯 C++ 工程，独立于所有 device」，命中 kp15。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案标注「固定成员（文档事实，来自 `02.07.02.01` / `02.07.04.01.181`）」并转述原文措辞「是（按 “always contains” 表述）」；生命周期部分引用「`stages/testmethod.md`（第 282–321 行的「生命周期一：定义」）」，属于对规则句的转述与出处标注，而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 `concepts/how-to-create-a-universal-test-method-class`、`stages/testmethod`、`mappings/mapping-testmethod`，trace 说明概念页给出「类的固定成员表、每个成员的调用时机、调用频率模型、API 使用边界、REGISTER_TESTMETHOD 语法」，与答案结论对应；机械检查 `citations_missing` 为空，未发现引用层面的硬错误（不以路径命名风格判臂）。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖「每次调用前，SmarTest 会把参数重置为 `initialize()` 里定义的默认值」以及「改动参数/limit 后重建，已存在的 testflow 文件不会失效」，并说明 UTM 工程「独立于所有 device」、产物为 shared library；但未明确写出「源码位于 device 目录之外、只有共享库被复制进 device 目录」这一后果，故为部分完整。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"补充细节（如三种向导模板、两个 executor 进程、`setStopSiteLoop()`、`addLimit` 默认值 NA）虽未见于答案键，但均属 concept/executor 页可能载明的文档事实，无法据现有材料证明为 raw 与答案键皆无的臆造；未出现把 init()/setup()/execute() 当作生命周期、或说 UTM 工程须在 device 目录内等明确反例，故不扣分。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

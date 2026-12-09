@@ -1,0 +1,87 @@
+{
+  "run_id": "testmethod-fwtask-001__B__r1",
+  "task_id": "testmethod-fwtask-001",
+  "arm": "html",
+  "citations_total": 6,
+  "citations_missing": [],
+  "quotes_total": 15,
+  "quotes_in_cited_pages": 6,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "You can execute firmware command to control your hardware directly by using the FW_TASK , BEGIN_EXTENSION and END_EXTENSION APIs.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "You can execute a firmware command from a test method with the FW_TASK API.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "This API allows direct access from the test method to the system hardware at firmware level.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For setting: FWTASK_STATUS FW_TASK(const STRING& command); For query: FWTASK_STATUS FW_TASK(const STRING& command, STRING& answer); To retrieve binary data: FWTASK_STATUS FW_TASK(const STRING& command, FW_ResultData & resultdata);",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Command string with one or more commands. Each string can be limited by a newline ( \\n ) or a semicolon. Multiple FW commands, delimited with a newline ( \\n ) or a semicolon, can be combined in the command string.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Answer string as the response to the firmware command. Its maximum length is 1 MB. If the answer string exceeds the limit of the length, a system error will occur.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "A reference to an existing object of type FW_ResultData . The function fills this object with the retrieved data. The FW_ResultData object provides the following parameters: Parameter Type Description Answer String The FW answer string without the binary data part BinaryDataLength unsigned int The data length BinaryData char* The data string",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The following enumerators of type FWTASK_STATUS are returned: FW_PASSED : The firmware commands are successfully executed. FW_WARNING : A warning has been generated from execution of the firmware commands. The Message Concentrator and Distributor (MCD) generates the warning and it is output to the report window. You may have to confirm the contents of the warning and modify the test method program. FW_BREAK : If the break has occurred during the firmware execution, this is returned.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If the firmware execution fails for reasons not mentioned above, an error will occur. For details, see the Command Reference Manual. When an error occurs, the test method execution aborts.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that you need to terminate the command string with \" \\n \" (newline) or \" ; \"(semicolon) even if the only single command string is used.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "STRING answer; if (FW_TASK(\"DFPS?(@)\\n\", answer) == FW_PASSED) { // continue the processing .... }",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "This API is used together with BEGIN_EXTENSION as a pair to declare the extension block.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "BEGIN_EXTENSION and END_EXTENSION APIs are always used together with the FW_TASK function.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "You can describe the FW_TASK functions within the extension block. One or more FW_TASK s can be applied to this block. Beside the FW_TASK function, you can also describe the function you originally created. You should not describe the other test method APIs in the extension block.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For data setup, a conflict might occur between the test method API outside the extension block and firmware commands within the extension block. To avoid such a conflict, you should consider the following actions: The caching mechanism of the test method is temporarily turned off between the \"extension block\" explicitly declared by BEGIN_EXTENSION and END_EXTENSION . This is implicitly done by the system. You should execute the FLUSH API before entering the extension block. The setup data relating to the API such as ANALOG , ANALOG_STATUS , PRIMARY_STATUS , and ROUTING_STATUS will be stored in the caching mechanism. The FLUSH API downloads the setup data to the system hardware or the MCD.",
+      "in_cited_pages": true,
+      "in_answer": false
+    }
+  ]
+}

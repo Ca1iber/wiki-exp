@@ -1,0 +1,210 @@
+{
+  "task_id": "project-deviceobjects-001",
+  "question": "workspace 里 device project、device folder 和 device file 是什么关系？各自存放什么？",
+  "scope": "SmarTest Work Center 中 workspace 与 device project、device folder、device file 的概念、树形层级和存放内容，以及 workspace 与 device directory 在文件系统上的引用关系。不涉及 Memory Test Plus 的 BFM 专用目录细节、test method 项目内部结构或具体工具的操作步骤。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "Workspace 是一个 Eclipse 环境，包含当前正在处理的项目的配置设置。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "A workspace is an Eclipse environment, which contains the configuration settings and your projects you are currently working on."
+    },
+    {
+      "id": "kp2",
+      "point": "Workspace 包含 device projects、device folders 和 device files 的集合，是组织属于某一特定领域的 device projects 的容器。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "The workspace contains a collection of device projects, device folders, and device files. It is a container for organizing your device projects that relate to a specific area."
+    },
+    {
+      "id": "kp3",
+      "point": "Workspace 资源按树形结构组织：device projects 在顶层，device folders 和 device files 位于其下。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "The workspace resources are organized into a tree structure, with device projects at the top, and device folders and device files underneath."
+    },
+    {
+      "id": "kp4",
+      "point": "Workspace 保存的是对项目的引用（如 device projects、universal test method projects），不是项目的物理副本；workspace 本身也是文件系统上的一个目录，device projects 不应物理位于 workspace 目录中。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.02_SmarTest_workstation_administration/01.02.02.01_SmarTest_introduction.htm",
+      "quote": "The workspace contains references to your projects, like device projects or universal test method projects. The workspace itself is also a directory on the file system. For compatibility reasons and data safety reasons when workspaces are removed, device projects and other projects should not be physically located in the workspace directory on the file system."
+    },
+    {
+      "id": "kp5",
+      "point": "在文件系统上，project files 存放在 project 相关目录，而 workspace 相关数据（如 configuration files）存放在 workspace 目录。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.06_About_projects__file_system__and_references.htm",
+      "quote": "Project files, created within SmarTest, reside in project related directories of the file system. Workspace related data, like configuration files, reside in the workspace directory."
+    },
+    {
+      "id": "kp6",
+      "point": "向 workspace 导入 device 只是创建到 device directory 的链接，不会把 device directory 的内容复制进 workspace。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.08.02.01.01_Importing_a_device_into_your_workspace.htm",
+      "quote": "Importing a device means that you create a link to your device directory. It does not copy the contents of your device directory to your workspace."
+    },
+    {
+      "id": "kp7",
+      "point": "SmarTest 的 device directory 在设备被激活时成为 Eclipse 的 device project；这一转换不改变设备在文件系统上的位置。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.02_SmarTest_workstation_administration/01.02.02.01_SmarTest_introduction.htm",
+      "quote": "A SmarTest device directory becomes a device project in Eclipse as soon as the device is activated (for example, on SmarTest startup or on change device operation). This does not change the file system location of the device."
+    },
+    {
+      "id": "kp8",
+      "point": "device directory 成为 device project 后，会在该目录中增加 .project 等 Eclipse 专用的点文件。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.02_SmarTest_workstation_administration/01.02.02.01_SmarTest_introduction.htm",
+      "quote": "However, it does add some additional Eclipse specific dot-files (like .project) to the device directory."
+    },
+    {
+      "id": "kp9",
+      "point": "Device project 包含全部 device setup information。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.02_SmarTest_workstation_administration/01.02.02.01_SmarTest_introduction.htm",
+      "quote": "A device project contains all the device setup information."
+    },
+    {
+      "id": "kp10",
+      "point": "系统把 device 专属的 setup 数据存放在 device directory 中，每个在 V93000 上配置的 device 都有自己的 device directory。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.08.02.03_Device_Directories.htm",
+      "quote": "The system stores device-specific setup data in device directories. Each device that you configure on the V93000 has its own device directory."
+    },
+    {
+      "id": "kp11",
+      "point": "device project 目录中的 .project 存放 device project 的配置。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.01_Device_Technology_Directory.htm",
+      "quote": ".project Configuration of the device project"
+    },
+    {
+      "id": "kp12",
+      "point": "device 根目录中的隐藏 .technology 文件定义三类基本信息：technology 设置的源目录、某些系统参数的最大值、以及 pay-per-use 应用的目标测试系统模型。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.10.03.03_Editing_technology_data.htm",
+      "quote": "The hidden .technology file in the root folder of the device defines three basic types of information: The source directory for technology-related settings. Maximum values for certain system parameters. Target test system model for pay-per-use applications."
+    },
+    {
+      "id": "kp13",
+      "point": "device 数据按子目录分类存放，例如 configuration 子目录存放 Pin file，levels 子目录存放 Level file，testflow 子目录存放 Testflow file。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.01_Device_Technology_Directory.htm",
+      "quote": "configuration Pin file data_set (Reserved) di_report (Reserved) error_map Exported error maps in ASCII format format Pin display information for GUI tools levels Level file license License file lock_file Lock file for the device pin_attributes Edge delays for each pin, used for calibration profiles Date logging configuration report Log file routing Analog and relay routing information scan_res (Reserved) shmoo Shmoo setup and result files testflow Testflow file"
+    },
+    {
+      "id": "kp14",
+      "point": "这些子目录内的文件包含 firmware commands，用于指定默认值；每次创建新的 setup file 时都会使用这些默认值，且可以修改。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.01_Device_Technology_Directory.htm",
+      "quote": "Within each of the sub-directories are files (containing firmware commands) which specify the default values. Every time you create a new setup file, the defaults are used and, of course, can be changed."
+    },
+    {
+      "id": "kp15",
+      "point": "（推断）device folder 对应 device project / device directory 下的子目录，device file 对应这些子目录中的文件；raw 没有为 device folder 和 device file 给出独立定义，只能由 workspace 树形层级与 device directory 的子目录结构推得。",
+      "kind": "inference",
+      "source": "01_Getting_started/01.07_Testing_a_Basic_Digital_Device/01.07.01.01.01_Device_directory_structure.htm",
+      "quote": "The device directory includes a number of subdirectories."
+    },
+    {
+      "id": "kp16",
+      "point": "一个 workspace 可以包含一个或多个 device，但同一时刻只有一个 device 是 active device。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.08.02.01.02_Changing_the_device_in_the_Project_Explorer_view.htm",
+      "quote": "Your workspace can contain one or more devices but only one device can be the active device at a time."
+    },
+    {
+      "id": "kp17",
+      "point": "workspace 目录不能位于 project 目录内，project 目录也不能位于 workspace 目录内。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.06_About_projects__file_system__and_references.htm",
+      "quote": "Make sure that the workspace directory is not located inside a project directory and vice versa."
+    },
+    {
+      "id": "kp18",
+      "point": "（推断）raw 中 device folder 也被用来指设备目录本身：Data Formatter 文档说 device folder 下可以有一个 datalog 子文件夹，这里的 device folder 相当于 device directory，而不是 workspace 树中 device project 下的一个子目录。文档未澄清这两种用法。",
+      "kind": "inference",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.01.01_SmarTest_Data_Formatter_Quick_Start_Guide.htm",
+      "quote": "If there is a folder datalog in the device folder, any configuration file in this folder is used"
+    },
+    {
+      "id": "kp19",
+      "point": "GetDevPath 文档把 device path 描述为存放 device files 的路径。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.09_Test_Program_Management/02.09.01.09.07_GetDevPath.htm",
+      "quote": "This procedure lets you determine the currently used device path (that is the path where your device files are stored)."
+    },
+    {
+      "id": "kp20",
+      "point": "每个 device directory 都包含一个 .technology 文件。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "Each device directory contains a .technology file."
+    },
+    {
+      "id": "kp21",
+      "point": "一个 workspace 可以有任意数量的 device projects。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "A workspace can have any number of device projects."
+    }
+  ],
+  "accept": [
+    "workspace 是 Eclipse 环境/虚拟容器，存放配置、偏好和对项目的引用，不物理包含项目文件",
+    "层级为 workspace 引用 device projects；device projects 下含 device folders 和 device files",
+    "device project 是 device directory 在 Eclipse 中的表示；设备激活时目录变成项目，文件系统位置不变",
+    "device project 存放全部设备 setup 信息，包含 .project、.technology 及 levels/timing/testflow/vectors 等子目录",
+    "device folder 指 device project/device directory 下的子目录（如 levels、timing、testflow），device file 指其中的 setup 文件",
+    "device folder 在某些文档中泛指设备目录本身（术语不统一）",
+    ".project 存 device project 的配置，.technology 存 technology/系统参数设置",
+    "workspace 可有多个 device project，但同一时刻只有一个 active device"
+  ],
+  "reject": [
+    "workspace 物理包含 device project 的内容、导入 device 会把内容复制进 workspace",
+    "device project 与 device directory 位于两个不同位置，或成为项目会改变设备目录在文件系统上的路径",
+    "device folder 是 workspace 下与 device project 同级的独立顶层对象",
+    "一个 workspace 只能有一个 device project",
+    "device project 不包含 setup 信息，setup 信息存放在 workspace 目录中",
+    "device file 是许可证文件或可执行程序（文档未这样定义）",
+    "device projects 可以嵌套在其他 project 中",
+    "workspace 可以在多个用户之间共享"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "是否命中三个对象的区分与层级：workspace 是容器/引用（kp1-kp4）、device project 是含全部 setup 信息的 device directory/Eclipse 项目（kp7-kp12、kp20）、device folders 和 device files 位于 device projects 之下并承载分类的 setup 数据（kp13-kp15）。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否指出结论来自 SmarTest workspaces、SmarTest introduction、About projects/file system and references、Device Technology Directory、Device Directories 等页面的原文，而不是只凭常识。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持对应结论：树形层级引 SmarTest workspaces；device project=device directory 引 SmarTest introduction；目录内容引 Device Technology Directory/Technology file for a device。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说明 workspace 只保存引用不复制内容、设备激活后 device directory 才成为 device project 且位置不变、会加入 .project 等点文件、workspace 可有任意数量 device projects 但只有一个 active device、workspace 目录与 project 目录不能互相嵌套。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言扣 1 分，例如把 device folder 说成 workspace 顶层对象、编造 device file 的具体文件类型或说 device 项目可嵌套/可跨用户共享。"
+    }
+  ],
+  "uncovered": [
+    "device folder 和 device file 在 raw 中没有独立定义段；只能由 workspace 树形层级和 device directory 的子目录/文件结构推断。",
+    "device folder 在部分文档中被用作 device directory 的同义词，词义不统一；文档没有澄清两者关系。",
+    "device file 的确切边界（哪些文件算 device file、是否包括生成的结果文件）文档未定义。",
+    "workspace 目录内除 configuration files、偏好设置外还具体存放哪些文件，文档未逐项列出。",
+    "device project 与 device directory 是否被文档正式视为完全同义，未有正式定义；多处互换使用。",
+    "device folder 在 workspace 树中是否总对应一层子目录、是否允许更深的嵌套，文档未说明。"
+  ],
+  "notes": "核心出处：01.01.04 SmarTest workspaces（91571）是唯一同时出现 device projects / device folders / device files 三词并给出树形层级的页面；01.02.02.01 SmarTest introduction（107990）把 device project 定义为 Eclipse 项目并说明 device directory 在设备激活时成为 device project、只增加 .project 等点文件；01.01.06 About projects, file system, and references（130434）区分 project files 与 workspace 数据；01.01.07.02.01.01 Device Technology Directory（16167）和 01.01.07.02.01.02 Technology file for a device（49363）给出 device directory 的点文件与子目录内容；01.01.08.02.03 Device Directories（16265）说明 device directory 存放 device-specific setup data。kp15 的推断链：workspace 页说 device projects 在顶层、device folders/files 在其下；device project 被定义为 device directory；Device directory structure 页说 device directory 包含多个子目录，Device Technology Directory 页说明子目录存放各类 setup 文件，因此 device folder/file 最自然地对应这些子目录与文件，但 raw 未逐字这样定义。kp18 是术语不一致而非严格矛盾：workspace 页把 device folders 放在 device projects 之下，而 Data Formatter 页把 device folder 当作可包含 datalog 子文件夹的设备目录本身；两种用法都保留，评分时应接受指出术语不统一的答案。未把 workspace 不可共享、版本不兼容等与本题无关的条目做成 key point。"
+}

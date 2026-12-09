@@ -1,0 +1,147 @@
+{
+  "task_id": "level-fixedequation-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 56938 正文首段连续出现，属实。该句以泛称 “a level setup” 陈述目标，用来说明两种 setup 目标相同是合理综合；“区别不在目标而在实现方式” 不是原文单句照抄，但 10637 的 “The easiest way ... fixed ... more powerful equation-based approach” 提供了同页级对比旁证，不构成过度外推。建议正式稿把 10637 也列入依据。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "The goal of a level setup is to assign values to the level resources like drive levels, compare levels, load currents, power supply voltage."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 56936 正文连续出现，“firmware commands”“constants within every level set” 与 point 完全对应，无外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "For a fixed level setup, you use firmware commands to specify the level values as constants within every level set."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "逐字核对：两句在 56936 中紧邻连续出现，driver/receiver 电压、termination modes、load currents、clamp voltage、DPS 电压等级均与 point 对应。10637 亦以列表形式列出相同资源类型（含 termination modes、clamp levels）。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "The fixed level setup commands specify the required driver amplifier and receiver comparator voltage levels, set termination modes, load currents, or the clamp voltage. They also define the device power supply (DPS) voltage levels."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "逐字核对：该 Note 在 56936 中连续出现；同一措辞还出现在 10639/10642/10643/10644/10645/119431。补充旁证：raw 的 smartest64_7.10.0.0_ReleaseNotes.html 表格写 “Fixed level support (non-equation based) | 7.4.1 T | Best practice for all releases > 7.2. to use equation based setups only. Do NOT use fixed level setups anymore.”，与本条一致。注意发布说明用 “> 7.2”，56936 用 “7.2 or higher”，措辞宽窄略有差异，但不构成矛盾。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 56938 连续出现，仅 expressions、variables 带 em 标签，去标签归一化后可逐字匹配；变量（和常量）经算术与逻辑运算符构成表达式的说法准确。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "With equation based level setup, the levels are determined by expressions that are built up from variables (and constants) by arithmetic and logical operators."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 56938 连续出现。quote 本身只说 “provides more flexibility”，未在同一句内点名与 fixed 相比；“比 fixed 更灵活” 的对照由 10637 “The easiest way ... fixed ... With equation-based level setup, you can use variables ... This provides more flexibility.” 提供，属文档内可支持的比较，不判外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "This allows you to define dependencies between different parameters in a general form and provides more flexibility."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 56938 连续出现，仅 SmarTest 与 also 之间换行，归一化后一致。10637 有几乎同义的一句 “However, this approach does not satisfy the requirements of many applications. For this reason, SmarTest also provides the more powerful equation-based approach to level setup.”，可作并行出处。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "Because a fixed level setup does not satisfy the requirements of many applications, SmarTest also provides the more powerful equation-based approach to level setup."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 56938 连续出现，“part of larger data blocks which are downloaded to the test system as a whole” 与 point 的“作为整体下载”一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "In equation based level setup, the setup elements are part of larger data blocks which are downloaded to the test system as a whole."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 56942 连续出现（跨两行），三个要素 Expressions、equation variables、spec variables 与 point 一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.01_Elements_of_Equation_Based_Level_Setup.htm",
+      "quote": "to set up voltage levels based on equations you use the following elements: Expressions, equation variables, spec variables."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 56942 的 Equation variables 小节连续出现，equation editor 中建立 equation system 以确定变量值，与 point 一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.01_Elements_of_Equation_Based_Level_Setup.htm",
+      "quote": "If you use equation variables you have to set up an equation system (in the equation editor) which determines the values of the equation variables."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 56942 的 Spec variables 小节连续出现，Spec Tool 中赋值与 point 一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.01_Elements_of_Equation_Based_Level_Setup.htm",
+      "quote": "If you use spec variables (specs) you have to assign values to these variables in the Spec Tool."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "逐字核对：quote 跨 5 个列表项并由 “plus” 桥接下一列表，属跨条目连引；去标签归一化后可在 56943 中匹配（strict 通过），内容与 point 的五模块加 Spec Sets 完全一致。形式上是列表拼接，建议正式稿注明分项位置或拆句，但语义无误。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02_Structure_of_an_equation_based_level_setup.htm",
+      "quote": "The required modules of a level equation set are: Equation set number Specs module Equations module DPS module Level sets module plus Spec Sets (defined in Spec Tool)"
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "逐字核对：quote 跨三个列表项连引；去标签归一化后可在 56958 中匹配（strict 通过）。equation set、该 set 内 level set、spec set 三项及括号补充与 point 一致。建议注明分项位置，但语义无误。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.03_Testing_with_equation_based_level_sets.htm",
+      "quote": "When you run a test with equation based level sets you must select the following items: one level equation set (remember, you can define more than one equation set) one level set of the selected equation set (an equation set can contain several level sets) one spec set (an equation set can be associated with several spec sets)"
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "逐字核对：该句出现在 56950 正文的 Note 中，连续原文；同页示例 vol = 0.2 就在同一 Note 内，“表达式可退化为固定值、equation based 也能表达常量” 有原文直接支撑。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02.06_Level_sets.htm",
+      "quote": "An expression can be reduced to a fixed value."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "逐字核对：两句在 57301 中连续出现（single 带 em 标签），“加载时全部装入硬件 / 切换已在硬件中的 set” 与 point 一致；“无需重新编程或重载” 由同页 “without having to program a complicated reload” 支持。该页虽经 16859 链接进入，但陈述对象是 Level Setup file，未在 point 中写成 equation 独有，故不构成越界。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.01_The_advantage_of_using_level_setup_file_to_store_all_the_level_sets.htm",
+      "quote": "The big advantage of having several alternative setups in a single file is that when you load the file, all the setups within that file are loaded into hardware together. So to change the level setup, or DPS setup, you just have to switch one set in the hardware for another set which is already resident in the hardware."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "已标 inference，quote 与 56936 原文逐字一致，推理链可接受；发布说明 7.10 表格的 “Best practice for all releases > 7.2. to use equation based setups only. Do NOT use fixed level setups anymore.” 进一步支持本条。边界提示：“discontinued with 7.4.1T” 更准确的解读是 7.4.1T 起不再支持，故 “版本不高于 7.4.1T” 把 7.4.1T 本身也包含进来，建议写成 “7.4.1T 之前” 或 “低于 7.4.1T”；另 “legacy 维护” 是推断的补充限定，原文无此措辞，已标 inference 可以接受。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "已标 inference，quote 与 56936 原文逐字一致；“所有 level 值都是常量、无需参数间依赖” 是从 constants 与 fixed 不能满足许多应用需求推得，属合理的推断而非原文直述。补强旁证：10637 明说 “The easiest way to achieve this is to assign fixed values to these level resources.”，支持 fixed 对应简单常量场景；“只适合” 的排他性措辞仍是推断的强化，已在 kind 中标明。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "For a fixed level setup, you use firmware commands to specify the level values as constants within every level set."
+    }
+  ],
+  "disputes": [
+    {
+      "issue": "draft 的 uncovered 写 “文档未说明同一个测试程序中能否混用 fixed 与 equation based level setup”，但 10637（Level Setup Commands，02.06.05 父页）明确说两者互不排斥、可定义在同一个 level file 中。该 uncovered 条目与原文冲突，建议改正：文档至少在“同一 level file”层面说明了可共存。是否允许同一测试程序内逐 test 混用，文档仍未细说，可保留这一较窄的未覆盖点。",
+      "author_source": "keys/draft/level-fixedequation-001.json → uncovered[1]: 文档未说明同一个测试程序中能否混用 fixed 与 equation based level setup。",
+      "reviewer_source": "02_System_reference/02.06_Command_Reference/02.06.05_Level_Setup_Commands.htm（topic 10637）",
+      "reviewer_quote": "Note that fixed and equation based level setups do not exclude each other. You can define a fixed level setup and an equation based level setup in the same level file. The level file resides in the level sub-directory of the device directory."
+    },
+    {
+      "issue": "draft 的 uncovered 写 “文档没有正面列出 fixed level setup 的适用场景或优点清单；只能从‘常量’与‘不能满足许多应用需求’间接推断”，其中“只能间接推断”过强。10637 直接给出 “The easiest way to achieve this is to assign fixed values to these level resources.”，是对 fixed 方案的正面表述（最省事/最直接）；“没有场景/优点清单”仍成立，但“只能间接推断”应改为“有直接的‘最省事’表述，但无场景清单”。建议同时在 kp7/kp17 的理由中补引 10637。",
+      "author_source": "keys/draft/level-fixedequation-001.json → uncovered[0]: 文档没有正面列出 fixed level setup 的适用场景或优点清单；只能从“常量”与“不能满足许多应用需求”间接推断。",
+      "reviewer_source": "02_System_reference/02.06_Command_Reference/02.06.05_Level_Setup_Commands.htm（topic 10637）",
+      "reviewer_quote": "The easiest way to achieve this is to assign fixed values to these level resources. However, this approach does not satisfy the requirements of many applications."
+    },
+    {
+      "issue": "缺漏（非错误）：作者没有把 10637 作为任何 key point 的出处，也未在 notes 中提到该页；而该页是 02.06.05 的父级概览，直接给出 fixed=最省事的固定值、equation=更强大的变量方案、二者互不排斥这三条对比，是回答本题最直接的页面之一。建议在修订时至少补一条“两种 setup 可共存于同一 level file”的 key point，并把 10637 列为 kp1/kp6/kp7/kp17 的并列依据。",
+      "author_source": "keys/draft/level-fixedequation-001.json → notes 只列 56936/56938/57301 及 02.08 GUI 副本，未提 10637。",
+      "reviewer_source": "02_System_reference/02.06_Command_Reference/02.06.05_Level_Setup_Commands.htm（topic 10637）",
+      "reviewer_quote": "The elements of a fixed level setup are defined with firmware commands. With equation-based level setup, you can use variables for the definition of level resources. This provides more flexibility."
+    }
+  ],
+  "overall": "17 条 key point 全部在 raw 原文中逐字找到依据，source 与结论相符，未发现过度外推；仅 kp16 的版本边界（“不高于 7.4.1T”应排除 7.4.1T 本身）和 kp12/kp13 的列表连引属形式性瑕疵。真正的问题在 uncovered：作者漏读了 02.06.05 父页 10637，导致“文档未说明两者能否混用”与“只能间接推断 fixed 的优点”两条与原文相反。建议按 disputes 修订 uncovered，并补一条共存 key point；key point 本身无需改动。",
+  "recommended_action": "revise"
+}

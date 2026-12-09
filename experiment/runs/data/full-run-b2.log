@@ -1,0 +1,135 @@
+=== runner B2 ===
+任务 9 道；运行 36 次
+agent: F:\master-dev\wiki-experiment\experiment\runs\agents\wiki-answerer.md
+arm-key: F:\master-dev\wiki-experiment\experiment\runs\data\arm-key.json
+claude: C:\Users\26986\AppData\Roaming\npm\node_modules\@anthropic-ai\claude-code\bin\claude.exe
+并发：每臂 3，共 6
+[ok]   testmethod-fwtask-001__B__r2
+[ok]   project-dscp-001__A__r2
+[ok]   pin-dfpn-001__A__r2
+[ok]   timing-wfds-001__B__r2
+[ok]   level-drlv-001__A__r1
+[ok]   testmethod-fwtask-001__B__r1
+[ok]   testflow-pact-001__B__r1
+[ok]   results-dcmap-001__A__r1
+[ok]   testmethod-fwtask-001__A__r2
+[ok]   testflow-pact-001__B__r2
+[ok]   pin-dfpn-001__B__r1
+[ok]   pattern-apdv-001__B__r1
+[ok]   pin-dfpn-001__B__r2
+[skip] run-sitefocus-001__A__r1
+[ok]   pin-dfpn-001__A__r1
+[ok]   pattern-apdv-001__A__r1
+[ok]   results-dcmap-001__B__r2
+[ok]   timing-wfds-001__A__r1
+[ok]   testflow-pact-001__A__r1
+[ok]   results-dcmap-001__B__r1
+[ok]   pattern-apdv-001__A__r2
+[ok]   timing-wfds-001__B__r1
+[ok]   level-drlv-001__A__r2
+[skip] run-sitefocus-001__B__r1
+[ok]   project-dscp-001__B__r1
+[ok]   project-dscp-001__A__r1
+[skip] run-sitefocus-001__A__r2
+[ok]   testmethod-fwtask-001__A__r1
+[skip] run-sitefocus-001__B__r2
+[ok]   level-drlv-001__B__r1
+[ok]   level-drlv-001__B__r2
+[ok]   pattern-apdv-001__B__r2
+[ok]   testflow-pact-001__A__r2
+[ok]   results-dcmap-001__A__r2
+[ok]   project-dscp-001__B__r2
+[ok]   timing-wfds-001__A__r2
+完成：ok=32 err=0 skipped=4
+RUNNER_EXIT=0
+=== extract ===
+answers: 124；packets: 124；任务数: 31
+=== mech ===
+mech: 124 条
+=== score ===
+待评 124 份；并发 2
+[ok] level-drlv-001__anon02 total=3
+[ok] level-drlv-001__anon01 total=4
+[ok] level-drlv-001__anon03 total=5
+[ok] level-drlv-001__anon04 total=5
+[ok] pattern-apdv-001__anon01 total=5
+[ok] pattern-apdv-001__anon02 total=4
+[ok] pattern-apdv-001__anon03 total=5
+[ok] pin-dfpn-001__anon01 total=5
+[ok] pattern-apdv-001__anon04 total=3
+[ok] pin-dfpn-001__anon02 total=5
+[ok] pin-dfpn-001__anon03 total=5
+[ok] pin-dfpn-001__anon04 total=5
+[ok] project-dscp-001__anon02 total=5
+[ok] project-dscp-001__anon01 total=5
+[ok] project-dscp-001__anon03 total=5
+[ok] project-dscp-001__anon04 total=5
+[ok] results-dcmap-001__anon02 total=4
+[ok] results-dcmap-001__anon01 total=3
+[ok] results-dcmap-001__anon03 total=4
+[ok] testflow-pact-001__anon01 total=5
+[ok] results-dcmap-001__anon04 total=4
+[ok] testflow-pact-001__anon02 total=5
+[ok] testflow-pact-001__anon03 total=5
+[ok] testflow-pact-001__anon04 total=5
+[ok] testmethod-fwtask-001__anon02 total=5
+[ok] testmethod-fwtask-001__anon01 total=5
+[ok] testmethod-fwtask-001__anon03 total=5
+[ok] testmethod-fwtask-001__anon04 total=5
+[ok] timing-wfds-001__anon01 total=5
+[ok] timing-wfds-001__anon03 total=5
+[ok] timing-wfds-001__anon02 total=4
+[ok] timing-wfds-001__anon04 total=5
+完成：ok=32 err=0 skipped=92
+SCORE_EXIT=0
+=== aggregate all ===
+| 臂 | n | 总分均值 | sd | 结论 | 依据 | 出处 | 后果 | 幻觉率 |
+|---|---|---|---|---|---|---|---|---|
+| html | 62 | 4.613 | 0.662 | 1.935 | 1 | 0.984 | 0.726 | 0.032 |
+| md | 62 | 4.097 | 0.882 | 1.742 | 1 | 0.935 | 0.516 | 0.097 |
+
+| 臂 | n | 输入 | 缓存读 | 输出 | 总 token |
+|---|---|---|---|---|---|
+| html | 62 | 40461.258 | 162873.806 | 4152.758 | 207487.823 |
+| md | 62 | 59537.161 | 379433.29 | 6765.194 | 445735.645 |
+
+| 臂 | n | 工具调用 | Read | Grep | 去重读页 | raw 指针读 |
+|---|---|---|---|---|---|---|
+| html | 62 | 12.726 | 6.984 | 3.484 | 5.629 | 0 |
+| md | 62 | 16.452 | 8.403 | 5.5 | 7.161 | 0.435 |
+
+| 臂 | Read wiki / raw | 重复读 | 失败 Read | Grep wiki / raw | 工具结果字符 | 被拒调用 |
+|---|---|---|---|---|---|---|
+| html | 6.016 / 0 | 0.387 | 0.968 | 2.726 / 0 | 93199.887 | 0 |
+| md | 7.226 / 0.355 | 0.5 | 0.742 | 4.823 / 0.129 | 136987.371 | 0 |
+
+配对：31 题；md 胜 5 / html 胜 17 / 平 9；平均差（md − html）= -0.516
+
+逐题汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\<task_id>\summary.md
+全局汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\all\summary.md
+=== aggregate B2 ===
+| 臂 | n | 总分均值 | sd | 结论 | 依据 | 出处 | 后果 | 幻觉率 |
+|---|---|---|---|---|---|---|---|---|
+| html | 18 | 4.667 | 0.594 | 1.944 | 1 | 1 | 0.722 | 0.0 |
+| md | 18 | 4.389 | 0.778 | 1.944 | 1 | 0.889 | 0.611 | 0.056 |
+
+| 臂 | n | 输入 | 缓存读 | 输出 | 总 token |
+|---|---|---|---|---|---|
+| html | 18 | 38244 | 141319.111 | 4145.111 | 183708.222 |
+| md | 18 | 48807.667 | 236935.111 | 5384.722 | 291127.5 |
+
+| 臂 | n | 工具调用 | Read | Grep | 去重读页 | raw 指针读 |
+|---|---|---|---|---|---|---|
+| html | 18 | 12.111 | 6.778 | 4.056 | 5.5 | 0 |
+| md | 18 | 12.778 | 7.389 | 4.056 | 6 | 1.222 |
+
+| 臂 | Read wiki / raw | 重复读 | 失败 Read | Grep wiki / raw | 工具结果字符 | 被拒调用 |
+|---|---|---|---|---|---|---|
+| html | 6.056 / 0 | 0.556 | 0.722 | 3.167 / 0 | 85574.111 | 0 |
+| md | 5.444 / 1 | 0.667 | 0.722 | 3.111 / 0.389 | 110699.778 | 0 |
+
+配对：9 题；md 胜 1 / html 胜 4 / 平 4；平均差（md − html）= -0.278
+
+逐题汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\<task_id>\summary.md
+全局汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\all\summary.md
+B2 saved

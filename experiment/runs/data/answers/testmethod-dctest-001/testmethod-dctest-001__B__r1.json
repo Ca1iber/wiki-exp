@@ -1,0 +1,258 @@
+{
+  "run_id": "testmethod-dctest-001__B__r1",
+  "task_id": "testmethod-dctest-001",
+  "trace": "步骤 1：我先读 `index.md`，在「概念」里定位到 [[concepts/dc-test-programming]]（DC 测试编程总入口），在「对象」子索引里定位到 [[objects/task-list]]、[[objects/pin-utility]]、[[objects/connect]]，并确认没有 `PPMU_SETTING` / `PPMU_RELAY` / `PPMU_MEASURE` / `PPMU_CLAMP` 的独立对象页。\n\n步骤 2：我读了以下页面：\n- [[concepts/dc-test-programming]]：给出 PPMU 路线 API 清单、一个完整 PPMU 示例、一个「典型用法」顺序（但该顺序是 wiki 从正文整理出来的，**不是原文 Procedure**）。\n- [[objects/task-list]]：`TASK_LIST` 的定义、`add()/setup()/execute()`、PPMU Example 1/2，以及页面自己拆的七步（页面明说「拆分是本页做的（推断）」）。\n- [[objects/pin-utility]]：Example 4 是一个「完整」PPMU 漏电测试，含 `CONNECT()` → `FUNCTIONAL_TEST()` → `tskLeak.execute()` → 逐针取结果。\n- [[stages/testmethod]]：DC 编程入口与 CONNECT/DISCONNECT 时机的文档事实。\n- [[objects/connect]]：`CONNECT()` 的语义，以及一条「不要和手工继电器切换（含 `PPMU_RELAY`）混用」的 Note。\n- [[objects/dc-result-accessor]]：PPMU 结果可由 `DC_RESULT_ACCESSOR` 取，但没有 PPMU 专用取数示例。\n\n步骤 3：页面之间有冲突：[[concepts/dc-test-programming]] 的总则说一般 DC 测试前要 `CONNECT`，而它引用的 PPMU 子主题示例只用了 `PPMU_RELAY`；[[objects/connect]] 又明确警告不要把全局 `CONNECT()`/`DISCONNECT()` 和 `PPMU_RELAY` 混用；但 [[objects/pin-utility]] 的完整示例确实同时用了 `CONNECT()` 和 `PPMU_RELAY`。wiki 没有裁决这一处，我在「不确定」里如实标出，正文按「先给通用前置，再给纯 PPMU 示例骨架」分开写。",
+  "final_answer": "结论先行：**wiki 里没有一篇专门的 `DC Test Programming with PPMU` 页**（该子主题未建页），因此下面不是原文的官方编号 Procedure，而是从 wiki 的 PPMU 示例与 `TASK_LIST` 页面拼出来的可执行骨架。用 pin PMU（`PPMU_*` API）做一次 DC 测试，核心步骤是：\n\n1. **前置：连接资源 / 上电**\n   - 一般 DC 测试：测试前执行 `CONNECT()`（[[stages/testmethod]]、[[concepts/dc-test-programming]]）。\n   - 做 continuity test 时相反：测试前要先执行 `DISCONNECT` 序列。\n   - ⚠️ 但 [[objects/connect]] 有一条 Note：**不要把全局 `CONNECT()`/`DISCONNECT()` 和手工继电器切换（明确点了 `PPMU_RELAY`）混用**；手工切过 relay 后 `CONNECT()` 可能「看不到要做的事」。这条与 `pin-utility` 的完整示例存在张力，见「不确定」。\n\n2. **声明对象**（在 test method 的 `ON_FIRST_INVOCATION_BEGIN()` 块内）\n   - `PPMU_SETTING`（可能需要多个）\n   - `PPMU_RELAY`（例如 `relay_on`、`relay_off`）\n   - `PPMU_MEASURE`\n   - 可选 `PPMU_CLAMP`（电流强制时防 hot switching）\n   - `TASK_LIST`\n\n3. **配 `PPMU_SETTING`：逐 pin 设 force 值和量程**\n   - `pin(...).vForce(...).iRange(...).max(...).min(...)`（强制电压），或\n   - `pin(...).iForce(...).iRange(...).max(...).min(...)`（强制电流）。\n   - 例：`ppmuSetting.pin(\"I/O1\").vForce(0 V).iRange(1 uA).max(1 uA).min(-1 uA);`\n   - **一个 `PPMU_SETTING` 可以对不同 pin 放不同的值**（[[objects/pin-utility]] Example 4 的 `setLeakHigh`）。\n   - 多 site 时可逐 site 改参数，见第 7 步。\n\n4. **配 `PPMU_RELAY`：把 pin 切到 PPMU**\n   - `ppmuRelayOn.pin(\"I/O1,I/O2\").status(\"PPMU_ON\");`\n   - 继电器动作后可 `wait(1.3 ms);`\n   - 测完恢复 AC 的继电器通常写成 `status(\"AC_ON\")`。\n\n5. **配 `PPMU_MEASURE`：定测量模式**\n   - `ppmuMeasure.pin(\"S0,S1\").execMode(TM::PVAL);`\n   - wiki 示例里出现过：`TM::PVAL`（逐 pin 值）、`TM::PPF`（逐 pin pass/fail）、`TM::OVAL`（value only，[[objects/pin-utility]] 注明比 `PVAL` 快）。\n\n6. **（可选）配 `PPMU_CLAMP`：电流强制时防 hot switching**\n   - `ppmuClamp_on.pin(\"S0\").status(\"CLAMP_ON\").low(2.6 V).high(2.9 V);`\n   - `ppmuClamp_off.pin(\"S0\").status(\"CLAMP_OFF\");`\n\n7. **按执行顺序 `add()` 进 `TASK_LIST`，再 `execute()`**\n   - `TASK_LIST` 的语义是「**按定义顺序**执行」；一个 list **最多 10 个任务**。\n   - `TASK_LIST` 文档的 PPMU Example 1 顺序是：\n     `setting → clamp_on → relay_on → clamp_off → measure → relay_off`\n   - 写法：`taskList_1.add(ppmuSetting).add(ppmuRelayOn)...; taskList_1.execute();`\n   - **`execute()` 之后，不能再给没进过这个 list 的 digital pin 下任务**（会报错）。\n   - **不要把 `TASK_LIST` 定义成全局对象**：它不会被析构，每重复一次 testflow 队列就变长，测试时间会越跑越长。\n   - 若参数要在测试中途改：用 `setup()` 而不是 `execute()` 先下载设置，再在 `FOR_EACH_SITE` 里改参数，最后 `execute()`（`TASK_LIST` Example 2；`setup()` 的用途是改已有 MSET 并复用、避免 MSET 用光）。\n\n8. **取结果并判定 / 记录**\n   - 在 `ON_FIRST_INVOCATION_END()` 之后：\n     `VMeas = ppmuMeasure.getValue(\"S0\");`\n     `IMeas = ppmuMeasure.getValue(\"S1\");`\n   - 判定/记录可用 `TEST(\"DC_Test\", ppmuMeasure, true);`，或用文档推荐的 `judgeAndLog` 系列：`TESTSET().judgeAndLog_PpmuMeasure(ppmuMeasure);`（[[concepts/dc-test-programming]] 的示例；[[stages/testmethod]] 说 `TEST` 保留是为向后兼容，推荐 `judgeAndLog`）。\n\n9. **收尾：注意 pin PMU 不会自己停**\n   - 原文明确：**测量结束后 pin PMU 保持连接并继续输出**；要停输出、断继电器，得自己在程序里设（例如切回 `AC_ON` / 执行断开序列）。DPS 同理，要停就得走 `DISCONNECT` 序列。\n\n补充两点：\n- **优先用 FlexDC 省测试时间**：[[concepts/dc-test-programming]] 的原文 Note 明确建议 DC 测试编程优先 `FlexDC APIs`；`TASK_LIST` 页的 PPMU 示例也被它称为 FlexDC 示例。\n- **若你说的「PPMU」是 XPS256 卡的 PMU operating mode，而不是 pin PMU**：那是另一套，走 SmartRDI 或 `SPMU_TASK`，三步骨架是「连接+基本设置 → 测量 → 断开」（[[objects/xps256-pmu-operating-mode]]），与本页的 `PPMU_*` 路线不可混用。",
+  "citations": [
+    "concepts/dc-test-programming",
+    "objects/task-list",
+    "objects/pin-utility",
+    "stages/testmethod",
+    "objects/connect",
+    "objects/dc-result-accessor",
+    "objects/xps256-pmu-operating-mode"
+  ],
+  "uncertainty": "- **wiki 未收录 `DC Test Programming with PPMU` 专页**：[[concepts/dc-test-programming]] 明确说该页的 `Subtopics` 九篇一篇没读，原文「每一步」在子节里而 wiki 没有；所以上面的「步骤」是从示例与 `TASK_LIST` 页整理出来的，**不是原文 Procedure**。要拿官方逐步流程，**需查 raw：`02.07.03.02.02_DC_Test_Programming_with_PPMU.md`**（当前 wiki 没有给它 raw 指针，故本轮未读）。\n- **`CONNECT` 与 `PPMU_RELAY` 的关系，wiki 未裁决**：[[objects/connect]] 说不要混用全局 `CONNECT()`/`DISCONNECT()` 和 `PPMU_RELAY`；但 [[objects/pin-utility]] 的完整 PPMU 示例同时用了 `CONNECT()` 和 `PPMU_RELAY`。两处都是文档事实，页面间冲突没有协调。\n- **`PPMU_SETTING` / `PPMU_RELAY` / `PPMU_MEASURE` / `PPMU_CLAMP` 没有独立对象页**：因此它们的完整参数表、合法字符串取值（如 `PPMU_ON` / `AC_ON` / `CLAMP_ON` 之外还有哪些）在本 wiki 里不完整，只有示例中出现的值。\n- **取结果的具体 member function**：[[concepts/dc-test-programming]] 只说「用 DC API 的对应 member function」，没有指名；示例里用的是 `getValue()` / `getPassFail()`。[[objects/dc-result-accessor]] 声明支持 `PPMU_...` 测量结果，但没有给 PPMU 专用取数示例。\n- **步骤 7 的任务顺序不是唯一规定**：wiki 只给示例顺序（`setting → clamp_on → relay_on → clamp_off → measure → relay_off`），并说明 `TASK_LIST` 按定义顺序执行；没有给出「PPMU 的通用固定顺序」。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\dc-test-programming.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "PPMU",
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index-objects.md",
+        "pattern": "(?i)ppmu|dc test|dc-scale|pmu",
+        "-n": true
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pin-property-monitor.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*ppmu*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "PPMU_SETTING|PPMU_RELAY|PPMU_MEASURE",
+        "glob": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/index-objects.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "(?i)pin pmu|per.pin pmu|ppmu",
+        "glob": "stages/*.md",
+        "-n": true,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testmethod.md",
+        "offset": 420,
+        "limit": 110
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "pattern": "(?i)ppmu|pmu|flex|task-list|connect|disconnect|dc",
+        "head_limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "glob": "**/*.md",
+        "head_limit": 120,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "DC Test Programming with PPMU|02\\.07\\.03\\.02\\.02"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\dc-result-accessor.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\task-list.md",
+        "limit": 160,
+        "offset": 150
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "-C": 3,
+        "head_limit": 100,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\connect.md",
+        "pattern": "PPMU|DC|CONNECT"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\task-list.md",
+        "limit": 150
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "glob": "**/*.md",
+        "head_limit": 60,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "FlexDC|Flex DC|flex-dc"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "head_limit": 80,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "pattern": "PPMU|ppm|pin-property|task-list|connect|disconnect|xps256|dc-result|flex-relay"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\sequencer-status.md",
+        "limit": 80,
+        "offset": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\xps256-pmu-operating-mode.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "-C": 4,
+        "head_limit": 80,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-testmethod.md",
+        "pattern": "PPMU|DC"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "-C": 3,
+        "head_limit": 60,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pin-utility.md",
+        "pattern": "PPMU_SETTING|PPMU|DC test"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pin-utility.md",
+        "limit": 120,
+        "offset": 60
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading index.md in the working directory.",
+    "The question: \"用 PPMU 执行一次 DC 测试的编程步骤是什么？\" (What are the programming steps to execute a DC test with PPMU?)\n\nRelevant pages: dc-test-programming (concept page), maybe objects related to PPMU, DC test. Let's read concepts/dc-test-programming.md. Also check objects index for PPMU.\n\nLet me grep for PPMU across wiki.",
+    "The question asks specifically \"用 PPMU 执行一次 DC 测试的编程步骤\" — the programming steps for executing a DC test with PPMU.\n\nThe dc-test-programming page has an example from \"DC Test Programming with PPMU\". But it explicitly says the page didn't read the subtopics. However, the raw file for that subtopic may be included. The page's syntax section cites `02.07.03.02.02_DC_Test_Programming_with_PPMU.md` as the source of the example — but does the page point to raw? Let's check if there are object pages for PPMU. There's `objects/pin-property-monitor.md` maybe. Let's search for object pages mentioning PPMU and \"dc test\".\n\nAlso check index-objects.md for PPMU-related entries.",
+    "I need to find the object page for PPMU or \"DC Test Programming with PPMU\". Search object pages titles. Also there may be objects like \"ppmu-setting\", \"ppmu-measure\", etc. Let's glob objects dir and grep for \"PPMU_SETTING\" etc. Also check the raw file named in dc-test-programming: it cites docs path but raw pointer? The page's syntax section does not have a raw pointer except the source path names. Hmm, the rules: pages with `raw/...` or `tdc-html/raw/...` pointers — only read the named file. The dc-test-programming page doesn't point to a raw file. But it says \"逐字取自\" a source markdown; not raw htm.\n\nBut there might be an object page \"dc-test-programming-with-ppmu\" or \"ppmu-*\". Let's glob.",
+    "No object pages for PPMU_SETTING. But maybe object pages with title \"PPMU\" exist differently. Let's grep for \"Pin PMU\" or \"pin PMU\" or \"per pin PMU\". Also check the subindex file path: index says `wiki/objects/index-objects.md`, but our cwd appears to be wiki dir? Actually cwd = ...\\arms\\md, and objects are directly under md. Let me find index-objects.",
+    "Let's read stages/testmethod.md around 440-520, and objects/index-objects.md grep for PPMU.",
+    "There is no PPMU-specific object page except maybe xps256-pmu-operating-mode, dc-result-accessor, task-list, connect, disconnect. The question \"用 PPMU 执行一次 DC 测试的编程步骤\" likely expected to use dc-test-programming page plus maybe the PPMU example. Let me check whether the raw page for \"DC Test Programming with PPMU\" is available and whether any wiki page points to it via raw pointer. The dc-test-programming syntax section cites the source md path but not a raw htm pointer. Rule says only allowed to read file named by `raw/...` or `tdc-html/raw/...` pointer. dc-test-programming page does not have such pointer. However, is there another page that points to a raw file for PPMU? Let's search for \"DC Test Programming with PPMU\" in md files, and check objects/dc-result-accessor, task-list, connect, disconnect, xps256-pmu-operating-mode.\n\nAlso maybe there is an object page \"ppmu-measure\"? Glob says no ppmu files. Let's check objects list around those lines and maybe a \"flex-dc\" page? Search for \"Flex DC\" page.",
+    "Now, the question likely expects the \"programming steps\" from the PPMU example. The dc-test-programming page has the example code but no explicit step list for PPMU. It says the page's \"typical usage\" is a general order: CONNECT → set resources → (DPS primaries) → execute measurement → get results → cleanup. For PPMU specifically: PPMU_SETTING, PPMU_RELAY (with wait), PPMU_MEASURE, TASK_LIST add and execute, then getValue / TESTSET().judgeAndLog_PpmuMeasure(ppmuMeasure). Also PPMU_CLAMP for hot switching.\n\nBut maybe there's a raw file pointer in another page like task-list.md or connect.md that contains raw pointer to PPMU docs? The rule says only read raw file named by a pointer on the page. Let's read objects/task-list.md, connect.md, disconnect.md maybe xps256-pmu-operating-mode. But careful: only relevant info. Let's check task-list page for PPMU examples (it may include actual examples). Also the question is about \"执行一次 DC 测试的编程步骤\" — program steps.\n\nLet's read task-list.md and maybe search \"PPMU\" context in objects/test.md etc.",
+    "The task-list page has the PPMU example and step breakdown. That's quite directly answering \"programming steps\" with PPMU. Also dc-test-programming has the general order. Also connect page says CONNECT before DC.\n\nBut check whether there's a raw pointer in task-list page to the PPMU doc. Let's read top of task-list for sources / raw pointer. Lines 1-150. That page's syntax section likely cites the PPMU source doc and maybe a raw file pointer. Let's read.",
+    "Great. There is a raw pointer to `tdc-html/raw/29792.htm` in task-list for parameter table — not needed for question. We should not read raw unless named; but it's not relevant to programming steps (parameter table of TASK_LIST). So skip.\n\nNow, is there a page specifically \"PPMU_SETTING\", \"PPMU_RELAY\", \"PPMU_MEASURE\"? No. So the answer draws on dc-test-programming and task-list. Maybe also xps256-pmu-operating-mode (pin PMU operating modes; API applies to it). Let's quickly check whether it has any programming steps relevant. Probably not needed. But let's see if it mentions PPMU_SETTING. Grep showed no PPMU_SETTING in object page xps256 (not in files list). So no.\n\nAlso the question asks \"执行一次 DC 测试的编程步骤\" — perhaps the wiki page dc-test-programming explicitly says the \"each step\" is in sub-sections not built, so the answer should caveat that the wiki's dc-test-programming page's \"steps\" are reconstructed and not original procedure; but task-list's seven-step breakdown is based on the PPMU example and marked as page's own split (推断). We can present steps with caveat.\n\nLet's also check if there's a page about \"Flex DC\" that may have PPMU programming steps. Glob showed no ppmu files. Search objects list for \"flex\" — flex-relay, flex maybe. Grep \"FlexDC\" across md.",
+    "There is objects/sequencer-status.md with a FlexDC DC measurement example, might be relevant to \"execute once DC test with PPMU\" but in pattern context, starting sequencer and pausing. Probably not the main answer but could mention alternate route (from pattern). But the question likely expects basic test method programming steps. Let me read the relevant part of sequencer-status to see if it adds to PPMU steps. Also xps256-pmu-operating-mode may note PPMU programming styles. Let's read those two relevant sections.",
+    "The xps256 PMU page is about XPS256 DC Scale PMU, not pin PMU (PPMU). The question \"用 PPMU 执行一次 DC 测试\" likely PPMU = per-pin PMU (pin PMU), not XPS256 PMU mode. The dc-test-programming page uses \"pin PMU\" -> PPMU APIs. We should answer with that.\n\nMaybe there is also \"objects/pin-utility.md\" mentions PPMU_SETTING. Let's check if it has a step sequence. But likely not core.\n\nAlso \"objects/test.md\" may discuss TEST/PPMU judgment. And \"stages/testmethod.md\" line 493 gives APIs. The answer should be concise but complete.\n\nLet's think about what \"PPMU\" could mean in 93K: Per-Pin Measurement Unit, also called pin PMU. The wiki page dc-test-programming calls it \"pin PMU\" with PPMU_* APIs. The question likely derived from a benchmark with a known answer in raw doc \"DC Test Programming with PPMU\". The wiki page has only an example, but task-list page has the full example and a seven-step breakdown. So answer:\n\n1. In test method program: declare PPMU_SETTING / PPMU_RELAY / PPMU_MEASURE (and optionally PPMU_CLAMP) + TASK_LIST.\n2. (Precondition: CONNECT before test; for continuity tests DISCONNECT before.)\n3. Configure PPMU_SETTING per pin: pin().iForce()/vForce(), iRange, min/max. Example: vForce(0 V).iRange(1 uA).max(1 uA).min(-1 uA); or iForce.\n4. Configure relays: PPMU_RELAY pin status \"PPMU_ON\", wait(1.3 ms), then AC_ON relay for after measurement.\n5. Configure PPMU_MEASURE: pin().execMode(TM::PVAL or TM::PPF).\n6. Optional clamp to avoid hot switching: PPMU_CLAMP status CLAMP_ON low/high, then CLAMP_OFF.\n7. Add to TASK_LIST in order: setting → clamp_on → relay_on → clamp_off → measure → relay_off, then execute(). TASK_LIST executes in definition order; max 10 tasks; after execute can't define tasks for pins not included.\n   - Multi-site different pins settings per pin in same setting object.\n   - If need to change parameters mid-test: use setup() then modify per site in FOR_EACH_SITE then execute().\n8. Retrieve results after ON_FIRST_INVOCATION_END: ppmuMeasure.getValue(\"S0\"), getPassFail; judge & log: TESTSET().judgeAndLog_PpmuMeasure(ppmuMeasure) or TEST(\"DC_Test\", ppmuMeasure, true).\n9. Cleanup: pin PMU remains connected and continues output after measurement; to stop, program stop output and disconnect relays (PPMU_RELAY AC_ON / DISCONNECT sequence).\n\nCaveats: dc-test-programming page says its \"typical usage\" order is compiled by the wiki, not the original procedure; the original document says sub-sections explain each step, and those nine subtopics were not read into that page. The task-list seven-step split is also page's inference. Also dc-test-programming says FlexDC recommended to save test time (and the examples in task-list are labeled FlexDC). Note discrepancy: dc-test-programming page says it didn't read Flex DC and doesn't know API name, while task-list says examples are FlexDC and PPMU_* tasks. That's not conflict per se.\n\nAlso wiki says for PPMU default continues output. Also CONNECT must be executed before test. But note CONNECT note says don't mix global CONNECT with individual relay switching (PPMU_RELAY). This is a subtle conflict: dc-test-programming's general step says CONNECT before test; but connect page says don't mix global CONNECT()/DISCONNECT() with individual relay switching (PPMU_RELAY) because manually switched relays won't change global connect state. The PPMU examples use PPMU_RELAY and do NOT call CONNECT. So should mention the caveat: in the PPMU example, connection is done by PPMU_RELAY; the CONNECT page warns not to mix global CONNECT/DISCONNECT with PPMU_RELAY. That's a useful conflict resolution. The wiki page dc-test-programming's \"typical usage\" step 1 CONNECT before test could be conflicting with PPMU relay example. We should mention it as caveat and say what wiki pages say; maybe prefer task-list concrete example for PPMU route, and note that dc-test-programming's general step includes CONNECT but its own PPMU example uses PPMU_RELAY without CONNECT. The CONNECT page's note explicitly says don't mix. So answer: if using PPMU_RELAY for switching, don't also use global CONNECT; the example relies on PPMU_RELAY. But if using a general DC test that needs power, CONNECT before test. Need be careful not to over-interpret.\n\nAlso the exact question \"用 PPMU 执行一次 DC 测试的编程步骤是什么\" — likely expects a step-by-step from a procedure section in raw doc, but the wiki page explicitly says the original has no Procedure and subtopics unread. Our answer should be transparent: wiki's reconstructed steps.\n\nLet me check stages/testmethod page more around 489-513 for any other PPMU ordering. Already have. Maybe mapping-testmethod has PPMU rows? Let's search \"PPMU\" in mapping-testmethod.",
+    "pin-utility Example 4 shows actual production-like PPMU leakage test with CONNECT() and FUNCTIONAL_TEST() and TASK_LIST. Let's read the relevant section 70-140 and 340-360 to see the full example and steps. This may offer concrete steps, including CONNECT before FUNCTIONAL_TEST then execute. It also includes `TM::OVAL` note. Let's read.",
+    "This is a complete PPMU example including CONNECT and FUNCTIONAL_TEST. Great. It uses `TM::OVAL` (faster than PVAL) and no setup because values don't change. This helps answer with concrete step sequence. But question likely expects generic steps from PPMU doc.\n\nNow let's think about whether there is a raw pointer to the PPMU doc in any page. The task-list page raw pointer 29792 is for the TASK_LIST parameter table. The dc-test-programming page doesn't have raw pointer. The pin-utility page may point to raw htm for its table; not needed.\n\nWe can answer from wiki only, with caveats.\n\nBut should we read raw file for the PPMU doc? The rules say only if page points to `raw/...` or `tdc-html/raw/...`. There is no such pointer naming the PPMU doc. So no. We must not grep raw. Good.\n\nLet's ensure the \"PPMU\" example in dc-test-programming vs task-list is the same, and the task-list page's \"Typical usage\" seven steps. We'll synthesize.\n\nAlso maybe check stages/testmethod.md line 493-507 already. And dc-test-programming's \"典型用法\" line 322 says step order. We have.\n\nNow, conflict/gap:\n- dc-test-programming page's `典型用法` order says CONNECT first; but its own PPMU example (from subtopic) does not include CONNECT. Meanwhile pin-utility Example 4 explicitly does `CONNECT(); FUNCTIONAL_TEST(); tskLeak.execute();` with PPMU relays. And connect page warns not to mix global CONNECT()/DISCONNECT() with individual relay switching (PPMU_RELAY). This is a real tension. We should report: For a plain PPMU DC test, the wiki gives two shapes: (a) the PPMU example simply sets PPMU_ON relay + executes TASK_LIST, no CONNECT; (b) a complete leakage test uses CONNECT() + FUNCTIONAL_TEST() before tskLeak.execute(). CONNECT page's Note says don't mix global CONNECT/DISCONNECT with individual relay switching. So we should say the wiki does not reconcile them; note the caveat. But maybe that note means don't use both global and manual relay switching for the same relays, but in pin-utility example they do both. Hmm. The wiki's connect page says \"Do not mix the global CONNECT()/DISCONNECT() with individual relay switching.\" Yet pin-utility complete example does CONNECT() and PPMU_RELAY relClose/relOpen. This is a conflict in wiki pages. We should mention it in \"不确定\"/conflict. Since user asks for steps, mention as caution.\n\nCould the CONNECT note be about SmartRDI PPMU_RELAY? It says \"Manually switching relays (see for example SmartRDI: Digital channel relay control and PPMU_RELAY) will not change the global connect state\". It indeed names PPMU_RELAY. Yet pin-utility example from a different doc uses both. The pages don't reconcile. We should note \"两处页面说法不一致，wiki 未裁决\" and choose the concrete complete example with CONNECT for a full DC test? Let's reason: The question \"执行一次 DC 测试\" perhaps requires CONNECT before test to power DUT. The dc-test-programming page's general step includes CONNECT. The pin-utility complete example includes CONNECT. The simpler PPMU example from subtopic only uses relays. So primary steps: CONNECT → settings → relay → measure → execute → results. But also mention if using PPMU_RELAY, connect page warns.\n\nWait, maybe the PPMU subtopic example omits CONNECT because focus is on PPMU APIs; the dc-test-programming page says \"You need to execute the CONNECT sequence before the test\" as a general note. So including CONNECT is safe as a precondition. We'll mention both and caveat.\n\nAlso \"执行一次\" could imply a single execution, not the testflow. We cover.\n\nLet's also consider PPMU_SETTING parameters: `.pin(\"pin\").vForce(value).iRange(range).max().min()` or `.iForce()`. PPMU_RELAY `.pin().status(\"PPMU_ON\")`, `.wait()`. PPMU_MEASURE `.pin().execMode(TM::PVAL or TM::PPF or TM::OVAL)`. `TM::PVAL` = per-pin value; `TM::PPF` = per-pin pass/fail; `TM::OVAL` = value only (faster). The wiki's pin-utility page says OVAL faster than PVAL. Good.\n\nPPMU_CLAMP optional for avoiding hot switching on current force: `.pin(\"S0\").status(\"CLAMP_ON\").low(2.6 V).high(2.9 V)` then CLAMP_OFF.\n\nOrder: The task-list example order is setting → clamp_on → relay_on → clamp_off → measure → relay_off. Hmm, relay_off (AC_ON) after measure. Note relay_off is actually AC_ON after measurement, so reconnects AC. In the leakage example: setLeakLow → relClose(PPMU_ON) → measLeakLow → setLeakHigh → measLeakHigh → relOpen(AC_ON). Different order. The wiki says tasks execute in definition order; no universal order is given beyond examples. We should note the example order and explain.\n\nResult: after ON_FIRST_INVOCATION_END, `ppmuMeasure.getValue(\"S0\")`, `.getPassFail`. judge: `TESTSET().judgeAndLog_PpmuMeasure(ppmuMeasure)` (from dc-test-programming example) or `TEST(\"DC_Test\", ppmuMeasure, true)`. Note TESTSET page says TEST is legacy, recommended judgeAndLog.\n\nCleanup: PPMU remains connected and continues output; to stop, program relay off / DISCONNECT sequence. This is key.\n\nAlso mention TASK_LIST limits: up to 10 tasks; after execute cannot define tasks for digital pins not included; don't define TASK_LIST global (grows each testflow repetition). These are relevant \"steps\" cautions.\n\nAlso mention `setup()` if parameters change mid-test: build list → setup() → modify per site in FOR_EACH_SITE → execute(). Useful for multi-site differing values.\n\nNow answer format: Trace, Final answer, Citations, Uncertainty. Chinese.\n\nCitations: [[concepts/dc-test-programming]], [[objects/task-list]], [[objects/pin-utility]], [[stages/testmethod]], [[objects/connect]], maybe [[objects/xps256-pmu-operating-mode]]? Not needed since PPMU ≠ XPS256 PMU. Maybe mention not to confuse. The index-objects says XPS256 PMU mode. But question PPMU could mean pin PMU. We can clarify \"PPMU（pin PMU）\" and note XPS256 PMU operating mode is a different thing if relevant. Probably not needed.\n\nWait, could \"PPMU\" in 93K mean \"Per Pin Measurement Unit\" and is distinct from \"pin PMU\"? The wiki's dc-test-programming page calls \"pin PMU\" but APIs are PPMU_*. Fine.\n\nPotential issue: The dc-test-programming page says it did not read the nine subtopics; hence \"each step\" is not available. Yet the task-list page includes PPMU examples from TASK_LIST doc. So we can say the wiki's clearest step skeleton comes from TASK_LIST's Example 1 (PPMU measurement) and pin-utility Example 4 (complete leakage test), not from a dedicated PPMU procedure page (which is unbuilt). The dc-test-programming page explicitly says the original's sub-sections explain each step and were not read, so no authoritative numbered procedure exists in wiki.\n\nLet's craft final answer with a numbered list:\n\n结论先行: wiki 里没有一篇专门的 \"DC Test Programming with PPMU\" 页；能拼出的、有文档依据的步骤是下面这些，主要来自 TASK_LIST 的 PPMU Example 1/2 和 dc-test-programming 的 PPMU 例。\n\nSteps:\n0. 前置: 若要给 DUT 上电/连接资源，先 CONNECT(); continuity test 则先 DISCONNECT。（注意与 PPMU_RELAY 混用的警告）\n1. 声明任务对象: PPMU_SETTING, PPMU_RELAY (on/off), PPMU_MEASURE, optionally PPMU_CLAMP, TASK_LIST. In ON_FIRST_INVOCATION_BEGIN block.\n2. 配 PPMU_SETTING per pin: .pin().vForce()/.iForce(), .iRange(), .max()/.min(). One PPMU_SETTING can hold different values per pin.\n3. 配 PPMU_RELAY: .pin().status(\"PPMU_ON\"), .wait(1.3 ms); second relay .status(\"AC_ON\") for after measurement.\n4. 配 PPMU_MEASURE: .pin().execMode(TM::PVAL / TM::PPF / TM::OVAL).\n5. (可选) 配 PPMU_CLAMP to avoid hot switching on current force: CLAMP_ON low/high then CLAMP_OFF.\n6. 按顺序 add() 进 TASK_LIST then execute(). Task order example: setting → clamp_on → relay_on → clamp_off → measure → relay_off. Max 10 tasks; after execute no tasks for pins not included; TASK_LIST must not be global.\n7. 若中途改参数: setup() instead of execute, then per-site modify in FOR_EACH_SITE, then execute.\n8. 结果: after ON_FIRST_INVOCATION_END, getValue/getPassFail; judge/log via TESTSET().judgeAndLog_PpmuMeasure(ppmuMeasure) or TEST(...).\n9. 收尾: PPMU remains connected and continues output by default; to stop, set relays off / execute DISCONNECT sequence.\n\nAlso note FlexDC recommendation to save test time; the examples are labeled FlexDC.\n\nMulti-site: settings can differ per pin and result first measurement feed second force per site.\n\nCaveats: the exact order of clamp/relay is example-specific; the wiki says TASK_LIST executes in definition order but doesn't give a universal PPMU order beyond examples. The \"steps\" are wiki's own split (task-list page says 推断 for its seven-step split), and dc-test-programming says original procedures are in unread subtopics. So \"编程步骤\" is reconstructed, not verbatim from an official procedure.\n\nUncertainty:\n- wiki 未收录 \"DC Test Programming with PPMU\" 专页（未建），原文档的逐步 procedure 未进 wiki；需查 raw（该页 source 路径 `02.07.03.02.02_DC_Test_Programming_with_PPMU.md`，但当前 wiki 未给 raw 指针，未能读）。\n  Careful: The dc-test-programming page cites the path but not raw pointer. We can say \"wiki 未收录，需查 raw\" per rule. It says if pointer file doesn't exist or insufficient, write that. Here no raw pointer. We should say \"wiki 未收录（该子主题未建页），原文的逐步骤说明不在 wiki，需查 raw 的 02.07.03.02.02_DC_Test_Programming_with_PPMU.md\".\n- CONNECT vs PPMU_RELAY conflict.\n- PPMU_SETTING / PPMU_RELAY / PPMU_MEASURE / PPMU_CLAMP have no object pages; their full parameter sets are not in wiki. Only examples.\n- exact result retrieval function for PPMU: getValue/getPassFail in examples; dc-test-programming says \"DC API member function\" unspecified; DC_RESULT_ACCESSOR page says supports PPMU_... but no detailed PPMU access example. So note.\n\nLet's ensure citations relative paths from cwd. Use [[concepts/dc-test-programming]], [[objects/task-list]], [[objects/pin-utility]], [[stages/testmethod]], [[objects/connect]], [[objects/dc-result-accessor]] maybe.\n\nLet's not cite too many. The final answer should be well structured.\n\nNeed mention that in dc-test-programming page, the \"典型用法\" order is page-constructed, not original steps. Good.\n\nAlso maybe mention \"per-pin PMU does not stop itself after measurement\" as a critical step. Yes.\n\nLet's think if \"PPMU\" in question might refer to \"XPS256 PMU operating mode\" because the wiki has a page \"xps256-pmu-operating-mode\" with actual 3-step sequence. But the phrasing \"用 PPMU 执行一次 DC 测试\" = \"use PPMU to execute a DC test\" strongly pin PMU. In 93K docs, \"DC Test Programming with PPMU\" is exactly the subtopic. So answer with pin PMU, and optionally note XPS256 PMU operating mode is a different thing (DC Scale card) if the user meant that. Hmm, adding a clarification could be useful: \"这里按 pin PMU（PPMU_* API）理解；若你说的是 XPS256 卡的 PMU operating mode，路线完全不同（SPMU_TASK/SmartRDI）\". Since wiki has that page, maybe mention briefly in uncertainty. That shows disambiguation. But not necessary; could confuse. I'll add one line: \"若指的是 XPS256 卡的 PMU operating mode，见 xps256-pmu-operating-mode，那页的三步是 connect/basic setup → measure → disconnect，与 PPMU_* 不是同一套。\" This is helpful and grounded. But question says PPMU, likely pin PMU. I'll include a brief note in \"不确定\" or final answer footnote.\n\nLet's verify task-list page's \"典型用法\" says seven steps in the PPMU example and notes \"拆分是本页做的（推断）\". Yes line 245. Good.\n\nOne more check: `ON_FIRST_INVOCATION_BEGIN()` is where setup is done; results after END. The pin-utility example puts CONNECT/FUNCTIONAL_TEST/execute inside ON_FIRST_INVOCATION. Good.\n\nAlso \"Datalog/judge\": `TESTSET().judgeAndLog_PpmuMeasure(ppmuMeasure)` from dc-test-programming example. Good.\n\nAlso \"PPMU_SETTING can change values mid-test\" via setup; task-list says setup() downloads settings, used when input params changed; avoid running out of MSETs. Good.\n\nLet's produce final.\n\nNeed \"Trace\" with steps. Fine.\n\nLet's ensure not to claim a universal \"step 0 CONNECT\" without caveat. The dc-test-programming page says general DC test needs CONNECT before test; continuity test needs DISCONNECT before. The PPMU examples: the simple subtopic example doesn't show CONNECT; pin-utility complete example does. We'll present CONNECT as \"前置（按 dc-test-programming 总则）\" and caveat.\n\nAlso the question \"执行一次 DC 测试的编程步骤\" maybe they want \"PPMU_SETTING → PPMU_RELAY → PPMU_MEASURE → TASK_LIST.execute → getValue/judge\". Good.\n\nLet's write in Chinese.\n\nCitations format: [[concepts/dc-test-programming]] etc. The instructions say \"页面相对路径 1\". Use relative path without .md? Existing links use [[dc-test-programming]] or [[task-list]]. I'll use [[concepts/dc-test-programming]] maybe. The index uses [[dc-test-programming]]. Either. I'll use [[concepts/dc-test-programming]] to be precise? The output format examples \"[[页面相对路径 1]]\". Pages are at concepts/dc-test-programming.md relative to cwd. So use [[concepts/dc-test-programming]]. Good.\n\nUncertainty:\n- PPMU 子主题未建页，官方逐步骤 procedure 未收录；需查 raw。\n- CONNECT vs PPMU_RELAY 冲突，wiki 未裁决。\n- PPMU_* 四个类无对象页，完整参数表不在 wiki，只有示例。\n- 结果取数：dc-test-programming 只说 \"DC API 的 member function\"，例子用 getValue/getPassFail；DC_RESULT_ACCESSOR 页声明支持 PPMU_... 但没给 PPMU 专用取数示例。\n- XPS256 PMU mode disambiguation.\n\nLet's be careful: \"wiki 未收录，需查 raw\" for the PPMU subtopic. The page dc-test-programming line 21 cites the source doc; the page line 354 says subtopics not built. Good.\n\nNow final."
+  ],
+  "tool_result_chars": 134525
+}

@@ -1,0 +1,127 @@
+{
+  "run_id": "run-sitefocus-001__B__r1",
+  "task_id": "run-sitefocus-001",
+  "arm": "md",
+  "citations_total": 9,
+  "citations_missing": [],
+  "quotes_total": 23,
+  "quotes_in_cited_pages": 10,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "Only one site can be in focus at any time.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Also, any firmware queries report setup and results for the site currently in focus only.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The PSFC command serves to restrict certain changes of setup data to a proper subset of the available sites. It does this by setting or unsetting the setup focus for individual sites.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "By default, all sites have the setup focus.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that some setup commands do not take the setup focus into account. These commands will always change the setup data of all sites, regardless of any restrictions configured with PSFC .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For example, the level and timing commands in fact change only the data of the sites that have the setup focus.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Commands that comply with the setup focus are the timing and level setup commands; in contrast, most vector setup commands disregard it (but not VECD and VECC ).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The vector setup commands, on the other hand, disregard the setup focus; they always affect all available sites (unless the command itself can restrict the scope of the affected sites, as does the SQSL command).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This topic lists the firmware commands, which make use of the site focus. That means you have to set the site focus before you can execute the command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "In the SmarTest Work Center , click the menu 93000 > System > Site Control . The Site Control window appears. Check the focus check box for the required site in focus.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This automatically also checks the enable and active check boxes.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "You can control the query focus with the PQFC command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This command implements the tpi interface for multi-site testing. Use the tpi call instead of the PQFC firmware command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If the site is not activated yet, this API will activate it and then focus on it.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If the specified site is not available, an error message will be sent out without changing the site.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "After loading the pin configuration the query focus is set to the first available site. This might not be site 1.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Firmware commands executed via HpFwTask without site focus setup command will not automatically get the system site focus.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "All setup commands executed via HpFwTask take the default setup focus (usually all sites) and apply setups accordingly",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "All result query commands executed via HpFwTask take the result of default site in focus (the first available site, usually site 1), therefore the result of all sites will be identical.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Using PSFC directly may have the effect that the site control window does not show the correct information about which sites are active and which are not. This may lead to sites, thought to be inactive, being updated by site control FW commands with undesirable results or even damage.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "To avoid this, the site control should normally be performed via the site control window (see Using the site control ) or test method APIs.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "PQFC returns a warning if the specified site is not available. In such cases the query focus is not changed.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Sites unavailable due to defect pin configuration, cannot be enabled, activated or receive result focus.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

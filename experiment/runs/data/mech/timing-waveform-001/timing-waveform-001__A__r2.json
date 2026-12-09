@@ -1,0 +1,92 @@
+{
+  "run_id": "timing-waveform-001__A__r2",
+  "task_id": "timing-waveform-001",
+  "arm": "html",
+  "citations_total": 5,
+  "citations_missing": [],
+  "quotes_total": 16,
+  "quotes_in_cited_pages": 8,
+  "quotes_in_answer": 2,
+  "quote_checks": [
+    {
+      "quote": "A waveform set is a logical entity stored in system memory that holds:",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "For all pins together: System clock period Default device cycle name",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Per pin: Device cycle definitions in a device cycle table Physical waveform definitions in a physical waveform table One or more timing sets",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The test system period Edge placement delays for the configured pins",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A timing set always belongs to one waveform set. You cannot use the same timing set in several waveform sets.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "Each waveform set contains at least one timing set. This is called Timing Set 1 (TS 1).",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "You can store a maximum of 256 timing sets to a waveform set.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "When the system runs a test, it always uses one waveform set and one timing set.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Wavetables define waveforms and device cycles. They are identified by a name. The name can consist of up to 40 characters.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Wavetables are used to define the waveforms to be applied to specific pins without defining edge timings.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Wavetables are also used to define default device cycles and display mode.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Equation based timing setups consist of three main types of data collections: Timing sets and variable definitions are contained in an equation set",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "A timing specification defines which equation set, wavetable, and value set for the variables is to be used in a test.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The values for the variables are defined in a specification set within a timing specification",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Total of waveform sets (fixed timing) and wavetables (equation-based timing)",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

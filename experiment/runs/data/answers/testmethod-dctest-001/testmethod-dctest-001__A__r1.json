@@ -1,0 +1,135 @@
+{
+  "run_id": "testmethod-dctest-001__A__r1",
+  "task_id": "testmethod-dctest-001",
+  "trace": "步骤 1：我先读了 `index.md`，在「概念」区找到 `[[dc-test-programming]]`（DC 测试编程：DC set、measurement set 与 PSMU/DPS/DMM）。它是唯一同时涉及 PPMU 和 DC 测试流程的入口页。\n\n步骤 2：我读了 `concepts/dc-test-programming.md`，从中得到 PPMU 数据流，以及四类 DC task API 与 DC set 的关系；接着我读了 `objects/task-list.md`，其中列出了 `add()`、`setup()`、`execute()` 的语义和两个完整 PPMU 示例；然后我用 Grep 在 `objects/connect.md`、`objects/testset.md`、`stages/testmethod.md` 中补充了 CONNECT 前置条件、`judgeAndLog_PpmuMeasure` 和 test method 生命周期的细节。\n\n步骤 3：页面之间没有实质性冲突，只有一处我按一致性处理：概念页给出最小示例，`TASK_LIST` 页给出更完整的示例（含 `PPMU_CLAMP` 与 `ON_FIRST_INVOCATION`），两者的执行顺序一致。我以 `TASK_LIST` 页为准，因为它逐字摘录了 `02.07.04.01.240`。另外，`PPMU_SETTING`、`PPMU_RELAY`、`PPMU_MEASURE`、`PPMU_CLAMP` 在本 wiki 中没有独立的对象页，所以参数语法只能取自这两页的示例。",
+  "final_answer": "PPMU 执行一次 DC 测试，本质是「先把测量参数定义成几个 task 对象，装进 `TASK_LIST`，再由 `execute()` 一次下载并执行，最后取结果」；它由 `TASK_LIST.execute()` 一次性执行，不是靠单个 API 调用。\n\n**编程步骤（按文档示例归纳）：**\n\n1. **确保处于 CONNECT 状态。** DC 测量前要调用 `CONNECT()` 把 tester 资源接到 DUT；多 site 时 `CONNECT()` 必须放在 first-invocation block 里，不能放在 each site 循环内。此外，不要混用全局 `CONNECT()/DISCONNECT()` 和手动 relay 切换（`PPMU_RELAY` 就是手动切换 relay，不会改变全局 connect 状态）。\n\n2. **在 test method 的 `run()` 内声明四类 task 对象**（不要把对象声明成 `static` 或 `global`）：\n   - `PPMU_SETTING` —— 测量参数：force 值、量程、判定限（`vForce`/`iForce`、`iRange`/`vRange`、`min`/`max`）\n   - `PPMU_RELAY` —— 继电器，负责把 PPMU 接到 pin（`status(\"PPMU_ON\")`）或断开（`status(\"ALL_OFF\")` 或 `status(\"AC_ON\")`）\n   - `PPMU_MEASURE` —— 结果类型（`execMode(TM::PVAL)` 取数值，或 GPF/PPF 全局或每 pin 的 pass/fail）\n   - `PPMU_CLAMP`（可选，仅 Pin Scale 系统）—— 电压 clamp，用于抑制 current force 过程中的尖峰和 hot switching\n\n3. **填参数，并设置 relay 的等待时间。** 文档示例：\n   ```\n   ppmuSetting.pin(\"S0\").iRange(1 mA).min(0 V).max(4.3 V).iForce(10 uA);\n   ppmuSetting.pin(\"S1\").iRange(10 mA).min(-10 uA).max(30 uA).vForce(3.3 V);\n   ppmuRelay_on.pin(\"S0,S1\").status(\"PPMU_ON\");\n   ppmuRelay_on.wait(1.3 ms);\n   ppmuRelay_off.pin(\"S0,S1\").status(\"AC_ON\");\n   ppmuMeasure.pin(\"S0,S1\").execMode(TM::PVAL);\n   ```\n   `wait()` 的值要按卡选择：settling 为 PS1600 4.0 ms、PS9G 2.8 ms、pin scale 1.0 ms；relay 本身为 0.32/0.58/0.40 ms。PMU 还有一个不可修改的内部 settling。\n\n4. **建 `TASK_LIST`，按执行顺序 `add()`，然后 `execute()`：**\n   ```\n   TASK_LIST taskList_1;\n   taskList_1.add(ppmuSetting)\n            .add(ppmuClamp_on)\n            .add(ppmuRelay_on)\n            .add(ppmuClamp_off)\n            .add(ppmuMeasure)\n            .add(ppmuRelay_off);\n   taskList_1.execute();\n   ```\n   任务按加入顺序依次执行，一个任务表最多 10 个任务。这四类 API 各自实现一个 measurement set，一个 DC set 最多包含 10 个 measurement set；所有 PPMU 测试共享同一个 DC set pool，只有 DC set 编号相同，才会指向同一对象。最小形式可以只保留四个：`setting → relay_on → measure → relay_off`。\n\n5. **取结果。** 用 `PPMU_MEASURE` 的 `getValue(pin)` 取数值、用 `getPassFail(pin)` 取判定；再用 `TEST(...)` 或推荐的 `TESTSET().judgeAndLog_PpmuMeasure(ppmuMeasure)` 做判定和 datalog。关键约束是：**结果类型必须在执行时选定，事后不能换**。例如，要调用 `getValue`，测量就必须用 `TM::PVAL` 模式执行。\n\n6. **收尾：断开 PPMU。** “测量结束后，pin PMU 仍然连着 pin，并继续输出”，所以要在任务表末尾加 `PPMU_RELAY` 的 `ALL_OFF` 或 `AC_ON`，或者另做 `DISCONNECT` 序列。\n\n**变量参数的标准写法（额外一种情况）：** 如果每轮 loop 的参数都不同，不要反复新建 DC set；应先做一个用 dummy 值、不含变量的原始定义，用 `setup()` 只下载而不执行，然后在 `FOR_EACH_SITE_BEGIN()/END()` 里覆盖同一 measurement set 的参数，最后 `execute()`。注意：后续修改**不能引入原始定义中不存在的新 pin**，只能改已有 pin 的参数。\n\n**常见坑（文档有明确说明的）：** ① `TASK_LIST.execute()` 之后，不能再为未包含在该已执行任务表里的数字 pin 定义任务（改 `pin1` 可以，改 `pin2` 会报错）；② 把 `TASK_LIST` 定义成 global 会让任务表在每次 testflow 重复时变长，测试时间逐次增加；③ PPMU 的 pass/fail 与 value 来自两个独立单元，限值附近有歧义，建议留 guard band；④ 测量期间会生成 break vector，period 越慢 PPMU 测量越慢，所以 DC 测试要用尽量小的 period。",
+  "citations": [
+    "concepts/dc-test-programming.md",
+    "objects/task-list.md",
+    "objects/connect.md",
+    "objects/testset.md",
+    "stages/testmethod.md"
+  ],
+  "uncertainty": "- `PPMU_SETTING`、`PPMU_RELAY`、`PPMU_MEASURE`、`PPMU_CLAMP` 四个类在本 wiki 中**没有独立的对象页**，因此没有逐字语法和完整参数表；上面的参数写法全部转引自 `concepts/dc-test-programming.md` 与 `objects/task-list.md` 的示例，未收录的方法（例如 `PPMU_SETTING.wait()` 的全部取值、`PPMU_CLAMP` 的完整参数集）需要查 raw 文档 `02.07.04.01.157/158/160_PPMU_*.htm`。\n- 你问的是「PPMU」；wiki 中同一页也混用了「PSMU / SPMU / Per Pin PMU」等名称。「PPMU = per-pin PMU」这一对应关系来自概念页的标题与正文，但 wiki 没有专门一页解释 PPMU 与 SPMU 的命名关系，只提到 Flex DC 耗时对比里出现 SPMU。\n- 文档中 `m_sets` 的默认值存在不一致：概念页写 1028，`.technology` 参数表写 1024；wiki 明确并列记录、未裁决，实际值需用 `DSCP?` 回读。这与本问题的编程步骤不直接冲突，但若涉及 DC set 数量上限，需要留意。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\dc-test-programming.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "PPMU",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\dc-test-programming.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "PPMU",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "count"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/ppmu*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\task-list.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "PPMU_SETTING|PPMU_MEASURE|PPMU_RELAY|PPMU_CLAMP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "files_with_matches",
+        "head_limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\dc-result-accessor.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\testmethod.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "judgeAndLog_PpmuMeasure|judgeAndLog_Dps|PPMU",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\testset.md",
+        "output_mode": "content",
+        "-C": 2
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "PPMU|DC|connect",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\connect.md",
+        "output_mode": "content",
+        "-C": 2,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "PPMU|ppmu|measurement set|DC set",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\setting-up-dc-scale-pins-with-smartrdi.md",
+        "output_mode": "content",
+        "-C": 3
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "The question asks about PPMU executing a DC test programming steps. The index has [[dc-test-programming]] — DC 测试编程：DC set、measurement set 与 PSMU/DPS/DMM. Note the question says PPMU, not PSMU. Let me read that page and check for PPMU pages. Let me grep for PPMU.",
+    "Pages are in subdirectories. Let's read concepts/dc-test-programming.md. Also check objects for PPmu task. The question: \"用 PPMU 执行一次 DC 测试的编程步骤是什么？\" — PPMU in 93K is per-pin measurement unit. Let me grep for PPMU content.",
+    "The concept page covers the theory and a minimal example. The question asks for the programming steps to execute a DC test with PPMU. Let me also read objects/task-list.md, and maybe spmu-pin-task? Actually PPMU_SETTING, PPMU_RELAY, PPMU_MEASURE, PPMU_CLAMP object pages. Let me check if they exist.",
+    "Now I have the main info. The question asks for programming steps. Let me check if there are object pages for PPMU_SETTING, PPMU_RELAY, PPMU_MEASURE, PPMU_CLAMP. Glob found no ppmu* files. Let me search objects list for these names.",
+    "I have enough. Also check testmethod stage page for CONNECT/DISCONNECT prerequisites and maybe \"test-requires-primary-sets\". Also check objects/connect.md briefly? The concept page already says: CONNECT before DC test, DISCONNECT before continuity. Also relay wait per card. Let's read stages/testmethod.md relevant sections and perhaps objects/testset.md judgeAndLog_PpmuMeasure. Let me grep for judgeAndLog_PpmuMeasure.\n\nAlso maybe check \"setting-up-dc-scale-pins-with-smartrdi\" — not needed.\n\nLet me read stages/testmethod.md and objects/testset.md quickly for the final judgment/log step.",
+    "I now have a rich set. Let me also check the pin-utility or connect pages for CONNECT prerequisite details? The concept page says CONNECT before DC test. That is enough.\n\nAlso check the \"Per Pin PMU\" theory page maybe not a separate page. The concept page covers.\n\nLet me also check spmu-pin-task? Not needed for PPMU.\n\nMaybe there's an object page \"connect.md\" with details about CONNECT for DC tests. Let me grep for PPMU in connect.md.",
+    "I have everything to answer. The question: \"用 PPMU 执行一次 DC 测试的编程步骤是什么？\" Steps:\n\n1. 前置：CONNECT（DC 测量前必须 CONNECT，不能和手动 relay 混用），DC 测试属于 test method，在 run() 内。\n2. 定义任务对象：PPMU_SETTING（测量参数/量程/力值/限值）、PPMU_RELAY（继电器与 wait settling）、PPMU_MEASURE（execMode: TM::PVAL 取 value / TM::PPF / GPF）、可选 PPMU_CLAMP（Pin Scale 系统防 hot switching）。\n3. 填参数：setting.pin(\"I/O1\").vForce(0 V).iRange(1 uA).max(...).min(...)；relay.pin(...).status(\"PPMU_ON\") + wait(按卡选 1.3 ms 等)；meas.pin(...).execMode(TM::PVAL)。\n4. 建 TASK_LIST，按顺序 add(setting).add(relay_on).add(meas).add(relay_off)，最多 10 个 task。\n5. execute()（下载并执行），或 setup() 只下载不执行（变量参数场景）。\n6. 取结果：getValue()/getPassFail()/TEST(ppmuMeasure) 或 TESTSET().judgeAndLog_PpmuMeasure(ppmuMeasure)。\n7. 注意：测量后 PPMU 仍连着 pin 并继续输出，需要 PPMU_RELAY ALL_OFF/AC_ON 断开或 DISCONNECT。\n8. 执行后不能对未包含在已执行任务中的 pin 定义任务。\n9. 不定义 TASK_LIST 为全局/static。\n10. 结果类型必须执行时选定，事后不能换。\n\nOrder of relay off: in examples relay_off after measure. Good.\n\nAlso note the 四类设置各成一个 measurement set，一个 DC set 最多 10 个 measurement set，所以 TASK_LIST 最多 10 tasks 与之一致。\n\nAlso mention PPMU test 共享 DC set pool，相同编号即同一对象；measurement set 去重。\n\nNow write output in required format. Citations with relative paths: concepts/dc-test-programming.md, objects/task-list.md, objects/connect.md, objects/testset.md, stages/testmethod.md.\n\nNeed to be careful: the question says PPMU; the wiki has no dedicated PPMU_SETTING object page (Glob found none). Mention that in 不确定: PPMU_SETTING/PPMU_RELAY/PPMU_MEASURE/PPMU_CLAMP 的逐字语法页在本 wiki 未收录（没有 objects 页），只能从 DC 编程概念页和 TASK_LIST 页的示例读取。\n\nAlso the wiki says PPMU voltage clamp only needed on Pin Scale systems. And relay wait times differ by card.\n\nLet me write the answer."
+  ],
+  "tool_result_chars": 135902
+}

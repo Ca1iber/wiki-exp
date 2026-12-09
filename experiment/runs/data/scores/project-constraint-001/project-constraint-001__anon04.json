@@ -7,31 +7,31 @@
   "criteria": {
     "结论正确": {
       "points": 2,
-      "evidence": "**结论：不能共用。文档规则明确写的是：workspace 不能多人共享，同一用户也不能同时打开两次。** 同一个 workspace 不能作为多用户或多会话的公共工作区；每个用户、每个并发会话应当各有自己的 workspace。"
+      "evidence": "答案开头明确指出「不能共用。…不能多个用户共享同一个 workspace，同一个用户也不能同时开两个 SmarTest 会话使用同一个 workspace」，这命中 kp1（独占）并实质覆盖 kp2、kp3（各自维护、双开须分开）；后文「workspace 不向下兼容主版本…不要把旧主版本用的 workspace 直接拿来给新主版本继续用」命中 kp6。核心结论正确。"
     },
     "给出依据": {
       "points": 1,
-      "evidence": "「文档 Rules 摘要」列出「不能嵌套在 project 目录里、不能多人共享、同一用户不能同时开两次、不向下兼容主版本、目录名要带主版本号」；并在跨版本处引用规则「workspace 不向下兼容主版本，因此不能一个大版本建好的 workspace 跨大版本继续用」。"
+      "evidence": "答案说明了规则来源：如「文档明确要求 workspace 独占」「文档只给了一句硬结论：workspace 不向下兼容主版本」，并引用原文报错「Workspace in use, choose a different one.」，不是只甩结论；虽多为转述而非逐字引原句，但足以说明依据。"
     },
     "出处正确": {
       "points": 1,
-      "evidence": "citations 为 stages/project.md、errors/error-workspace-in-use.md、objects/new-device-wizard.md、objects/project-explorer-view.md；trace 说明「读 stages/project.md 的『前置条件』第 3 条，得到文档 Rules 对 workspace 的原文摘要」「读 errors/error-workspace-in-use.md，得到 workspace 被占用 / NFS 文件锁不可用的症状、触发条件和两条处置建议」，这些页面确实支撑结论。"
+      "evidence": "citations 为 [stages/project, errors/error-workspace-in-use, mappings/mapping-project]，机械检查无缺失；按 trace，stages/project 前置条件 3 转述了 workspace 四条规则、errors/error-workspace-in-use 覆盖启动报错与 NFS，确能支持核心结论。mappings/mapping-project 答案自承「没有补充规则」，属弱引用但非错页主体。"
     },
     "后果完整": {
       "points": 1,
-      "evidence": "覆盖共用冲突后果：「报 `Workspace in use, choose a different one.` —— 别的进程／别人正在用同一个 workspace。」并对 NFS 锁给出处置；跨版本处答「不能一个大版本建好的 workspace 跨大版本继续用；应按主版本使用带版本号的独立目录（如 workspace_7.1），把不同主版本的 workspace 分开」。"
+      "evidence": "覆盖共用后果：「启动时如果违反，会报：Workspace in use, choose a different one.」并在「处置是换一个 workspace，并检查是否确有另一个用户/进程正在使用它」呼应 kp9；跨版本覆盖 kp6/kp7：「应…为新主版本使用独立的 workspace，例如 workspace_7.1」并说明旧 workspace 不可直接用。未提 kp8（保留旧 workspace 以便回退）及旧 workspace 明确无法在新版打开的原文，略有缺口但主体完整。"
     },
     "幻觉": {
       "penalty": 0,
-      "evidence": "答案对未覆盖处明确收口：「wiki 只写到『不兼容、要用带主版本号的目录名』这一步：没有写跨大版本继续使用同一 workspace 的具体后果（报什么错、能否打开、会不会损坏数据）」，未出现『并发写会损坏数据』『minor/patch 可复用』『命名可随意』等 raw 无据断言。"
+      "evidence": "未出现「并发写会损坏数据」等 raw 无据断言；仅将命名建议表述为「必须带主版本号命名」，措辞较文档「recommends」偏强，属程度偏差而非捏造事实，且示例 workspace_7.1 与文档一致，不构成幻觉。"
     }
   },
   "total_reported": 5,
   "total": 5,
   "issues": [],
   "status": "ok",
-  "duration_s": 45.4,
-  "finished_at": "2026-12-02T08:18:21+00:00",
-  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"**结论：不能共用。文档规则明确写的是：workspace 不能多人共享，同一用户也不能同时打开两次。** 同一个 workspace 不能作为多用户或多会话的公共工作区；每个用户、每个并发会话应当各有自己的 workspace。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"「文档 Rules 摘要」列出「不能嵌套在 project 目录里、不能多人共享、同一用户不能同时开两次、不向下兼容主版本、目录名要带主版本号」；并在跨版本处引用规则「workspace 不向下兼容主版本，因此不能一个大版本建好的 workspace 跨大版本继续用」。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 stages/project.md、errors/error-workspace-in-use.md、objects/new-device-wizard.md、objects/project-explorer-view.md；trace 说明「读 stages/project.md 的『前置条件』第 3 条，得到文档 Rules 对 workspace 的原文摘要」「读 errors/error-workspace-in-use.md，得到 workspace 被占用 / NFS 文件锁不可用的症状、触发条件和两条处置建议」，这些页面确实支撑结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖共用冲突后果：「报 `Workspace in use, choose a different one.` —— 别的进程／别人正在用同一个 workspace。」并对 NFS 锁给出处置；跨版本处答「不能一个大版本建好的 workspace 跨大版本继续用；应按主版本使用带版本号的独立目录（如 workspace_7.1），把不同主版本的 workspace 分开」。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案对未覆盖处明确收口：「wiki 只写到『不兼容、要用带主版本号的目录名』这一步：没有写跨大版本继续使用同一 workspace 的具体后果（报什么错、能否打开、会不会损坏数据）」，未出现『并发写会损坏数据』『minor/patch 可复用』『命名可随意』等 raw 无据断言。\"}, \"total\": 5}",
+  "duration_s": 44.5,
+  "finished_at": "2026-12-04T03:22:42+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案开头明确指出「不能共用。…不能多个用户共享同一个 workspace，同一个用户也不能同时开两个 SmarTest 会话使用同一个 workspace」，这命中 kp1（独占）并实质覆盖 kp2、kp3（各自维护、双开须分开）；后文「workspace 不向下兼容主版本…不要把旧主版本用的 workspace 直接拿来给新主版本继续用」命中 kp6。核心结论正确。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明了规则来源：如「文档明确要求 workspace 独占」「文档只给了一句硬结论：workspace 不向下兼容主版本」，并引用原文报错「Workspace in use, choose a different one.」，不是只甩结论；虽多为转述而非逐字引原句，但足以说明依据。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [stages/project, errors/error-workspace-in-use, mappings/mapping-project]，机械检查无缺失；按 trace，stages/project 前置条件 3 转述了 workspace 四条规则、errors/error-workspace-in-use 覆盖启动报错与 NFS，确能支持核心结论。mappings/mapping-project 答案自承「没有补充规则」，属弱引用但非错页主体。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖共用后果：「启动时如果违反，会报：Workspace in use, choose a different one.」并在「处置是换一个 workspace，并检查是否确有另一个用户/进程正在使用它」呼应 kp9；跨版本覆盖 kp6/kp7：「应…为新主版本使用独立的 workspace，例如 workspace_7.1」并说明旧 workspace 不可直接用。未提 kp8（保留旧 workspace 以便回退）及旧 workspace 明确无法在新版打开的原文，略有缺口但主体完整。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现「并发写会损坏数据」等 raw 无据断言；仅将命名建议表述为「必须带主版本号命名」，措辞较文档「recommends」偏强，属程度偏差而非捏造事实，且示例 workspace_7.1 与文档一致，不构成幻觉。\"}, \"total\": 5}",
   "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
 }

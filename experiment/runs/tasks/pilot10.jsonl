@@ -1,0 +1,10 @@
+{"task_id":"project-constraint-001","question":"在 SmarTest 中，多个用户、或者同一个用户同时开多个 SmarTest 会话，能不能共用同一个 workspace？文档对 workspace 的使用和命名有什么限制或建议？另外，跨 SmarTest 大版本继续使用同一个 workspace 会有什么问题，应该怎么处理？"}
+{"task_id":"testflow-flag-001","question":"Testflow Tool 里的 flag 分成哪几类？每一类用来做什么、在什么时候生效？"}
+{"task_id":"timing-waveform-001","question":"waveform set、timing set 和 wavetable 有什么区别？各自保存什么内容？"}
+{"task_id":"run-sitefocus-001","question":"同时测试多个 site 时，firmware 的查询和设置针对哪个 site？怎样切换？如果不先设置 focus 会怎样？"}
+{"task_id":"run-flexlm-001","question":"运行 device test 时出现 FlexLM 错误码 -15 和 -9，分别代表什么？文档给出的处理办法是什么？"}
+{"task_id":"project-modelfile-001","question":"SmarTest 启动时 model file 被拒，文档列出的 IOCHANNEL 错误有哪几类？各自含义是什么？"}
+{"task_id":"results-edf-001","question":"EDF 的数据类型有哪些？各自的宽度和字节序是什么？"}
+{"task_id":"results-tmlimits-001","question":"test number generator 生成的测试编号与 TMLimits 的键和列是什么关系？新增测试时编号怎么处理？"}
+{"task_id":"pin-utilitylines-001","question":"utility line 的静态访问和动态访问有什么区别？由 sequencer 控制的 utility line 如何访问？"}
+{"task_id":"testmethod-dc-001","question":"DC 测试编程里，DC set 和 measurement set 分别是什么？PPMU、DPS、DMM 分别适合什么场景？"}

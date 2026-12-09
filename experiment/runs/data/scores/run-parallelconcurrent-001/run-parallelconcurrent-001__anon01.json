@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-parallelconcurrent-001__anon01",
+  "task_id": "run-parallelconcurrent-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「结论先说：这三个词不在同一维度上。」并分别给出：multi-site 是「环境/配置」维度——一台测试机上同时接多个 DUT；parallel test 是「多 site 的执行方式」维度；concurrent test 是「测试组合」维度：CCF 给 DUT 的不同独立 block 分配不同的 port，让这些测试同时跑。命中 kp1/kp6/kp7/kp10/kp19 的区分核心，并明确「multi-site ≠ parallel」「并发单位是 port / DUT 内部 block，不是 site」。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "「CCF 的 wiki 定义是：> Concurrent test 是给 DUT 的独立 block 分配独立 port 以同时测试」「多 site 的「并行」是通过 first-invocation block（`ON_FIRST_INVOCATION_BEGIN/END`）实现的」「用 `PSTE` 定义 site 数、用 `PALS` 给 site 2 及以后分配通道」，说明结论来自具体规则与原文定义，而非只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用 `concepts/controlling-multiple-sites.md`、`objects/site-control-window.md`、`stages/testmethod.md`、`concepts/context-pins.md`、`stages/pin.md` 等页面；机械检查 `citations_missing` 为空，引用页面主题与 multi-site 状态/并行模式、CCF 定义、PSTE/PALS 配置一一对应，语义上支持结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了多数前置与后果：「其他配置数据与 site 1 共享」「取结果、计算、判定等后处理仍然是逐 site 串行」「Parallel、Serial、Semi-Parallel 三种执行模式」「Semi-Parallel 是按 Size/Cycle 分组」「三者可以叠加」。仅未提及「并行需要足够硬件资源」这一条（kp4），以及时间收益模型（kp15），但主要前置/后果已说清。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见与答案键或文档明显冲突的臆造断言；额外的 CCF-ISR 卡型、SmarTest 版本等细节看似文档实有，未被判定为无据断言，故不扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 18.0,
+  "finished_at": "2026-12-07T03:32:12+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"「结论先说：这三个词不在同一维度上。」并分别给出：multi-site 是「环境/配置」维度——一台测试机上同时接多个 DUT；parallel test 是「多 site 的执行方式」维度；concurrent test 是「测试组合」维度：CCF 给 DUT 的不同独立 block 分配不同的 port，让这些测试同时跑。命中 kp1/kp6/kp7/kp10/kp19 的区分核心，并明确「multi-site ≠ parallel」「并发单位是 port / DUT 内部 block，不是 site」。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"「CCF 的 wiki 定义是：> Concurrent test 是给 DUT 的独立 block 分配独立 port 以同时测试」「多 site 的「并行」是通过 first-invocation block（`ON_FIRST_INVOCATION_BEGIN/END`）实现的」「用 `PSTE` 定义 site 数、用 `PALS` 给 site 2 及以后分配通道」，说明结论来自具体规则与原文定义，而非只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用 `concepts/controlling-multiple-sites.md`、`objects/site-control-window.md`、`stages/testmethod.md`、`concepts/context-pins.md`、`stages/pin.md` 等页面；机械检查 `citations_missing` 为空，引用页面主题与 multi-site 状态/并行模式、CCF 定义、PSTE/PALS 配置一一对应，语义上支持结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了多数前置与后果：「其他配置数据与 site 1 共享」「取结果、计算、判定等后处理仍然是逐 site 串行」「Parallel、Serial、Semi-Parallel 三种执行模式」「Semi-Parallel 是按 Size/Cycle 分组」「三者可以叠加」。仅未提及「并行需要足够硬件资源」这一条（kp4），以及时间收益模型（kp15），但主要前置/后果已说清。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见与答案键或文档明显冲突的臆造断言；额外的 CCF-ISR 卡型、SmarTest 版本等细节看似文档实有，未被判定为无据断言，故不扣分。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

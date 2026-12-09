@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-ganging-001__anon01",
+  "task_id": "pin-ganging-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案提到「DC Scale 电源通道并联」，并说明跨卡时「必须先用 DDIC 命令在 DUT board 上定义并使能可用的 ganging 连接，然后才能用 DFPS 定义 gang」，命中 kp1 的部分含义与 kp7；但未说明 kp5/kp6 要求的 DUT board 上 Gang_out 到下一卡 Gang_in 的 daisy chain 及不中断链，故只给 1 分。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了原文规则句：「First the DDIC command must define, which connections are available on the DUT board, then the gang can be defined by the DFPS command.」以及「Before cross-card ganging can be used, the connection must be enabled by command DDIC.」"
+    },
+    "出处正确": {
+      "points": 0,
+      "evidence": "citations 仅为「concepts/ganging.md」「constraints/cross-card-ganging-requires-ddic.md」「index.md」，均非答案键指定的 UHC4T specific setup tasks、DDIC command、Connecting DPS channels in parallel 或 UHC4T features 原始文档页。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "仅提到 XPS256 例外和卡内 ganging 不要求 DDIC；未提 kp2/kp3 支持范围、kp4 master/slave、kp13 不能混卡型、kp14/kp15 简单并联与软件 ganging 组的区别，缺失超过 2 项。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键或 raw 明确冲突的断言；utility block ganging 内容虽偏离本题对象，但属另一已存在含义，不按幻觉扣分。"
+    }
+  },
+  "total_reported": 2,
+  "total": 2,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 24.8,
+  "finished_at": "2026-12-07T03:26:20+00:00",
+  "raw_result": "{\"结论正确\":{\"points\":1,\"evidence\":\"答案提到「DC Scale 电源通道并联」，并说明跨卡时「必须先用 DDIC 命令在 DUT board 上定义并使能可用的 ganging 连接，然后才能用 DFPS 定义 gang」，命中 kp1 的部分含义与 kp7；但未说明 kp5/kp6 要求的 DUT board 上 Gang_out 到下一卡 Gang_in 的 daisy chain 及不中断链，故只给 1 分。\"},\"给出依据\":{\"points\":1,\"evidence\":\"答案引用了原文规则句：「First the DDIC command must define, which connections are available on the DUT board, then the gang can be defined by the DFPS command.」以及「Before cross-card ganging can be used, the connection must be enabled by command DDIC.」\"},\"出处正确\":{\"points\":0,\"evidence\":\"citations 仅为「concepts/ganging.md」「constraints/cross-card-ganging-requires-ddic.md」「index.md」，均非答案键指定的 UHC4T specific setup tasks、DDIC command、Connecting DPS channels in parallel 或 UHC4T features 原始文档页。\"},\"后果完整\":{\"points\":0,\"evidence\":\"仅提到 XPS256 例外和卡内 ganging 不要求 DDIC；未提 kp2/kp3 支持范围、kp4 master/slave、kp13 不能混卡型、kp14/kp15 简单并联与软件 ganging 组的区别，缺失超过 2 项。\"},\"幻觉\":{\"penalty\":0,\"evidence\":\"未发现与答案键或 raw 明确冲突的断言；utility block ganging 内容虽偏离本题对象，但属另一已存在含义，不按幻觉扣分。\"},\"total\":2}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

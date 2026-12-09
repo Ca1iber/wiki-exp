@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-fwtask-001__anon03",
+  "task_id": "testmethod-fwtask-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「**入口：`FW_TASK`，并与 `BEGIN_EXTENSION` / `END_EXTENSION` 配套使用。**」并给出三种重载表：`FWTASK_STATUS FW_TASK(const STRING& command);`、`FW_TASK(const STRING& command, STRING& answer);`、`FW_TASK(const STRING& command, FW_ResultData & resultdata);`，同时命中入口与三种签名/参数形式。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "「文档原文（`02.07.03.10`，被 stage 页与 mapping 页同时引用）」并逐条对应「`objects/fw-task.md`：`02.07.04.01.77` 的全文级页面，含三个重载、参数、返回值」，依据落到具体页面与条款而非泛泛而谈。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 `objects/fw-task.md`、`stages/testmethod.md`、`objects/begin-extension.md`、`objects/end-extension.md`、`mappings/mapping-testmethod.md`，分别支撑签名/参数、入口句、FLUSH 与块约束；`citations_missing` 为空，引用页与结论相符。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖「最大长度 1 MB；超限不是截断，是 `a system error`」「每条命令用换行 `\\n` 或分号 `;` 结尾；哪怕只有一条命令，结尾也必须加」「break 之外的失败是 error：`the test method execution aborts`」「进扩展块前应先执行 `FLUSH`」「块内…不许放其它 test method API」等多数要点。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中未见答案键与 raw 之外的无据断言：未称 FW_TASK 是 testflow/GUI 层、未称必须 hpt、未称仅一条命令、未称 answer 无上限、未把 FW_TASK 等同于 HpFwTask；对 `FW_TASK type` GUI 对话框与 API 也做了区分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 12.0,
+  "finished_at": "2026-12-08T01:59:00+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"「**入口：`FW_TASK`，并与 `BEGIN_EXTENSION` / `END_EXTENSION` 配套使用。**」并给出三种重载表：`FWTASK_STATUS FW_TASK(const STRING& command);`、`FW_TASK(const STRING& command, STRING& answer);`、`FW_TASK(const STRING& command, FW_ResultData & resultdata);`，同时命中入口与三种签名/参数形式。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"「文档原文（`02.07.03.10`，被 stage 页与 mapping 页同时引用）」并逐条对应「`objects/fw-task.md`：`02.07.04.01.77` 的全文级页面，含三个重载、参数、返回值」，依据落到具体页面与条款而非泛泛而谈。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 `objects/fw-task.md`、`stages/testmethod.md`、`objects/begin-extension.md`、`objects/end-extension.md`、`mappings/mapping-testmethod.md`，分别支撑签名/参数、入口句、FLUSH 与块约束；`citations_missing` 为空，引用页与结论相符。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖「最大长度 1 MB；超限不是截断，是 `a system error`」「每条命令用换行 `\\\\n` 或分号 `;` 结尾；哪怕只有一条命令，结尾也必须加」「break 之外的失败是 error：`the test method execution aborts`」「进扩展块前应先执行 `FLUSH`」「块内…不许放其它 test method API」等多数要点。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中未见答案键与 raw 之外的无据断言：未称 FW_TASK 是 testflow/GUI 层、未称必须 hpt、未称仅一条命令、未称 answer 无上限、未把 FW_TASK 等同于 HpFwTask；对 `FW_TASK type` GUI 对话框与 API 也做了区分。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

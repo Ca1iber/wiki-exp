@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-dscp-001__anon03",
+  "task_id": "project-dscp-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案开头即给出核心结论：“DSCP（Define System Control Parameter）…用途是定义每一类 parameter set（waveform、timing、level、DPS、PMU…）可创建的最大实例数，并按实例数在 Sequencer Memory 中预留空间；`DSCP?` 读回当前设置”，并给出 9 个位置参数的固定顺序语法，命中 kp1/kp2/kp3/kp4。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "多处标注原文出处，如“文档示例：`DSCP 256,16,256,32,32,1024,16,1,256,`（[[objects/dscp.md]]）”“文档 `Application` 段把它归入 Test Setup”以及“command-reference 页记录为「all sequencer instructions and all existing sets are reset to the power-on defaults」”，说明结论来自具体页面与原文。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 objects/dscp.md、concepts/command-reference.md、objects/technology-file-for-a-device.md、stages/project.md、mappings/mapping-project.md，机械检查 citations_missing 为空，且这些页面与答案中 DSCP 定义/语法、.technology 映射、Change Device 路径等结论对应。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖 kp8“每次调用 `DSCP` 都会删除 Sequencer Memory 中原有全部数据，改完后必须重新加载 device setup”；kp5/kp9“每次切换到另一个 device 时由系统自动调用”“改动存入 `.technology`，并「communicated immediately to the firmware using the DSCP ... and other firmware commands」”；kp10/kp11“wizard 里没有的参数只能直接改 `.technology`，此时必须手工发 `DSCP`…或重新选择 device”；kp7 默认值；kp14/kp15/kp16“testpoints 和 extended_dram_factor 由 DTCP（需 *RST 激活）控制”。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中的参数默认/上限值（如 pmu_set 1024、timing_set 最大 999、`DSCP 256,16,256,32,32,1024,16,1,256,` 示例）、CNTR 取代说法、DTCP 控制项及 routing_set 由 MCD 提供等，均可在答案键 accept/uncovered/notes 或对应 raw 页面中找到依据；未发现 key 与 raw 都没有的断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 10.1,
+  "finished_at": "2026-12-08T01:57:02+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案开头即给出核心结论：“DSCP（Define System Control Parameter）…用途是定义每一类 parameter set（waveform、timing、level、DPS、PMU…）可创建的最大实例数，并按实例数在 Sequencer Memory 中预留空间；`DSCP?` 读回当前设置”，并给出 9 个位置参数的固定顺序语法，命中 kp1/kp2/kp3/kp4。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"多处标注原文出处，如“文档示例：`DSCP 256,16,256,32,32,1024,16,1,256,`（[[objects/dscp.md]]）”“文档 `Application` 段把它归入 Test Setup”以及“command-reference 页记录为「all sequencer instructions and all existing sets are reset to the power-on defaults」”，说明结论来自具体页面与原文。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 列出 objects/dscp.md、concepts/command-reference.md、objects/technology-file-for-a-device.md、stages/project.md、mappings/mapping-project.md，机械检查 citations_missing 为空，且这些页面与答案中 DSCP 定义/语法、.technology 映射、Change Device 路径等结论对应。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"覆盖 kp8“每次调用 `DSCP` 都会删除 Sequencer Memory 中原有全部数据，改完后必须重新加载 device setup”；kp5/kp9“每次切换到另一个 device 时由系统自动调用”“改动存入 `.technology`，并「communicated immediately to the firmware using the DSCP ... and other firmware commands」”；kp10/kp11“wizard 里没有的参数只能直接改 `.technology`，此时必须手工发 `DSCP`…或重新选择 device”；kp7 默认值；kp14/kp15/kp16“testpoints 和 extended_dram_factor 由 DTCP（需 *RST 激活）控制”。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"答案中的参数默认/上限值（如 pmu_set 1024、timing_set 最大 999、`DSCP 256,16,256,32,32,1024,16,1,256,` 示例）、CNTR 取代说法、DTCP 控制项及 routing_set 由 MCD 提供等，均可在答案键 accept/uncovered/notes 或对应 raw 页面中找到依据；未发现 key 与 raw 都没有的断言。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

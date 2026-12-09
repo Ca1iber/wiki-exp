@@ -1,0 +1,14 @@
+{
+  "anon_id": "level-drlv-001__anon02",
+  "task_id": "level-drlv-001",
+  "question": "`DRLV`、`RCLV`、`CLMP` 分别设置哪类 level 资源？它们的参数如何指定 pin 和电平值？",
+  "trace": "步骤 1：我先读 `index.md` 定位。索引里 [[level]] 阶段页指向 `stages/level.md`，对象清单在 `objects/index-objects.md`；用 `Grep` 搜 `DRLV|RCLV|CLMP`，命中 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md` 三个对象页。\n\n步骤 2：我读了这三个对象页和 `stages/level.md`。阶段页给出「六类 level 资源」的总纲，并把这三条命令分别归入 drive levels、compare levels、clamp levels；三个对象页给出各自的语法、参数表指针、pinlist 与电平写法。\n\n步骤 3：三页没有实质冲突。仅 `RCLV` 页与阶段页在「`@` 指全部 output pin」上一致，`DRLV` 页明确写 `@` 是 input pin，二者是**互补而非矛盾**。`range` 参数在正文「currently not available」与示例实际使用之间自相矛盾，wiki 两页都并列记录而未裁定，我按此保留。",
+  "final_answer": "这三条都是 **fixed level setup 路线** 的 level 命令（equation based 路线下同样的量写成 level 文件里的 `vih`/`vil`、`voh`/`vol`、`vch`/`vcl` 等表达式；命令只改运行期值，不改 set 里的 setup 值）。它们分别对应六类 level 资源中的三类：\n\n| 命令 | 设置的 level 资源 | 设置对象 | 对应资源名（I/O pin 侧） |\n|---|---|---|---|\n| `DRLV` | **drive levels（驱动电平）** | driver 放大器的 logic 0 / logic 1 电平 | `vih` / `vil` |\n| `RCLV` | **compare levels（比较阈值）** | 比较器的低阈值 / 高阈值 | `voh` / `vol`（FAST 比较器为单阈值 `vth`） |\n| `CLMP` | **clamp levels（钳位电平）** | 钳位开关 + 低钳位 / 高钳位电压 | `vcl` / `vch` |\n\n**参数如何指定 pin 和电平值**——三条命令共用同一套位置式语法，最后一位一律是 `{(pinlist)}`：\n\n- **电平值**：都是**整数、单位 mV**，按位置依次写。`DRLV {set}, [logic_0_level], [logic_1_level], [v3h_level|range,] (pinlist)`；`RCLV {set}, [vth|logic_0_level], [logic_1_level], [range,] (pinlist)`；`CLMP {set}, [clamp_mode], [low_clamp_level], [high_clamp_level], (pinlist)`。\n- **level set**：第一位必填 `{level_set|level_set_id}`；普通编号之外可写 `ALL` 或 `PRM`。方程路线用 `level_set_id = 100000*equation_set_no + 1000*specset_no + level_set_no`。\n- **pin 怎么写**：末尾括号里写 pin 名，逗号分隔；可直接写 `DFGP` 建过的组名；`@` 是通配符，但三条命令的 `@` 含义不同——`DRLV` 的 `@` 是**该 level set 里全部 input pin**（pinlist 只收 `I`/`IO`），`RCLV` 的 `@` 是**全部 output pin**（只收 `O`/`IO`），`CLMP` 的 `@` 是**全部 pin**（只收 `O`/`IO`）。\n- **例子**：`DRLV 1,-1750,-850,(Q0,Q1,Q2,Q3)`；`RCLV 1,-1300,-750,(Q0)`；`CLMP 1,ON,-10,5100,(Q0,Q1,Q2,Q3)`。\n\n几处关键约束：\n\n- `DRLV` 和 `RCLV` 每次调用都需要一次 **level set 激活**（文档指定批量改值时改用 `SVLR`）；`CLMP` 无此警告。\n- `RCLV` 在同一位置可写 `vth`（FAST 比较器单阈值）或 `logic_0_level`+`logic_1_level`（常规双阈值），二者是二选一。\n- `CLMP` 的 `clamp_mode` 取值为 `ON`/`OFF`；范围与默认值只在 `Pin Scale 800` 给出（`-1800`…`6800` mV，上电默认 `-250`），并有 `high_clamp_level - low_clamp_level` 须在 `0`…`8.6 V` 内的约束；`Pin Scale 9G` 无钳位（写了会被忽略）。",
+  "citations": [
+    "stages/level.md",
+    "objects/drlv.md",
+    "objects/rclv.md",
+    "objects/clmp.md"
+  ],
+  "uncertainty": "- 三个对象页的 `## Parameters` 都是**表格指针**，真表在 raw（`98577.htm` / `98717.htm` / `98505.htm`）；我未读 raw 表，逐格的完整参数说明以 wiki 转述和引文为准。\n- `DRLV`/`RCLV` 的 `range` 参数：原文正文说 `currently not available`，示例却实际使用，wiki 两页并列未裁定；`range` 在 7.10.3 上是否可用，wiki 未覆盖。\n- `CLMP` 的两张卡（PS3600/PS9G）钳位电压范围、`swing` 上限，wiki 未覆盖，需查卡规格文档。\n- 三个对象页均标 `verified: doc-only`，未在真机验证。"
+}

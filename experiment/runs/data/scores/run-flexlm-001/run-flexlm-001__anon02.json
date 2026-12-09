@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-flexlm-001__anon02",
+  "task_id": "run-flexlm-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「错误码 -9：Invalid host。本机的 hostid 与 license file 中指定的 hostid 不一致」「错误码 -15：Cannot connect to license server。连不上 license server；原因可能是 license server 进程 lmgrd 尚未启动，或者使用了错误的 port@host，或者使用了错误的 license file」同时命中 kp1/kp2/kp3。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "明确把结论归到专页的错误码表：「按数字码查表，确认 description」「我按专页原文采信：-9、-15 都只有一句 description」，说明依据来自 FLEXlm license error messages 表的对应条目。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为非空的 `index.md` 与 `errors/error-flexlm-license-codes.md`，且答案所述 -9/-15 条目及「-14 唯一 workaround」均与该错误码表内容一致，机械检查也显示引文多数落在所引页面内。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "「就 -15 而言，描述本身列出的三个排查方向是：启动 lmgrd、核对 port@host、核对所用 license file」「-9 没有 workaround」「唯一逐码 workaround 是 -14 的『用 IP 地址代替主机名』，不适用于 -9/-15」，覆盖了 -15 成因指向、-9 无修复步骤以及不误套 -14。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "「同码在 FLEXlm 与 FLEXnet 下含义相同」「完整错误列表见 FLEXnet Licensing End User Guide 的 Appendix E」等与错误码页自述一致，未发现 raw 或答案键之外的新断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 14.0,
+  "finished_at": "2026-12-04T03:23:47+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"「错误码 -9：Invalid host。本机的 hostid 与 license file 中指定的 hostid 不一致」「错误码 -15：Cannot connect to license server。连不上 license server；原因可能是 license server 进程 lmgrd 尚未启动，或者使用了错误的 port@host，或者使用了错误的 license file」同时命中 kp1/kp2/kp3。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"明确把结论归到专页的错误码表：「按数字码查表，确认 description」「我按专页原文采信：-9、-15 都只有一句 description」，说明依据来自 FLEXlm license error messages 表的对应条目。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为非空的 `index.md` 与 `errors/error-flexlm-license-codes.md`，且答案所述 -9/-15 条目及「-14 唯一 workaround」均与该错误码表内容一致，机械检查也显示引文多数落在所引页面内。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"「就 -15 而言，描述本身列出的三个排查方向是：启动 lmgrd、核对 port@host、核对所用 license file」「-9 没有 workaround」「唯一逐码 workaround 是 -14 的『用 IP 地址代替主机名』，不适用于 -9/-15」，覆盖了 -15 成因指向、-9 无修复步骤以及不误套 -14。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"「同码在 FLEXlm 与 FLEXnet 下含义相同」「完整错误列表见 FLEXnet Licensing End User Guide 的 Appendix E」等与错误码页自述一致，未发现 raw 或答案键之外的新断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

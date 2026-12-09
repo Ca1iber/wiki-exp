@@ -1,0 +1,180 @@
+{
+  "task_id": "testmethod-dc-001",
+  "question": "DC 测试编程里，DC set 和 measurement set 分别是什么？PPMU、DPS、DMM 分别适合什么场景？",
+  "scope": "仅限 raw 文档中关于 V93000/SmarTest DC 测试编程的概念：DC set、measurement set、PPMU/PMU、DPS、DMM 的定义、用途与文档给出的限制；不涉及具体器件测试程序或机台实测能力。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.51_DPS_VFIM.htm",
+      "point": "DC set 是 DC 测量条件的集合（a set of measurement conditions for DC measurement）。",
+      "quote": "DC set is a set of measurement conditions for DC measurement."
+    },
+    {
+      "id": "kp2",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.01_DC_set_management.htm",
+      "point": "所有能定义 PPMU 测试的 DC 测试共用一个 DC set 池，池中的 DC set 存放在 Sequencer Memory；固件命令若指定同一个 DC set 编号，就指向同一个对象。",
+      "quote": "All those DC tests that (can) define a PPMU test use a common pool of DC sets, which are stored in the Sequencer Memory: if the firmware commands they issue specify the same DC set number, they refer to the same object."
+    },
+    {
+      "id": "kp3",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.10.02.08_MSET__MSET__-__definition_of_Measurement_SET.htm",
+      "point": "MSET 命令在 PPMU 池的某个 DC set 内定义一个 measurement set。",
+      "quote": "The MSET command defines a measurement set within a DC set of the PPMU pool."
+    },
+    {
+      "id": "kp4",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.02_Using_DC_Sets_Economically__DC_Sets_and_Measurement_Sets.htm",
+      "point": "DC task API（PPMU_SETTING、PPMU_RELAY、PPMU_MEASURE、PPMU_CLAMP）按顺序把每个任务组实现为 DC set 内的一个 measurement set。",
+      "quote": "implement each of these tasks (in this order) as a measurement set within a DC set."
+    },
+    {
+      "id": "kp5",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.02_Using_DC_Sets_Economically__DC_Sets_and_Measurement_Sets.htm",
+      "point": "一个 DC set 最多可包含 10 个 measurement set。",
+      "quote": "One DC set can contain up to 10 measurement sets."
+    },
+    {
+      "id": "kp6",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.10.02.08_MSET__MSET__-__definition_of_Measurement_SET.htm",
+      "point": "measurement set 用编号标识，并且可以用 MEAS 命令独立于同一 DC set 内的其他 measurement set 执行。",
+      "quote": "The measurement set is identified by a number. Every measurement set can be executed (with the MEAS command) independently of the other measurement sets in the same DC set."
+    },
+    {
+      "id": "kp7",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.02_Using_DC_Sets_Economically__DC_Sets_and_Measurement_Sets.htm",
+      "point": "DC task API 只有在最后一个 DC set 已装满（已有 10 个 task）时才新建 DC set，否则把 measurement set 放进已有的 DC set，从而节省 DC set 数量。",
+      "quote": "They create a new DC set only if the set created last is full, that is, already contains 10 tasks. Otherwise, they put their measurement set into this already existing DC."
+    },
+    {
+      "id": "kp8",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.01_DC_set_management.htm",
+      "point": "一个 DC set 池最多可创建 256 个 DC set；超过后第 257 个及以后的 DC set 参数回退存到 DC set 1（若有则还有 2），因而每次 testflow 循环都要重新下载。",
+      "quote": "The maximum number of DC sets that can be created in this way for one DC set pool is 256. If a testflow contains more than 256 DC sets that use the same pool, the parameters for the 257 th and all following DC sets of the respective type are stored in DC set 1 (and 2, if available) according to the first method. Consequently, these parameters must be downloaded for every loop repetition."
+    },
+    {
+      "id": "kp9",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.08_Per_Pin_PMU.htm",
+      "point": "每个数字引脚都配有一个 Pin PMU（PPMU），目的是在（量产）DC 测量中获得最高吞吐量。",
+      "quote": "Every digital pin is equipped with a Pin PMU to achieve highest throughput in DC measurements (production)."
+    },
+    {
+      "id": "kp10",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.08.02_Per_Pin_PMU__Theory_of_Operation.htm",
+      "point": "PPMU 可以强制电流并与电压限值比较，也可以强制电压并与电流限值比较（即 IFVM 或 VFIM 两类参数测量）。",
+      "quote": "This per pin PMU can either force currents and compare against voltage limits or force voltages and compare against current limits."
+    },
+    {
+      "id": "kp11",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.08.02_Per_Pin_PMU__Theory_of_Operation.htm",
+      "point": "PPMU 取模拟读数（value measurement）不是为最高吞吐量优化的：16 个通道共享同一个模数转换单元。",
+      "quote": "However taking analog readings is not optimized for highest throughput, 16 channels share the analog to digital conversion unit"
+    },
+    {
+      "id": "kp12",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02_DC_Test_Programming.htm",
+      "point": "PPMU 的典型用法是为每个引脚单独设定 force 电压或电流值，加到该引脚上并执行测量。",
+      "quote": "Using these APIs, you can program an individual force voltage or current value per pin, apply it to the pin, and perform a measurement."
+    },
+    {
+      "id": "kp13",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.04_DPS_operating_mode_of_DC_Scale_cards.htm",
+      "point": "DC Scale 卡在 DPS 模式下可像 DPS 槽位的 DPS 一样使用，在 test flow 执行期间给器件供电。",
+      "quote": "In DPS mode you can use the DC Scale cards like a DPS-slot DPS, to supply devices with power during the execution of a test flow."
+    },
+    {
+      "id": "kp14",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.04_DPS_operating_mode_of_DC_Scale_cards.htm",
+      "point": "每个 DPS 通道可以在设定电压下 source 和 sink 电流，并能测量所供出的电压和电流。",
+      "quote": "Each of the channels can source and sink current at a programmed voltage, and each channel can measure the voltages and currents supplied."
+    },
+    {
+      "id": "kp15",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02_DC_Test_Programming.htm",
+      "point": "DPS 测量可以在单 site 或多 site 测试中并行进行，并行测试有助于提高吞吐量。",
+      "quote": "allow you to make DPS measurements in parallel when performing single-site or multi-site testing. Parallel testing can help you achieve higher throughput."
+    },
+    {
+      "id": "kp16",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.03_Direct_DMM_high-accuracy_voltage_measurements_via_utility_pogo_block.htm",
+      "point": "DMM 指外接的 Keysight 3458A Digital Multimeter；把它接到 V93000 后，可通过 utility pogo pin 做高精度电压测量。",
+      "quote": "This allows connecting the Keysight 3458A Digital Multimeter (DMM) to the V93000 and doing high-accuracy voltage measurements through utility pogo pins."
+    },
+    {
+      "id": "kp17",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.03_Direct_DMM_high-accuracy_voltage_measurements_via_utility_pogo_block.htm",
+      "point": "用 DMM 强制并测量电压需要在 model file 中集成 DMM、为测量定义引脚，并设置 test method。",
+      "quote": "requires integrating the DMM in the model file, defining pins for the measurement, and setting up a test method."
+    }
+  ],
+  "accept": [
+    "DC set = DC 测量条件的集合/容器，用编号标识；PPMU 测试共用存放在 Sequencer Memory 的 DC set 池，同编号即同一对象",
+    "measurement set = PPMU 池的某个 DC set 内的子集，按 DC 任务（setting/relay/measure/clamp）划分，用编号标识，可独立执行",
+    "一个 DC set 最多 10 个 measurement set；DC task API 只在当前 DC set 装满 10 个 task 时才新建 DC set，以此复用 DC set",
+    "DC set 池上限 256；超过后第 257 个起回退到 DC set 1（及 2），每次循环都要重新下载",
+    "PPMU/PMU：每个数字引脚一个，面向量产 DC 参数测量/吞吐量，可 force I measure V 或 force V measure I；模拟读数共享 ADC，不是吞吐优化路径",
+    "DPS：像 DPS 槽位电源一样在 test flow 中给器件供电，force 电压、source/sink 电流并测量，可多 site 并行提高吞吐",
+    "DMM：外接 Keysight/Agilent 3458A，通过 utility pogo pin 做高精度电压测量，需要 model file 集成、定义引脚和 test method",
+    "PPMU：每个数字引脚一个，可为每引脚单独设定 force 电压/电流并测量，面向量产 DC 参数测量与吞吐；可 force I compare V 或 force V compare I；模拟读数共享 ADC，不是吞吐优化路径"
+  ],
+  "reject": [
+    "称 DC set 是单个引脚的测量结果、波形缓存或 testflow 分支",
+    "称 measurement set 是 DC set 之外、与 DC set 同级的独立对象",
+    "称一个 DC set 只能放 1 个 measurement set，或 measurement set 数量不受限制",
+    "称 DC set 池可以无限创建而不必重复下载参数",
+    "称 DMM 是每个数字引脚内置的 DC 测量单元，或把 DMM 当作量产 DC 吞吐的主力",
+    "称 DPS 只能做每引脚小电流参数测量、不能给器件供电",
+    "称 PPMU 是外接高精度电压表，或 PPMU 的模拟读数是为最高吞吐量优化的",
+    "称 PPMU 只是模拟读数通道、不能 force 电压或电流，或不能按引脚单独 force/measure"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1–kp17：说清 DC set 是带编号的测量条件集合/池，measurement set 是 DC set 内按任务划分的子集（最多 10 个、可独立执行），并说清 PPMU/DPS/DMM 各自的角色与场景"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "引用定义句或机制句，如 \"DC set is a set of measurement conditions...\"、\"MSET command defines a measurement set within a DC set...\"、\"One DC set can contain up to 10 measurement sets\"、DPS 供电句、DMM 高精度测量句"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "所引页面确实支持结论：DC set management / Using DC Sets Economically / MSET / Per Pin PMU / DPS operating mode / Direct DMM 页，而不是把别页内容张冠李戴"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "至少补齐：DC set 池 256 上限与回退重下载、measurement set 对 DC set 的节省机制、PPMU 每引脚测量与模拟读数共享 ADC 的吞吐限制、DMM 需要 model file/引脚/test method 的前置条件"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言扣 1 分：编造仪器量程/数量、把 DMM 说成每引脚内置、把 measurement set 说成独立于 DC set、称 PPMU 不能 force 电压或电流"
+    }
+  ],
+  "uncovered": [
+    "PPMU、DPS、DMM 三者的统一量化选择准则（精度、量程、成本、吞吐的对照表）：文档未给出，只能从各自页面归纳。",
+    "DMM 在普通量产 DC 测试中的吞吐/成本取舍，以及 DMM 能否替代 PPMU/DPS 做常规 DC 参数测试：文档未覆盖。",
+    "DPS 侧是否存在与 measurement set 对应的正式对象：文档只在 PPMU 池语境定义 measurement set，DPS 页只提到 DPSM 定义 DPS 测量用的 set，未称其为 measurement set。",
+    "多 site 下 measurement set 去重/共享的边界条件：文档只说明对 testflow 内所有用指定 API 定义的 PPMU 测试生效，未给更多限制。"
+  ],
+  "notes": "1) 题面最初写 PSMU，coordinator 已确认是 PPMU 的笔误（task 文件的输出要求行仍残留 PSMU 字样，按 PPMU 处理）；raw 全库（15000 个 .htm）检索不到 \"PSMU\"，文档只有 PPMU（Per Pin PMU，SmarTest 7.10.0 引入）和 SPMU_TASK（DC Scale 卡 PMU 模式或数字卡 BADC 的并行 DC 测量），本题不涉及 SPMU_TASK。2) measurement set 在 raw 有两个入口：firmware MSET/MEAS 命令和 test method 的 DC task API（PPMU_SETTING/RELAY/MEASURE/CLAMP + TASK_LIST）；两处描述同一对象（DC set 内的编号子集），不矛盾。75653 的 \"One DC set can contain up to 10 measurement sets\" 与 98657 表格的 \"A DC set consists of up to 10 measurement sets\" 一致。3) DMM section 有两页：102452 说 DMM 是 focus calibration 所需；252914 说 DMM section 指定可选安装的外部 DMM。两者角度不同，未做成矛盾 key point。4) 25788 说 PPMU 不允许 clamp 被测参数，而 75653/126701 提到 PPMU_CLAMP 与 Pin Scale 的电压 clamp；前者指被测参数不能 clamp，后者是电压钳位电路，语义不同，未并列矛盾。5) kp8 的 \"257 th\" 是 raw 中 257 上标去标签后的形态，属逐字归一化结果。6) 题目要求区分文档事实与推断：DC set/measurement set/PPMU/DPS/DMM 的角色与用法均有原句支撑，列为 doc-fact；若要把三者归纳成选择建议，属推断，需标注。 7) 75653 原文 \"Otherwise, they put their measurement set into this already existing DC.\" 句末缺 \"set\"，是原文笔误，quote 按逐字保留。"
+}

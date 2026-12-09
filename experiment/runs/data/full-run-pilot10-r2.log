@@ -1,0 +1,81 @@
+=== runner r2 ===
+任务 10 道；运行 40 次
+agent: F:\master-dev\wiki-experiment\experiment\runs\agents\wiki-answerer.md
+arm-key: F:\master-dev\wiki-experiment\experiment\runs\data\arm-key.json
+claude: C:\Users\26986\AppData\Roaming\npm\node_modules\@anthropic-ai\claude-code\bin\claude.exe
+并发：每臂 3，共 6
+[skip] timing-waveform-001__B__r1
+[skip] project-constraint-001__B__r2
+[skip] testmethod-dc-001__A__r1
+[skip] results-edf-001__A__r1
+[skip] pin-utilitylines-001__A__r1
+[skip] testflow-flag-001__A__r1
+[skip] results-tmlimits-001__B__r1
+[skip] results-tmlimits-001__A__r1
+[skip] results-edf-001__B__r1
+[skip] project-modelfile-001__B__r1
+[ok]   project-modelfile-001__A__r2
+[skip] run-flexlm-001__B__r1
+[skip] run-sitefocus-001__A__r1
+[skip] pin-utilitylines-001__B__r1
+[ok]   project-modelfile-001__B__r2
+[ok]   results-edf-001__A__r2
+[ok]   timing-waveform-001__A__r2
+[skip] project-modelfile-001__A__r1
+[ok]   timing-waveform-001__B__r2
+[skip] run-flexlm-001__A__r1
+[ok]   pin-utilitylines-001__B__r2
+[ok]   run-sitefocus-001__A__r2
+[ok]   results-tmlimits-001__B__r2
+[skip] project-constraint-001__B__r1
+[skip] testmethod-dc-001__B__r1
+[skip] testflow-flag-001__B__r1
+[skip] timing-waveform-001__A__r1
+[ok]   run-flexlm-001__B__r2
+[ok]   testmethod-dc-001__B__r2
+[ok]   pin-utilitylines-001__A__r2
+[skip] project-constraint-001__A__r1
+[ok]   results-edf-001__B__r2
+[ok]   testmethod-dc-001__A__r2
+[skip] run-sitefocus-001__B__r1
+[ok]   testflow-flag-001__B__r2
+[ok]   results-tmlimits-001__A__r2
+[ok]   run-sitefocus-001__B__r2
+[skip] project-constraint-001__A__r2
+[ok]   testflow-flag-001__A__r2
+[ok]   run-flexlm-001__A__r2
+完成：ok=18 err=0 skipped=22
+RUNNER_EXIT=0
+=== extract ===
+answers: 40；packets: 40；任务数: 10
+=== mech ===
+mech: 40 条
+=== score ===
+待评 22 份；并发 3
+完成：ok=0 err=0 skipped=22
+SCORE_EXIT=0
+=== aggregate ===
+| 臂 | n | 总分均值 | sd | 结论 | 依据 | 出处 | 后果 | 幻觉率 |
+|---|---|---|---|---|---|---|---|---|
+| html | 11 | 4.455 | 0.82 | 1.909 | 1 | 0.909 | 0.636 | 0.0 |
+| md | 11 | 4.636 | 0.505 | 1.909 | 1 | 1 | 0.909 | 0.182 |
+
+| 臂 | n | 输入 | 缓存读 | 输出 | 总 token | 成本均值 USD | 成本合计 USD |
+|---|---|---|---|---|---|---|---|
+| html | 11 | 31173.909 | 92997.818 | 3522.364 | 127694.091 | 0.290428 | 3.194703 |
+| md | 11 | 41801 | 234216.727 | 6405.727 | 282423.455 | 0.486257 | 5.348822 |
+
+| 臂 | n | 工具调用 | Read | Grep | 去重读页 | raw 指针读 |
+|---|---|---|---|---|---|---|
+| html | 11 | 11.636 | 6.091 | 2.727 | 4.818 | 0 |
+| md | 11 | 15 | 6.818 | 5.182 | 5.727 | 0.364 |
+
+| 臂 | Read wiki / raw | 重复读 | 失败 Read | Grep wiki / raw | 工具结果字符 | 被拒调用 |
+|---|---|---|---|---|---|---|
+| html | 4.818 / 0 | 0 | 1.273 | 2.273 / 0 | 72924.909 | 0 |
+| md | 5.636 / 0.273 | 0.273 | 0.818 | 4.727 / 0 | 93988.727 | 0 |
+
+配对：10 题；md 胜 3 / html 胜 3 / 平 4；平均差（md − html）= 0.2
+
+逐题汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\<task_id>\summary.md
+全局汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\all\summary.md

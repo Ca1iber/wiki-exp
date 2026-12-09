@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-waveform-001__anon04",
+  "task_id": "timing-waveform-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确区分三者：`wavetable 只装波形形状`、`timing set 只装 period 与 edge delay`、`waveform set 是运行时容器，把形状表、device cycle 和一组 timing set 装在一起`，并说明 `A timing set forms a part of a waveform set`，命中 kp1、kp4、kp9/kp10 三个核心区分。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用文档原句，如 `A waveform set is a logical entity stored in system memory that holds:`、`The test system period / Edge placement delays for the configured pins`、`Physical waveform shapes are defined in a wavetable, edge delays are defined in a timing set.`，不是只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 `concepts/waveform-set.md`、`stages/timing.md`、`concepts/timing-setup-commands.md`、`mappings/mapping-timing.md`、`objects/timing-equation-set.md` 共 5 页，citations_missing 为空；这些页面与 waveform set/timing set/wavetable 的结论对应，未见引用错页。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖层级与引用关系：`每个 waveform set 至少有一个 timing set，叫 TS 1`、`A timing set always belongs to one waveform set. You cannot use the same timing set in several waveform sets.`；也列出 all-pin 的 `system clock period`、`default device cycle name` 与 per-pin 的 `device cycle 定义（device cycle table）`、`physical waveform 定义（physical waveform table）`、`一个或多个 timing set`，并说明 equation-based 下 `wavetable 靠 timing specification 与 equation set、spec set 绑在一起`。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现答案键 reject 项中的错误断言，如“wavetable 是 waveform set 的子集”“timing set 保存波形形状”“timing set 可跨 waveform set 复用”；额外细节属于补充说明，未改变核心结论。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 42.3,
+  "finished_at": "2026-12-04T03:26:34+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确区分三者：`wavetable 只装波形形状`、`timing set 只装 period 与 edge delay`、`waveform set 是运行时容器，把形状表、device cycle 和一组 timing set 装在一起`，并说明 `A timing set forms a part of a waveform set`，命中 kp1、kp4、kp9/kp10 三个核心区分。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用文档原句，如 `A waveform set is a logical entity stored in system memory that holds:`、`The test system period / Edge placement delays for the configured pins`、`Physical waveform shapes are defined in a wavetable, edge delays are defined in a timing set.`，不是只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 `concepts/waveform-set.md`、`stages/timing.md`、`concepts/timing-setup-commands.md`、`mappings/mapping-timing.md`、`objects/timing-equation-set.md` 共 5 页，citations_missing 为空；这些页面与 waveform set/timing set/wavetable 的结论对应，未见引用错页。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖层级与引用关系：`每个 waveform set 至少有一个 timing set，叫 TS 1`、`A timing set always belongs to one waveform set. You cannot use the same timing set in several waveform sets.`；也列出 all-pin 的 `system clock period`、`default device cycle name` 与 per-pin 的 `device cycle 定义（device cycle table）`、`physical waveform 定义（physical waveform table）`、`一个或多个 timing set`，并说明 equation-based 下 `wavetable 靠 timing specification 与 equation set、spec set 绑在一起`。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现答案键 reject 项中的错误断言，如“wavetable 是 waveform set 的子集”“timing set 保存波形形状”“timing set 可跨 waveform set 复用”；额外细节属于补充说明，未改变核心结论。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

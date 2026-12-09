@@ -1,0 +1,188 @@
+{
+  "task_id": "project-modelfile-001",
+  "question": "SmarTest 启动时 model file 被拒，文档列出的 IOCHANNEL 错误有哪几类？各自含义是什么？",
+  "scope": "只回答 SmarTest 启动时 model file（IOCHANNEL）错误的分类型、各类含义/触发条件/后果，以及它们与 FlexLM/FlexNet 数字错误码的区别。超出范围：逐个 FLEXlm 错误码的完整含义、model file 的编写语法、许可证采购流程。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "model file 错误消息又称 IOCHANNEL 错误消息，文档明确把它们分为四类。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01_Model_file_error_messages.htm",
+      "quote": "Model file error messages, also called IOCHANNEL error messages, belong to one of four types:"
+    },
+    {
+      "id": "kp2",
+      "point": "四类分别是 parser syntax error、feature dependency error、hardware compatibility error、license number error。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09_Error_handling.htm",
+      "quote": "They can be either either parser syntax errors, feature dependency errors, hardware compatibility errors, or license number errors."
+    },
+    {
+      "id": "kp3",
+      "point": "parser syntax error 表示 model file 的语法和 mandatory settings 不正确。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.01_Parser_syntax_error.htm",
+      "quote": "A parser syntax error indicates that the model file does not have the correct syntax and mandatory settings."
+    },
+    {
+      "id": "kp4",
+      "point": "parser syntax error 的典型触发条件：某个 required feature 未在 model file 中定义（条目留空）；此时显示 parser syntax error 消息且 SmarTest 不启动。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.01_Parser_syntax_error.htm",
+      "quote": "If a required feature is not defined in the model file - if the entry is left blank - a parser syntax error message will be displayed and SmarTest will not start."
+    },
+    {
+      "id": "kp5",
+      "point": "feature dependency error 表示 model file 中列出的参数彼此不兼容。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.02_Feature_dependency_error.htm",
+      "quote": "A feature dependency error indicates that parameters shown in the model file are not compatible with each other"
+    },
+    {
+      "id": "kp6",
+      "point": "检测到 feature 不兼容时，会显示 model file error 窗口，且 SmarTest 不启动。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.02_Feature_dependency_error.htm",
+      "quote": "If incompatible features are detected, a model file error window will be displayed and SmarTest will not start."
+    },
+    {
+      "id": "kp7",
+      "point": "feature dependency error 的文档示例：同一 model file 中所有 channel 必须使用相同的 timing bundle 配置，不同配置会触发该错误。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.02_Feature_dependency_error.htm",
+      "quote": "Since the same timing bundle configuration must be used for all channels in a model file, a feature dependency error will occur if different timing bundle configurations are entered in the model file."
+    },
+    {
+      "id": "kp8",
+      "point": "hardware error 涵盖三种可能：请求的硬件不存在、装错了硬件、或 model file 中的硬件描述不正确。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.03_Hardware_error.htm",
+      "quote": "the requested hardware is not present, the wrong hardware is installed, or the model file contains an incorrect hardware description."
+    },
+    {
+      "id": "kp9",
+      "point": "hardware error 的报错出现在 report window，会具体指出哪台已安装硬件与请求不兼容。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.03_Hardware_error.htm",
+      "quote": "The error message, which will appear in the report window, tells you specifically which installed hardware is incompatible with your request."
+    },
+    {
+      "id": "kp10",
+      "point": "hardware error 不适用于 offline mode；offline 是仿真模式，接受所有硬件分配。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.03_Hardware_error.htm",
+      "quote": "Hardware errors do not apply in offline mode. Offline mode is a simulation mode and accepts all hardware assignments."
+    },
+    {
+      "id": "kp11",
+      "point": "license number error 表示请求的配置与能力没有足够的许可证可用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.04_License_number_error.htm",
+      "quote": "A license number error indicates that not enough licenses are available for the requested configuration and capability."
+    },
+    {
+      "id": "kp12",
+      "point": "license number error 的消息会显示 required、available、missing 三种许可证数量。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.04_License_number_error.htm",
+      "quote": "The error message displays the number of required, available, and missing licenses."
+    },
+    {
+      "id": "kp13",
+      "point": "license number error 的后果：该类型的 license check-out 被取消，该类型的所有许可证退回服务器，系统以缩减后的能力（reduced capabilities）启动，而不是完全启动不了。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09.01.04_License_number_error.htm",
+      "quote": "When a license number error occurs the license check-out process for that type is canceled. All licenses of that type, for example, all speed licenses, are returned to the server, and the system starts with reduced capabilities."
+    },
+    {
+      "id": "kp14",
+      "point": "FlexNet licensing errors 是文档并列的另一类错误，分为 license server、license client、license file 三种。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09_Error_handling.htm",
+      "quote": "These are either license server, license client, or license file errors."
+    },
+    {
+      "id": "kp15",
+      "point": "FLEXlm/FlexNet 错误使用数字错误码标识，且同一数字码在 FLEXlm 与 FLEXnet 中是相同的。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "FLEXlm and FLEXnet provide error messages that can help guide you in diagnosing a problem. Note that FLEXlm and FLEXnet errors with the same numerical code are identical."
+    },
+    {
+      "id": "kp16",
+      "point": "FLEXlm 错误码表中的数字码以负号开头（文档表格列出 -1 至 -26 的常见码），例如 -1 表示 Cannot find license file。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "-1 Cannot find license file."
+    },
+    {
+      "id": "kp17",
+      "point": "IOCHANNEL（model file）错误是按名称分类的（parser syntax / feature dependency / hardware compatibility / license number），不是 FLEXlm/FlexNet 的 -1～-26 负数数字码；两类错误分属不同的错误家族。",
+      "kind": "inference",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.09_Error_handling.htm",
+      "quote": "Model file error messages, or IOCHANNEL error messages, relate to your test setup."
+    },
+    {
+      "id": "kp18",
+      "point": "启动检查顺序：先做 parser syntax 与 feature dependency 检查；offline 模式下若未出错即设定请求的配置，后续检查不再执行（即 hardware 与 license 检查只在 online 模式进行）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.04.01.01_How_SmarTest_sets_the_system_configuration__for_SmarTest_7.htm",
+      "quote": "In offline mode, if no error has occurred, the requested system configuration and capability is set at this point. The subsequent checks are not performed."
+    }
+  ],
+  "accept": [
+    "把 IOCHANNEL 错误等同于 model file 错误，并列出四类：parser syntax / feature dependency / hardware compatibility（或 hardware）/ license number",
+    "用中文译名回答：解析器语法错误、特性依赖错误、硬件兼容性（硬件）错误、许可证数量错误",
+    "说明 parser syntax 是语法或必填项（mandatory settings / required feature）缺失问题",
+    "说明 feature dependency 是 model file 内参数互相不兼容（例如各 channel 的 timing bundle 必须一致）",
+    "说明 hardware error 是请求硬件不存在、装错硬件或硬件描述错误，并提到 offline 模式不检查硬件",
+    "说明 license number error 是许可证不足，会显示所需/已有/缺失数量，系统降能力启动",
+    "明确指出四类 IOCHANNEL 错误不是 FlexLM/FlexNet 的负数数字错误码，数字错误码属于另一类错误",
+    "引用 02.04.05.09 下对应页面作为依据"
+  ],
+  "reject": [
+    "只列三类、漏掉某一类，或额外编造第五类 IOCHANNEL 错误",
+    "把 IOCHANNEL 错误当成 FLEXlm 的 -1～-26 数字错误码来回答",
+    "说 license number error 会导致 SmarTest 无法启动（文档说系统以缩减能力启动）",
+    "说 hardware error 在 offline 模式下也会检查/报错",
+    "把 feature dependency error 解释成语法错误或硬件不匹配",
+    "把 parser syntax error 解释成许可证或硬件问题",
+    "编造文档中没有的错误消息文本或错误窗口名称",
+    "声称四类错误都由 FLEXlm 许可证服务器产生"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "列全四类并给出各类正确含义（kp1、kp2、kp3、kp5、kp8、kp11）；缺类或错义按比例扣"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "说明结论来自 model file error messages 页或对应错误子页的规则/原句（如“belong to one of four types”）"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用 02.04.05.09.01 及其子页、02.04.05.09 Error handling 或 02.04.06.09.01 FLEXlm 页，且页面确实支持所述结论"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说明 parser syntax 与 feature dependency 会阻止 SmarTest 启动（kp4、kp6），license number error 会降能力启动（kp13），hardware error 不适用于 offline（kp10）"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（编造第五类、错报启动后果、把四类说成 FLEXlm 数字码）扣 1 分，最多扣 1"
+    }
+  ],
+  "uncovered": [
+    "hardware error 是否会导致 SmarTest 不启动：hardware error 页只说消息出现在 report window，未明说是否阻止启动。",
+    "四类错误各自对应的具体报错窗口标题/文本格式：只有 license number error 页给出示例，其余页面未给出。",
+    "从 IOCHANNEL 参数到各类错误的完整映射规则：文档只给出 timing bundle 一致性的一个示例。",
+    "FLEXlm 错误码的完整列表：文档只列常见码，并指引见 FLEXnet Licensing End User Guide 附录 E。",
+    "“model file 被拒”不是文档的统一措辞；文档描述的是启动检查失败与错误消息，具体拒绝/终止行为按错误类型不同。"
+  ],
+  "notes": "命名差异（非矛盾，语义相同）：总览页 79162 与 Error handling 页写 hardware compatibility error，而子页标题与 79161 写 Hardware error / Hardware status check；本 key 用 hardware compatibility error 指同一类。Error handling 页原文有笔误 “either either”，quote 按 raw 逐字保留。license number error 的后果在 79167 写作 system starts with reduced capabilities，在 79161 写作 software starts with minimum hardware base capabilities，语义一致，未做成矛盾 key point。kp17 是跨页推断：79162 说明四类按名称分类，56455 说明 FLEXlm 错误用数字码；两条合起来得出“不是数字码”的区分，故标 inference。kp16 的“-1 至 -26”是从 56455 表格列出的码归纳（-1、-2、-3、-4、-5、-8、-9、-10、-11、-13、-14、-15、-16、-18、-21、-26），quote 只取表格首行。"
+}

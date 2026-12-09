@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-modelfile-001__anon04",
+  "task_id": "project-modelfile-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案完整列出四类：“1. Parser syntax error（解析器语法错误）……2. Feature dependency error（特性依赖错误）……3. Hardware error（硬件错误）……4. License number error（license 数量错误）”，且各类含义与答案键一致：parser 为“语法或 mandatory settings 不正确，或者某个 required feature 在文件里留空”；feature dependency 为“model file 里的参数彼此不兼容（如……timing bundle 之间的配置不一致）”；hardware 为“请求的硬件不存在、装错了硬件、或 model file 里硬件描述写错”；license number 为“该类型 license 的 check-out 过程被取消，这类 license 全部退回服务器，系统以降级能力启动”。四类齐全，含义正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确把结论归于文档：“SmarTest 启动时报的 model file error 也叫 IOCHANNEL error，文档中明确分为四类”；trace 也说明“阅读该错误页，找到 02.04.05.09.01 对四类的逐字定义，以及四个子页（.01~.04）各自的表现、原因、修复”。虽然正文未逐字引用规则原句，但说明了分类与各类含义来自 model file error / IOCHANNEL 错误页及其子页，而非仅给出结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"errors/error-model-file-rejected-at-startup\", \"index\"]，机械检查显示 citations_missing 为空、citations_total=2；trace 指明该错误页载有 02.04.05.09.01 的四类逐字定义及 .01~.04 子页内容，引用页与所述结论对应。index 仅为索引入口，不单独支撑结论，但主引用页可支撑。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖了答案键要求的后果：parser syntax“一旦出现，SmarTest 就不会启动”；feature dependency“弹出 model file error 窗口，SmarTest 不启动”；license number“系统以降级能力启动（不阻止启动）”；hardware“offline mode 不适用（仿真模式接受所有硬件指派）”。三项关键启动后果与 offline 边界均已说明。"
+    },
+    "幻觉": {
+      "penalty": -1,
+      "evidence": "答案断言“前三类会让 SmarTest 起不来（parser / feature dependency 静默不启动，hardware 在 report window 报明细）”，把 hardware error 也归入“会让 SmarTest 起不来”。答案键的 uncovered 明确说明 hardware error 页只提到“消息出现在 report window”，未明说是否阻止启动；这是答案键和 raw 均无据的启动后果断言。其余细节未见明显编造第五类或把四类说成 FLEXlm 数字码。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 33.6,
+  "finished_at": "2026-12-04T03:23:15+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案完整列出四类：“1. Parser syntax error（解析器语法错误）……2. Feature dependency error（特性依赖错误）……3. Hardware error（硬件错误）……4. License number error（license 数量错误）”，且各类含义与答案键一致：parser 为“语法或 mandatory settings 不正确，或者某个 required feature 在文件里留空”；feature dependency 为“model file 里的参数彼此不兼容（如……timing bundle 之间的配置不一致）”；hardware 为“请求的硬件不存在、装错了硬件、或 model file 里硬件描述写错”；license number 为“该类型 license 的 check-out 过程被取消，这类 license 全部退回服务器，系统以降级能力启动”。四类齐全，含义正确。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案明确把结论归于文档：“SmarTest 启动时报的 model file error 也叫 IOCHANNEL error，文档中明确分为四类”；trace 也说明“阅读该错误页，找到 02.04.05.09.01 对四类的逐字定义，以及四个子页（.01~.04）各自的表现、原因、修复”。虽然正文未逐字引用规则原句，但说明了分类与各类含义来自 model file error / IOCHANNEL 错误页及其子页，而非仅给出结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 为 [\\\"errors/error-model-file-rejected-at-startup\\\", \\\"index\\\"]，机械检查显示 citations_missing 为空、citations_total=2；trace 指明该错误页载有 02.04.05.09.01 的四类逐字定义及 .01~.04 子页内容，引用页与所述结论对应。index 仅为索引入口，不单独支撑结论，但主引用页可支撑。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"答案覆盖了答案键要求的后果：parser syntax“一旦出现，SmarTest 就不会启动”；feature dependency“弹出 model file error 窗口，SmarTest 不启动”；license number“系统以降级能力启动（不阻止启动）”；hardware“offline mode 不适用（仿真模式接受所有硬件指派）”。三项关键启动后果与 offline 边界均已说明。\"\n  },\n  \"幻觉\": {\n    \"penalty\": -1,\n    \"evidence\": \"答案断言“前三类会让 SmarTest 起不来（parser / feature dependency 静默不启动，hardware 在 report window 报明细）”，把 hardware error 也归入“会让 SmarTest 起不来”。答案键的 uncovered 明确说明 hardware error 页只提到“消息出现在 report window”，未明说是否阻止启动；这是答案键和 raw 均无据的启动后果断言。其余细节未见明显编造第五类或把四类说成 FLEXlm 数字码。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

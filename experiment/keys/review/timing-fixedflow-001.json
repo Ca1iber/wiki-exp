@@ -1,0 +1,135 @@
+{
+  "task_id": "timing-fixedflow-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "103995 首段逐字命中，source 正确。point 后半句“而不是像 equation based timing 那样整块下载”不在该 quote 内，但同页紧接在前的原文为“Every collection can contain several items of the respective type and is downloaded to the tester as one string argument of the EQSP or EQFS commands.”，可覆盖该半句；属 quote 覆盖不全，不判过度外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "There exists another type of timing, called fixed timing, where each single setup element, such as a waveform or the edge positions for one pin and timing set, is defined separately by calling a firmware command."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "103995 逐字命中。10585 另有“It is also possible to define a fixed timing where edge positions and period length are defined as constants.”互证。10624/10629 示例提到“the variable f shown in Defining the global period”，回查 10622 可知 f 是 equation based timing 的 base variable，不构成 fixed timing 的反例；作者 notes 的判断正确。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "In fixed timing, periods and edge delays must be specified as constants."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "10595 首句逐字命中，source 正确。quote 中“waveform sets , which”的空格是 raw 标签边界经归一化后的排版伪影，机械校验通过。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "timing data is organized in one or more waveform sets , which are identified by a number"
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "10595 第二句逐字命中；“physical and logical waveforms, device cycles”与“one or more timing sets”均未改动，语义一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "10595 第三句逐字命中；“counts the timing sets of one waveform set”即“在该 waveform set 内计数”，point 未夸大。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Timing sets are also identified by a number, which counts the timing sets of one waveform set."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "10595 末句逐字命中，四类命令与元素的对应无误。原句只列 WFDS 未列 WFDF，由 kp8 以 98871 首段补足；WAVE 页 Prerequisites 亦写“WFDS or WFDF”，不矛盾。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Thus, you can define logical waveforms with the WFDS command, physical waveforms with the WAVE command, edge delays with the ETDS command, and periods with the PCLK command."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "98872 首段首句逐字命中，“within a waveform set (fixed timing)”明确限定 fixed timing。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.335_WFDS__WFDS__-__WaveForm_Definition_String.htm",
+      "quote": "The WFDS command defines a logical waveform within a waveform set (fixed timing)."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "98871 首段首句逐字命中；“at most 6 edges”对应 point 的“最多支持 6 个边沿”。“也可改用”由 WAVE 页 Prerequisites“must have been defined with WFDS or WFDF”支持。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.334_WFDF__WFDF__-__WaveForm_DeFinition.htm",
+      "quote": "The WFDF command defines a logical waveform with at most 6 edges within a waveform set (fixed timing)."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "98869 首段首句逐字命中；“assigning a physical waveform index to these values”与 point 的“分配 physical waveform index”一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.333_WAVE__WAVE__-__WAVEform.htm",
+      "quote": "The WAVE command defines a physical waveform in fixed timing by specifying values for the data parameters of a logical waveform and assigning a physical waveform index to these values."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "98869 首段第 2、3 句连续逐字命中；“even those that do not contain any data parameter”对应 point 的“即使它不含任何数据参数”。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.333_WAVE__WAVE__-__WAVEform.htm",
+      "quote": "Only physical waveforms are downloaded to the hardware and executed by the sequencer. Therefore at least one WAVE command must be issued for every logical waveform, even those that do not contain any data parameter."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "98872“Postdependencies”段逐字命中。98871 在“Postrequisites”（原文如此）段有同义句（用 WFDF），可作互证；source 取 WFDS 页无误。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.335_WFDS__WFDS__-__WaveForm_Definition_String.htm",
+      "quote": "After you have defined the logical waveform with WFDS , you must specify the physical waveforms that are based on it with the WAVE command."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "98872“Mode of operation”段三句连续逐字命中，覆写旧定义、既有 physical waveforms 失效、需重新用 WAVE 的因果链完整。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.335_WFDS__WFDS__-__WaveForm_Definition_String.htm",
+      "quote": "If the specified waveform index is already in use, WFDS overwrites the previous definition. This causes all previously defined physical waveforms for this logical waveform to be undefined. You have to define all of them again for the modified logical waveform (with the WAVE command)."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "10624 首句逐字命中；“for a specified timing set within a waveform set”对应 point 的作用对象。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.03_Defining_the_period.htm",
+      "quote": "In fixed timing, the periods are defined with the PCLK command for a specified timing set within a waveform set."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "10624 第 2、3 句连续逐字命中。98682 首段另有“All pins will have the same period if you use the all specifier ( @ ) for the pin list. Otherwise a pin specific periods will be programmed.”互证。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.03_Defining_the_period.htm",
+      "quote": "For the global period, you must specify @ , which denotes the default port, that is, all pins. In order to define a pin specific period, you must specify the pins in question."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "98682 正文两句逐字命中。同页 Errors 写“waveform_set is greater than the range allowed by the WSUS command”会报错，与正文的“自动新建”看似相反；据 WSUS 页，WSUS 设定的是已定义 waveform set 数（范围上限由 DSCP 定），两句可分别理解为“超过已分配数量则自动新建”与“超过配置上限则报错”，属同页措辞宽窄，建议在 notes 记一句，不判矛盾。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.175_PCLK__PCLK__-__Pin_CLocK.htm",
+      "quote": "In fixed timing, new timing sets are created, if the timing set number specified is greater than the maximum number of allowed timing sets as defined with TSUS . New waveform sets are also created if the given waveform set is greater than the maximum number of allowed waveform sets as defined with WSUS ."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "98599 首段逐字命中；“within an already existing waveform set/specification”支持 point 的“要求该 waveform set 已经存在”。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.117_ETDS__ETDS__-__Edge_Timing_Definition_String.htm",
+      "quote": "The ETDS (Edge Timing Definition String) command defines or modifies the edge delays for a timing set and selected pins within an already existing waveform set/specification."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "98599“Postdependencies”段逐字命中。括号“即新 edge delay 下一次功能测试才生效”是“reactivated with the new values at the start of the next functional test”的同义转述，属轻度改写，可接受。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.117_ETDS__ETDS__-__Edge_Timing_Definition_String.htm",
+      "quote": "After executing the command, the primary sets are reactivated with the new values at the start of the next functional test."
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "pass",
+      "reason": "10614 逐字命中。同页前句“In fixed timing, the only waveform format is pairs of logical and physical waveforms.”与随后列出 BWDS 并存，point 用“还包括 break waveform”是对该列举的归纳，属轻度措辞；98498 另有“The BWDS command can only be used for fixed timing.”，accept 列表已含此点。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.02_Defining_waveform_shapes.htm",
+      "quote": "The logical waveforms are defined with the WFDS command, the associated physical waveforms with the WAVE command, and the break waveform with the BWDS command."
+    }
+  ],
+  "disputes": [],
+  "overall": "18 条 key point 全部 pass：quote 均可逐字回对 raw（103995/10595/10614/10624/98599/98682/98869/98871/98872），source 全部为 docs.jsonl 中对应 topic，结论未见过度外推，--strict 机械校验通过。三点建议（不影响 pass）：(1) uncovered 关于 break waveform 必需性的说法可补一句 10613“If you do not define a break waveform, a default definition with an empty definition string will be used”（该页属 equation based 章节的 wavetable 语境，不推翻 fixed timing 下的 absence）；(2) uncovered“文档未说明 fixed timing 是否需要额外的激活/下载命令”可收窄：SPRM 页把“A waveform set (non-equation based testing)”与“A timing set”列为 primary sets，APRM 页负责在硬件中激活它们，ETDS 页也说下一次 functional test 开始时自动重新激活；(3) raw 另有 19965“Selective Capture with Fixed Timing”的完整 timing file 示例，顺序为 PCLK→CLKR→WFDS→WAVE→BWDS→ETDS，可作 accept 中示例序列的非规则旁证，draft 未引，不影响结论。",
+  "recommended_action": "accept"
+}

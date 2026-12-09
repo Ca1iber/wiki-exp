@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-deviceobjects-001__anon01",
+  "task_id": "project-deviceobjects-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "最终总结命中三个对象的区分与层级：「workspace 是 Eclipse 容器，只存配置与 device 的链接；device project ≈ device directory ≈ device folder，是按器件划分、存放全部 setup 数据与 .technology 的目录（configuration/、levels/、timing/、vectors/、testflow/ 等）；device file 则是这些目录里的具体 setup/result/command set 文件」。同时指出导入只建链接不复制、workspace 只存引用。虽开头称 wiki「没有说明包含层级」而漏引 kp3 的树形句，但正文通过子目录清单实质给出了 project→子目录→文件的结构，核心结论仍属正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了原文线索：「原文只有一句：> The workspace contains a collection of device projects, device folders, and device files...」，并说明「目录里的 `.project` 文件，其说明就是 'Configuration of the device project'」「这些子目录里的文件『containing firmware commands』」，是从文档规则/原文推出而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列有 stages/project.md、mappings/mapping-project.md、objects/device-directory.md、objects/device-technology-directory.md 等，且 citations_missing 为空；workspace 并列句引 stages/project.md，子目录内容引 device-technology-directory 类页面，均能对应支持相应结论，未见引用错页。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了「导入 device 时，只会在 workspace 里建立到 device 目录的链接…device 的实际内容并不存放在 workspace 里」「同一 workspace 可包含多个 device，但同一时间只有一个 active device」「workspace 目录不能与 project/device 目录互相嵌套」；但漏答设备激活时 device directory 才变为 device project 且文件系统位置不变（kp7），以及转换会加入 .project 等 Eclipse 点文件（kp8），未尽说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键与 raw 都无据的断言；对 device folder 的多义、device file 的定义均以推断方式标注（「属推断」「wiki 未明说」），「device file directory」「.default_levels」等亦属文档可支撑内容，未编造 device project 顶层/嵌套或跨用户共享等错误。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 38.7,
+  "finished_at": "2026-12-07T03:27:05+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"最终总结命中三个对象的区分与层级：「workspace 是 Eclipse 容器，只存配置与 device 的链接；device project ≈ device directory ≈ device folder，是按器件划分、存放全部 setup 数据与 .technology 的目录（configuration/、levels/、timing/、vectors/、testflow/ 等）；device file 则是这些目录里的具体 setup/result/command set 文件」。同时指出导入只建链接不复制、workspace 只存引用。虽开头称 wiki「没有说明包含层级」而漏引 kp3 的树形句，但正文通过子目录清单实质给出了 project→子目录→文件的结构，核心结论仍属正确。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案引用了原文线索：「原文只有一句：> The workspace contains a collection of device projects, device folders, and device files...」，并说明「目录里的 `.project` 文件，其说明就是 'Configuration of the device project'」「这些子目录里的文件『containing firmware commands』」，是从文档规则/原文推出而非只甩结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 列有 stages/project.md、mappings/mapping-project.md、objects/device-directory.md、objects/device-technology-directory.md 等，且 citations_missing 为空；workspace 并列句引 stages/project.md，子目录内容引 device-technology-directory 类页面，均能对应支持相应结论，未见引用错页。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"覆盖了「导入 device 时，只会在 workspace 里建立到 device 目录的链接…device 的实际内容并不存放在 workspace 里」「同一 workspace 可包含多个 device，但同一时间只有一个 active device」「workspace 目录不能与 project/device 目录互相嵌套」；但漏答设备激活时 device directory 才变为 device project 且文件系统位置不变（kp7），以及转换会加入 .project 等 Eclipse 点文件（kp8），未尽说全。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未出现答案键与 raw 都无据的断言；对 device folder 的多义、device file 的定义均以推断方式标注（「属推断」「wiki 未明说」），「device file directory」「.default_levels」等亦属文档可支撑内容，未编造 device project 顶层/嵌套或跨用户共享等错误。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

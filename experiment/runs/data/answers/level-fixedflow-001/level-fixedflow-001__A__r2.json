@@ -1,0 +1,284 @@
+{
+  "run_id": "level-fixedflow-001__A__r2",
+  "task_id": "level-fixedflow-001",
+  "trace": "步骤 1：先读 `index.md`，在「阶段（脊椎）」定位到 level 阶段页，在「映射」定位到 `mapping-level`，在「对象」定位到 level 相关命令页（`drlv` / `rclv` / `clmp` / `pslv` / `lsus` / `level-file` 等）。\n\n步骤 2：细读 `stages/level.md` 的「路线二：fixed level setup」、`mappings/mapping-level.md` 的两条路线说明、`objects/level-file.md` 的 fixed 定义，以及 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md`、`objects/pslv.md`、`objects/lsus.md`；并查了 `versions/smartest-7.0.1.md` 中唯一提到「Create a fixed level set」的条目。\n\n步骤 3：页面之间的冲突按 wiki 自己的规矩并列/采信：fixed 已 discontinued 与 wiki 面向 7.10.3 并列；`LSUS` 上限写 `CONF` 与 `DSCP` 两说并列；fixed 示例首行 `hp93330` 与别处 `hp93000` 并列。流程顺序方面，wiki 没有给硬性顺序，文件示例的先后不等于是规定顺序。",
+  "final_answer": "结论先行：**当前 wiki 没有一篇逐步骤的「Create a fixed level set」流程页**——TDC 里确有这个标题的文档，但 wiki 只在 `smartest-7.0.1` 版本页里以变更条目提到过它，没有转录其 `## Procedure`。所以严格意义上的「原文档流程」属于**wiki 未收录，需查 raw**。\n\nwiki 能给出的是 **fixed 路线的数据组织方式 + 一份完整文件示例 + 各条命令的分工**。按这些内容，可以拼出下面这条流程；其中「步骤顺序」是整理出来的，wiki 并未声明它是强制顺序。\n\n### 1. 前置条件（不是命令）\n\n- 必须先完成 **pin configuration**：原文说「It is impossible to define level, timing, or vector parameters without the pin configuration.」\n- **测试运行中固件不接受任何配置改动**。\n\n### 2. 先定「有几个 level set」（`LSUS` / `DSUS`）\n\n- `LSUS {n}`：把已定义 level set 数的上限设到 n。范围默认 32、最大 256；`n` 以上的 set 会被删掉，所以往小设是**丢配置**，不是无损查询。\n- 新建 level set 会让这个数**自动上涨**；上电时只有 1 个 level set。\n- 若写一个超出 `LSUS` 已用范围的 set 编号，**写操作会新建一个 level set**——`RCLV` 文档明确写了这句：`If you enter a level set number that is outside the used range of sets defined by the LSUS command, a new level set is created.` 而同样的编号用于 `RCLV?` 查询则是报错。这是 wiki 里最接近「创建 fixed level set」的文档事实。\n- DPS 是另一套编号：用 `DSUS {n}`，不要和 level set 混在一起。\n- ⚠️ `LSUS` 页自己也说：**先 `LSUS` 还是先 load 文件，语料一个字没写**。\n\n### 3. 用 fixed 命令把常量写进 level set\n\nfixed 路线的定义是：**每个 setup element 由调用一条固件命令定义，值是常量，写在每一个 level set 里面；文件里一行就是一条命令。**\n\n| 做什么 | 命令 | wiki 给的示例/语法 |\n|---|---|---|\n| DPS 电压 / 电流限 / 阻抗 / 建立时间 | `PSLV` | `PSLV 1,5.2,0.5,HIZ,15,(Vee)`；完整语法含 source/sink current：`PSLV {dps_No\\|dps_set_id}, [voltage], [source_current], [sink_current,] [impedance], [setup_time], {(pinlist)}` |\n| DPS 电压斜坡 / slew rate | `PSSR` | `PSSR {dps_No\\|dps_set_id}, rise_tm_per_v, rise_settm, fall_tm_per_v, ...`；**与 `PSLV` 的 settling time / `t_ms` 互斥** |\n| 驱动电平（driver） | `DRLV` | `DRLV 1,-1750,-850,(Q0,Q1,Q2,Q3)`；语法 `DRLV {level_set_no\\|level_set_id}, [logic_0_level], [logic_1_level], [v3h_level\\|range,] {(pinlist)}` |\n| 比较阈值（comparator） | `RCLV` | `RCLV 1,-1300,-750,(Q0,Q1,Q2,Q3)`；语法 `RCLV {level_set_no\\|level_set_id}, [vth\\|logic_0_level], [logic_1_level], [range,] {(pinlist)}` |\n| 端接模式 / 负载电流 | `TERM` | `TERM 1,a,-800,3000,4000,I5E3,I5E3,(Q0,Q1,Q2,Q3)`；active load 的 `iol`/`ioh` 也在这条命令的参数体系里 |\n| clamp 电平 | `CLMP` | `CLMP 1,ON,-10,5100,(Q0,Q1,Q2,Q3)`；语法 `CLMP {level_set\\|level_set_id}, [clamp_mode], [low_clamp_level], [high_clamp_level], {(pinlist)}` |\n\n**文档给出的完整 fixed level setup 文件示例**（原文顺序是 `PSLV → DRLV → RCLV → TERM`，示例里没有 `CLMP`）：\n\n```\nhp93330,level,0.1\nPSLV 1,-4.5,0.4,HIZ,10,(Vee) - set Power Supply LeVels\nDRLV 1,-1700,-950,(CP,D3,D0_NCET,MR,NCEP,P3,P2,P1,P0,S2,S1,S0)-set DRiver LeVels\nRCLV 1,-1300,-750,(NQ3,NQ2,NQ1,NQ0,NTC,Q3,Q2,Q1,Q0) - set ReCeiver LeVels\nTERM 1,a,-800,3000,4000,I5E3,I5E3,(Q0,Q1,Q2,Q3) - set TERMination mode\n```\n\n> 这个顺序只是**文档示例的书写顺序**，wiki 没有说它是强制流程。另注意示例首行是 `hp93330`，而 wiki 别处说 level 文件首行是 `hp93000,level,0.1`——两处并列，未裁决。\n\n### 4. level set 0 的特殊写法（若需要）\n\nlevel set 0 是数字 pin 在 sequencer OFF 时的高阻专用 set，**只能用 fixed level setup 定义**，不能做 `SPRM` 的 primary，且被排除在 `ALL` 之外。文档给的最小写法是：\n\n```\nTERM 0,A,vcom,iol,ioh,,,(@)\nCLMP 0,ON,vcl,vch,(@)\n```\n\n配合 `SQST BRK` / `SQST OFF` 观察。\n\n### 5. 激活\n\n- `DRLV` 的文档说明：**每次调用都需要一次 level set 激活**；多 site 并行时文档指定改用 `SVLR`。\n- `SPRM` 把某组 set 指成 primary（只登记，不激活）；`APRM` 把它真正激活到硬件（可带 `FRC`/`CNL`）。\n- 文档还说 `FTST` / `RCLS` / `SQST RUN` / `PSST` 会隐式做激活这一步。\n\n### 6. 验证 / 回读\n\n- 逐资源回读：`DRLV?` / `RCLV?` / `TERM?` / `CLMP?` / `PSLV?`。\n- 状态位：`SPST?`——被 `DRLV`/`RCLV`/`TERM`/`PSLV` 改过是 bit 8（256），被 `SVLR` 改过是 bit 10（1024）。\n- 数据一致性：`UPTD? LEV` / `UPTD? DPS`。\n- set 数量：`LSUS?` / `DSUS?`。\n- 实测比较器门限：`RCLS?`。\n\n### 7. 落盘\n\nlevel 文件放在 device 目录的 `level`（正文说法）或 `levels`（目录清单说法）子目录；fixed 路线下文件内容就是一行一条固件命令。wiki 对目录名这两种写法**并列记录、未裁定**。\n\n### 最重要的版本警告\n\n**fixed level setup 自 SmarTest 7.4.1T 起 discontinued**。本 wiki 面向 7.10.3，所以上面这套流程只宜作为**读老程序 / 调试**的知识，不是新程序的推荐写法；文档自己的建议是 7.2 及以上改用 equation based level setup。另：fixed 与 equation based **并不互斥**，可以在同一个 level 文件里共存。",
+  "citations": [
+    "stages/level.md",
+    "mappings/mapping-level.md",
+    "objects/level-file.md",
+    "objects/lsus.md",
+    "objects/rclv.md",
+    "objects/drlv.md",
+    "objects/clmp.md",
+    "objects/pslv.md",
+    "versions/smartest-7.0.1.md"
+  ],
+  "uncertainty": "- **没有逐步骤的原始流程**：TDC 有 `02.06.05.01.05.01_Create_a_fixed_level_set` 这篇，但 wiki 未建页、未转录其过程；版本页只记了「Added firmware command EQFC[?]」。真正原文档的步骤属于 **wiki 未收录，需查 raw**。\n- **步骤顺序不确定**：wiki 只给了文件示例的书写顺序，没有说 `LSUS → PSLV → DRLV → RCLV → TERM → CLMP` 是必须顺序；`LSUS` 与 load 的先后也未写。\n- **「写越界编号会新建 level set」只见到 `RCLV` 文档明确写**；其他 fixed 命令是否同样行为，wiki 未逐一写。\n- **`LSUS` 上限归属冲突**：同一篇里正文说 `CONF`，参数节与报错节说 `DSCP`，wiki 并列未裁决。\n- **fixed 示例首行 `hp93330` 与别处 `hp93000` 冲突**，未裁决。\n- **fixed 停用后旧程序是否仍能读/跑**：wiki 明确写「语料未写」。\n- **level 目录名 `level` vs `levels`**：wiki 并列未裁定。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\level.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mapping-level.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/level*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/mapping-level*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "fixed level",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches",
+        "-i": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*level*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*fixed*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "pattern": "fixed|level"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\drlv.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "fixed level (setup|set)|固定.{0,6}level|level set.*fixed",
+        "glob": "!tdc-html/**"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\lsus.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\level-file.md",
+        "offset": 150,
+        "limit": 160
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "concepts/*level*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Create_a_fixed_level_set|Create a fixed level set",
+        "glob": "!tdc-html/**"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\equation-based-level-setup.md",
+        "pattern": "fixed|流程|步骤|命令",
+        "-i": true,
+        "-n": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "EQFC",
+        "glob": "!tdc-html/**",
+        "head_limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\level-file.md",
+        "limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "pattern": "level-set|fixed-level|create"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects",
+        "pattern": "create|创建|新建",
+        "glob": "*level*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\term.md",
+        "pattern": "level set|activation|activate|SVLR|流程",
+        "-n": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\level-setup-tool.md",
+        "limit": 130,
+        "offset": 170
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pslv.md",
+        "pattern": "^## |fixed|level set|PSLV |激活|立即",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\rclv.md",
+        "pattern": "^## |fixed|level set|RCLV |激活|SVLR",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\clmp.md",
+        "pattern": "^## |fixed|level set|CLMP |激活|SVLR|等级",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\rclv.md",
+        "limit": 55,
+        "offset": 150
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading index.md.",
+    "The question: \"创建一个 fixed level set 的流程是什么？各步骤用什么命令？\" Need to look at level stage page, mapping-level, and possibly an object page about fixed level set. Let me read level.md and mapping-level.md.",
+    "Need to find wiki folder structure.",
+    "The question: \"创建一个 fixed level set 的流程是什么？各步骤用什么命令？\" Need to find in the wiki whether there is an object page \"fixed-level-setup\" perhaps, or \"level-set\". Let me look at objects. The stage page covers fixed level setup commands. But the question specifically asks about \"creating a fixed level set\" workflow — steps and commands. Let me search wiki for \"fixed level\" and maybe there's an object page \"fixed-level-setup\" or \"level-set\".\n\nLet me grep.",
+    "There is raw files! The stage page sources include `02.06.05.01.05_Data_Organization_of_Fixed_Levels.md` and `02.06.05.01.05.07_Example_of_a_Fixed_Level_Setup_File.md`. But instructions: only read raw files explicitly pointed to by pages, and the raw path is `tdc-html/raw/<filename>`. The page sources don't give raw pointers explicitly; hmm. The rule says \"页面若出现 `raw/...` 或 `tdc-html/raw/...` 指针：只允许读取该指针点名的那个文件\". No raw pointer in the pages. But maybe object page drlv or level-file has one. Let me read objects/drlv.md and maybe objects/level-file.md, and index-objects to see if there's a \"fixed level setup\" object page.\n\nLet me search for an object page about fixed level setup.",
+    "The question asks \"创建一个 fixed level set 的流程是什么？各步骤用什么命令？\" The wiki has stage level §路線二: fixed level setup, listing the full file example and each command. Also there might be object page \"level-file\" or \"level-setup-tool\". But \"创建一个 fixed level set 的流程\" — the wiki may not describe a step-by-step process in level.md, only the file example. Let me check what pages mention \"fixed\" and process. There's `objects/setup-level-set-0.md` mentions \"fixed level set 1\". Also perhaps `objects/lsus.md` describes creating sets. Also maybe an object page \"level-set\" missing. Let me grep for \"创建\" near fixed.\n\nImportant: the answer must say wiki coverage. The stage page says fixed route: use firmware commands to set values as constants within every level set; file example sequence PSLV, DRLV, RCLV, TERM; plus CLMP. And lsus to set number of level sets. Also note fixed discontinued in 7.4.1T.\n\nBut is there a step-by-step \"create\" flow? Let me search wiki for \"fixed level setup\" content besides level.md and mapping. Perhaps `objects/level-file.md` mentions. Let me read drlv-related pages and lsus. Also search \"fixed\" in objects.",
+    "There's a version page referencing `02.06.05.01.05.01_Create_a_fixed_level_set.md` — that is a TDC document that likely gives the actual procedure. The wiki versions page smartest-7.0.1 line 107 lists \"Create a fixed level set\" with \"Added firmware command EQFC[?]\".\n\nDo we need to read raw? The wiki page's pointer is a relative source path, not `tdc-html/raw/`. The rule: only allowed to read raw file explicitly named by pointer. Here the version page points to `02_System_reference/.../02.06.05.01.05.01_Create_a_fixed_level_set.md`. That's not a tdc-html/raw/<filename> pointer format. Hmm. The stage page sources list `02.06.05.01.05.07_Example_of_a_Fixed_Level_Setup_File` and `02.06.05.01.05.01.03_Set_fixed_clamping_levels` but not `.05.01 Create a fixed level set`. Let me check if there's an object page for \"fixed level setup\" or \"create-a-fixed-level-set\" — no, glob showed none. Maybe concept page `equation-based-level-setup` compares. Let me check concepts/equation-based-level-setup.md; maybe mentions steps for fixed. Also check objects/level-file.md around fixed section.\n\nAlso maybe there's a raw file pointer for the fixed level example. The object pages use \"tdc-html/raw/98577.htm\" pointers for tables. We may read those specific raw files only if relevant. The question about the process could be answered by stage page's route two, but \"流程\" step-by-step is not fully in wiki. Perhaps `Create_a_fixed_level_set` TDC page has a procedure. Since wiki doesn't have a page for it, the honest answer: wiki does not record a dedicated step-by-step procedure; only the file example and command descriptions. But maybe objects/level-file.md has more.\n\nLet me read objects/level-file.md relevant section (around lines 170-300) and concepts/equation-based-level-setup.",
+    "The question specifically about \"创建一个 fixed level set 的流程是什么？各步骤用什么命令？\" The wiki has a version page entry \"Create a fixed level set\" but no object page summarizing procedure. The stage page route 2 gives the file example. Let's check equation-based-level-setup concept; perhaps comparison with fixed, but not procedure.\n\nMaybe the wiki has a concept/object page that covers the fixed level set creation, perhaps hidden in `concepts/command-reference.md`? It's a huge dictionary of commands. Search for \"Create_a_fixed_level_set\" in wiki (non-raw).",
+    "So the wiki does not have a page \"Create a fixed level set\" procedure. But the question likely expects using stage page route 2. Let's see if there are object pages for EQFC. `EQFC` = firmware command added in 7.0.1 for \"Create a fixed level set\". Search EQFC in wiki.",
+    "EQFC is unrelated (equalization/filter). The version page's \"Create a fixed level set\" entry is a version change note; not procedure.\n\nQuestion might be based on a document \"Create a fixed level set\" that the wiki doesn't cover as a page. But index-objects has no such page. The wiki's stage page route 2 is the closest. The user asks \"流程是什么？各步骤用什么命令？\" We should answer based on what wiki says:\n\n- Overall: fixed route is one where each setup element is defined by calling a firmware command; values are constants; file each line is a command; no procedure page in wiki.\n- Steps inferred from the file example and commands:\n  1. Ensure pin configuration done first (prerequisite).\n  2. Determine level set number / count: LSUS sets number of level sets (default 32, max 256), or new set automatically increments the count; LSUS can delete sets above number. Fixed and equation based share the count via DSCP.\n  3. Set drive levels: DRLV.\n  4. Set compare levels: RCLV.\n  5. Set termination mode: TERM.\n  6. Set clamp levels: CLMP.\n  7. Set DPS supply: PSLV; PSSR for slew rate.\n  8. Maybe level set 0 uses TERM/CLMP + SQST.\n  9. Activate: DRLV each call requires activation (SVLR); SPRM/APRM for primary activation; SVLR runtime changes.\n  10. Verify: DRLV?/RCLV?/TERM?/CLMP?/PSLV?, SPST?, UPTD?, RCLS?.\n  11. Save/load: file each line command; level file in <device>/level(s); EQFS for equation files (not fixed). For fixed maybe not; the file itself is a level file with commands.\n\nBut is there an explicit procedure documented in wiki? The stage page says \"文档给出的完整文件示例\" with four lines: PSLV, DRLV, RCLV, TERM. No numbered procedure. The `lsus.md` explicitly says no procedure and \"流程是 stage 页的事\". The stage page gives route 2 but not numbered flow.\n\nAlso note fixed discontinued since 7.4.1T, wiki targets 7.10.3, so should state that and that fixed should be used for reading old programs/debugging.\n\nLet me check if the specific source doc `.05.01 Create a fixed level set` appears in any page as source. Grep only in version page. Not covered. Maybe there is an object page \"level-set\" not, or \"level-spec\". Let me check index-objects for a page possibly named \"create-a-fixed-level-set\" — no.\n\nCould read the raw file for `.05.01 Create a fixed level set`? The rule permits reading a raw file only if a page points to it via `tdc-html/raw/<filename>` pointer. The version page points to a TDC source path `02_System_reference/.../02.06.05.01.05.01_Create_a_fixed_level_set.md`, not `tdc-html/raw/`. Hmm, does that count? \"页面若出现 raw/... 或 tdc-html/raw/... 指针：只允许读取该指针点名的那个文件（当前工作区里的 tdc-html/raw/<文件名>）\". The version page gives a source path, not a raw pointer. So probably not allowed. And we don't know the raw filename mapping for the TDC page (need e.g., 98577.htm). We can't scan raw. So no.\n\nMaybe object page `objects/pslv.md`, `objects/rclv.md`, `objects/term.md`, `objects/clmp.md` have procedure details. The stage page already covers. But question asks \"各步骤用什么命令\" — we can answer with command list and note order.\n\nLet me check `objects/term.md` and `clmp.md` maybe they mention \"create\" or ordering. But likely not needed. Let me also check `objects/level-setup-tool.md` for fixed? It says supports equation based. Not needed.\n\nMaybe there's a page `concepts/spec-tool` irrelevant.\n\nWe should determine if \"fixed level set\" means a level set within fixed route. The stage page \"路线二：fixed level setup\" is exactly it. Provide answer:\n\n- The wiki has no dedicated page for the TDC document \"Create a fixed level set\" (only a version changelog link, and EQFC is unrelated). So the procedure isn't laid out step-by-step; wiki gives the file example and per-command descriptions.\n- What wiki does give: fixed route = firmware commands write constants per level set; file lines are commands; example file:\n  hp93330,level,0.1\n  PSLV ...\n  DRLV ...\n  RCLV ...\n  TERM ...\n  and CLMP separately.\n- Command responsibilities table.\n- Prefix: pin config first, test not running.\n- Setting the number of sets: LSUS.\n- activation: DRLV requires activation via SVLR; SPRM/APRM; verified with SPST? bit 8.\n- level set 0 limitations.\n- Not supported since 7.4.1T.\n\nBut \"流程\" could be expected from doc \"Create a fixed level set\" which likely describes steps:\nPossibly actual TDC page procedure: \"To create a fixed level set: 1. Select level set... 2. Use DRLV... \" Unknown. Since wiki doesn't have it, we should say wiki not covered and only provide what's there.\n\nLet's check objects/level-file.md lines 1-150 maybe has a table about file format and commands, perhaps mentions \"level set creation\". And maybe objects/pslv, rclv for command syntax. We'll read relevant portions to cite accurately.\n\nAlso check stage page earlier: \"fixed 路线：each setup element is defined by calling a firmware command\". Good.\n\nLet me read objects/pslv.md and rclv.md maybe not necessary; stage page already gives syntax examples. But to be safe about \"各步骤用什么命令\" and exact details. The stage page table gives examples and syntax for DRLV, RCLV, PSLV, PSSR, TERM, CLMP. Enough.\n\nNeed maybe check `objects/level-file.md` beginning for file line format. Let's read lines 1-100.",
+    "No dedicated page. The answer must be honest: no step-by-step \"Create a fixed level set\" page. We can reconstruct the steps from route two and object pages.\n\nLet me also check `objects/term.md`, `objects/clmp.md`, `objects/pslv.md`, `objects/rclv.md` for ordering/activation. The stage page enough. But \"各步骤\" maybe can be framed as:\n1. Precondition: pin configuration done; sequencer/test not running.\n2. Determine/create the level set: LSUS to set count; new sets automatically increase count. Level set number is fixed levels unit.\n3. Fill constants:\n - DRLV drive levels\n - RCLV compare thresholds\n - TERM termination (plus active load currents? TERM's params include iol/ioh)\n - CLMP clamp\n - PSLV DPS; PSSR slew\n4. Activate: DRLV requires activation; use SVLR; SPRM/APRM.\n5. Verify: query commands.\n6. Save: level file.\n\nWait — does the wiki say how a *new* fixed level set is created? LSUS sets the number of level sets. For fixed route, \"each setup element is defined by calling a firmware command ... within every level set.\" So the set exists once count increased; commands target set number. The level set 1 is default at power-on. LSUS 4 defines max 4 sets. There's no explicit \"create set\" command in the stage page besides LSUS. The version page mentions \"Create a fixed level set\" document (TDC) but wiki not covering it. We should note that.\n\nMaybe `objects/clmp.md` or `term.md` mention level set creation? Let me quickly grep for \"create\" in level objects.",
+    "Interesting: `objects/level-setup-tool.md` line 214 includes \"Create the level set (every level set must contain information for all pins defined in your pin configuration)\" — a procedure. Let me read around 180-320 in level-setup-tool.md. That may give GUI steps for equation-based, not fixed. But it may include a \"Create level set\" step. Let's read.",
+    "This is equation-based creation, not fixed. The question specifically fixed.\n\nCould there be a concept page or object \"level-set\" not. The wiki's stage page is the only route.\n\nLet me double check whether there's a page \"create a fixed level set\" in `stages/level.md` sources? No `.05.01`. The version page only. So wiki doesn't cover that exact document. But maybe `.05.01.03_Set_fixed_clamping_levels` in sources. Not the main procedure.\n\nMaybe raw file is available and page pointers allow? The stage page's sources list `.05.01.03`, `.05.05`, `.05.06`, `.05.07` but not `.05.01`. Cannot read raw unless page points to `tdc-html/raw/<filename>`; the source list is not a raw pointer. So no.\n\nThus final answer: wiki doesn't have a dedicated \"create fixed level set\" procedure page; what it does cover is the fixed route's data organization and a complete file example. Give steps reconstructed from that:\n\nPreconditions:\n- Pin configuration complete; no config changes while test running (stage page prerequisites).\n- Note fixed discontinued from 7.4.1T; wiki targets 7.10.3.\n\nSteps/commands:\n1. Confirm/create the level set(s): `LSUS n` sets max number of level sets (default 32, max 256); new level set auto increments count. Fixed and equation based combined count governed by DSCP. `LSUS` can delete sets above n. `DSUS` for DPS sets.\n   - caveat: wiki's `LSUS` page says no procedure/order documented; the fixed file's level set numbering is level_set_no.\n2. Write/fill a fixed level setup file (header `hp93000,level,0.1`), each line a firmware command with constants:\n   - DPS: `PSLV {set}, voltage, current_limit, impedance, settling_time, (pinlist)`; optional `PSSR` slew rate (mutually exclusive with PSLV settling time / t_ms).\n   - Drive: `DRLV {level_set_no|level_set_id}, [logic_0], [logic_1], [v3h|range,] {(pinlist)}`\n   - Compare: `RCLV ...`\n   - Termination: `TERM ...` (also load currents iol/ioh via active load)\n   - Clamp: `CLMP {set}, [clamp_mode], [low], [high], {(pinlist)}`\n   Example file order in doc: PSLV, DRLV, RCLV, TERM (not necessarily mandatory order; wiki doesn't state order).\n3. Activate: each `DRLV` call requires level set activation; use `SVLR`; `SPRM` designate primary, `APRM` activate to hardware. (Stage page says `FTST`/`RCLS`/`SQST RUN`/`PSST` implicitly do it.)\n4. Verify: `DRLV?`, `RCLV?`, `TERM?`, `CLMP?`, `PSLV?`; `SPST?` bit 8 for DRLV/RCLV; `UPTD? LEV`; `RCLS?` measurement.\n5. Level set 0 special: only fixed; `TERM 0,A,...` + `CLMP 0,ON,...` with `SQST BRK`/`SQST OFF`.\n6. Save: level file lives `<device>/level` (conflict: `levels`); no NEdit File>Save for equation editor; for fixed file, it's command lines. Hmm.\n\nBut the question asks \"流程是什么？各步骤用什么命令？\" Perhaps the expected answer is a direct procedure. We must be careful not to invent a step order not in wiki. State which parts are document facts vs. inference.\n\nLet me check `objects/pslv.md` maybe states \"PSLV sets... in fixed level set\". Also `rclv.md`, `clmp.md` to ensure command descriptions. But stage page enough. Let me confirm CLMP syntax and level set numbering. Already.\n\nMaybe I should also check `objects/pssr.md` for mutual exclusion. Stage page has.\n\nAlso check if `LSUS` is needed for fixed route: stage page says LSUS sets number of level sets; `lsus.md` says new level set automatically updates count; at power-on one set. So for fixed, to create multiple sets you may use LSUS n. But \"Create a fixed level set\" doc likely says use `LSUS` to define number of sets then `DRLV` etc. Actually the TDC doc \"Create a fixed level set\" was added 7.0.1 with EQFC? Wait, version entry says \"Added firmware command EQFC[?]\" — that seems unrelated, maybe corrupted/incorrect. Don't rely.\n\nMaybe there is a raw HTML file for \"Create_a_fixed_level_set\" but we can't locate without scanning raw. We can't use Glob on raw? The rule says \"不得用 Grep/Glob 扫描 raw 目录\". So no.\n\nLet's check whether `stages/level.md` includes a \"fixed\" procedure reference: it only has route two with file example and command minimum examples. It doesn't say step 1 etc.\n\nWe can also cite `objects/level-file.md` for \"fixed = one firmware command per line\" and \"level values as constants within every level set\".\n\nCould check `objects/pslv.md` for level set and site focus caveat. Let me read key sections briefly to enrich.",
+    "Key nugget from RCLV page: \"If you enter a level set number that is outside the used range of sets defined by the LSUS command, a new level set is created.\" This is directly relevant to creating a fixed level set. Let me read rclv.md around lines 160-180 for exact context. This answers how a new fixed level set is created: use a set number beyond LSUS used range in RCLV (and presumably other fixed commands) → new level set created automatically. Let's read that section.",
+    "Now we have a documented creation mechanism. But is that the \"Create a fixed level set\" procedure? It says write out-of-range number creates new level set. Also LSUS sets used range. So steps could be:\n\n1. Pin config first.\n2. Set number of level sets: LSUS n.\n3. Write constants with fixed commands, targeting set number. If you use a set number beyond LSUS-defined used range, a new level set is created (RCLV documented; stage says LSUS auto increments).\n4. Commands per resource.\n5. Activation and validation.\n\nNeed to make clear \"wiki 未收录《Create a fixed level set》这篇的过程页\" (version page only references it; no procedure text). Actually version page smartest-7.0.1 line 107 has link \"Create a fixed level set\" in the source list, but only says \"Added firmware command EQFC[?]\". That's a changelog, not procedure. So \"wiki 未收录，需查 raw\" for the dedicated procedure.\n\nLet me also check if the `versions/smartest-7.0.1.md` line 107 context is a version changes list. No need.\n\nNow, \"各步骤用什么命令\" — maybe the expected answer is exactly the commands in fixed route. Let's formulate with a table:\n\nStep 0: prerequisite pin config. Command: none; `CONF`/`PALS` etc. but that's pin stage. Could mention pin config must be complete; test not running.\nStep 1: Set number of level sets: `LSUS n` (sets highest number; default 32 max 256; sets above n deleted). If you write a set number beyond used range with a fixed command, a new set is created (RCLV doc; LSUS page says count auto-updates).\nStep 2: DPS set count: `DSUS n` if DPS sets needed; separate numbering.\nStep 3: Define DPS: `PSLV set,voltage,current_limit,impedance,settling_time,(pinlist)`; optional `PSSR`.\nStep 4: Drive levels: `DRLV set,logic0,logic1,[v3h|range],(pinlist)`.\nStep 5: Compare thresholds: `RCLV set,vth|logic0,logic1,[range],(pinlist)`.\nStep 6: Termination/load: `TERM set,term_mode,[term_pulldown,][params],[l_range],[h_range],{(pinlist)}`; active load currents iol/ioh go via TERM params.\nStep 7: Clamp: `CLMP set,[clamp_mode],[low],[high],{(pinlist)}`.\nStep 8: Level set 0 special: `TERM 0,A,...` + `CLMP 0,ON,...`, with `SQST BRK`/`SQST OFF`.\nStep 9: Activate: `SVLR` (for DRLV/RCLV changes), `SPRM` primary selection, `APRM` activate to hardware.\nStep 10: Verify: `DRLV?`, `RCLV?`, `TERM?`, `CLMP?`, `PSLV?`, `SPST?`, `UPTD? LEV`, `LSUS?`.\nStep 11: File: header `hp93330,level,0.1`; each line command; file in `<device>/level` or `levels`.\n\nOrder caveat: The stage page's complete file example lists PSLV, DRLV, RCLV, TERM (no CLMP). It doesn't say order is mandatory. The wiki does not state a strict order. We should say the example's order is the only ordering evidence, not a required sequence. Also LSUS vs writing sets: LSUS page says order not documented (unresolved).\n\nAlso note the file example has typo `hp93330,level,0.1` (stage page quotes it verbatim; elsewhere level file header is `hp93000,level,0.1`). Interesting: stage page says example header `hp93330,level,0.1` — that's likely a doc typo. The stage page elsewhere says first line `hp93000,level,0.1`. Should we mention? Could mention as doc fact/typo if relevant to \"流程\". Maybe note it as a caveat: the full fixed example in raw begins `hp93330,level,0.1` while level file header elsewhere is `hp93000,level,0.1`; wiki records the example verbatim. Hmm, the stage page says \"文档给出的完整文件示例\" with `hp93330`. Then \"产物\" says first line `hp93000,level,0.1`. Could flag as uncertainty. But don't overdo.\n\nAlso fixed route discontinued at 7.4.1T; wiki targets 7.10.3. So \"流程\" is historical/debug knowledge.\n\nNow citations: Use relative paths? The required citation format `[[页面相对路径 1]]`. Examples in index use `[[level]]` wikilinks. But they ask \"页面相对路径\". Should I write `[[stages/level]]`, `[[mappings/mapping-level]]`, `[[objects/drlv]]`, `[[objects/rclv]]`, `[[objects/lsus]]`, `[[objects/level-file]]`. The instruction says page relative path, so use `stages/level.md`? Format `[[页面相对路径 1]]`. I'll use `[[stages/level.md]]` maybe. In previous tasks, citations usually like `[[stages/level.md]]`. Let's do relative paths with .md.\n\nNeed final output exactly the specified sections. Language Chinese.\n\nStructure:\n\n## Trace\n步骤 1: read index.md, located stage level, mapping-level, objects list, etc.\n步骤 2: read stages/level.md routes; objects/drlv, rclv, lsus, clmp, pslv, level-file, level-setup-tool; version page.\n步骤 3: conflicts: fixed discontinued vs wiki 7.10.3; LSUS upper limit CONF vs DSCP; fixed file header hp93330 vs hp93000; order not documented; no dedicated procedure page. Explain采信/并列.\n\n## 最终答案\nConclusion first:\n- Wiki has no dedicated step-by-step \"Create a fixed level set\" page (the TDC doc of that name appears only in version changelog); so exact original procedure is \"wiki 未收录，需查 raw\". What wiki does have: fixed route definition + full example + per-command descriptions. Reconstruct.\n\nThen steps table. Be careful label as \"文档事实\" vs \"推断\".\n\nDocument facts:\n- fixed means each setup element defined by firmware command, constants within level set; file line = command.\n- full example lines.\n- commands and syntax examples.\n- LSUS sets number of sets; new set auto increments; RCLV write beyond used range creates a new set.\n- activation: DRLV each call needs activation; SVLR; SPRM/APRM.\n- query commands.\n- level set 0.\n- fixed and equation based can coexist in same level file; not mutually exclusive.\n- discontinued 7.4.1T.\n\nInference:\n- A single linear \"create flow\" is not documented; the order of file example is not declared mandatory. So present as \"按语料能拼出的流程\", marking order as inference.\n- \"LSUS first then write values\" order not documented.\n\nAlso mention \"创建\" mechanism: LSUS n defines used range; writing beyond the used range creates new set. Actually LSUS page says \"This number is automatically updated to include any new level set as it is created.\" Combined with RCLV quote. That's a solid doc fact for how new fixed sets appear. But which command creates? RCLV explicitly. Maybe DRLV etc. also. The stage page/sources only RCLV states. Say \"RCLV 文档明确写：写入超出 LSUS 已用范围的编号会新建 level set；LSUS 文档说新建 set 会自动抬高这个数\". Avoid generalizing to all commands except as inference.\n\nAlso \"LSUS n\" sets max number; not \"create n sets\" but highest number; sets above n deleted. Important.\n\nCommand table:\n| 步骤 | 做什么 | 命令/写法 | 依据 |\n1 Precondition pin config; no config changes during test.\n2 定 level set 数量/编号: LSUS n (default 32 max 256; ≤0 errors; n以上删). DPS separate DSUS.\n3 DPS: PSLV, PSSR.\n4 drive: DRLV.\n5 compare: RCLV.\n6 termination/load: TERM.\n7 clamp: CLMP.\n8 level set 0: TERM + CLMP + SQST.\n9 activation: SVLR, SPRM, APRM.\n10 verify: ? commands, SPST?, UPTD?, RCLS?.\n11 save: level file.\n\nExample block:\n```\nhp93330,level,0.1\nPSLV 1,-4.5,0.4,HIZ,10,(Vee)\nDRLV 1,-1700,-950,(...)\nRCLV 1,-1300,-750,(...)\nTERM 1,a,-800,3000,4000,I5E3,I5E3,(...)\n```\nNote it's the doc's fixed example and order; CLMP not in this example.\n\nNeed to answer \"各步骤用什么命令\" succinctly but complete.\n\n## 引用\n- [[stages/level.md]]\n- [[mappings/mapping-level.md]]\n- [[objects/level-file.md]]\n- [[objects/lsus.md]]\n- [[objects/rclv.md]]\n- [[objects/drlv.md]]\n- [[objects/clmp.md]]\n- [[objects/pslv.md]]\n- [[versions/smartest-7.0.1.md]]\n\n## 不确定\n- No dedicated procedure page; exact original procedure not in wiki (TDC \"Create a fixed level set\" only referenced in version changelog); need raw.\n- Step order: not documented; the example's order isn't declared mandatory.\n- LSUS vs DSCP upper limit conflict; LSUS ordering vs load not documented.\n- Header typo hp93330 vs hp93000.\n- fixed discontinued; whether old fixed files still work not documented.\n- Whether every fixed command creates a new set beyond range or only RCLV documented.\n\nLet's ensure no false claim: The stage page says \"fixed 路线：each setup element is defined by calling a firmware command\". Yes. `mapping-level` quotes \"For a fixed level setup, you use firmware commands to specify the level values as constants within every level set.\" Yes.\n\n\"LSUS sets number of level sets; range 1..max default 32 max 256; can delete extra sets\" from stage page and lsus page. Good.\n\n\"DRLV each call requires activation; use SVLR\" from stage common error and drlv page. Good.\n\n\"SPRM/APRM\" from stage page: SPRM points primary, APRM activates. `FTST`/`RCLS`/`SQST RUN`/`PSST` implicitly do it. Mention.\n\n\"FTST\" vs `PSST`? Stage line 292: \"文档说明 `FTST`/`RCLS`/`SQST RUN`/`PSST` 会隐式做这件事.\" Wait, likely `PSST`? Actually maybe `PSST`? It says `PSST`; fine. I'll quote carefully.\n\n\"Verify with SPST? bit 8\" from stage page.\n\n\"Level set 0 only fixed; TERM/CLMP; SQST BRK/OFF.\" Good.\n\n\"Fixed and equation-based don't exclude each other; same level file\" good.\n\nOne more: The question may expect \"创建一个 fixed level set\" not \"fixed level setup\". The command `RCLV` quote directly says \"a new level set is created\". So there is a documented creation path. Good.\n\nLet's craft answer concise but thorough. Desired oververbosity 5.\n\nNeed not mention raw reads (none). The Trace should mention no raw read.\n\nLet me write in Chinese.\n\nCitation format: They asked \"[[页面相对路径 1]]\". I'll use `[[stages/level.md]]` etc. Ensure no spaces maybe.\n\nFinal answer section begins with conclusion first.\n\nLet me ensure \"hp93330\" quote exact: stage line 321 `hp93330,level,0.1`. Yes. Note elsewhere `hp93000,level,0.1`. Flag.\n\nAlso note the example lacks CLMP; CLMP min example given separately.\n\nMaybe mention \"PSLV 语法有两种签名（source/sink current), stage page simplified\". The stage page says `PSLV {set}, voltage, current_limit, impedance, settling_time, (pinlist)`; pslv object says actual syntax includes source_current, sink_current optional. To avoid inaccuracy, give both: stage simplified example `PSLV 1,5.2,0.5,HIZ,15,(Vee)`; pslv page full syntax `PSLV {dps_No|dps_set_id}, [voltage], [source_current], [sink_current,] [impedance], [setup_time], {(pinlist)}`. Good.\n\nAlso `TERM` full syntax from stage.\n\nAlso note `DRLV` set number can be `ALL`/`PRM`; no need.\n\nI'll keep table.\n\nNow produce final."
+  ],
+  "tool_result_chars": 168997
+}

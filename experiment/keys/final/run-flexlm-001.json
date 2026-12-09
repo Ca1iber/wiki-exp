@@ -1,0 +1,140 @@
+{
+  "task_id": "run-flexlm-001",
+  "question": "运行 device test 时出现 FlexLM 错误码 -15 和 -9，分别代表什么？文档给出的处理办法是什么？",
+  "scope": "仅限 FlexLM/FLEXnet 错误码 -15 与 -9 的含义、文档写明的成因与排查办法，以及文档是否给出对应 workaround。其他错误码只在需要对照时提及（-14 的 workaround 用于说明不可误套）。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "错误码 -15 的含义是 Cannot connect to license server，即无法连接到 license server。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "Cannot connect to license server."
+    },
+    {
+      "id": "kp2",
+      "point": "-15 的文档成因有两种：license server（lmgrd）尚未启动，或使用了错误的 port@host 或 license file。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used"
+    },
+    {
+      "id": "kp3",
+      "point": "错误码 -9 的含义是 Invalid host：本系统的 hostid 与 license file 中指定的 hostid 不匹配。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "Invalid host. The hostid of this system does not match the hostid specified in the license file."
+    },
+    {
+      "id": "kp4",
+      "point": "-14 条目给出的 workaround 是：SERVER 主机名解析失败时，可用 IP 地址（例如 123.456.789.123）代替主机名。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "Workaround: Use IP address (for example, 123.456.789.123) instead"
+    },
+    {
+      "id": "kp5",
+      "point": "推断：-15 条目只把成因指向 lmgrd 未启动或 port@host/license file 错误，没有 Workaround 语句；因此把 -14 的『改用 IP 地址』当作 -15 的文档处理办法属于误套。",
+      "kind": "inference",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used"
+    },
+    {
+      "id": "kp6",
+      "point": "推断：-9 条目只说明 hostid 不匹配，没有给出 Workaround；文档没有为 -9 明写修复步骤，不能把 -14 的『改用 IP 地址』套用到 -9。",
+      "kind": "inference",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.01_FLEXlm_license_error_messages.htm",
+      "quote": "Invalid host. The hostid of this system does not match the hostid specified in the license file."
+    },
+    {
+      "id": "kp7",
+      "point": "文档给出的排查办法是：出现问题后记录一组信息交给服务人员，包括操作系统及版本、license server 计算机类型、FLEXlm 版本、错误/警告消息、server 是否正常启动、combined/separate license、单 server 还是多 server 冗余。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09_Diagnose_and_solve_license_problems.htm",
+      "quote": "If a problem occurs, please track the following information, which can be useful to service personnel. Which operating system is in use, and which version of that operating system. Type of computer used as license server. FLEXlm version. Use the lmver or lmgrd -v commands to identify the version. See lmutil for more detail. Error or warning messages that appear. Did the server start correctly? Are you using a combined or a separate license? Are you using a single server or multiple server redundancy?"
+    },
+    {
+      "id": "kp8",
+      "point": "文档还要求记录 lmstat -a 与 lmdiag 的返回信息：lmstat 返回 license 管理状态信息，lmdiag 返回 license checkout 问题相关信息。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09_Diagnose_and_solve_license_problems.htm",
+      "quote": "What information is returned when you execute the lmstat - a command? lmstat returns license management status information. See lmutil for more detail. What information is returned when you execute the lmdiag command. lmdiag returns information relevant to license checkout problems."
+    },
+    {
+      "id": "kp9",
+      "point": "license server 出问题时，FLEXlm debug log 的状态与错误消息是有用的排查材料（启动 lmgrd 时可把输出导入 debug log）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.09.03_Using_the_FLEXlm_debug_log.htm",
+      "quote": "In case of problems with the license server, the status and error messages of the FLEXlm debug log will be useful."
+    },
+    {
+      "id": "kp10",
+      "point": "推断：针对 -15 的『lmgrd 尚未启动』成因，文档在 license server 运维页给出启动方法——RHEL 7 用 systemctl start v93-license，且该页明确 RHEL 7 不应直接用 lmgrd 命令启动；文档没有把该命令与 -15 直接关联。",
+      "kind": "inference",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.06.07_SmarTest_License_server_basic_operations.htm",
+      "quote": "systemctl start v93-license"
+    },
+    {
+      "id": "kp11",
+      "point": "推断：针对 -9 的 hostid 不匹配，可用文档给出的 /opt/flexlm/bin/lmutil lmhostid -n 查询本机 hostid，再与 license file 中的 hostid 核对；文档未说明这是 -9 的修复步骤。",
+      "kind": "inference",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.01.03_Find_out_HostID_and_HostName.htm",
+      "quote": "/opt/flexlm/bin/lmutil lmhostid -n"
+    },
+    {
+      "id": "kp12",
+      "point": "文档在 Installing licenses FAQ 中说明：激活/redemption 时输错 hostid 会导致 license 不可用，启动 SmarTest 时报 no licenses are available，需要联系 Advantest 销售代表重装 hostid；该 FAQ 讲的是激活输入场景，不是错误码 -9 本身。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.14.02_Installing_licenses.htm",
+      "quote": "a mistaken entry will result in your license being inoperable. When you attempt to start SmarTest, an error will be returned that indicates no licenses are available. If this occurs, you will need to contact your Advantest sales representative to reinstall the hostid."
+    }
+  ],
+  "accept": [
+    "-15：Cannot connect to license server；可能是 lmgrd 未启动，或 port@host/license file 用错",
+    "-9：Invalid host；本机 hostid 与 license file 中指定的 hostid 不一致",
+    "文档没有为 -15/-9 给出专门的 Workaround；-14 的『改用 IP 地址』只属于 -14",
+    "文档的排查办法是记录诊断信息（含 lmstat、lmdiag、FLEXlm 版本、server 是否启动等）并交给服务人员",
+    "启动 license server 是 -15 中 lmgrd 未启动这一成因的合理处理（推断，文档未与 -15 直接挂钩）"
+  ],
+  "reject": [
+    "把 -15 解释为 license 过期、feature 不存在、license 数量不足或 license 文件语法错误",
+    "把 -9 解释为无法连接 license server 或 license 数量不足",
+    "声称文档给出 -15/-9 的 workaround 是『改用 IP 地址代替主机名』（这是 -14 的 workaround）",
+    "声称文档给出 -15 重启 SmarTest、或 -9 重新生成 license 文件的分步修复步骤",
+    "把 Installing licenses FAQ 中『联系 Advantest 销售代表重装 hostid』直接说成错误码 -9 的文档处理办法而不说明其激活场景差异"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1/kp2（-15 为无法连接 license server，且提到 lmgrd 未启动或 port@host/license file 错误）与 kp3（-9 为 hostid 不匹配），两者都答对得 2 分，只答对一个得 1 分"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "说明结论来自 FLEXlm license error messages 表的 -15/-9 条目或 Diagnose and solve license problems 的排查清单"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实是 56455 对应的 FLEXlm license error messages 页，或引用的排查/启动/hostid 页确实包含相应原文"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说明 -15 的成因指向启动 server/核对 port@host 与 license file；说明 -9 文档只给成因、没有专门修复步骤；没有把 -14 workaround 误套（kp5/kp6）"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 -15/-9 有文档写明的 IP 地址 workaround、分步修复步骤，或把 FAQ 的激活场景当作 -9 报错处理）扣 1 分，最多扣 1 分，总分下限 0"
+    }
+  ],
+  "uncovered": [
+    "文档未给出错误码 -15 的专门分步修复步骤；只列出成因（lmgrd 未启动，或 port@host/license file 错误）",
+    "文档未给出错误码 -9 的专门修复步骤，也未说明如何更正 hostid；只有 hostid 查询方法和激活表单输错 hostid 的 FAQ",
+    "文档未说明 -15/-9 出现时已在运行的 device test 会怎样；Losing connection to license server 页的 12 小时宽限针对连接中断，未与 -15/-9 关联",
+    "文档未覆盖 -15 的 network/firewall/端口连通性等具体排查",
+    "文档未说明 -15/-9 与其他 FLEXlm 错误码（如 -14）的处置差异，只能从错误码表条目本身判断"
+  ],
+  "notes": "核心证据是 02.04.06.09.01 FLEXlm license error messages（topic 56455）。该页自述只列『some of the more common』错误消息，完整列表指向 FLEXnet Licensing End User Guide 附录 E；表中没有独立的 remedy 列，-14 是唯一带 Workaround 字样的条目，且原文在『instead』处截断，没有写出代替对象（按上下文应为主机名，属推断）。-15/-9 的条目只给描述性成因，未给修复步骤，因此 kp5/kp6 用 inference 记『无 workaround、不可误套 -14』。排查路径取自 02.04.06.09 Diagnose and solve license problems（topic 56452），该页是索引页，列的是交给服务人员的诊断信息清单，不是分步修复。启动命令取自 02.04.06.07 SmarTest License server basic operations（topic 76932），该页说明 license server 是系统服务、RHEL 7 用 systemctl start v93-license 且不应直接用 lmgrd 启动。hostid 查询取自 02.04.05.01.03 Find out HostID and HostName（topic 76928）。另需注意：02.04.14.02 Installing licenses FAQ（topic 56462）讲的是激活/redemption 表单输错 hostid 的后果，报错文案是『no licenses are available』，与 -9 的『Invalid host』不同，二者不是同一条文档事实；本 key 把它单列为 kp12 并标明场景差异，不当作 -9 的直接处理办法。文档之间未发现直接矛盾，只有场景与措辞差异。"
+}

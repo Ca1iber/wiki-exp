@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-pact-001__anon01",
+  "task_id": "testflow-pact-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "PACT 组齐备：「mask 或 activate 指定 site」「每执行一次 PACT 都重置所有 site 的结果，即使只指定一个 site」「site | 单个整数，表示 site 号」「由 \"0\"/\"1\" 组成的字符串，每个已配置 site 必须给一个字符」「ALL | pin configuration 中已配置且可用于测试的所有 site（即不使用 MCDIgnore 文件中 inactivated channel 的那些）」；SVLR 组亦齐备：「把 base（spec）变量设为给定值，并重新计算 timing 或 levels」「值必须落在对应 spec set 规定的 minimum/maximum 范围内」「新值在下一个 functional test 开始时生效」「spec_type | LEV（levels）或 TIM（timing）」「SVLR {spec_type}, {equation_set_no}, {specset_no}, {\"spec_name\"}, {value} [,(pinlist)]」。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案多处标明来源性质并复述原文规则，如「关键副作用 / 约束（文档事实）：每执行一次 PACT 都重置所有 site 的结果，即使只指定一个 site」「作用（文档事实）：把 base（spec）变量设为给定值，并重新计算 timing 或 levels...新值在下一个 functional test 开始时生效」，并非只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 objects/pact.md、objects/svlr.md（分别对应 PACT/SVLR 命令页抽取）、stages/testflow.md 与 mappings/mapping-testflow.md，均与所答 PACT/SVLR 用法、语法参数相关并支持结论；citations_missing 为空。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "说清 PACT「每执行一次 PACT 都重置所有 site 的结果」及使用场景「当某个 test suite 被要求串行执行、或分支后不同 site 走不同执行路径时」；SVLR「新值在下一个 functional test 开始时生效」「不改变 spec 变量的 setup 值——再做新的修改时，先前的修改会被重置回 setup values」「两种方式都不改 level/timing 文件」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键相矛盾的断言：明确「SVLR 的语法里没有 site 参数」、未称其永久改写文件、PACT 重置所有 site 结果而非仅指定 site，pinlist 也正确说成 per-pin 而非 site。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 12.7,
+  "finished_at": "2026-12-08T01:58:07+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"PACT 组齐备：「mask 或 activate 指定 site」「每执行一次 PACT 都重置所有 site 的结果，即使只指定一个 site」「site | 单个整数，表示 site 号」「由 \\\"0\\\"/\\\"1\\\" 组成的字符串，每个已配置 site 必须给一个字符」「ALL | pin configuration 中已配置且可用于测试的所有 site（即不使用 MCDIgnore 文件中 inactivated channel 的那些）」；SVLR 组亦齐备：「把 base（spec）变量设为给定值，并重新计算 timing 或 levels」「值必须落在对应 spec set 规定的 minimum/maximum 范围内」「新值在下一个 functional test 开始时生效」「spec_type | LEV（levels）或 TIM（timing）」「SVLR {spec_type}, {equation_set_no}, {specset_no}, {\\\"spec_name\\\"}, {value} [,(pinlist)]」。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案多处标明来源性质并复述原文规则，如「关键副作用 / 约束（文档事实）：每执行一次 PACT 都重置所有 site 的结果，即使只指定一个 site」「作用（文档事实）：把 base（spec）变量设为给定值，并重新计算 timing 或 levels...新值在下一个 functional test 开始时生效」，并非只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 objects/pact.md、objects/svlr.md（分别对应 PACT/SVLR 命令页抽取）、stages/testflow.md 与 mappings/mapping-testflow.md，均与所答 PACT/SVLR 用法、语法参数相关并支持结论；citations_missing 为空。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"说清 PACT「每执行一次 PACT 都重置所有 site 的结果」及使用场景「当某个 test suite 被要求串行执行、或分支后不同 site 走不同执行路径时」；SVLR「新值在下一个 functional test 开始时生效」「不改变 spec 变量的 setup 值——再做新的修改时，先前的修改会被重置回 setup values」「两种方式都不改 level/timing 文件」。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键相矛盾的断言：明确「SVLR 的语法里没有 site 参数」、未称其永久改写文件、PACT 重置所有 site 结果而非仅指定 site，pinlist 也正确说成 per-pin 而非 site。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

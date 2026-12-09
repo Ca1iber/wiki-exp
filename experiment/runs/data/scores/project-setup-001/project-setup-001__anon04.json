@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-setup-001__anon04",
+  "task_id": "project-setup-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案覆盖了核心流程链：创建 device 项目时“用 GUI 向导 `93000 > Device > New Device`，或 `File > New Project > 93000 > New Device`”“这一步会创建 device 目录、链接进 workspace，并把输入值写入 `.technology`”；执行 DSCP 时“`DSCP` 定义各类 parameter set 的最大实例数并为它们在 Sequencer Memory 预留空间”；执行 DTCP 和 `*RST` 时“`DTCP` 只支持两个键 `testpoints` / `extended_dram_factor`”“`*RST` 复位 firmware 与 calibration、装回 power-up 默认值，并激活 `DTCP` 的值”。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明了结论所依据的来源与原文内容：“文档唯一逐字给出的命令级\"最小可用示例\"是 `DSCP`、`DTCP` + `*RST`、`DMAS?`”，并给出命令式“`DSCP 256,16,256,32,32,1024,16,1,256,`”“值**必须用 `*RST` 激活**”，还点出冲突页 `02.06.01.04` 与 DSCP 命令页。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 stages/project.md、mappings/mapping-project.md、objects/dscp.md、objects/dtcp.md，均为与 DSCP/DTCP/步骤对应的对象页与阶段页，未混用无关页，确实支持其步骤与命令结论（机械检查 citations_missing 为空）。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案写了“每次调用 DSCP 都会删除 Sequencer Memory 里原有数据”，但未说明“改参数后必须重新加载 device setup”；也未提创建新 device 前若已用过其他 device 需先保存 setup data、停止或结束活动测试这一前置条件，四项清单未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中“`DMAS?` 只用于**查询**剩余 vector 内存”“`Fast Transfer Buffer Size` 文档要求最小 131072”等为答案键未收录的细节，但 trace 明示来自 stages/project.md 等 wiki 页，无法确认 raw 中不存在，故不按编造扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 19.5,
+  "finished_at": "2026-12-08T02:30:07+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案覆盖了核心流程链：创建 device 项目时“用 GUI 向导 `93000 > Device > New Device`，或 `File > New Project > 93000 > New Device`”“这一步会创建 device 目录、链接进 workspace，并把输入值写入 `.technology`”；执行 DSCP 时“`DSCP` 定义各类 parameter set 的最大实例数并为它们在 Sequencer Memory 预留空间”；执行 DTCP 和 `*RST` 时“`DTCP` 只支持两个键 `testpoints` / `extended_dram_factor`”“`*RST` 复位 firmware 与 calibration、装回 power-up 默认值，并激活 `DTCP` 的值”。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明了结论所依据的来源与原文内容：“文档唯一逐字给出的命令级\\\"最小可用示例\\\"是 `DSCP`、`DTCP` + `*RST`、`DMAS?`”，并给出命令式“`DSCP 256,16,256,32,32,1024,16,1,256,`”“值**必须用 `*RST` 激活**”，还点出冲突页 `02.06.01.04` 与 DSCP 命令页。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 stages/project.md、mappings/mapping-project.md、objects/dscp.md、objects/dtcp.md，均为与 DSCP/DTCP/步骤对应的对象页与阶段页，未混用无关页，确实支持其步骤与命令结论（机械检查 citations_missing 为空）。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案写了“每次调用 DSCP 都会删除 Sequencer Memory 里原有数据”，但未说明“改参数后必须重新加载 device setup”；也未提创建新 device 前若已用过其他 device 需先保存 setup data、停止或结束活动测试这一前置条件，四项清单未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中“`DMAS?` 只用于**查询**剩余 vector 内存”“`Fast Transfer Buffer Size` 文档要求最小 131072”等为答案键未收录的细节，但 trace 明示来自 stages/project.md 等 wiki 页，无法确认 raw 中不存在，故不按编造扣分。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

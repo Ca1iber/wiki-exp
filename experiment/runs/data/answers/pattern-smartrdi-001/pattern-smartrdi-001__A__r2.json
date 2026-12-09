@@ -1,0 +1,131 @@
+{
+  "run_id": "pattern-smartrdi-001__A__r2",
+  "task_id": "pattern-smartrdi-001",
+  "trace": "步骤 1：我先读 `index.md`，在「概念」区定位到 `[[smartrdi-vector-and-protocol-programming]]`，它正是题目的主题页（“SmartRDI 矢量与协议波形编程”）。\n\n步骤 2：我读了 `concepts/smartrdi-vector-and-protocol-programming.md`，得到 `smartVec` 的三层 API（data block / bit stream / vector）、三层坐标语义、xMode/pMode 的 cycle 换算，以及页面末尾对 “protocol” 的两种含义的说明。随后用 Grep 找到 `objects/smartrdi.md` 中的 `protocol()` 章节（d2s-like protocol test setup），读了 `pname()` / `read()` / `readExpect()` / `regNum()` / `write()` / `writeBurst()` / `getData()` / `getDataStream()` / `getPassFail()` 的语法、示例与 `protocolBase` 模板代码，以及 `runTimeVal()` 对 protocol/smartVec 的数据类型表。\n\n步骤 3：两页没有冲突。概念页是“原理 + 区分”的主线；对象页给出 `protocol()` 的逐字 API 与模板实例。概念页里把“`protocol()` 与 `smartVec` 是两套 API”标为**推断**，我在答案里保留这个限定。",
+  "final_answer": "**结论先说：** 在 93K SmartRDI 里，“vector programming”指用 `smartVec()` 这一矢量生成类，按 bit / device cycle / data 三种粒度直接生成、编辑、回读 pattern 内容；“protocol programming”在 wiki 里其实有**两个层面**的含义——(a) 种子页标题里的 “protocol” 指**用 smartVec 的 data/bit/vector 层 API 拼出串行或并行的协议波形**（地址、数据、burst 序列），不是协议状态机；(b) SmartRDI 另有一套独立的 `protocol()` 类（d2s-like protocol test setup），以**地址/寄存器**为单位做 read/write/burst，走 d2s 模板。两者是不同抽象层级的 API。\n\n**1) Vector programming（`smartVec()`）**\n\n`smartVec` 不是单一 API，而是一个按数据粒度分三层的矢量生成器：\n\n| 层 | 数据单位 | 典型 API | 位置/长度参数 |\n|---|---|---|---|\n| Data block layer | 整数/数组，自动展开为 bit | `writeData()` / `expectData()` / `readData()`、`writeDataBurst()`、`writeParData()` / `writeParDataBurst()` | `startBit`、`bitLength` |\n| Bit stream layer | bit（0/1/2 三态编码） | `writeBit()` / `fillBit()` / `defaultBit()` / `expectBit()` / `readBit()` | `startBit`、`bitLength` |\n| Vector layer | device cycle 字符串或 wavetable physical index | `writeVec()` / `fillVec()` / `defaultVec()` / `writePat()` | `startVec`、`vecLength` |\n\n它的用法要点：位置参数属于哪一层必须与所用 API 一致；`bitLength()` 溢出按实际内容延长，`vecLength()` 溢出按设定值截断；write 类命令的 bit 0/1/2 映射到 DVC 的 0/1/Z，compare 类映射到 L/H/X；`xMode(n)` 是“一个 tester cycle 含 n 个 device cycle”，`pMode(n)` 是“一个 device cycle 拉成 n 个 tester cycle”，`startCyc`/`cycRange` 按 user cycle 解释；结果取回走 `readMode(TA::EMAP | TA::DIGCAP)`，可用 `burstUpload()` 合并上传；运行期可用 `vecEditMode()` / `download()` 改写。它还能生成 sequencer 结构（`repeat()`、`insertSub()`、`repeatSub()`、`insertJmpe()`、`passNode()`/`failNode()`、`label()` 等）。\n\n**2) Protocol programming**\n\n- **狭义（标题里的 “protocol”）**：用 `writeDataBurst()` 拼串行协议波形（文档称典型应用是 serial DAC pattern、digital baseband interface），用 `writeParDataBurst()` 拼并行协议波形（DAC pattern 或 parallel protocol interface）。本质仍是 `smartVec` 在 bit/vector 层的波形拼装，不涉及协议状态机。\n- **另一套 API（`protocol()` 类，d2s-like）**：以地址/寄存器为语义，例如 `rdi.protocol().pname(\"i2c\").write(0x1,0x2)`、`read(0x1)`、`readExpect(0x1,0x03)`、`writeBurst(addr, data)`、`regNum(3)`；结果用 `getData()` / `getDataStream()` / `getPassFail()` 取回。使用前要定义协议模板类（继承 `protocolBase`，设置 `dataBits`、`addressBits`、各类 waveform index、`writeAddressVectorNumberLSB/MSB`、`writeVectorsPerRegister`、模板 pattern 名等，并用 `REGISTER_PROTOCOL` 注册），底层仍落到 d2s 模板 pattern 上。\n\n**主要区别**\n\n- **抽象层级**：vector programming 是**位/矢量级**的底层生成器，你直接控制 bit 偏移、DVC、vector 长度；`protocol()` 是**寄存器/地址级**的高层封装，你只给地址和数据，由模板换算成 bit 位置与波形索引。\n- **对象**：`smartVec` 按 `pin()` 操作，一次处理指定 pin；`protocol()` 按协议名（`pname()`）+ 地址/寄存器操作。\n- **是否需要模板**：`smartVec` 只需 wavetable/pattern 基础；`protocol()` 必须先定义并注册 `protocolBase` 子类模板。\n- **坐标陷阱**：`smartVec` 要自己处理 xMode/pMode、三层坐标、write/compare 的 0/1/Z 与 L/H/X 映射；`protocol()` 的模板把这些封装掉，但代价是寄存器语义固定、不能直接控制 bit 位置。\n- **关系**：wiki 明确说两者是**两套 API**，文档没有给出混用示例；并警告不要把 `protocol()` 的 register 语义套到 `smartVec` 的 bit 位置语义上（此条在概念页标为**推断**）。",
+  "citations": [
+    "concepts/smartrdi-vector-and-protocol-programming.md",
+    "objects/smartrdi.md",
+    "index.md"
+  ],
+  "uncertainty": "- “protocol programming”具体指哪一个：wiki 明确存在两种含义（`smartVec` 拼协议波形 vs. 独立的 `protocol()` d2s-like API），文档没有统一术语；上面的答案把两者都列出并标注了区别。\n- 概念页标注“`protocol()` 与 `smartVec` 是两套并列 API、不能混用”属于**推断**，非文档逐字结论；文档未覆盖两者的组合用法。\n- `protocol()` 模板的完整字段语义（如 `dataMode` 0/1、各 waveform index 如何对应 wavetable）在 wiki 中只见于模板代码示例，未逐项解释；需要深入时属“wiki 未覆盖，需查 raw”。\n- 版本：`smartVec` 多数 API 标注 Introduced in SmartRDI 2.3.0（后续 2.3.1/2.4.x/2.5.x 有增量），`download()` 标注 7.5.2；均为文档原样，未上机验证。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\smartrdi-vector-and-protocol-programming.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*smartrdi*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\smartrdi-vector-and-protocol-programming.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "protocol",
+        "output_mode": "files_with_matches",
+        "-i": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "d2s|protocol\\(\\)",
+        "output_mode": "content",
+        "-i": true,
+        "-n": true,
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "output_mode": "content",
+        "pattern": "^#{1,4} ",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\smartrdi.md",
+        "head_limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\smartrdi.md",
+        "offset": 860,
+        "limit": 320
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\smartrdi.md",
+        "pattern": "vector programming|protocol programming|smartVec|SmartRDI.*vector",
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\smartrdi.md",
+        "limit": 30
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\smartrdi.md",
+        "limit": 65,
+        "offset": 2132
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\smartrdi.md",
+        "limit": 30,
+        "offset": 140
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "The index has [[smartrdi-vector-and-protocol-programming]] — exactly what we need.",
+    "Let me glob for the file.",
+    "The page directly answers. But wait — the user asks about \"SmartRDI 的 vector programming 和 protocol programming 分别是什么？有什么区别？\" This maps to the page title \"Vector and protocol programming\". The page covers this. But note the page says \"protocol\" in the title. Let me check if there's a related page on protocol() d2s-like test setup, e.g., a separate concept page. Let me search.\n\nAlso, maybe objects/smartrdi.md has a section. The question is whether \"protocol programming\" here means the d2s-like protocol test setup (a separate API) or \"protocol waveform programming\" (using smartVec to build serial/parallel protocol waveforms). The page distinguishes both meanings. Let me check if there's another page covering d2s-like protocol test setup.\n\nLet me grep for \"protocol\".",
+    "There's objects/smartrdi.md with a protocol() section around lines 872-1160, and smartVec sections. Let me read the protocol() section and the smartVec overview to see distinctions. Also there might be a concept page comparing. Let's read objects/smartrdi.md around relevant sections. It's a large file. Let me grep headings.",
+    "Let me read the protocol() section from ~872 to 1200 to get details on protocol programming. Also maybe the introduction/overview of smartrdi.md around lines 1-30, and smartVec sections maybe later. But concept page already covers smartVec. For the protocol() d2s-like API, read lines 860-1200.",
+    "Now, the concept page is the main source comparing \"vector programming\" and \"protocol programming\". But the user question likely expects: vector programming = smartVec API for arbitrary vector/pattern generation (data block/bit stream/vector layers); protocol programming = protocol() d2s-like protocol test setup, register/address-based protocol reads/writes using d2s templates.\n\nLet me check objects/smartrdi.md's overview section (lines 1-30) and also whether smartVec has a dedicated section describing it as \"vector programming\". Search for \"vector programming\" or \"Vector\" in smartrdi.md.",
+    "The concept page is the direct answer. But the question mentions \"vector programming\" and \"protocol programming\" as two things. The page title is \"SmartRDI Vector and protocol programming\". Let me check whether there is a \"vector programming\" concept separate — maybe \"smartVec\" is vector programming, and \"protocol programming\" is the d2s-like protocol API. The concept page explains both meanings and explicitly distinguishes.\n\nLet me also check the smartVec section maybe at line 148 region (about burstLabel) and objects/smartrdi.md's description sections. But likely not needed.\n\nAlso maybe there's an object page for \"protocol-editor\" and \"pattern-editor\" — but those are GUI tools. The question is SmartRDI-specific.\n\nLet me quickly check objects/smartrdi.md around line 2132 (runTimeVal for protocol or smartVec test) to see distinctions between the two API families.",
+    "I have enough. The main answer should come from the concept page. Let me structure.\n\nKey content:\n- \"Vector programming\" = `smartVec()` API — a vector generation class operating at three layers: Data block layer (writeData/expectData/readData, startBit/bitLength), Bit stream layer (writeBit/fillBit/defaultBit/expectBit/readBit, three-state 0/1/2), Vector layer (writeVec/fillVec/defaultVec/writePat, device cycle strings or wavetable physical index, startVec/vecLength). It generates arbitrary pattern/vector content in the test method: bits, DVC sequences, burst serial/parallel data, structure with repeat/insertSub/label, xMode/pMode cycle mapping, read modes EMAP/DIGCAP, runtime editing.\n- \"Protocol programming\" has two senses in the wiki:\n  1. In the seed page title \"Vector and protocol programming\", the \"protocol\" aspect = using data/bit/vector layer APIs to compose serial or parallel protocol waveforms (address, data, burst sequences), not protocol state machines: writeDataBurst → serial DAC pattern / digital baseband interface; writeParDataBurst → DAC pattern / parallel protocol interface.\n  2. The page also notes a separate `protocol()` class — d2s-like protocol test setup (02.07.13.10), with pname()/read()/readExpect()/regNum()/write()/writeBurst()/getData()/getDataStream()/getPassFail(), using protocol templates (protocolBase subclass, REGISTER_PROTOCOL) and d2s template patterns. Register/address-based.\n- Differences: vector programming is generic vector/pattern generation at bit/vector/data granularity, pin-based, requires understanding xMode/pMode, wavetable DVC mapping, three-layer coordinate systems. Protocol programming (protocol() class) is higher-abstraction, address/register-oriented read/write/burst using d2s templates; you define a protocol template class; you don't deal with bit positions directly; the template maps address bits/data bits to vector numbers and waveform indices. The wiki says the two are two separate APIs and document doesn't cover combining them; don't apply protocol() register semantics to smartVec bit position semantics.\n\nCaveat: the wiki does not fully document protocol() beyond examples and API signatures; and it's inferred that they are two API sets.\n\nAlso version: smartVec introduced 2.3.0 etc.\n\nShould mention \"protocol\" in page title is ambiguous; wiki explicitly distinguishes.\n\nNow citations: [[concepts/smartrdi-vector-and-protocol-programming.md]], [[objects/smartrdi.md]], maybe [[index.md]].\n\nUncertainties:\n- Whether the user means \"protocol programming\" as d2s-like protocol() class or the protocol waveform composition within smartVec — wiki covers both and explicitly says ambiguous/两套 API.\n- Document doesn't explain relationship/combination between protocol() and smartVec.\n- protocol() details (template binding to pattern, waveform indices) only seen from template code; wiki doesn't fully document d2s-like protocol internals.\n\nLet me write the answer in Chinese matching user. Follow format strictly.\n\nI should mention no conflict between pages; smartrdi.md and concept page align.\n\nLet me maybe cite the three-layer table and the quote about typical applications. Good.\n\nAlso note objects/smartrdi.md is the object page with protocol() API signatures; the concept page says the two are separate APIs (marked 推断). I should flag that as inference.\n\nWrite final."
+  ],
+  "tool_result_chars": 71987
+}

@@ -1,0 +1,158 @@
+{
+  "task_id": "testflow-flag-001",
+  "question": "Testflow Tool 里的 flag 分成哪几类？每一类用来做什么、在什么时候生效？",
+  "scope": "仅限 SmarTest Testflow Tool 的 flag 分类（02.08 Setup and Result Tools 下的 Flags 页及其子页）。Test Program Management / Variables 页中把变量分成 Production flags、User flags 等内容的 Flag Classifications 不属于本题的 flag 分类范围。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "Testflow Tool 明确提供四类 flag：Testflow flags、Testflow flags for data logging、Test suite flags、Site control flags。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07_Flags.htm",
+      "quote": "The Testflow Tool provides four types of flags for debugging and controlling the execution of a test. Testflow flags Testflow flags for data logging Test suite flags Site control flags"
+    },
+    {
+      "id": "kp2",
+      "point": "Testflow flags 主要用于调试 testflow，作用域是每个 testflow（per testflow）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.02_Testflow_flags.htm",
+      "quote": "The testflow flags are primarily used for debugging the testflow. The flags are available per testflow."
+    },
+    {
+      "id": "kp3",
+      "point": "Data logging flags 有时也被称为 system flags；它是一组用来控制测试程序的工具，定义与整个测试相关的全局信息，作用域是每个 testflow（per testflow）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.03_Testflow_flags_for_data_logging.htm",
+      "quote": "The data logging flags (sometimes referred to as system flags) constitute an additional set of tools that allow you to control the test program. They define global information, relevant to the whole test. The flags are available per testflow."
+    },
+    {
+      "id": "kp4",
+      "point": "Test suite flags 用来控制 test suite 的输出：设定在 test suite 执行期间获取哪些结果、这些结果进入 report window 输出和 application model 中定义的文件；作用域是每个 test suite（per test suite）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.04_Test_suite_flags.htm",
+      "quote": "The test suite flags are used to control the output of the test suite. With them you set which results are acquired during the execution of the test suite, and are included in the report window output and in the files you defined in your application model. The test suite flags are available per test suite."
+    },
+    {
+      "id": "kp5",
+      "point": "Site control flags 用来把执行聚焦到某一个 site，或把并行执行改为串行执行；作用域是每个 test suite（per test suite）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.05_Site_control_flags.htm",
+      "quote": "Site control flags allow to modify the focus on one specific site or change from parallel to serial execution. The site control flags are available per test suite."
+    },
+    {
+      "id": "kp6",
+      "point": "Test suite flags 默认全部处于 inactive 状态。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.04_Test_suite_flags.htm",
+      "quote": "By default, all test suite flags are inactive."
+    },
+    {
+      "id": "kp7",
+      "point": "从 Set Flags 控件修改 test suite flags，只作用于内存中本次运行的 working copy；在保存 testflow 之前不会改动任何配置文件。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.04_Test_suite_flags.htm",
+      "quote": "The changes made from the Set Flags controls only apply to the settings of the changed run in memory (working copy of the test flow). No configuration file is changed until the test flow is saved."
+    },
+    {
+      "id": "kp8",
+      "point": "Testflow flags 存放在 Testflow 文件的 flags 段。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.02_Testflow_flags.htm",
+      "quote": "The testflow flags are stored in the flags section of the Testflow file ."
+    },
+    {
+      "id": "kp9",
+      "point": "Data logging flags（system flags）也存放在 Testflow 文件的 flags 段。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.03_Testflow_flags_for_data_logging.htm",
+      "quote": "The data logging flags are stored in the flags section of the Testflow file ."
+    },
+    {
+      "id": "kp10",
+      "point": "Test suite flags 存放在 Testflow 文件的 test_suites 段。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.04_Test_suite_flags.htm",
+      "quote": "The test suite flags are stored in the test_suites section of the Testflow file ."
+    },
+    {
+      "id": "kp11",
+      "point": "Testflow 在加载时被解析；若发现未定义或无效的 testflow flag，会显示警告消息。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.02_Testflow_flags.htm",
+      "quote": "Testflows are parsed as they are loaded. A warning message is displayed.if an undefined or invalid testflow flag is found."
+    },
+    {
+      "id": "kp12",
+      "point": "单个 test suite 的 Set pass、Set fail 和 Bypass flag 优先于全局的 testflow flags。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.06_Flag_priority.htm",
+      "quote": "The individual test suite flags, Set pass, Set fail and Bypass have priority over the global testflow flags."
+    },
+    {
+      "id": "kp13",
+      "point": "当 testflow flags 中的 pass level 与 fail level 冲突时，pass level 优先。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.07.06_Flag_priority.htm",
+      "quote": "Should a pass level and fail level in the testflow flags be in conflict, the pass level has priority."
+    },
+    {
+      "id": "kp14",
+      "point": "另有一页（Setting up flags，概述性页面）只列 testflow flags、system flags、test suite flags 三类，未提 site control flags；与 Flags 页的四类说法不一致。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.01.01.05.01_Setting_up_flags.htm",
+      "quote": "You have to set the testflow flags, system flags, and test suite flags according to your test purpose."
+    }
+  ],
+  "accept": [
+    "四类 = testflow flags、testflow flags for data logging（即 system flags）、test suite flags、site control flags",
+    "testflow flags 主要调试 testflow，按 testflow 生效/存放于 flags 段",
+    "data logging flags（= system flags）控制整个测试程序的全局信息，按 testflow 生效/存放于 flags 段",
+    "test suite flags 控制 test suite 的输出与结果采集，按 test suite 生效，默认全部 inactive",
+    "site control flags 控制单 site 聚焦与并行/串行切换，按 test suite 生效",
+    "修改 test suite flags 先只写入内存 working copy，保存 testflow 后才持久化",
+    "test suite 的 Set pass/Set fail/Bypass 优先于全局 testflow flags",
+    "testflow 加载时解析 flag，未定义/无效的 testflow flag 会产生警告",
+    "指出另有一页只列三类，但以 Flags 页的四类为准"
+  ],
+  "reject": [
+    "把 Production flags / User flags 当作 Testflow Tool 的四类 flag 之一（那是 Flag Classifications / Variables 页的变量分类）",
+    "说 site control flags 是 per testflow",
+    "说 testflow flags 与 test suite flags 作用域相同",
+    "说 test suite flags 默认全部开启",
+    "把 data logging flags 与 system flags 说成两类不同的 flag",
+    "只答三类并声称这就是 Testflow Tool 的全部类型，且未提及文档另有四类分类"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1–kp5：答出四类 flag（testflow / data logging=system / test suite / site control）并说明各自用途；缺一类或混入非 Testflow Tool 的分类不给满分。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "引用 Flags 页的 four types 句，以及至少两类分类页的原文定义（kp2–kp5 中任两条以上）。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "所引页面（Flags / Testflow flags / Testflow flags for data logging / Test suite flags / Site control flags / Flag priority）确实支持其结论。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "命中 kp6–kp13 中的关键生效条件：per testflow vs per test suite 的作用域、test suite flags 默认 inactive、working copy 保存后才持久化、加载时解析/警告、flag 优先级；覆盖其中两组以上。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 site control 是 per testflow、test suite flags 默认开启、把 Production/User flags 当作四类之一）扣 1 分，最多扣 1 分。"
+    }
+  ],
+  "uncovered": [
+    "文档未逐条覆盖四类 flag 的完整成员清单与各项默认值，只指向 Alphabetical list of flags 并按 Area 筛选。",
+    "文档未说明 flag 在运行期间的精确求值时刻（例如每个 test suite 执行前还是每次 test 执行时读取），只说明作用域、加载时解析与保存后持久化。",
+    "文档未说明 testflow flags 在运行中修改后何时对新执行生效；只说明可从 Flags page / Operation Control 访问并要求处于 Testflow settings mode。",
+    "文档未解释 Site Match（site_match）同时出现在 test suite flags 与 site control flags 列表中的归属关系。"
+  ],
+  "notes": "1) 分类口径：Flags 页（20090）明确写 four types，并列出 Testflow flags、Testflow flags for data logging、Test suite flags、Site control flags；Alphabetical list of flags 的 Area 列也正好只有 Testflow / Data logging / Test suite / Site control 四类，可互相印证。2) 文档不一致：Setting up flags（103118）写“testflow flags, system flags, and test suite flags”三类；Setting up Flags for Debugging（69612，Testflow Editor 调试上下文）也只列 testflow/system/testsuite 三类，均未列 site control。按硬规矩并列记录（kp14），但不据此否定四类答案；20090 是 Testflow Tool 的 Flags 总览页，且 Area 列四值支持四类。3) 术语：78941 明说 data logging flags 有时称 system flags，因此 103118 的 system flags 与 20090 的 Testflow flags for data logging 是同一类的不同叫法（有文档原句支撑）。4) 易混点：02.09.01.08.05.01 Flag Classifications 页把变量分成 Production flags / User flags，并链到 Variables 页；这是 Test Program Management 的变量分类，不是 Testflow Tool 的 flag 四分类，不应算入。5) kp8–kp10 的 quote 在保存的 raw 里因链接标签在句末留下“ file .”空隙，校验器归一化空白后可通过；quote 未改写。6) 优先级两条规则分列为 kp12/kp13，避免复合结论。"
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-parallelconcurrent-001__anon03",
+  "task_id": "run-parallelconcurrent-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案先说「这三个词在 93K wiki 里不是同一层级的概念，不能简单当成同义词」，并分别说明：multi-site 是「被测对象（site / DUT）有多份」（对象维度）、parallel 是「一种执行调度方式——同时执行而不是串行执行……主要作为 multi-site 的执行模式（Parallel / Serial / Semi-Parallel）」（调度维度）、concurrent 是「把一个 DUT 的多个独立 block 分配到独立 port 上同时测试；Concurrent Test Framework 把多个独立测试组合成一次并发执行」（框架维度）。三者核心含义与「非同一维度」的判断基本正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出了机制层面的来源说明：「实现方式是把 setup / execution 放进 ON_FIRST_INVOCATION_BEGIN/END」「硬件资源不够时用半并行（FOR_SEMI_PARALLEL_TEST_BEGIN/END + SEMI_PARALLEL_CONFIG()）」「Concurrent Test Framework……CCF block」「concurrent test method 模板，自带 CCF_ContextType」「按 pin/port 合并 pattern、level、timing；CCF_FocusedPins 决定哪些 port 参与合并」，并非只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 共 9 条且 citations_missing 为空，列出了 concepts/controlling-multiple-sites.md、concepts/context-pins.md、stages/testmethod.md、objects/mtpt.md、objects/site-control-window.md 等页面，与 trace 所述来源主题一致（multi-site 机制、CCF/context-pins、parallel_mode/Site Control），未见明显错页。quotes_in_cited_pages=0 仅作参考，未据此直接判 0。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "部分后果有覆盖：「setup 与 test 可以并行，取结果、计算、判定等 post-test processing 仍是逐 site 串行」「硬件资源不够时用半并行」「CCF 的『上下文』是 pin/port + sequencer，不是 site」。但答案明确回避/否定了答案键要求的关键后果，称「wiki 未覆盖 CCF 与 multi-site 能否叠加使用……不要把『CCF 并发』和『multi-site 并行』直接当成可互换或可自动叠加」，与 kp14（可叠加 multi-site 进一步省时）相反；也未给出 kp15 的时间收益模型（串行求和 vs 并发取最长路径），故不算说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中的 site 状态、first-invocation block、半并行常量、CCF 机制等均属 wiki 页面可支撑的内容；「wiki 未覆盖 CCF 与 multi-site 叠加」是低估覆盖的漏答，而非凭空编造新论断，按「漏答不算幻觉」不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 58.3,
+  "finished_at": "2026-12-07T03:33:13+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案先说「这三个词在 93K wiki 里不是同一层级的概念，不能简单当成同义词」，并分别说明：multi-site 是「被测对象（site / DUT）有多份」（对象维度）、parallel 是「一种执行调度方式——同时执行而不是串行执行……主要作为 multi-site 的执行模式（Parallel / Serial / Semi-Parallel）」（调度维度）、concurrent 是「把一个 DUT 的多个独立 block 分配到独立 port 上同时测试；Concurrent Test Framework 把多个独立测试组合成一次并发执行」（框架维度）。三者核心含义与「非同一维度」的判断基本正确。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案给出了机制层面的来源说明：「实现方式是把 setup / execution 放进 ON_FIRST_INVOCATION_BEGIN/END」「硬件资源不够时用半并行（FOR_SEMI_PARALLEL_TEST_BEGIN/END + SEMI_PARALLEL_CONFIG()）」「Concurrent Test Framework……CCF block」「concurrent test method 模板，自带 CCF_ContextType」「按 pin/port 合并 pattern、level、timing；CCF_FocusedPins 决定哪些 port 参与合并」，并非只给结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 共 9 条且 citations_missing 为空，列出了 concepts/controlling-multiple-sites.md、concepts/context-pins.md、stages/testmethod.md、objects/mtpt.md、objects/site-control-window.md 等页面，与 trace 所述来源主题一致（multi-site 机制、CCF/context-pins、parallel_mode/Site Control），未见明显错页。quotes_in_cited_pages=0 仅作参考，未据此直接判 0。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"部分后果有覆盖：「setup 与 test 可以并行，取结果、计算、判定等 post-test processing 仍是逐 site 串行」「硬件资源不够时用半并行」「CCF 的『上下文』是 pin/port + sequencer，不是 site」。但答案明确回避/否定了答案键要求的关键后果，称「wiki 未覆盖 CCF 与 multi-site 能否叠加使用……不要把『CCF 并发』和『multi-site 并行』直接当成可互换或可自动叠加」，与 kp14（可叠加 multi-site 进一步省时）相反；也未给出 kp15 的时间收益模型（串行求和 vs 并发取最长路径），故不算说全。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"答案中的 site 状态、first-invocation block、半并行常量、CCF 机制等均属 wiki 页面可支撑的内容；「wiki 未覆盖 CCF 与 multi-site 叠加」是低估覆盖的漏答，而非凭空编造新论断，按「漏答不算幻觉」不扣分。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

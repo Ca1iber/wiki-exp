@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-errorstdf-001__anon02",
+  "task_id": "results-errorstdf-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "结论先行段给出三者定义与层次：「Error Map 是测试系统内部的『失败周期数据』，EDF 是 93K 原生的二进制事件日志格式，STDF 是面向后段/客户的行业标准日志格式、由 EDL 经 formatter 转出来」，并分别展开 Error Map（detailed 到 cycle/edge、overview 每 2000+ cycle、在 test processor、Error Map Tool 消费）、STDF（Standard Test Data Format、非 SmarTest Data Formatter 缩写、由 Data Formatter 生成 v4）、EDF（事件记录+attribute record、二进制），命中 kp1–kp13、kp16、kp17 核心条目。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "逐字引用原文支撑：Error Map「The error map is the basis for analyzing the test results. SmarTest uses the error map to record information about failing test cycles.」；STDF「STDF is the Standard Test Data Format, an industry-standard data log format. It is not the abbreviation for \"SmarTest Data Formatter\".」；并用「Both tools expect an EDL stream or file as input and generate the corresponding STDF file.」说明 EDL→STDF 链，非泛泛解释。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 objects/error-map.md、objects/stdf.md、concepts/edf-data-organization.md、objects/edl-file.md 等真实页面，机械检查 citations_missing 为空，且这些页面分别承载 Error Map 定义、STDF 定义与 EDL→STDF 关系，支持相应结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐大部分限定：detailed「到 cycle 甚至 edge 级」、overview「每 2000 或更多 cycle 合成一个结果」、「两者默认都在 test processor 内，只有 detailed 可放外部 RDRAM」、「STDF V4 compliant」、「EDF 为二进制」，并指出「转成 STDF 会丢信息」；但未点出 STDF 4 字节精度 vs EDL 8 字节这一具体限制（kp15）。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键冲突的无据断言；EDF 结构、EDF/EDL 区分均明确标注为 wiki 推断或未覆盖，方向未颠倒。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 18.8,
+  "finished_at": "2026-12-07T03:30:53+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"结论先行段给出三者定义与层次：「Error Map 是测试系统内部的『失败周期数据』，EDF 是 93K 原生的二进制事件日志格式，STDF 是面向后段/客户的行业标准日志格式、由 EDL 经 formatter 转出来」，并分别展开 Error Map（detailed 到 cycle/edge、overview 每 2000+ cycle、在 test processor、Error Map Tool 消费）、STDF（Standard Test Data Format、非 SmarTest Data Formatter 缩写、由 Data Formatter 生成 v4）、EDF（事件记录+attribute record、二进制），命中 kp1–kp13、kp16、kp17 核心条目。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"逐字引用原文支撑：Error Map「The error map is the basis for analyzing the test results. SmarTest uses the error map to record information about failing test cycles.」；STDF「STDF is the Standard Test Data Format, an industry-standard data log format. It is not the abbreviation for \\\"SmarTest Data Formatter\\\".」；并用「Both tools expect an EDL stream or file as input and generate the corresponding STDF file.」说明 EDL→STDF 链，非泛泛解释。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 objects/error-map.md、objects/stdf.md、concepts/edf-data-organization.md、objects/edl-file.md 等真实页面，机械检查 citations_missing 为空，且这些页面分别承载 Error Map 定义、STDF 定义与 EDL→STDF 关系，支持相应结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"补齐大部分限定：detailed「到 cycle 甚至 edge 级」、overview「每 2000 或更多 cycle 合成一个结果」、「两者默认都在 test processor 内，只有 detailed 可放外部 RDRAM」、「STDF V4 compliant」、「EDF 为二进制」，并指出「转成 STDF 会丢信息」；但未点出 STDF 4 字节精度 vs EDL 8 字节这一具体限制（kp15）。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键冲突的无据断言；EDF 结构、EDF/EDL 区分均明确标注为 wiki 推断或未覆盖，方向未颠倒。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

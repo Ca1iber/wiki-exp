@@ -1,0 +1,13 @@
+{
+  "anon_id": "results-edf-001__anon03",
+  "task_id": "results-edf-001",
+  "question": "EDF 的数据类型有哪些？各自的宽度和字节序是什么？",
+  "trace": "步骤 1：先读 `index.md`，在「概念」区定位到 `[[edf]]`、`[[edf-data-organization]]`、`[[edf-data-types]]` 三页，其中 `edf-data-types` 的标题正是「EDF 数据类型：宽度、字节序与字段对应」。\n\n步骤 2：读了 `concepts/edf-data-types.md`，得到完整的 9 种类型表、宽度、little-endian 约定、`double`/`long` 的例外说明和 7.2.0 字节序变更；又读了 `concepts/edf.md` 与 `concepts/edf-data-organization.md` 前部，确认两层记录头（4 字节 length + 2 字节 type）与字节序表述一致。\n\n步骤 3：三页对字节序的说法一致（little-endian，7.2.0 起），无冲突；`edf-data-types` 是最细的一页，以它为主，`edf`/`edf-data-organization` 作为旁证。",
+  "final_answer": "EDF 的事件数据日志只用下面 **9 种固定宽度类型**，多字节字段一律 **little-endian（最低有效字节在前，即 Intel x86 原生序）**：\n\n| Type | 宽度 | 含义 |\n|---|---|---|\n| `char` | 1 字节 | 有符号整数 |\n| `short` | 2 字节 | 有符号整数 |\n| `int` | 4 字节 | 有符号整数 |\n| `long long` | 8 字节 | 有符号整数 |\n| `unsigned char` | 1 字节 | 无符号整数 |\n| `unsigned short` | 2 字节 | 无符号整数 |\n| `unsigned int` | 4 字节 | 无符号整数 |\n| `real` | 8 字节 | IEEE 754 浮点数（即 binary64） |\n| `string` | 变长 | 以 NUL 结尾的字符串，不存长度 |\n\n几个必须注意的点：\n\n- 这是**写死在格式里的宽度**，不是本机 C ABI 的 `sizeof`；类型名像 C，但宽度不随编译器变化。表里**没有** `long`、`float`、`bool`、`unsigned long long`，也没有定长字符串。\n- 记录头也用这套类型：`Record Length` 是 4 字节（`int`），`Event Type` / `Attribute Type` 是 2 字节（`short`）。\n- **字节序有版本前提**：SmarTest **7.2.0 起**才改为 little-endian；更早的日志不能按现在的小端约定硬读。\n- **两个文档缺口**：属性参考页大量把字段写成 `double`（如 `cycle_number`、`value`），但类型表里没有 `double`——wiki 推断它对应 `real`（8 字节 IEEE 754），文档未明确给这句对应；`long` 只在 `VectorResultAttrType.vector_number` 出现一次，wiki 明确写「文档未覆盖」，不能想当然按 4 或 8 字节读。",
+  "citations": [
+    "concepts/edf-data-types.md",
+    "concepts/edf.md",
+    "concepts/edf-data-organization.md"
+  ],
+  "uncertainty": "- `double` 与 `real` 的对应关系是 wiki 的**推断**，文档未写明；`long` 的宽度文档完全没有覆盖（wiki 未收录，需查 raw）。\n- `string` 的字符编码文档未说明，wiki 也未覆盖。"
+}

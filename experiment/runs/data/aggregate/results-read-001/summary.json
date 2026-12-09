@@ -1,0 +1,106 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 4,
+      "total_sd": 0.0,
+      "结论正确_mean": 1.5,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0.5,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 81482.5,
+      "cache_read_tokens_mean": 586112,
+      "output_tokens_mean": 6285,
+      "total_tokens_mean": 673879.5,
+      "thinking_tokens_mean": 2713.5,
+      "cost_usd_mean": 0.857594,
+      "cost_usd_total": 1.715187,
+      "num_turns_mean": 22.5,
+      "tool_calls_mean": 21.5,
+      "reads_mean": 13,
+      "greps_mean": 5,
+      "unique_read_files_mean": 10,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 1.5,
+      "wiki_reads_mean": 11.5,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 3.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 195495,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1.5,
+      "failed_reads_mean": 1.5,
+      "read_dirs_mean": {
+        "(root)": 1.5,
+        "concepts": 0.5,
+        "mappings": 1.0,
+        "objects": 5.5,
+        "stages": 1.5
+      },
+      "grep_modes_mean": {
+        "content": 2.5,
+        "files_with_matches": 2.5
+      }
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 4,
+      "total_sd": 0.0,
+      "结论正确_mean": 1,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 111088.5,
+      "cache_read_tokens_mean": 1177728,
+      "output_tokens_mean": 14809.5,
+      "total_tokens_mean": 1303626,
+      "thinking_tokens_mean": 8970,
+      "cost_usd_mean": 1.514544,
+      "cost_usd_total": 3.029088,
+      "num_turns_mean": 34,
+      "tool_calls_mean": 33,
+      "reads_mean": 13.5,
+      "greps_mean": 14,
+      "unique_read_files_mean": 11.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 11.5,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 13.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 271610,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 2.5,
+      "failed_reads_mean": 2,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "mappings": 0.5,
+        "objects": 8.0,
+        "stages": 2.0
+      },
+      "grep_modes_mean": {
+        "content": 12.0,
+        "files_with_matches": 2.0
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "results-read-001",
+      "html": 4,
+      "md": 4,
+      "diff_md_minus_html": 0
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": 0,
+    "md": 0,
+    "html": 0,
+    "tie": 1
+  }
+}

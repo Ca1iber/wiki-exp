@@ -1,0 +1,128 @@
+{
+  "task_id": "testmethod-dc-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "原文逐字有该句，位于 DPS_VFIM 页开头对 DC set 的定义；结论与 75771 的 \"Every DC test stores its measurement parameters in a DC set\" 一致。该句语境是 DPS_VFIM 的 DC set，但定义句本身是通用的，作为概念定义可接受；若要更贴切的通用出处，可用 75771。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.51_DPS_VFIM.htm",
+      "quote": "DC set is a set of measurement conditions for DC measurement."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "逐字匹配。原文确说所有（能）定义 PPMU 测试的 DC 测试共用存放在 Sequencer Memory 的 DC set 池，同编号即指向同一对象；point 未超出原文。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.01_DC_set_management.htm",
+      "quote": "All those DC tests that (can) define a PPMU test use a common pool of DC sets, which are stored in the Sequencer Memory: if the firmware commands they issue specify the same DC set number, they refer to the same object."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "逐字匹配，MSET 页开头即此句；\"of the PPMU pool\" 与 point 的 \"PPMU 池\" 一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.10.02.08_MSET__MSET__-__definition_of_Measurement_SET.htm",
+      "quote": "The MSET command defines a measurement set within a DC set of the PPMU pool."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "逐字匹配。原文 \"implement each of these tasks (in this order) as a measurement set within a DC set\" 中的 tasks 指前文列出的四个任务组，point 的 \"每个任务组\" 与之一致，四个 API 的顺序也对应。同页后文 \"already contains 10 tasks\" 可印证 task 与 measurement set 的对应。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.02_Using_DC_Sets_Economically__DC_Sets_and_Measurement_Sets.htm",
+      "quote": "implement each of these tasks (in this order) as a measurement set within a DC set."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "逐字匹配，位于同页 kp4 句之后；98657 的 \"A DC set consists of up to 10 measurement sets\" 与之一致，两个入口不矛盾。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.02_Using_DC_Sets_Economically__DC_Sets_and_Measurement_Sets.htm",
+      "quote": "One DC set can contain up to 10 measurement sets."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "逐字匹配。编号标识和用 MEAS 独立执行两点均在原文同段，point 保留了 \"同一 DC set 内\" 的限定。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.10.02.08_MSET__MSET__-__definition_of_Measurement_SET.htm",
+      "quote": "The measurement set is identified by a number. Every measurement set can be executed (with the MEAS command) independently of the other measurement sets in the same DC set."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "逐字匹配。原文说只有最后一个 DC set 已满（10 tasks）才新建，否则把 measurement set 放入已有 DC set；\"节省 DC set 数量\" 由同页 \"minimize the number of required DC sets\" 支撑。原文句末 \"this already existing DC\" 缺 \"set\"，draft 已在 notes 说明且 quote 保留原文，处理正确。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.02_Using_DC_Sets_Economically__DC_Sets_and_Measurement_Sets.htm",
+      "quote": "They create a new DC set only if the set created last is full, that is, already contains 10 tasks. Otherwise, they put their measurement set into this already existing DC."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "逐字匹配。256 上限、257 起参数回退到 DC set 1（及 2）、每次循环重新下载均在原文同段。原文限定 \"in this way\" 且上下文是 PPMU 的 DC set 池；point 的 \"一个 DC set 池\" 略去了 PPMU 限定，但结论没有被夸大，建议人工决定是否补上 PPMU 字样。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.01_DC_set_management.htm",
+      "quote": "The maximum number of DC sets that can be created in this way for one DC set pool is 256. If a testflow contains more than 256 DC sets that use the same pool, the parameters for the 257 th and all following DC sets of the respective type are stored in DC set 1 (and 2, if available) according to the first method. Consequently, these parameters must be downloaded for every loop repetition."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "逐字匹配。353147 页正文只有这一句结论；\"production\" 对应 point 的 \"量产\"，未增删事实。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.08_Per_Pin_PMU.htm",
+      "quote": "Every digital pin is equipped with a Pin PMU to achieve highest throughput in DC measurements (production)."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "核心句逐字匹配。point 括号里的 \"IFVM 或 VFIM\" 是本页未出现的术语标签（raw 他处确有 IFVM），属对两种 force/compare 模式的等价概括，不是新增事实；若要严格按 doc-fact 引用，可把括号改成术语注或标为推断。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.08.02_Per_Pin_PMU__Theory_of_Operation.htm",
+      "quote": "This per pin PMU can either force currents and compare against voltage limits or force voltages and compare against current limits."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "逐字匹配。\"not optimized for highest throughput\" 与 \"16 channels share the analog to digital conversion unit\" 在原文同句；point 的 \"value measurement\" 是作者加的等价说明，原文用 \"analog readings\"，建议注明这是术语转写。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.08.02_Per_Pin_PMU__Theory_of_Operation.htm",
+      "quote": "However taking analog readings is not optimized for highest throughput, 16 channels share the analog to digital conversion unit"
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "逐字匹配。该句在 65624 的 \"To create a DC test program for pin PMUs\" 段，确指 PPMU API 的逐引脚 force/measure 用法；point 的 \"典型用法\" 是概括，不是硬性唯一用法。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02_DC_Test_Programming.htm",
+      "quote": "Using these APIs, you can program an individual force voltage or current value per pin, apply it to the pin, and perform a measurement."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "逐字匹配。94453 原文确说 DC Scale 卡在 DPS 模式下可像 DPS 槽位 DPS 一样，在 test flow 执行期间给器件供电；point 限定为 \"DC Scale 卡在 DPS 模式下\"，没有泛化成所有 DPS 都只有这一种用法。",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.04_DPS_operating_mode_of_DC_Scale_cards.htm",
+      "quote": "In DPS mode you can use the DC Scale cards like a DPS-slot DPS, to supply devices with power during the execution of a test flow."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "逐字匹配。source/sink current at a programmed voltage 与 measure voltages/currents 都在原文同句，point 未增加量程或通道数量等无据细节。",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.04_DPS_operating_mode_of_DC_Scale_cards.htm",
+      "quote": "Each of the channels can source and sink current at a programmed voltage, and each channel can measure the voltages and currents supplied."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "逐字匹配。该句是 65624 列出的 DPS_TASK/DPS_PIN_TASK 好处之一；point 省略了 API 主语，但 \"DPS 测量可并行、并行提高吞吐\" 的结论仍由原文支持。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02_DC_Test_Programming.htm",
+      "quote": "allow you to make DPS measurements in parallel when performing single-site or multi-site testing. Parallel testing can help you achieve higher throughput."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "逐字匹配。147161 原文确说可把 Keysight 3458A DMM 接到 V93000，通过 utility pogo pins 做高精度电压测量；\"外接\" 与 Before-you-begin 的 \"Agilent 3458A\" 一致。注意 252914 DMM section 泛指可选安装的外部数字万用表（type 举例 HP3458A），point 的 \"DMM 指 3458A\" 只在 Direct DMM 功能语境下严格成立，建议加语境限定。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.03_Direct_DMM_high-accuracy_voltage_measurements_via_utility_pogo_block.htm",
+      "quote": "This allows connecting the Keysight 3458A Digital Multimeter (DMM) to the V93000 and doing high-accuracy voltage measurements through utility pogo pins."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "逐字匹配。原文 \"To force a voltage and measure it with a digital multimeter (DMM), requires integrating...\" 与 point 的三项前置条件完全对应；quote 从 \"requires\" 起截取，主语由 point 补足，语义未被改写。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.03_Direct_DMM_high-accuracy_voltage_measurements_via_utility_pogo_block.htm",
+      "quote": "requires integrating the DMM in the model file, defining pins for the measurement, and setting up a test method."
+    }
+  ],
+  "disputes": [],
+  "overall": "17 条 key point 的 quote 均能在所引 raw 页面逐字匹配（归一化空白后），source 正确，结论未被实质性外推；只有 kp8 的池范围（PPMU 限定）、kp10/kp11 的术语标注、kp16 的 DMM 型号限定属轻微精确度问题，建议人工决定是否收紧措辞。另：task 文件输出要求仍残留 PSMU，draft 按题面 PPMU 处理并在 notes 说明，建议出题人修正 task 文件以免被测 agent 困惑。",
+  "recommended_action": "accept"
+}

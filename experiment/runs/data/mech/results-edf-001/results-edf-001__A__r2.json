@@ -1,0 +1,72 @@
+{
+  "run_id": "results-edf-001__A__r2",
+  "task_id": "results-edf-001",
+  "arm": "html",
+  "citations_total": 3,
+  "citations_missing": [],
+  "quotes_total": 12,
+  "quotes_in_cited_pages": 2,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "char one-byte signed integer short two-byte signed integer int four-byte signed integer long long eight-byte signed integer",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "unsigned char one-byte unsigned integer unsigned short two-byte unsigned integer unsigned int four-byte unsigned integer",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "real eight-byte floating point number in the IEEE 754 format",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "string null-terminated string",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "string null-terminated string",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Little-endian byte order is used; the least significant byte is stored first.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "SmarTest 7.2.0: Changed byte order to little-endian",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Both records consist of a header section and a body section.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The header section of an event record contains two elements: The Record Length element is a field four bytes long that holds the length of the event record body. This is needed to find the beginning of the next event record. The Event Type element is a field two bytes long that holds the symbolic name of the event as defined in the header file dcl_drl.h.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The header section of an attribute record contains two elements: The Record Length element is a field four bytes long that holds the length of the attribute record body. This is needed to find the beginning of the next attribute record in the event record body. The Attribute Type element is a field two bytes long that holds the type of the attribute, for example, DeviceAttrType.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "length int Attribute length These fields form the attribute header. type short Attribute type is_good_bin char Good or bad bin specification: 1 if good bin 0 if bad bin bin_number int Bin number bin_name string Bin name bin_description string Software bin description hardware_bin_description string Hardware bin description optional",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "type string Attribute type title string Shmoo plot title testMode string Shmoo test mode resultPins string The pins contributing to the result. otherDescription string Shmoo description resultResolution double Result resolution xStart double Start value of X axis xStop double Stop value of X axis",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

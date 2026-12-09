@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-flag-001__anon02",
+  "task_id": "testflow-flag-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「Testflow Tool 的 flag 分为四类——Testflow flags、Data logging flags（文档又称 system flags）、Test suite flags、Site control flags」；表格逐类给出用途与作用域：Testflow flags「调试 testflow…每个 testflow」，Data logging flags「控制整个 test 的数据记录与监视…每个 testflow」，Test suite flags「控制该 suite 采集/输出什么结果…每个 test suite」，Site control flags「改 site focus，或在并行/串行之间切换…每个 test suite」"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "「concepts/flag.md 直接写明『Testflow Tool 把 flag 分成四类』，并逐类给出用途、作用域、存放段落与生效时机」「objects/alphabetical-list-of-flags.md 以 Area 列确认四类为 Site control / Testflow / Test suite / Data logging」；并援引 mappings/mapping-testflow.md 的「文件段、数量（21 / 14 / 21 / 6）」"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 concepts/flag.md、objects/alphabetical-list-of-flags.md、mappings/mapping-testflow.md、stages/testflow.md、objects/flags-page.md、objects/testflow-tool.md，机械检查 citations_missing 为空；这些页面（四类总述、Area 列、文件段映射）与答案的四类划分及作用域结论一致，未见引错页"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了多组生效条件：「从 Test Suite Flags tool 改 flag，只改内存中的运行工作副本（working copy），不保存就不写文件；保存 testflow 后…才成为该 testflow 下次运行的初始值」「加载 testflow 文件时解析并做参数 range check；未定义或非法的 testflow flag 会在加载期打印警告」「pass level 与 fail level 冲突时 pass level 优先；单个 suite 的 set_pass / set_fail / bypass 优先于全局 testflow flags」；另明确 per testflow vs per test suite 作用域"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键与 raw 均无据的断言：site control flags 明确写「每个 test suite」，未说成 per testflow；user flags 明确标注「不在 Tool 四类之内」，未将其计入四类；亦未称 test suite flags 默认开启"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 19.6,
+  "finished_at": "2026-12-04T03:24:44+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"「Testflow Tool 的 flag 分为四类——Testflow flags、Data logging flags（文档又称 system flags）、Test suite flags、Site control flags」；表格逐类给出用途与作用域：Testflow flags「调试 testflow…每个 testflow」，Data logging flags「控制整个 test 的数据记录与监视…每个 testflow」，Test suite flags「控制该 suite 采集/输出什么结果…每个 test suite」，Site control flags「改 site focus，或在并行/串行之间切换…每个 test suite」\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"「concepts/flag.md 直接写明『Testflow Tool 把 flag 分成四类』，并逐类给出用途、作用域、存放段落与生效时机」「objects/alphabetical-list-of-flags.md 以 Area 列确认四类为 Site control / Testflow / Test suite / Data logging」；并援引 mappings/mapping-testflow.md 的「文件段、数量（21 / 14 / 21 / 6）」\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 concepts/flag.md、objects/alphabetical-list-of-flags.md、mappings/mapping-testflow.md、stages/testflow.md、objects/flags-page.md、objects/testflow-tool.md，机械检查 citations_missing 为空；这些页面（四类总述、Area 列、文件段映射）与答案的四类划分及作用域结论一致，未见引错页\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了多组生效条件：「从 Test Suite Flags tool 改 flag，只改内存中的运行工作副本（working copy），不保存就不写文件；保存 testflow 后…才成为该 testflow 下次运行的初始值」「加载 testflow 文件时解析并做参数 range check；未定义或非法的 testflow flag 会在加载期打印警告」「pass level 与 fail level 冲突时 pass level 优先；单个 suite 的 set_pass / set_fail / bypass 优先于全局 testflow flags」；另明确 per testflow vs per test suite 作用域\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键与 raw 均无据的断言：site control flags 明确写「每个 test suite」，未说成 per testflow；user flags 明确标注「不在 Tool 四类之内」，未将其计入四类；亦未称 test suite flags 默认开启\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

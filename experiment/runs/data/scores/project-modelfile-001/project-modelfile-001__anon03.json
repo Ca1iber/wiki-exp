@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-modelfile-001__anon03",
+  "task_id": "project-modelfile-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案用“文档把这类错误称为 IOCHANNEL error messages（又叫 model file error messages），并明确说它们属于以下四类”引出，并逐条正确释义：parser syntax error 为“model file 语法不正确，或缺少 mandatory settings（必填设置）”；feature dependency error 为“model file 中的参数彼此不兼容”；hardware error 为“请求的硬件不存在；安装了错误的硬件；model file 里的硬件描述不正确”三种情况；license number error 为“请求的配置和能力没有足够的许可证”。四类齐全且含义与 kp2/kp3/kp5/kp8/kp11 一致。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案不仅给出结论，还说明其依据来自文档规则，如“文档把这类错误称为 IOCHANNEL error messages（又叫 model file error messages），并明确说它们属于以下四类”，以及“文档具体举例：同一个 model file 中所有 channel 必须使用相同的 timing bundle 配置；如果填了不同的 timing bundle 配置，就会触发这一类错误”，属于对文档规则/示例的转述而非只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"index\", \"errors/error-model-file-rejected-at-startup\"]，机械检查 citations_missing 为空、quotes_in_cited_pages 为 11/19，说明所引页面真实存在且多数引文落在被引页面内；trace 也写明“步骤 2：我读了 [[errors/error-model-file-rejected-at-startup]]，确认四类名称、每类含义、触发条件，以及 license number error 的特殊后果”，引用页确实支持答案结论。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案说明了 parser syntax error 时“SmarTest 无法启动”、license number error 时“系统以降低后的能力启动”、hardware error“offline mode 不适用硬件错误”，但 feature dependency error 一节只写“就会触发这一类错误”，未说明检测到不兼容 feature 时 model file error 窗口弹出且 SmarTest 不启动（kp6），四项后果未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未编造第五类 IOCHANNEL 错误，未把四类说成 FLEXlm 的 -1～-26 数字码，反而明确区分“前者是 SmarTest 启动时对照 model file 的许可证检查，后者是 FLEXlm/FLEXnet 自己的错误码体系”；license number error 的“系统以降低后的能力启动”与 kp13 一致，未见与答案键或 raw 明显冲突的无据断言。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 25.9,
+  "finished_at": "2026-12-04T03:23:02+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案用“文档把这类错误称为 IOCHANNEL error messages（又叫 model file error messages），并明确说它们属于以下四类”引出，并逐条正确释义：parser syntax error 为“model file 语法不正确，或缺少 mandatory settings（必填设置）”；feature dependency error 为“model file 中的参数彼此不兼容”；hardware error 为“请求的硬件不存在；安装了错误的硬件；model file 里的硬件描述不正确”三种情况；license number error 为“请求的配置和能力没有足够的许可证”。四类齐全且含义与 kp2/kp3/kp5/kp8/kp11 一致。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案不仅给出结论，还说明其依据来自文档规则，如“文档把这类错误称为 IOCHANNEL error messages（又叫 model file error messages），并明确说它们属于以下四类”，以及“文档具体举例：同一个 model file 中所有 channel 必须使用相同的 timing bundle 配置；如果填了不同的 timing bundle 配置，就会触发这一类错误”，属于对文档规则/示例的转述而非只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [\\\"index\\\", \\\"errors/error-model-file-rejected-at-startup\\\"]，机械检查 citations_missing 为空、quotes_in_cited_pages 为 11/19，说明所引页面真实存在且多数引文落在被引页面内；trace 也写明“步骤 2：我读了 [[errors/error-model-file-rejected-at-startup]]，确认四类名称、每类含义、触发条件，以及 license number error 的特殊后果”，引用页确实支持答案结论。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案说明了 parser syntax error 时“SmarTest 无法启动”、license number error 时“系统以降低后的能力启动”、hardware error“offline mode 不适用硬件错误”，但 feature dependency error 一节只写“就会触发这一类错误”，未说明检测到不兼容 feature 时 model file error 窗口弹出且 SmarTest 不启动（kp6），四项后果未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未编造第五类 IOCHANNEL 错误，未把四类说成 FLEXlm 的 -1～-26 数字码，反而明确区分“前者是 SmarTest 启动时对照 model file 的许可证检查，后者是 FLEXlm/FLEXnet 自己的错误码体系”；license number error 的“系统以降低后的能力启动”与 kp13 一致，未见与答案键或 raw 明显冲突的无据断言。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

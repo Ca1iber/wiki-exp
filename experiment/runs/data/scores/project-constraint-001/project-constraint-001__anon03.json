@@ -7,31 +7,31 @@
   "criteria": {
     "结论正确": {
       "points": 2,
-      "evidence": "答案开篇即写「同一 workspace 既不能被不同用户共享，也不能被同一用户同时打开两次；每个用户必须维护自己的 workspace，要并行跑多个 SmarTest session 就必须用不同的 workspace 名」，并写「跨大版本也不能沿用旧 workspace：文档明确说 workspace 在 SmarTest 主版本之间不向下兼容，处理方式是每个主版本建一个新 workspace」，命中了 kp1、kp2、kp3、kp6。"
+      "evidence": "答案明确写出「结论：不能共用。文档规则明确写的是：workspace 不能多人共享，同一用户也不能同时打开两次。」，并说「每个用户、每个并发会话应当各有自己的 workspace」；跨版本部分写「文档规则说 workspace 不向下兼容主版本，因此不能一个大版本建好的 workspace 跨大版本继续用」。这覆盖了 workspace 独占、每人自建 workspace、并行会话用不同 workspace、大版本不兼容等核心结论。"
     },
     "给出依据": {
       "points": 1,
-      "evidence": "答案逐字引用文档原句作依据，如「A workspace cannot be shared among different users and cannot be used twice by the same user at the same time. Every user has to maintain his/her own workspace. If you need to run several SmarTest sessions in parallel, use different workspace names.」以及「Make sure that the workspace directory is not located inside a project directory and vice versa.」，并引用 `01.01.04`、`01.01.04.01`、`01.01.04.02` 等原始文档编号作为出处。"
+      "evidence": "答案不仅给出结论，还说明了规则来源和原文依据，如「使用与命名上的限制／建议（文档 Rules 摘要）」，并引用「报 Workspace in use, choose a different one.」「java.io.IOException: No locks available」「workspace 不向下兼容主版本」等文档规则和报错原文，而非只给结论。"
     },
     "出处正确": {
       "points": 1,
-      "evidence": "citations 为 `errors/error-workspace-in-use.md`、`stages/project.md`、`mappings/mapping-project.md`，机械检查显示无缺失；答案正文把这些页面追溯到 raw 的 `01.01.04`、`01.01.04.01`、`01.01.04.02`（对应 SmarTest workspaces、Creating and opening a workspace、Warnings and error messages when starting SmarTest），这些页面内容确实支撑「不能共用」「并行需不同 workspace 名」「目录不能互相嵌套」「不向下兼容」等结论。"
+      "evidence": "citations 为 stages/project.md、errors/error-workspace-in-use.md、objects/new-device-wizard.md、objects/project-explorer-view.md，机械检查 citations_missing 为空；trace 说明「读 stages/project.md 的『前置条件』第 3 条，得到文档 Rules 对 workspace 的原文摘要」以及「读 errors/error-workspace-in-use.md，得到 workspace 被占用 / NFS 文件锁不可用的症状、触发条件和两条处置建议」，这些页面确实支撑答案的规则与报错结论。"
     },
     "后果完整": {
       "points": 1,
-      "evidence": "答案给出共用冲突的后果与处理：「`Workspace in use, choose a different one.` —— 原因可能是另一个用户正在用该 workspace；解决是换一个 workspace 或等对方释放」，以及 NFS 报错与 `/var/...` 解法；跨版本方面说明「旧 workspace 在新主版本打不开」并举例「6.5.4 的 workspace 不能在 7.1 打开」，处理为「每个主版本建一个新 workspace」，并提到多版本并存时各有各的 workspace（覆盖 kp6–kp9）。"
+      "evidence": "答案覆盖了共用冲突后果：「报 Workspace in use, choose a different one. —— 别的进程／别人正在用同一个 workspace」，以及 NFS「java.io.IOException: No locks available」和「把 workspace 建到 /var/... 下」的处置；跨版本写「workspace 不向下兼容主版本，因此不能一个大版本建好的 workspace 跨大版本继续用；应按主版本使用带版本号的独立目录（如 workspace_7.1），把不同主版本的 workspace 分开」。仅「切回旧版本仍可继续用旧 workspace」这一好处未明说，故为基本覆盖而非完全详尽。"
     },
     "幻觉": {
       "penalty": 0,
-      "evidence": "答案中如「导入 device 只是建链接、不复制」「新版本建新 workspace + 重新 Import device 目录」均被明确标注为「推断（文档未写成迁移步骤）」，device 目录锁（`lock_file`）虽超出本题范围但属 raw 中 SmarTest lock mechanism 的真实现象，未出现答案键和 raw 都没有的断言，故不扣分。"
+      "evidence": "答案中的断言（workspace 独占、不能嵌套、不向下兼容、Workspace in use、NFS 文件锁与 /var 处置等）均与答案键一致；Switch Version、/opt/hp93000/soc_common/bin/switch_version、Import missing projects 等属补充信息，未与答案键或文档规则矛盾，未发现明确的 raw 无据虚构断言。"
     }
   },
   "total_reported": 5,
   "total": 5,
   "issues": [],
   "status": "ok",
-  "duration_s": 14.4,
-  "finished_at": "2026-12-02T08:17:36+00:00",
-  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案开篇即写「同一 workspace 既不能被不同用户共享，也不能被同一用户同时打开两次；每个用户必须维护自己的 workspace，要并行跑多个 SmarTest session 就必须用不同的 workspace 名」，并写「跨大版本也不能沿用旧 workspace：文档明确说 workspace 在 SmarTest 主版本之间不向下兼容，处理方式是每个主版本建一个新 workspace」，命中了 kp1、kp2、kp3、kp6。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案逐字引用文档原句作依据，如「A workspace cannot be shared among different users and cannot be used twice by the same user at the same time. Every user has to maintain his/her own workspace. If you need to run several SmarTest sessions in parallel, use different workspace names.」以及「Make sure that the workspace directory is not located inside a project directory and vice versa.」，并引用 `01.01.04`、`01.01.04.01`、`01.01.04.02` 等原始文档编号作为出处。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `errors/error-workspace-in-use.md`、`stages/project.md`、`mappings/mapping-project.md`，机械检查显示无缺失；答案正文把这些页面追溯到 raw 的 `01.01.04`、`01.01.04.01`、`01.01.04.02`（对应 SmarTest workspaces、Creating and opening a workspace、Warnings and error messages when starting SmarTest），这些页面内容确实支撑「不能共用」「并行需不同 workspace 名」「目录不能互相嵌套」「不向下兼容」等结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案给出共用冲突的后果与处理：「`Workspace in use, choose a different one.` —— 原因可能是另一个用户正在用该 workspace；解决是换一个 workspace 或等对方释放」，以及 NFS 报错与 `/var/...` 解法；跨版本方面说明「旧 workspace 在新主版本打不开」并举例「6.5.4 的 workspace 不能在 7.1 打开」，处理为「每个主版本建一个新 workspace」，并提到多版本并存时各有各的 workspace（覆盖 kp6–kp9）。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中如「导入 device 只是建链接、不复制」「新版本建新 workspace + 重新 Import device 目录」均被明确标注为「推断（文档未写成迁移步骤）」，device 目录锁（`lock_file`）虽超出本题范围但属 raw 中 SmarTest lock mechanism 的真实现象，未出现答案键和 raw 都没有的断言，故不扣分。\"}, \"total\": 5}",
+  "duration_s": 47.9,
+  "finished_at": "2026-12-04T03:22:37+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确写出「结论：不能共用。文档规则明确写的是：workspace 不能多人共享，同一用户也不能同时打开两次。」，并说「每个用户、每个并发会话应当各有自己的 workspace」；跨版本部分写「文档规则说 workspace 不向下兼容主版本，因此不能一个大版本建好的 workspace 跨大版本继续用」。这覆盖了 workspace 独占、每人自建 workspace、并行会话用不同 workspace、大版本不兼容等核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案不仅给出结论，还说明了规则来源和原文依据，如「使用与命名上的限制／建议（文档 Rules 摘要）」，并引用「报 Workspace in use, choose a different one.」「java.io.IOException: No locks available」「workspace 不向下兼容主版本」等文档规则和报错原文，而非只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 stages/project.md、errors/error-workspace-in-use.md、objects/new-device-wizard.md、objects/project-explorer-view.md，机械检查 citations_missing 为空；trace 说明「读 stages/project.md 的『前置条件』第 3 条，得到文档 Rules 对 workspace 的原文摘要」以及「读 errors/error-workspace-in-use.md，得到 workspace 被占用 / NFS 文件锁不可用的症状、触发条件和两条处置建议」，这些页面确实支撑答案的规则与报错结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖了共用冲突后果：「报 Workspace in use, choose a different one. —— 别的进程／别人正在用同一个 workspace」，以及 NFS「java.io.IOException: No locks available」和「把 workspace 建到 /var/... 下」的处置；跨版本写「workspace 不向下兼容主版本，因此不能一个大版本建好的 workspace 跨大版本继续用；应按主版本使用带版本号的独立目录（如 workspace_7.1），把不同主版本的 workspace 分开」。仅「切回旧版本仍可继续用旧 workspace」这一好处未明说，故为基本覆盖而非完全详尽。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中的断言（workspace 独占、不能嵌套、不向下兼容、Workspace in use、NFS 文件锁与 /var 处置等）均与答案键一致；Switch Version、/opt/hp93000/soc_common/bin/switch_version、Import missing projects 等属补充信息，未与答案键或文档规则矛盾，未发现明确的 raw 无据虚构断言。\"}, \"total\": 5}",
   "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
 }

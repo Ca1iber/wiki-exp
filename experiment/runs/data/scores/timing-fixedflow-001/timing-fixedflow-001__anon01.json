@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-fixedflow-001__anon01",
+  "task_id": "timing-fixedflow-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出完整命令—元素映射并分步：第 2 步「定义逻辑波形（命令：`WFDS`，或 `WFDF`）」、第 3 步「为每条逻辑波形定义物理波形（命令：`WAVE`）」、第 5 步「定义边沿延迟（命令：`ETDS`）」、第 6 步「设 test system period（命令：`PCLK`）」，第 4 步「定义 break waveform（命令：`BWDS`）」，并用「容器（`WSUS`/`TSUS`）→ 逻辑波形（`WFDS`）→ 物理波形（`WAVE`）…」用 waveform set/timing set 编号组织（kp3–kp6/kp9/kp13/kp16/kp18 均命中）。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案逐条给出原文依据，如「原文定性：「defines a logical waveform within a waveform set (fixed timing)」」「这是 wiki 里少有的硬顺序，文档明说 `must`：先用 `WFDS`/`WFDF` 定义逻辑波形，再用 `WAVE`；而且「This is required even if the logical waveform contains no data parameters.」」，说明结论来自文档规则而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 0,
+      "evidence": "机械检查 `citations_missing` 非空（`objects/timing-setup-commands.md`），按硬规则「出处正确」直接给 0；且 `quotes_in_cited_pages` 仅 5/18，多数引文未落在所引页面中。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "覆盖了常量要求「每个 setup 元素由一条 firmware 命令定义，值是常量」、每逻辑波形至少一条 WAVE「没有 data 参数也至少写一条 `WAVE`」、覆写作废「`WFDS` 会把该逻辑波形下已有物理波形全部作废，必须重新 `WAVE` 一遍」，但未说明 ETDS 新值在下一次 functional test 才开始生效（kp17）；激活环节只笼统写「`SPRM`/`APRM`… 最不确定」，四项后果未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见答案键与 raw 之外的凭空断言；对 WSUS/TSUS 是否必须先执行、PCLK 新建/报错冲突、SPRM/APRM 是否适用等均显式标注为「wiki 未明说/不确定」，并明确声明「`EQSP`/`EQSP` 在 wiki 里只被描述为 equation based…不能拿来当 fixed timing 的保存命令」，未把方程式下载当 fixed timing 依据。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 17.2,
+  "finished_at": "2026-12-08T02:34:55+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"答案给出完整命令—元素映射并分步：第 2 步「定义逻辑波形（命令：`WFDS`，或 `WFDF`）」、第 3 步「为每条逻辑波形定义物理波形（命令：`WAVE`）」、第 5 步「定义边沿延迟（命令：`ETDS`）」、第 6 步「设 test system period（命令：`PCLK`）」，第 4 步「定义 break waveform（命令：`BWDS`）」，并用「容器（`WSUS`/`TSUS`）→ 逻辑波形（`WFDS`）→ 物理波形（`WAVE`）…」用 waveform set/timing set 编号组织（kp3–kp6/kp9/kp13/kp16/kp18 均命中）。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"答案逐条给出原文依据，如「原文定性：「defines a logical waveform within a waveform set (fixed timing)」」「这是 wiki 里少有的硬顺序，文档明说 `must`：先用 `WFDS`/`WFDF` 定义逻辑波形，再用 `WAVE`；而且「This is required even if the logical waveform contains no data parameters.」」，说明结论来自文档规则而非只甩结论。\"},\n  \"出处正确\": {\"points\": 0, \"evidence\": \"机械检查 `citations_missing` 非空（`objects/timing-setup-commands.md`），按硬规则「出处正确」直接给 0；且 `quotes_in_cited_pages` 仅 5/18，多数引文未落在所引页面中。\"},\n  \"后果完整\": {\"points\": 0, \"evidence\": \"覆盖了常量要求「每个 setup 元素由一条 firmware 命令定义，值是常量」、每逻辑波形至少一条 WAVE「没有 data 参数也至少写一条 `WAVE`」、覆写作废「`WFDS` 会把该逻辑波形下已有物理波形全部作废，必须重新 `WAVE` 一遍」，但未说明 ETDS 新值在下一次 functional test 才开始生效（kp17）；激活环节只笼统写「`SPRM`/`APRM`… 最不确定」，四项后果未说全。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见答案键与 raw 之外的凭空断言；对 WSUS/TSUS 是否必须先执行、PCLK 新建/报错冲突、SPRM/APRM 是否适用等均显式标注为「wiki 未明说/不确定」，并明确声明「`EQSP`/`EQSP` 在 wiki 里只被描述为 equation based…不能拿来当 fixed timing 的保存命令」，未把方程式下载当 fixed timing 依据。\"},\n  \"total\": 3\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

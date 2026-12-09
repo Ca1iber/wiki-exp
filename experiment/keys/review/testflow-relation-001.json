@@ -1,0 +1,85 @@
+{
+  "task_id": "testflow-relation-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "20223 首段逐字存在；同段续句 'These tests can be interconnected in a multitude of different ways - sequentially, dependent on the previous/another result, while something is valid, etc. Together, all these tests form the complete test of your device.' 支撑 point 的串行/依赖/条件成立/完整测试描述。source 正确。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01_Introduction_of_the_Testflow.htm",
+      "quote": "A testflow is an interconnected collection of individual tests, each one testing a particular parameter."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "20225 的 'The components of a testflow include:' 之后 <ul> 首项即 Test suites，其余 Testflow nodes（Flow control / Assign Value / Print）、Built-in functions、Bins、Flags、Variables、Group nodes 均在同页同一列表逐项出现。quote 是引导句连到首个 li 的跨列表项连引，机械可过，属形式瑕疵；source 正确。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02_Testflow_components.htm",
+      "quote": "The components of a testflow include: Test suites"
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "20227 首段逐字存在；'collective name' 对应'统称'，'various timing and level sets and equations and the set of test suite flags' 与 point 一致。另注：accept[1] 把 equations 放进 'primary sets' 括号内，与 42929 的 'Primary sets (levels and timings)' 口径不完全一致（equations 属 suite 内容，不必属 primary sets），属 accept 文案小瑕疵，不影响本条。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02.01_Test_suites.htm",
+      "quote": "This is the collective name given to individual, independent, executable device tests (a functional test, for example). The test suite contains the various timing and level sets and equations and the set of test suite flags."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "42929 正文 'Each test suite contains a test method. Primary sets (levels and timings) must be defined.' 逐字存在。括号内'suite 层而非与 testflow 平级'由该包含句及 20225 的 components 列表直接推出，属轻微改写，可接受。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.01_Testflow_methodologies.htm",
+      "quote": "Each test suite contains a test method."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "109163 首段逐字存在；point 后半'执行测量、取回/分析数据并判定 pass/fail'由同页紧接着的 Test method API 列表（Measure the output signal / Retrieve the measured data / Analyze the measured data / Judge ... as pass/fail）支撑，虽非同一句，但同页同段语境，未外推。source 正确。",
+      "source": "01_Getting_started/01.06_Test_methods/01.06.01_Test_Method_Introduction.htm",
+      "quote": "Test method is a standard or customized C++ test program created with test method APIs."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "71342 段 'The test method program in a test suite returns a pass or fail of the test suite to the Testflow according to the judgment results ...' 逐字存在，Run and Branch 分支句在同段。需注意：原文是 method program 把 'a pass or fail of the test suite' 直接返回给 Testflow，draft 写成'返回给该 suite，再由 suite 返回给 testflow'，多了一个中间 hop；核心结论（结果自下而上、Run and Branch 据此分支）仍成立，建议人工改回原文的直接返回表述。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.01.01_Test_Method_Program_Introduction.htm",
+      "quote": "The test method program in a test suite returns a pass or fail of the test suite to the Testflow according to the judgment results of the tests executed in the test method program."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "118900 逐字存在；该页首句限定 'SmartCalc works only within the Universal Test Method (UTM) framework.'，draft 已写明'在 UTM 框架下'，范围正确。类/对象句本身是文档事实；末句'method 是定义、suite 是使用单位'是作者的解释性概括，严格属推断，建议标注。补充：149866（CCTaddPAResultId）有 'the current test method instance'，可作 method 可实例化的旁证，但同样未给定义。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.10.04.01_SmartCalc_test_program_structure.htm",
+      "quote": "UTM is a C++ based test method framework. Each test method is one class and each test suite is represented as one object."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "20244 Results 段 Note 'Changing the test method parameter values and test method limits of one of the clones will result in the same change in all the clones.' 逐字存在；同段小标题为 'Clones of test suite nodes (Linked test suites)'，后文亦用 'Linked Test Suite(s)'。'同一个 test method 被多个 suite 共用'是由克隆共享 method 设置推得的轻微概括（raw 未直说同一对象），核心事实有据。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.11.06_Cloning_nodes.htm",
+      "quote": "Changing the test method parameter values and test method limits of one of the clones will result in the same change in all the clones."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "43086 首段 'The testflow tool stores the data in the testflow file located in the directory <device_dir>/testflow' 逐字存在（filepath 标签归一化后）。source 正确。91577 另说明可单文件或由 master file 引用分文件，与本条不冲突，draft 已放入 accept。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.03.05_Testflow_file.htm",
+      "quote": "The testflow tool stores the data in the testflow file located in the directory <device_dir>/testflow"
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "inference 已标'推断'；前半 testflow components 含 Test suites 由 quote 所在 20225 支撑；后半'每个 suite 含一个 test method'来自 42929（Each test suite contains a test method），point 文字已点名该页，但 source 只列 20225。建议在 notes 明确两页并列；未找到单页合述三级的反证。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.01.02_Testflow_components.htm",
+      "quote": "The components of a testflow include: Test suites"
+    }
+  ],
+  "disputes": [
+    {
+      "issue": "uncovered[0] 与 notes 6 对 'test instance' 的检索结论不准确。draft 称该词只出现在 scan test instance（100378）与 protocol test instance（126293）；实际 126293（PROTOCOL_TEST_RESULT_VECTOR）无 'test instance' 字样，只有 'a protocol test when instantiated' 一类表述。更关键的是 149866（CCTaddPAResultId）正文写 'Remembers the input PA result id to the current test method instance.'，149865/345839 的链接标题也沿用 'test method instance'——这是与 test method 直接相关的用法，故 notes 6 的 'raw 不使用该对照术语' 不成立。raw 仍没有给出 test method / test instance 的定义或二者对照定义，因此 uncovered 的'未定义'结论可保留，但证据句与 notes 6 需改。另 352745 只出现 'SmarTest instance'，不是 'test instance'；100378 的 scan test instances 判断正确。",
+      "author_source": "draft uncovered[0] 与 notes 6",
+      "reviewer_source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.14.01_CCTaddPAResultId.htm: 'Remembers the input PA result id to the current test method instance.'；02_System_reference/02.07_Test_Method_Reference/02.07.04.01.171_PROTOCOL_TEST_RESULT_VECTOR.htm 全文无 'test instance'；02_System_reference/02.06_Command_Reference/02.06.02.02.318_VCAT__VCAT__-__VeCtor_ATtachment.htm: 'identify scan test instances'"
+    }
+  ],
+  "overall": "10 条 key point 的 quote 均在对应 raw 逐字匹配、source 正确，结论由原文支持；仅 kp6/kp7/kp8 有轻微措辞外推（中间 hop、解释性概括），已在各条 reason 注明。实质问题是 uncovered[0]/notes 6 对 test instance 的检索结论有误（126293 无该词、149866 有 'test method instance'），uncovered 的'未定义'结论仍可保留，但证据与 notes 需修订后再定稿。",
+  "recommended_action": "revise"
+}

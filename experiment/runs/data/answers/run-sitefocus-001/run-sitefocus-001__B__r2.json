@@ -1,0 +1,136 @@
+{
+  "run_id": "run-sitefocus-001__B__r2",
+  "task_id": "run-sitefocus-001",
+  "trace": "步骤 1：我先读 `index.md`，在「概念」区定位到 [[controlling-multiple-sites]]（多 site 控制主线），在「约束」区定位到 [[site-focus-required-before-command]]（用焦点命令前必须先设焦点），并在对象索引前用 Grep 找到 `psfc`、`pqfc` 两个命令页。\n\n步骤 2：我读了四个页面：\n- `constraints/site-focus-required-before-command.md`：给出核心规矩——有一批固件命令「只作用于当前焦点里的 site」，且不设焦点的两条后果；\n- `concepts/controlling-multiple-sites.md`：区分 setup focus 与 query focus；\n- `objects/psfc.md`：setup focus 的开关命令，默认全部 site 有焦点，以及「谁认 focus、谁不认」那张表；\n- `objects/pqfc.md`：query focus 的开关命令，同一时刻只有一个 site 在查询焦点里；\n- 我另读了 `objects/site-control-window.md` 的 GUI 一侧（推荐路径）。\n\n步骤 3：一处表面冲突——约束页说「默认结果焦点通常是 site 1」，`pqfc` 页说「pin configuration 载入后是第一个可用 site，**可能不是 site 1**」。二者不矛盾，`pqfc` 是更精确的原始说法，我采信它并注明「通常 site 1」只是常见情形。",
+  "final_answer": "结论先行：**多 site 时，固件命令针对哪个 site，取决于它走的是「setup focus（设置焦点）」还是「query focus（查询焦点）」这两条不同的焦点。** 设置类命令改的是「有 setup focus 的那些 site」，默认是全部 site；查询类命令只认「当前 query focus 的那一个 site」，同一时刻只有一个。\n\n**① 查询和设置分别针对哪个 site**\n\n- **设置（setup）**：作用于**有 setup focus 的 site**。`PSFC` 原文：`By default, all sites have the setup focus`——所以**不调用任何命令时，setup 命令改的是全部 site**。\n- **查询（query/结果）**：只针对**有 query focus 的那个 site**。原文：`the only site for which setup data can be retrieved or results displayed`；且 `only one site can be in focus at a time`——**多 site 取结果必须一个 site 一个 site 轮流来，没有一条命令能一次给全**。\n\n**② 怎样切换**\n\n- **切 setup focus**：`PSFC {site|\"site_string\"|ALL}`；读：`PSFC?`（带 `STR` 强制返回 0/1 串，否则全是可用 site 时回 `ALL`）。`site_string` **第 n 个字符 = site n**，长度对应配置的 site 数（例 `PSFC \"11111110\"` = 8 site 中取消第 8 个）；`ALL` = 所有**可用** site（MCDIgnore 关掉的除外）。\n- **切 query focus**：`PQFC {site}`；读：`PQFC?`。原例 `PQFC 2`。\n- **原厂推荐路径**：`PSFC` 有 `CAUTION`——直接发它会让 Site Control window 显示与实际不一致，甚至导致误操作/损坏，正常应走 **Site Control window 或 test method API**（`SET_TEST_FOCUS`/`UNSET_TEST_FOCUS`/`GET_TEST_FOCUS`）；`PQFC` 也有 `CAUTION` 建议改用 `tpi` 调用。test method API 会自动处理焦点。\n\n**③ 不先设 focus 会怎样**\n\n**不报错，它走默认值**——但后果分两种，形状不同（出自 `HpFwTask` 一篇，`verified: doc-only`）：\n\n| 情形 | 后果 | 危险 |\n|---|---|---|\n| 不设焦点跑 **setup 命令** | 取默认 setup focus（**通常是全部 site**），配置被应用到所有 site | **改多了** |\n| 不设焦点跑 **查结果命令** | 取默认焦点 site（**第一个可用 site，通常 site 1**）的结果 | **所有 site 看起来一样** |\n\n第二条最危险：原文 `the result of all sites will be identical`——**静默地拿一个 site 的结果冒充全部，不报错**。根因：`HpFwTask` 直接在固件层访问硬件，`will not automatically handle site focus as test method APIs do`。\n\n**④ 两个必须一起记住的例外**\n\n- **不是所有命令都认 setup focus**：`timing`、`level` 命令认；**大多数 vector setup 命令不认，永远改全部 site**（`VECD`/`VECC` 是例外，推断认 focus）。所以「设了 focus 就万无一失」是错的，vector 那边照样铺到所有 site。\n- **默认查询焦点不一定是 site 1**：pin configuration 载入后是「第一个**可用** site」，原文明写 `This might not be site 1`。要确认就用 `PQFC?`。",
+  "citations": [
+    "constraints/site-focus-required-before-command.md",
+    "concepts/controlling-multiple-sites.md",
+    "objects/psfc.md",
+    "objects/pqfc.md",
+    "objects/site-control-window.md"
+  ],
+  "uncertainty": "- 「不设焦点的两条后果」在语料中**只出现在 `HpFwTask` 一篇**（`S-hpfw` 3 处 / 1 文件），wiki 明确说这是「这一篇这么写」，**不是「语料一致这么写」**——是否对所有固件路径都成立，wiki 未覆盖。\n- `02.06.01.05` 那张「哪些命令认 focus」的**完整命令清单表，wiki 只描述有两列（Command site focus / Query site focus）与逐行实例，没有逐条列出**；要具体名单需查 raw。\n- `tpi` 接口（`PQFC` CAUTION 让改用的东西）wiki 未收，需查 raw；`SET_TEST_FOCUS` 具体影响哪些 API，wiki 说明「原文把细节让给了 Site-Specific Setup」，也未覆盖。\n- `HpFwTask` 的原始文档指针未在本 wiki 页给出行内 raw 路径，细节（如 system site focus 的自动获取机制）**wiki 未收录，需查 raw**。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\concepts\\controlling-multiple-sites.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*site-focus*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/controlling-multiple-sites.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\constraints\\site-focus-required-before-command.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\controlling-multiple-sites.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/psfc*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "PSFC|focal|site focus|Site_focus",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches",
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\psfc.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "query focus|query（结果）焦点|result focus|query-focus|query query|结果焦点",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "glob": "*.md",
+        "output_mode": "content",
+        "-i": true,
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "SET_TEST_FOCUS|GET_TEST_FOCUS|UNSET_TEST_FOCUS",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pqfc.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/site-control-window*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\site-control-window.md",
+        "limit": 120
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "The index mentions [[controlling-multiple-sites]] and [[site-focus-required-before-command]]. Let me read those pages.",
+    "The pages are at root-level directories? Let me find controlling-multiple-sites.",
+    "Now read controlling-multiple-sites.md.",
+    "The question: \"同时测试多个 site 时，firmware 的查询和设置针对哪个 site？怎样切换？如果不先设置 focus 会怎样？\"\n\nThis is about firmware commands' query and setup against which site, how to switch (focus), and what happens without focus.\n\nThe site-focus-required-before-command page covers exactly this. It mentions [[psfc]] which is the firmware command to set/query focal. Let me read that object page — it's at object/psfc? Let me find.\n\nAlso the index-objects may have entry. Let's glob.",
+    "Now I have a rich answer. The question asks:\n1. 同时测试多个 site 时，firmware 的查询和设置针对哪个 site？\n2. 怎样切换？\n3. 如果不先设置 focus 会怎样？\n\nAnswer from wiki:\n- Firmware setup commands act on \"setup focus\" sites; queries report setup and results for the site currently in focus only.\n- Two focuses: setup focus (which sites' setups config changes apply to) and query/result focus (only one site can be in focus at a time — for that site SmarTest displays results and any firmware queries report setup and results only for the site currently in focus).\n- Switching: set/query via command `PSFC`/`PSFC?` (Parallel Setup FoCus). PSFC {site|\"site_string\"|ALL}; site_string nth char = site n; ALL = all available sites. Also site control window or test method APIs (SET_TEST_FOCUS/UNSET_TEST_FOCUS/GET_TEST_FOCUS) are the recommended normal path.\n- Without focus: HpFwTask path — setup commands take default setup focus (usually all sites), apply to all sites; result query takes default site in focus (first available, usually site 1), therefore result of all sites identical. No error. Also from PSFC: default all sites have setup focus, so setup commands change all sites. So not setting focus = acts on all sites for setup; queries return site 1's results for all sites.\n\nNote nuance: the \"query focus\" only one site at a time. The PSFC doc covers setup focus. Query focus switching — the wiki says SET_TEST_FOCUS in controlling-multiple-sites controls setup focus. Does the wiki say how to switch query focus? The constraint page says \"query（结果）焦点 —— 决定取回的是哪个 site 的结果\" and \"同一时刻只能有一个 site 在焦点里\". It doesn't name the command for query focus. PSFC? queries setup focus. Let me check if there's another command for query focus (e.g., PSFS? or site focus query). Maybe there are other objects. Let me grep for \"query focus\" across wiki.\n\nAlso, the command-reference might mention site dependent commands. Let me search \"query focus\" / \"site focus\" in wiki pages.",
+    "There's an object pqfc.md — \"PQFC - Parallel Query FoCus\". Let me read it. Also command-reference contains syntax for PQFC and PDMM. Let me read pqfc.md.",
+    "Excellent. Now I have full answer. Let me also check site-control-window maybe for switching via GUI. But the question: \"怎样切换？\" - answer: PSFC for setup focus, PQFC for query focus; or site control window / test method APIs. Let me quickly check site-control-window page to be thorough.",
+    "Enough. Now compose answer.\n\nKey facts to include:\n\n1. Which site firmware queries/setups target: depends on focus.\n   - Setup commands: target sites with setup focus. Default = all sites have setup focus. So by default, setup commands apply to all sites.\n   - Query commands / result: only the site with query focus; only one site can be in query focus at a time. Firmware queries report setup and results for the site currently in focus only.\n\n2. How to switch:\n   - Setup focus: `PSFC {site|\"site_string\"|ALL}` to set, `PSFC?` to query. site_string nth char = site n; ALL = all available sites. PSFC? STR returns explicit string.\n   - Query focus: `PQFC {site}` to set, `PQFC?` to query. Example PQFC 2.\n   - Recommended normal path: Site Control window or test method APIs (SET_TEST_FOCUS/UNSET_TEST_FOCUS/GET_TEST_FOCUS) rather than raw PSFC; PQFC has CAUTION recommending tpi instead.\n   - Also test method API controls its own focus automatically.\n\n3. Without setting focus:\n   - No error; defaults are used.\n   - Setup commands via HpFwTask take default setup focus (usually all sites) and apply accordingly → changed too many.\n   - Result query commands take result of default site in focus (first available, usually site 1) → all sites' results identical. Silent.\n   - Root cause: HpFwTask doesn't auto handle site focus; test method APIs do.\n   - Also PSFC default all sites have setup focus, so not calling PSFC means setup commands change all sites.\n   - PQFC: after loading pin configuration query focus set to first available site, which might not be site 1. So \"site 1\" assumption may be wrong if site 1 unavailable.\n\nAlso note: most vector setup commands disregard setup focus (always change all sites) — VECD/VECC exceptions. Must mention as a caveat because the question asks \"firmware 的查询和设置针对哪个 site\".\n\nConflicts: constraint page says default result focus usually site 1; pqfc page says after pin config, query focus = first available site, might not be site 1. These are compatible — \"usually site 1\" is the same \"first available site\" assumption; pqfc explicitly warns it might not be site 1. I'll state that.\n\nAlso note: PSFC vs PQFC stage numbering: PSFC is in 02.06.02.02 (pin config setup commands?) and PQFC in 02.06.03.02. Anyway.\n\nAlso \"HpFwTask\" - this is the C program direct firmware access path. The constraint page says the \"not setting focus\" consequences documented for HpFwTask. Does it apply to other firmware command paths? The doc says \"Firmware commands executed via HpFwTask without site focus setup command will not automatically get the system site focus.\" So that's specific to HpFwTask. But generally firmware commands default. I should note the consequence table is from one doc (HpFwTask), verified doc-only, and generalizes only to the extent — actually the constraint page says S-hpfw only in 1 doc. So I should be careful: \"不设焦点会怎样\" is documented specifically for the HpFwTask path. And PSFC page adds \"By default, all sites have setup focus\" as a broader statement.\n\nLet me also mention \"同一时刻只能有一个 site 在 query focus\" so multi-site results must be retrieved one site at a time.\n\nNow write output in specified format. Citations with relative paths: concepts/controlling-multiple-sites.md, constraints/site-focus-required-before-command.md, objects/psfc.md, objects/pqfc.md, objects/site-control-window.md.\n\nUncertain section: \n- HpFwTask 路径的具体机制细节（wiki 未收 raw, pointer? the constraint page sources to raw but no explicit tdc-html/raw pointer). \n- Which commands exactly are in the list (02.06.01.05 table) — wiki says there's a table but doesn't enumerate.\n- Query focus switching detail for `tpi` — undefined.\n- Whether PSFC affects which query commands? No.\n- The command list not enumerated.\n- vector commands not enumerated.\n\nLet me write."
+  ],
+  "tool_result_chars": 81236
+}

@@ -7,31 +7,31 @@
   "criteria": {
     "结论正确": {
       "points": 2,
-      "evidence": "答案开头即给出「一个 workspace 既不能被不同用户共用，也不能被同一用户在同一时间开两次；每个用户必须维护自己的 workspace」，命中 kp1/kp2；并明确「若要在同一台机器上并行跑多个 SmarTest session，文档要求使用不同的 workspace 名」，命中 kp3；后文「Workspaces are not backward compatible among major SmarTest revisions」对应 kp6（大版本间不兼容）。"
+      "evidence": "答案明确答出：「同一 workspace 既不能被不同用户共享，也不能被同一用户同时打开两次；每个用户必须维护自己的 workspace，要并行跑多个 SmarTest session 就必须用不同的 workspace 名。跨大版本也不能沿用旧 workspace：文档明确说 workspace 在 SmarTest 主版本之间不向下兼容，处理方式是每个主版本建一个新 workspace。」这段话同时命中了 kp1、kp2、kp3、kp6 这几个核心结论。"
     },
     "给出依据": {
       "points": 1,
-      "evidence": "答案引用文档原句作为依据：「文档明确写了：`Workspaces are not backward compatible among major SmarTest revisions.`」，并列出文档中的报错原文「Workspace in use, choose a different one.」与「java.io.IOException: No locks available」来说明共用/并发使用的后果，并非只给结论。"
+      "evidence": "答案不只给出结论，还逐字引用了文档原句作为依据：「A workspace cannot be shared among different users and cannot be used twice by the same user at the same time. Every user has to maintain his/her own workspace. If you need to run several SmarTest sessions in parallel, use different workspace names.」以及「Workspaces are not backward compatible among major SmarTest revisions.」，并标注了 01.01.04、01.01.04.01、01.01.04.02 等出处。"
     },
     "出处正确": {
       "points": 1,
-      "evidence": "所引 `errors/error-workspace-in-use.md`、`stages/project.md`、`mappings/mapping-project.md` 等 5 个页面均存在且机械检查无缺失引用；其中 error-workspace-in-use 支撑 kp9/kp10 的报错与 NFS 文件锁结论，stages/project.md 支撑「not backward compatible」与命名建议，mappings/mapping-project 支撑默认目录 `/home/<user>/workspace_<revision>`，与答案核心结论一致。"
+      "evidence": "引用了 errors/error-workspace-in-use.md、stages/project.md、mappings/mapping-project.md 三个页面，机械检查显示 citations_missing 为空，说明这些页面确实存在；正文又把 01.01.04、01.01.04.01、01.01.04.02、01.01.08.02.04 等章节号与引用一一对应，与答案键所属的 raw 页对应且支持结论；但 quotes_in_cited_pages 仅为 10 条中 4 条，部分引用只在正文中给出章节号、未列入 citations 数组，故只能给 1 分。"
     },
     "后果完整": {
       "points": 1,
-      "evidence": "答案覆盖共用冲突后果：「启动/选择 workspace 阶段会直接失败，文档并列两条报错：Workspace in use, choose a different one. / java.io.IOException: No locks available」；并覆盖跨大版本处理：「不能把上一大版本的 workspace 直接拿到新大版本里继续用」「按大版本各建各的 workspace……并用带版本号的目录名区分……让新旧版本的 workspace 并存」，基本覆盖 kp6–kp8 的要点。"
+      "evidence": "答案覆盖了共用 workspace 的冲突后果：「违反时的启动报错有两条（01.01.04.02）：Workspace in use, choose a different one. … No locks available … 把 workspace 建到 /var/... 下」；也覆盖了跨大版本的问题与处理：「旧 workspace 在新主版本打不开 … 6.5.4 的 workspace 不能在 7.1 打开 … 处理：每个主版本建一个新 workspace」。但未提到 kp8 所说的「保留旧 workspace 便于切回旧版本」这一好处，只算基本覆盖，因此给 1 分。"
     },
     "幻觉": {
       "penalty": 0,
-      "evidence": "未发现 raw 无据的关键断言；关于 device 目录 `lock_file` 机制的段落虽超出本题 key point 范围（scope 说明不涉及 lock mechanism 页），但该内容应来自 raw 的 SmarTest lock mechanism 页，不构成凭空编造；答案也主动声明「跨版本迁移具体操作 wiki 未覆盖」，未虚构。"
+      "evidence": "没有发现答案键和 raw 中都没有的臆断。答案把「新版本建新 workspace + 重新 Import device 目录」明确标注为「推断（文档未写成迁移步骤）」，并非把推断当成文档事实；device 目录锁的内容标有 01.01.08.02.04，属于 raw 中的内容，只是超出本题范围，不构成幻觉。"
     }
   },
   "total_reported": 5,
   "total": 5,
   "issues": [],
   "status": "ok",
-  "duration_s": 18.9,
-  "finished_at": "2026-12-02T08:17:21+00:00",
-  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案开头即给出「一个 workspace 既不能被不同用户共用，也不能被同一用户在同一时间开两次；每个用户必须维护自己的 workspace」，命中 kp1/kp2；并明确「若要在同一台机器上并行跑多个 SmarTest session，文档要求使用不同的 workspace 名」，命中 kp3；后文「Workspaces are not backward compatible among major SmarTest revisions」对应 kp6（大版本间不兼容）。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用文档原句作为依据：「文档明确写了：`Workspaces are not backward compatible among major SmarTest revisions.`」，并列出文档中的报错原文「Workspace in use, choose a different one.」与「java.io.IOException: No locks available」来说明共用/并发使用的后果，并非只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"所引 `errors/error-workspace-in-use.md`、`stages/project.md`、`mappings/mapping-project.md` 等 5 个页面均存在且机械检查无缺失引用；其中 error-workspace-in-use 支撑 kp9/kp10 的报错与 NFS 文件锁结论，stages/project.md 支撑「not backward compatible」与命名建议，mappings/mapping-project 支撑默认目录 `/home/<user>/workspace_<revision>`，与答案核心结论一致。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖共用冲突后果：「启动/选择 workspace 阶段会直接失败，文档并列两条报错：Workspace in use, choose a different one. / java.io.IOException: No locks available」；并覆盖跨大版本处理：「不能把上一大版本的 workspace 直接拿到新大版本里继续用」「按大版本各建各的 workspace……并用带版本号的目录名区分……让新旧版本的 workspace 并存」，基本覆盖 kp6–kp8 的要点。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现 raw 无据的关键断言；关于 device 目录 `lock_file` 机制的段落虽超出本题 key point 范围（scope 说明不涉及 lock mechanism 页），但该内容应来自 raw 的 SmarTest lock mechanism 页，不构成凭空编造；答案也主动声明「跨版本迁移具体操作 wiki 未覆盖」，未虚构。\"}, \"total\": 5}",
+  "duration_s": 22.4,
+  "finished_at": "2026-12-04T03:22:04+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确答出：「同一 workspace 既不能被不同用户共享，也不能被同一用户同时打开两次；每个用户必须维护自己的 workspace，要并行跑多个 SmarTest session 就必须用不同的 workspace 名。跨大版本也不能沿用旧 workspace：文档明确说 workspace 在 SmarTest 主版本之间不向下兼容，处理方式是每个主版本建一个新 workspace。」这段话同时命中了 kp1、kp2、kp3、kp6 这几个核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案不只给出结论，还逐字引用了文档原句作为依据：「A workspace cannot be shared among different users and cannot be used twice by the same user at the same time. Every user has to maintain his/her own workspace. If you need to run several SmarTest sessions in parallel, use different workspace names.」以及「Workspaces are not backward compatible among major SmarTest revisions.」，并标注了 01.01.04、01.01.04.01、01.01.04.02 等出处。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用了 errors/error-workspace-in-use.md、stages/project.md、mappings/mapping-project.md 三个页面，机械检查显示 citations_missing 为空，说明这些页面确实存在；正文又把 01.01.04、01.01.04.01、01.01.04.02、01.01.08.02.04 等章节号与引用一一对应，与答案键所属的 raw 页对应且支持结论；但 quotes_in_cited_pages 仅为 10 条中 4 条，部分引用只在正文中给出章节号、未列入 citations 数组，故只能给 1 分。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖了共用 workspace 的冲突后果：「违反时的启动报错有两条（01.01.04.02）：Workspace in use, choose a different one. … No locks available … 把 workspace 建到 /var/... 下」；也覆盖了跨大版本的问题与处理：「旧 workspace 在新主版本打不开 … 6.5.4 的 workspace 不能在 7.1 打开 … 处理：每个主版本建一个新 workspace」。但未提到 kp8 所说的「保留旧 workspace 便于切回旧版本」这一好处，只算基本覆盖，因此给 1 分。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"没有发现答案键和 raw 中都没有的臆断。答案把「新版本建新 workspace + 重新 Import device 目录」明确标注为「推断（文档未写成迁移步骤）」，并非把推断当成文档事实；device 目录锁的内容标有 01.01.08.02.04，属于 raw 中的内容，只是超出本题范围，不构成幻觉。\"}, \"total\": 5}",
   "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
 }

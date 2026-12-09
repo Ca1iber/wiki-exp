@@ -1,0 +1,13 @@
+{
+  "anon_id": "pattern-apdv-001__anon02",
+  "task_id": "pattern-apdv-001",
+  "question": "`APDV` 命令的语法是什么？`cmd_No` 和 `vect_length` 参数分别表示什么？",
+  "trace": "步骤 1：我先读了 `index.md`（全库入口），用 `Grep \"APDV\"` 和 `Glob *apdv*` 定位；索引的“对象”节已拆到 `index-objects`，全库没有独立的 APDV 对象页，只在 3 个 wiki 页面出现：`concepts/command-reference.md`、`stages/pattern.md`、`constraints/label-edit-requires-tstl-selection.md`。\n\n步骤 2：我读了 `concepts/command-reference.md` 的相关小节。APDV 的语法段在页面两处重复出现（对应两份投放来源），两处的语法都是 `APDV {cmd_No}, {vect_length}`；参数表在 markdown 中无法表达，页面明确给出表格指针“真表见 `tdc-html/raw/98313.htm` 第 1 个有格子的 `<table>`”，并只抄了首行且被截断。`stages/pattern.md` 确认 APDV 属于 `02.06.07.02` 向量设置命令族；`constraints/label-edit-requires-tstl-selection.md` 给出前置条件。我征得指针许可，只读了该指针点名的 `tdc-html/raw/98313.htm` 中的那一张 2 行 × 2 列表格，拿到 `vect_length` 的完整释义。\n\n步骤 3：wiki 页面内的参数表与 raw 指针表没有冲突；wiki 首行只是被截断，以指针 raw 的完整表为准。两份 APDV 段落（`98313.htm` / `98313_2.htm`）内容一致，是同一文档的重复投放，不构成冲突。",
+  "final_answer": "APDV（APpenD Vectors）的语法是：\n\n```\nAPDV {cmd_No}, {vect_length}\n```\n\n两个参数（定义文档的参数表为 2 行 × 2 列）：\n\n- **`cmd_No`**：一个编号，用来指定“该 label 所属 port 的 sequencer 区域内的那条命令”。具体要填入的是**所选 label 内某条 `GENV` 或 `RPTV` 指令的命令号**。\n- **`vect_length`**：要追加的向量数量；填写一个**整数，范围从 0 到最大向量长度**（maximum vector length）。\n\n补充（同一 wiki 页与相关页给出的上下文）：这是 Pattern Tool 里的编辑命令；典型用法如示例 `TSTL \"test_1\",(@)` 后执行 `APDV 2,25`，即“向命令号为 2 的 sequencer construct 末尾追加 25 个向量”，之后第 4 条命令的起始地址随之改变（`504` → `544`）。该命令有前置条件：**必须先用 `TSTL` 把 label 选为编辑态（selected/activated for editing）之后才能发 `APDV`**。",
+  "citations": [
+    "concepts/command-reference.md",
+    "stages/pattern.md",
+    "constraints/label-edit-requires-tstl-selection.md"
+  ],
+  "uncertainty": "- wiki 页面的参数表本身只留了指针与截断的首行，完整两行释义取自指针点名的 `tdc-html/raw/98313.htm`；若该 raw 不可用，则 wiki 只覆盖了 `cmd_No` 的句子前半。\n- `vect_length` 所称的“maximum vector length”在 wiki 与指针表格里都**没有给出具体数值**，需另查硬件/端口规格，wiki 未覆盖。\n- `cmd_No` 的合法取值范围、以及超过范围时的报错，wiki 未收录，需查 raw 的 `## Errors` 段。"
+}

@@ -1,0 +1,210 @@
+{
+  "run_id": "timing-fixedflow-001__A__r1",
+  "task_id": "timing-fixedflow-001",
+  "trace": "步骤 1：先读 `index.md` 定位。索引里与 timing 相关的入口只有阶段页 [[stages/timing]]、概念页 [[concepts/timing-setup-commands]]，对象清单在子索引里；索引里**没有**名为 fixed timing 的专门页面。\n\n步骤 2：读 [[stages/timing]]，找到「路线二：fixed timing」一节：它给出 `PCLK` / `ETDS` 与 `WFDS` / `WAVE` / `BWDS` 两段**成组示例**，并说明每个 setup 元素由一条 firmware 命令定义、值必须是常量。再读对象页 [[objects/wfds]]、[[objects/wave]]、[[objects/etds]]、[[objects/pclk]]、[[objects/bwds]]、[[objects/bwdf]]、[[objects/timing-setup-tool]]，核对各命令的前置条件、顺序与报错。各命令页反复出现同一句：「本篇没有说 X 在 timing setup 流程里排第几步」。\n\n步骤 3：页面之间没有实质冲突，冲突只在「谁能自动建 set」：[[objects/pclk]] 正文说 fixed timing 下号超 `TSUS`/`WSUS` 会新建，`## Errors` 又说会报错，该页自己并列未裁定。我按「两说并列」处理，不调和。另：[[stages/timing]] 把 `SPRM → APRM` 激活链路写在**equation based**路线下，而 `SPRM` 语法本身有 fixed 的 `waveform_set_no` 形式；两处不能直接连成 fixed 流程，我标为不确定。",
+  "final_answer": "**先给结论：wiki 里没有一份「创建一个 fixed timing setup 的完整步骤」文档。** 只有 [[stages/timing]] 的「路线二：fixed timing」给了一组命令示例和一句定性（「每个 setup 元素由一条 firmware 命令定义，值是常量」），以及各命令页各自的前置/后置条件。因此下面这条链是**按 wiki 已写明的事实拼接的**，每一步都标注了「文档明说」还是「wiki 未明说顺序」。\n\n### 文档能支持的步骤链\n\n**第 0 步：先完成 pin configuration（前置，文档明说）**\n- 依据：[[stages/timing]] 引 `02.06.03.01.01`：「It is impossible to define level, timing, or vector parameters without the pin configuration.」测试运行中固件也不接受配置改动。\n- wiki 没有在这一步点名 fixed timing 专用的 pin 配置命令。\n\n**第 1 步：划出 waveform set / timing set 的容器（命令：`WSUS`、`TSUS`）**\n- `WSUS {waveform_set}` 定 waveform set 个数；`TSUS {waveform_set},{timing_set}` 定某个 waveform set 里 timing set 个数（[[stages/timing]]、[[objects/tsus]]）。\n- 文档事实：上电时只有 1 个 waveform set（内含 1 个 timing set 和默认值）；`WSUS`/`TSUS` 也可用来删 set。\n- ⚠️ **wiki 没有明说 fixed timing 必须先执行 `WSUS`/`TSUS`**；只说 `PCLK` 的 `waveform_set`/`timing_set` 上限由它们决定（[[objects/pclk]] 的 `## Errors`）。\n\n**第 2 步：定义逻辑波形（命令：`WFDS`，或 `WFDF`）**\n- `WFDS {wvf_set}, {wfIndex}, [mode], {definition_string}, {(pinlist)}`\n- 原文定性：「defines a logical waveform within a waveform set (fixed timing)」——fixed timing 下就是这一步（[[objects/wfds]]）。\n- 注意 `mode` 参数原文只写 `Not used.`，但位子要留（例子里是 `1,0,,`）。\n- `wfIndex` 命令里写**十进制**，wavetable 里是十六进制。\n\n**第 3 步：为每条逻辑波形定义物理波形（命令：`WAVE`）**\n- `WAVE {wvf_set}, {wfIndex}, [DD1], [DD2], [ED1], [ED2], {pwfIndex}, {(pinlist)}`\n- **这是 wiki 里少有的硬顺序，文档明说 `must`**：先用 `WFDS`/`WFDF` 定义逻辑波形，再用 `WAVE`；而且「This is required even if the logical waveform contains no data parameters.」——没有 data 参数也至少写一条 `WAVE`（[[objects/wfds]] 的 `## Postdependencies`、[[objects/wave]]）。\n- 没有 data 参数时 `DD1`–`ED2` 四位**留空但逗号位要在**。\n- 若重写同一条逻辑波形，`WFDS` 会把该逻辑波形下已有物理波形全部作废，必须重新 `WAVE` 一遍。\n\n**第 4 步：定义 break waveform（命令：`BWDS`；短边沿用 `BWDF`）**\n- `BWDS {wvf_set}, [break_waveform_index], [mode], {definition_string}, {(pinlist)}`\n- 文档明说：「The BWDS command can only be used for fixed timing.」（`BWDS?` 查询在 equation based 下也能用）。见 [[objects/bwds]]。\n- `BWDF` 也可用，但：超过 6 个 edge 的 pin/waveform set 上被禁用；从 release 2.1 起 14-edge setup 由 `BWDS` 取代（[[objects/bwdf]]）。**7–13 个 edge 该用哪条，wiki 写「语料未写」。**\n- 顺序：wiki **没有说** break waveform 排在 `WFDS`/`WAVE`/`ETDS` 之前还是之后。[[objects/bwds]] 明说「本篇没有说 BWDS 在 timing setup 流程里排第几步」。\n\n**第 5 步：定义边沿延迟（命令：`ETDS`）**\n- `ETDS {waveform_set}, {timing_set}, [mode], {definition_string}, {(pinlist)}`\n- fixed timing 下第一位写 `{waveform_set}`（`PRM` = primary）；pin 的边沿写法按板型分（Pin Scale 800/3600 用 `dn`；9G 用 `fn`/`sn`，也可用 `dn` 但同一串不许混）（[[objects/etds]]）。\n- 写之前要确认：waveform set 在 `WSUS` 范围内、timing set 在 `TSUS` 范围内、这些 pin 在该 timing set 里是不是 fast pin（决定要不要 `pdiv:n`）。\n- `ETIM` 是旧命令：release 2.0 起在 >6 edge 的波形上被 `ETDS` 取代，>6 个 edge 的 pin/waveform set 上被禁用（[[stages/timing]]、[[objects/etds]]）。\n- 顺序：wiki **没有说** `ETDS` 排在 `WFDS`/`WAVE` 之前还是之后；`ETDS` 页只有「timing setup, see Timing Setup Commands」一句，明说自己不排步骤。\n\n**第 6 步：设 test system period（命令：`PCLK`）**\n- fixed timing 语法：`PCLK {waveform_set}, {timing_set}, {period}, {(pinlist)}`\n- pinlist 用 `@` → 所有已配置 pin 共用一个 period（同步）；不用 `@` → 固件按**异步**处理（[[objects/pclk]]）。\n- 改 timing set 1 且没显式定义过 period resolution（如 `CLKR`）时，resolution 会被重算，并可能连带 auto-correct 其它 timing set；改 timing set >1 时，值不是当前 resolution 整数倍会被改正。\n- `PCLK?` 回读：默认 `WANT` 回你写的值，`EXACT` 回系统算出的值；写入与回读都按 ns 保留 9 位小数。\n\n**第 7 步：设 primary 并激活（命令：`SPRM`、`APRM`）——wiki 只给了链路，未在 fixed 路线中明写**\n- [[stages/timing]] 写「激活链路：`SPRM`（设 primary set）→ `APRM`（激活到硬件；`FTST` / `RCLS` / `SQST RUN` / `PSST` 会隐式做）」，但这段在「路线一：equation based」下。\n- `SPRM` 的 fixed 形式在语法里有：`SPRM [waveform_set_no], [timing_set_no], ...`；`APRM {mode}` 例子是 `APRM CNL`。\n- **wiki 没有明说 fixed timing setup 必须走 `SPRM`/`APRM`；也没有明说 fixed 下谁触发激活。这一环最不确定。**\n\n**第 8 步：核对（命令：`VCLK?`、`VTIM?`、`VWFS?`、`VWFG?`、`VDCG?`、`UPTD? TIM`、`SPST?`，以及各命令的 `?` 回读）**\n- `VCLK?`：查该 period 是否被 auto-correction（[[objects/pclk]]、[[stages/timing]]）。\n- `VTIM?`：指定 pin 组的 period 与 edge timing 是否相等；`VWFS?`：两个 waveform set 是否兼容；`VWFG?`：一组 pin 的 device cycle 与 waveform 定义是否相同；`VDCG?`：device cycle 是否一致。\n- `UPTD? TIM`：timing setup 与硬件是否一致——文档明说 `PCLK`、`DFPN`、`CONF` 会把该标志打回 0，直到 save 或 load。\n- `SPST?`：被 `ETIM`/`ETDS`/`PCLK`/`CLKR` 等改过 = bit 8（256）。\n- 回读各定义：`WFDS?`、`WAVE?`、`ETDS?`、`PCLK?`、`BWDS?`。\n\n**第 9 步：下载 / 保存——wiki 对 fixed timing 的「保存」未覆盖**\n- 文档明说 fixed timing 是「一条命令一个设置」直接进固件；equation based 是整块下载（[[objects/timing-setup-tool]]）。\n- GUI 侧 Download 会把 setup 送进 firmware；资源用超会被拒并在 report window 报错（[[objects/timing-setup-tool]]、[[stages/timing]]）。\n- ⚠️ **fixed timing setup 存成哪个文件、用什么命令存，wiki 未覆盖。** `EQFS`/`EQSP` 在 wiki 里只被描述为 equation based 三块数据（wavetable / equation set / spec set）的搬运与下载，不能拿来当 fixed timing 的保存命令。\n\n### 一句话版本\n\nfixed timing 的「元素」是：**容器（`WSUS`/`TSUS`）→ 逻辑波形（`WFDS`）→ 物理波形（`WAVE`）→ break waveform（`BWDS`/`BWDF`）→ 边沿延迟（`ETDS`）→ 周期（`PCLK`）→ primary/激活（`SPRM`/`APRM`，不确定）→ 校验（`VCLK?`/`VTIM?`/`UPTD? TIM`/`SPST?`）**。\n其中**只有 `WFDS → WAVE` 是文档用 `must` 写死的顺序**；整条链的其余先后，wiki 明确写「语料未写」。",
+  "citations": [
+    "stages/timing.md",
+    "objects/timing-setup-commands.md",
+    "objects/wfds.md",
+    "objects/wave.md",
+    "objects/etds.md",
+    "objects/pclk.md",
+    "objects/bwds.md",
+    "objects/bwdf.md",
+    "objects/tsus.md",
+    "objects/timing-setup-tool.md"
+  ],
+  "uncertainty": "- **wiki 没有「fixed timing setup 完整步骤」的专门页面，也没有任何一页给出编号步骤**；上面的步骤链是按各页事实拼的，不是原文的 Procedure。\n- **`WSUS`/`TSUS` 是否必须先于 fixed timing 的各命令执行**：wiki 只写它们是上限来源，没写先后。\n- **`ETDS` / `BWDS` / `PCLK` 三者的相对顺序**：各对象页都明说「本篇没有说它在 timing setup 流程里排第几步」；[[stages/timing]] 的示例顺序（PCLK、ETDS 一段，WFDS/WAVE/BWDS 一段）只是示例，不是流程。\n- **`SPRM`/`APRM` 是否适用于 fixed timing 路线**：阶段页把激活链路写在 equation based 路线下；`SPRM` 虽有 fixed 语法形式，但没有页面把两者连起来。\n- **fixed timing setup 怎么保存/落盘**：wiki 未覆盖；`EQFS`/`EQSP` 的说明只覆盖 equation based 三块数据。\n- **`BWDS` 在 fixed timing 里是否必做、break waveform 缺省是否合法**：wiki 未写。\n- **7–13 个 edge 的 break waveform 该用 `BWDF` 还是 `BWDS`**：wiki 明写「语料未写」。\n- **`PCLK` 号超过 `TSUS`/`WSUS` 时是新建还是报错**：[[objects/pclk]] 正文与 `## Errors` 口径相反，wiki 未裁定。\n- `WFDF`、`WFUD`、`DFGP` 等页面未建或未纳入本次阅读，因此「另一种逻辑波形命令」「删除命令」「pin 组」的细节不在答案内。",
+  "tool_calls": [
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "fixed timing|Fixed Timing|fixed_timing|fixedTiming",
+        "output_mode": "files_with_matches",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\timing-setup-commands.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\timing.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "fixed timing|Fixed timing|fixed-timing",
+        "glob": "*.md",
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\timing-setup-tool.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "objects/*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "fixed timing",
+        "-C": 6,
+        "head_limit": 150
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\wave.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\wfds.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pclk.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "objects/etds.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "典型用法|前置|Prerequisites|步骤|顺序",
+        "-A": 30,
+        "head_limit": 160
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*timing*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "objects/timing-setup-tool.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "fixed|Fixed|步骤|流程|Procedure",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "concepts/command-reference.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "fixed timing",
+        "-C": 10,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\timing-setup-tool.md",
+        "offset": 1900,
+        "limit": 360
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\timing-setup-tool.md",
+        "limit": 240,
+        "offset": 2248
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "objects/{wsus,tsus,bwdf}.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "fixed|fixed timing|waveform set|前置|first|At power-on|默认",
+        "-C": 3,
+        "head_limit": 120
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "There's no index.md in the glob results? Let me check root.",
+    "There's no index.md at root? Let's check for index.md.",
+    "Now let me read index.md and the relevant pages: stages/timing.md, objects/timing-setup-tool.md, objects/timing-set-selector.md, objects/wfds.md, objects/etds.md, objects/pclk.md, objects/tsus.md, etc.\n\nThe question: \"创建一个 fixed timing setup 的完整步骤是什么？各步骤用什么命令？\" Likely stages/timing.md has a workflow. Let's read index.md and stages/timing.md.",
+    "The stage page has \"路线二：fixed timing\" giving a grouped example: PCLK, ETDS, WFDS, WAVE, BWDS. But the question asks \"创建一个 fixed timing setup 的完整步骤是什么？各步骤用什么命令？\" Perhaps there's a page objects/timing-setup-tool.md with workflow, or a page about fixed timing. Let me search for \"Fixed timing\" pages.\n\nLet me grep for \"fixed timing\" in concepts/objects pages and look for a page like objects/fixed-timing.md.",
+    "These are mostly syntax dumps. The prose part of timing-setup-tool page (after line 1379) might contain \"Using the Timing Setup Tool\" sections. But fixed timing likely covered in a concept page? Let's search for a page dedicated to fixed timing. concepts/command-reference.md mentions fixed timing maybe with a workflow. Also objects/wave.md, wfds.md, etds.md, pclk.md might contain \"fixed timing setup\" workflow.\n\nLet me grep with context around \"fixed timing\" in those object pages.",
+    "There's no dedicated \"fixed timing setup\" workflow page. Question asks for complete steps. The wiki probably only has stage/timing.md \"路线二：fixed timing\" which lists the commands in a group but doesn't provide a \"complete step-by-step\" ordered procedure. Also objects/wfds.md etc. may give prerequisites/ordering.\n\nLet me check objects/wfds.md, etds.md, pclk.md, bwdf/bwds \"典型用法\" for ordering, and also check whether there's a concept page \"fixed-timing\" or \"timing-specification\". Let's glob objects list maybe. Also grep for \"顺序\" in wfds.\n\nLet me look at objects/wfds.md and objects/pclk.md, objects/etds.md (already partially), objects/wsus.md, objects/tsus.md perhaps.\n\nThe likely honest answer: wiki does not contain a complete ordered fixed-timing workflow; the stage page gives a grouped example with PCLK/ETDS/WFDS/WAVE/BWDS, plus prerequisites (WFDS before WAVE; PALS/CONF etc.). Need to be careful not to invent sequence.\n\nLet me read wfds.md (prose) and pclk.md, etds.md relevant sections.",
+    "So there is no page that gives a full ordered workflow. The stage page gives a \"成组例子\" of fixed timing (PCLK, ETDS, WFDS, WAVE, BWDS). It says \"即：WFDS 定义逻辑波形..., WAVE 把逻辑动作映射成物理波形（WAVE 的前置条件是先有 WFDS/WFDF），BWDS/BWDF 定义 break waveform，ETDS 定义边沿延迟，PCLK 定义 pin / waveform set 的测试系统周期.\"\n\nQuestion asks \"完整步骤是什么？各步骤用什么命令？\" We must be honest: wiki only documents this in a grouped example, not a numbered full workflow. We can present steps implied by documented prerequisites and the stage page's grouping, marking which are documented ordering vs not.\n\nAlso maybe there is objects/etds.md with ordering / prerequisites, and bwdf/bwds pages. Also WSUS/TSUS for creating containers. Check whether there is a page about \"fixed-timing\" concept. Let's glob for timing pages and grep \"fixed timing\" in concepts/command-reference.md.\n\nLet me check objects directory listing for relevant pages, and read objects/etds.md's \"典型用法\" section.",
+    "No dedicated fixed-timing page. Also check objects/wsus.md and tsus.md—but the stage page already gives WSUS/TSUS. The question likely expects a synthesis: fixed timing setup steps. But hard rule: only wiki content. Stage page \"路线二：fixed timing\" gives the grouped example and explanation, but does not give a numbered complete step list. We can present the documented elements and documented prerequisites/order, clearly marking what is documented vs not.\n\nAlso check the timing-setup-tool page's later prose—maybe it has \"Using the Timing Setup Tool\" section with fixed timing workflow. Let's read from line 1380 onward, but it's 2481 lines, probably mostly syntax plus prose. Let's grep for \"fixed\" there.",
+    "Let's read timing-setup-tool lines ~1900-2250, which has the \"两种时序\" and GUI procedure for fixed timing maybe. That might give the GUI steps (though question asks commands). Let's read 1900-2260.",
+    "Continue reading around device cycle steps and later maybe download/check. Let's read 2248-2481.",
+    "Now I have a good view. The wiki does not provide a numbered \"complete steps for creating a fixed timing setup\" workflow. It provides:\n- stage/timing.md \"路线二：fixed timing\" with grouped example PCLK/ETDS/WFDS/WAVE/BWDS and says each element one command, values constants.\n- WFDS page: 3-step order (WFDS → WAVE → readback), documented as must.\n- WAVE page: prerequisite logical waveform defined with WFDS/WFDF; at least one WAVE per logical waveform; WFUD to delete.\n- BWDS only for fixed timing; BWDF too.\n- PCLK sets period; must exist waveform set/timing set; WSUS/TSUS define counts.\n- ETDS defines edge delays.\n- activation: SPRM → APRM (from stage page; though that's described under equation based route but listed generally; SPRM/APRM definitions work for fixed too per syntax waveform_set). Stage page says \"激活链路：SPRM（设 primary set...）→ APRM（激活到硬件...）\" under L1 route one (equation based). But SPRM syntax includes waveform_set_no form. Still, it's listed under equation-based section. Hmm.\n\nThe question: \"创建一个 fixed timing setup 的完整步骤是什么？各步骤用什么命令？\" Likely the expected answer uses the wiki's fixed timing route. But we must say the wiki does not document a complete ordered procedure; only fragments. Provide a synthesized sequence with clear labels of documented basis vs not, and explicitly state the wiki has no complete procedure.\n\nLet me also check objects/wsus.md and objects/tsus.md for whether they document container creation prerequisite for fixed timing. And check `objects/bwdf.md`/`bwds.md` for ordering. Also check if there's a page \"waveform-set\" concept that says waveform set at power-on one set. Stage page has WSUS info.\n\nMaybe check tsus.md for \"fixed timing\" specifics.",
+    "I think we have enough. Need to answer \"创建一个 fixed timing setup 的完整步骤是什么？各步骤用什么命令？\"\n\nKey: wiki doesn't give a complete \"procedure\" for fixed timing. It only gives a command-group example. We should state that upfront, then give the sequence supported by documented facts:\n\n1. Pin configuration must be done first (02.06.03.01.01 quote from stage page). No command? Actually pin config commands CONF/DFPN/PALS; stage page says impossible to define timing without pin config. We can cite stage page.\n2. Create/choose containers: WSUS (number of waveform sets), TSUS (timing sets per waveform set). Documented under equation based route but applies: WSUS/TSUS are generic; TSUS syntax waveform_set. The stage page says \"wavetable 由 WSUS 划出容器、timing set 由 TSUS 计数\" in equation based context. But fixed timing uses waveform_set, and WSUS/TSUS are shared. We can say wiki documents WSUS/TSUS as capacity commands; whether fixed timing must call them first is not explicitly stated. PCLK can create new timing sets/waveform sets if number exceeds TSUS/WSUS (documented in PCLK page).\n3. Define logical waveform: WFDS (or WFDF; WFDF page not built).\n4. Define physical waveform: WAVE for every logical waveform, required even if no data params.\n5. Define break waveform: BWDS (only fixed timing; or BWDF for ≤6 edges; BWDF replaced by BWDS from release 2.1 for 14-edge, disabled >6 edges).\n6. Define edge delays: ETDS (ETIM is old, superseded; >6 edges disabled).\n7. Set period: PCLK (fixed: PCLK {waveform_set},{timing_set},{period},{(pinlist)}).\n8. Activate/set primary: SPRM → APRM (stage page's activation chain). For fixed timing, SPRM syntax with waveform_set_no. Stage page lists this under 路线一 though. It says 激活链路 SPRM → APRM; APRM activates to hardware. Does it apply to fixed? SPRM syntax includes fixed form; APRM general. But stage page placed it in route one. Be careful: say wiki records the activation chain SPRM→APRM in the timing stage page, but doesn't explicitly tie it to fixed timing route; the fixed timing section doesn't mention activation at all.\n9. Verify: VCLK? checks PCLK auto-correction; VTIM?/VWFS?/VWFG?/VDCG?/UPTD? TIM / SPST? etc. Stage page verification table applies.\n10. Save/download: fixed timing setup is commands directly to firmware; GUI Download. Wiki doesn't document a \"save\" command for fixed; EQFS is for equation-based data blocks (WVT/EQN/SPS). So fixed timing persistency unclear — wiki not covered.\n\nOrdering documented:\n- WFDS before WAVE (must, Postdependencies).\n- WAVE at least one per logical waveform.\n- ETDS ordering: must exist waveform set, timing set; edge order restrictions.\n- PCLK: waveform set/timing set ranges by WSUS/TSUS; PCLK sets period may recompute resolution.\n- BWDS only fixed timing.\n- Wire order among ETDS/PCLK/BWDS/WFDS: wiki says no page states where these rank in the timing setup flow (timing-setup-commands upstream entry says nothing; each object page says \"本篇没有说...排第几步\"). So cannot assert a definitive order. Only the stage page's example order is PCLK first, then ETDS; then separate block WFDS/WAVE/BWDS.\n\nThe stage page example:\n```\nPCLK 1,1,12,(@)\nETDS 1,1,,\"d1:2 d2:4 d3:8 d4:6 d5:10\",(IN1)\n```\n```\nWFDS 1,0,,\"d1:F00 d2:D11 d3:F0N\",(IN1)\nWAVE 1,0,F00,,,,0,(IN1)\nWAVE 1,0,F10,,,,1,(IN1)\n...\nBWDS 1,,,\"\",(IN1)\n```\n\nNote \"...\" ellipsis in the stage page, meaning example is abridged.\n\nAlso mention: values must be constants (fixed timing definition), each element one firmware command. No equation set/wavetable/specset involved.\n\nLet me also confirm whether \"objects/wfds.md\" says fixed timing uses waveform set; yes.\n\nAlso maybe check objects/bwds.md example/prereq to see if BWDS requires WFDS? Not necessary.\n\nNow compose answer in Chinese, with Trace, Final, citations, uncertainty. Must be strict: wikipedia page paths relative. Use [[stages/timing]], [[objects/wfds]], [[objects/wave]], [[objects/etds]], [[objects/pclk]], [[objects/bwds]], [[objects/bwdf]], [[objects/timing-setup-tool]], [[objects/timing-setup-commands]], [[objects/wsus]], [[objects/tsus]], [[objects/vclk]].\n\nNeed caution: citation links in format [[页面相对路径]]. Use [[stages/timing.md]]? The instruction says [[页面相对路径 1]]. I'll use paths like [[stages/timing.md]].\n\nFinal answer should lead with conclusion: wiki does not contain a complete numbered procedure for fixed timing; it documents a set of per-element commands and some hard ordering constraints. Then give the reconstruction, clearly labeled.\n\nSteps table with documented status:\n0. Precondition: pin config done first; no timing w/o pin config. (stage page, doc fact)\n1. Define containers/counts: WSUS n; TSUS wf,t. Documented as capacity commands; fixed timing page doesn't explicitly say must be first. PCLK errors/references them. Note PCLK may auto-create sets beyond TSUS per PCLK body (contradiction recorded).\n2. WFDS to define logical waveform(s), per waveform set + wfIndex + pinlist.\n3. WAVE for every logical waveform, fill DD1/DD2/ED1/ED2 and physical index; required even without data params.\n4. BWDS (fixed only) or BWDF (≤6 edges; disabled >6, replaced from release 2.1 for 14-edge). Break waveform optional? Wiki doesn't say required. Mark unclear.\n5. ETDS edge delays (fixed: waveform_set, timing_set); ETIM older/superseded; >6 edges disabled.\n6. PCLK period per waveform set/timing set; @ for all pins synchronous; no @ asynchronous; may auto-correct resolution.\n7. Set primary/activate: SPRM (fixed form SPRM [waveform_set_no],[timing_set_no],...) then APRM. But stage page lists this under equation-based route; no page says fixed route must use it. Mark as inference/uncertain.\n8. Verify: VCLK? for PCLK auto-correction; VTIM?, VWFS?, VWFG?, VDCG?, UPTD? TIM, SPST? (bit 8 etc.). Query WFDS?/WAVE?/ETDS?/PCLK?/BWDS? for readback.\n9. Download/save: GUI Download (Timing Setup Tool); firmware commands are direct for fixed timing. Whether a fixed timing setup is saved to file is not covered (wiki 未覆盖). EQFS/EQSP are equation-based block transfer.\n\nOrder caveat: the stage page's fixed-timing example lists PCLK, ETDS, then WFDS/WAVE/BWDS; but it's a \"成组例子\" not a procedure, and each command page explicitly says the upstream doc does not state its step number. So exact global order is not documented. Only WFDS→WAVE is a documented must.\n\nAlso mention values constants.\n\nCould mention mode context constraint is for equation-based (spec pointing to wavetable/equation set), not fixed; don't apply.\n\nLet me write concise but thorough.\n\nUncertainties:\n- No complete fixed timing procedure page; \"wiki 未覆盖\" for exact ordering of PCLK/ETDS/BWDS.\n- Whether WSUS/TSUS must precede for fixed timing not stated.\n- SPRM/APRM applicability to fixed route not explicit (stage page lists under equation-based).\n- Saving/persisting a fixed timing setup to file not covered; EQFS/EQSP documented for equation-based data blocks.\n- BWDF vs BWDS choice for 7-13 edges not written.\n- Whether BWDS is mandatory/optional in fixed timing not written.\n\nAlso maybe \"fixed timing\" pages: no dedicated page. Mention index lists [[timing-setup-commands]] concept and [[timing]] stage only.\n\nLet me produce the final answer with trace."
+  ],
+  "tool_result_chars": 308577
+}

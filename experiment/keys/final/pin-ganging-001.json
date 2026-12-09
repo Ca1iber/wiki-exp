@@ -1,0 +1,173 @@
+{
+  "task_id": "pin-ganging-001",
+  "question": "ganging 是什么？跨卡 ganging 需要先做什么？",
+  "scope": "DC Scale DPS 通道并联（ganging）的概念与目的，以及以 UHC4T 为主线的跨卡 ganging 前置条件：DUT board 上的 daisy chain、pin configuration file 中 DDIC 与 DFPS 的先后、DPS Pins editor 的写法。XPS256 的对照属于完整性内容；utility block 串接意义上的 ganging 不是本题对象。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "Ganging 指把多个 DPS 通道并联，以获得更高的输出电流；文档把这种并联称为 ganging。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.07.01.03_Connecting_DPS_channels_in_parallel.htm",
+      "quote": "In order to achieve a higher output current, you can connect multiple DPS channels in parallel. This is called \"ganging\"."
+    },
+    {
+      "id": "kp2",
+      "point": "UHC4T 既支持同一张卡内的通道 ganging，也支持同型号多张卡之间的 ganging。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.02.03.03_UHC4T_features.htm",
+      "quote": "The UHC4T supports the channel ganging on the card and the ganging of channels across multiple cards of the same type."
+    },
+    {
+      "id": "kp3",
+      "point": "UHC4T 的通道并联支持卡内任意数量的连续通道，以及一个 test head 内任意数量的卡。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.02.05_UHC4T_specific_setup_tasks.htm",
+      "quote": "The parallel connection of DC Scale UHC4T channels is supported for any number of successive channels within a card and any number of cards within a test head."
+    },
+    {
+      "id": "kp4",
+      "point": "一个 ganging 组中有一个 master 通道，其余通道都是 slave。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.07.01.03_Connecting_DPS_channels_in_parallel.htm",
+      "quote": "One channel within a ganged group is the master channel. All other channels within a ganged group are slaves."
+    },
+    {
+      "id": "kp5",
+      "point": "跨卡 ganging 要求 DUT board 上做 daisy chain：把一张卡最后一个通道的 Gang_out 接到下一张卡第一个通道的 Gang_in。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.02.05_UHC4T_specific_setup_tasks.htm",
+      "quote": "Cross-card ganging requires a daisy chain connection from the last channel of a card to the first channel of the next card within the ganging group: On the DUT board, the \"Gang_out\" pin is to be wired to the \"Gang_in\" pin of the next card."
+    },
+    {
+      "id": "kp6",
+      "point": "跨 UHC4T 卡 ganging 必须构成一条不中断的 ganging 链。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.02.03.03_UHC4T_features.htm",
+      "quote": "To gang across either UHC4T cards you must build a non-interrupted ganging chain."
+    },
+    {
+      "id": "kp7",
+      "point": "在 pin configuration file 中定义跨卡 ganging 时，必须先用 DDIC 定义 DUT board 上可用的连接，然后才能用 DFPS 定义 gang（DDIC 在前、DFPS 在后）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.02.05_UHC4T_specific_setup_tasks.htm",
+      "quote": "First the DDIC command must define, which connections are available on the DUT board, then the gang can be defined by the DFPS command."
+    },
+    {
+      "id": "kp8",
+      "point": "DDIC 命令位于 pin configuration file 开头，用来描述支持 UHC4T 跨卡 ganging 所需的 DUT board 走线。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.02.05_UHC4T_specific_setup_tasks.htm",
+      "quote": "At the beginning of the pin configuration file the DDIC command describes the DUT board traces that are needed to support ganging across UHC4T cards."
+    },
+    {
+      "id": "kp9",
+      "point": "DDIC 描述的是 DUT board 上支持 DC Scale（UHC4T）跨卡 ganging 的走线，因此指定的是 pogo pin，而不是 pin 名。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.54_DDIC__DDIC__-__Define_DUT_Interface_Connection.htm",
+      "quote": "The DDIC (Define DUT Interface Connection) command describes the DUT board traces that are needed to support ganging across DC Scale cards (UHC4T). The command therefore specifies pogo pins, not pin names."
+    },
+    {
+      "id": "kp10",
+      "point": "DDIC 不适用于 DC Scale XPS256；XPS256 的跨卡 ganging 由内部数据通路控制，不需要单独定义。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.54_DDIC__DDIC__-__Define_DUT_Interface_Connection.htm",
+      "quote": "This command is not applicable for DC Scale XPS256 card . Ganging across XPS256 cards is controlled via internal data paths and need not to be defined separately."
+    },
+    {
+      "id": "kp11",
+      "point": "在 DPS Pins editor 中，跨 UHC4T 卡 ganging 用逗号分隔各卡上的通道范围。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.02.05_UHC4T_specific_setup_tasks.htm",
+      "quote": "To specify ganging across UHC4T cards, separate the channel ranges on the cards by comma (,):"
+    },
+    {
+      "id": "kp12",
+      "point": "同一张卡内的 ganging 用连字符指定要并联的连续通道范围。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.02.05_UHC4T_specific_setup_tasks.htm",
+      "quote": "To specify ganging on the same card, you can specify the range of channels to be ganged by \"-\" (hyphen)."
+    },
+    {
+      "id": "kp13",
+      "point": "不能把 UHC4T 通道与其他 DPS 通道放在同一个 ganging 组里。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.02.03.03_UHC4T_features.htm",
+      "quote": "You also cannot gang UHC4T channels with other DPS channels."
+    },
+    {
+      "id": "kp14",
+      "point": "XPS256 文档把仅把多个通道简单并联（user controlled ganging）列为可能导致电流分配不定、输出电压不稳和电流测量无效的做法。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.03.10.10_XPS256_programming_-_Ganging.htm",
+      "quote": "User controlled ganging: Several channels are simply connected in parallel and similar settings are applied. This can lead to an undefined distribution of the current to the individual channels and may result in unstable output voltages and invalid current measurements."
+    },
+    {
+      "id": "kp15",
+      "point": "软件控制的 ganging 把并联通道在 SmarTest 的 pin 定义中声明为 ganging group，作为单个 pin 访问，并由板载 ganging 控制器把总电流平均分配给各通道。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.05_Test_Head_Cards/02.05.05.03.10.10_XPS256_programming_-_Ganging.htm",
+      "quote": "Software controlled ganging: The parallel connected channels are defined as ganging group in the pin definitions of SmarTest. The ganging group is accessed as single pin . The on-board-ganging controller distributes the total output current equally between the ganged channels."
+    },
+    {
+      "id": "kp16",
+      "point": "（推断）DDIC 只是声明/描述 DUT board 上已有的 ganging 连接，不能代替实际布线；因此跨卡 ganging 前必须先在 DUT board 上完成 Gang_out 到下一卡 Gang_in 的 daisy chain。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.54_DDIC__DDIC__-__Define_DUT_Interface_Connection.htm",
+      "quote": "The DDIC (Define DUT Interface Connection) command describes the DUT board traces that are needed to support ganging across DC Scale cards (UHC4T)."
+    }
+  ],
+  "accept": [
+    "ganging 是把多个 DPS 通道并联以获得更大输出电流",
+    "一个 gang 组有一个 master，其余为 slave 通道",
+    "UHC4T 支持卡内 ganging 和同型号卡间 ganging",
+    "跨卡需要在 DUT board 上把前卡 Gang_out 接到后卡 Gang_in，形成不中断的链",
+    "在 pin configuration file 中先 DDIC 声明 DUT board 上可用的连接，再 DFPS 定义 gang",
+    "DDIC 描述的是 pogo pin 走线，不是 pin 名",
+    "XPS256 跨卡 ganging 走内部数据通路，不需要 DDIC/外部控制线",
+    "DPS Pins editor 中跨卡通道范围用逗号分隔，同卡用连字符",
+    "不能把 UHC4T 与其他 DPS 通道混合 ganging"
+  ],
+  "reject": [
+    "ganging 是把多个 DPS 通道串联以提高电压",
+    "跨卡 ganging 只需在 DPS Pins editor 里写逗号，不需要 DUT board 上的 daisy chain",
+    "DDIC 适用于 XPS256，XPS256 跨卡 ganging 也要先 DDIC",
+    "ganging 只是把多个 pin 在 DUT board 上短接，不需要在软件中定义 ganging 组",
+    "UHC4T 可以与其他型号的 DPS 卡混合 ganging",
+    "跨卡 ganging 先用 DFPS 定义 gang，再用 DDIC 声明 DUT board 连接"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1（ganging 的定义/目的），并说明跨卡前置条件：kp5/kp6（DUT board daisy chain）与 kp7（DDIC 先于 DFPS）至少各命中一条；只说“并联”而不说跨卡前置最多 1 分。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "引用 raw 规则句，如 Cross-card ganging requires... 或 First the DDIC command must define...；只复述结论、无原文依据 0 分。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用页确为 UHC4T specific setup tasks、DDIC command、Connecting DPS channels in parallel 或 UHC4T features 之一，且该页确实支持所引结论。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "补充 kp2/kp3（支持范围）、kp4（master/slave）、kp10（XPS256 例外）、kp13（不能混卡型）、kp14/kp15（简单并联 vs 软件 ganging 组）中的关键项；缺 2 项以上不给分。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 ganging 串联升压、DDIC 适用于 XPS256、DDIC 可自动建立 DUT board 连接等）扣 1 分，总分不低于 0。"
+    }
+  ],
+  "uncovered": [
+    "文档未说明 UHC4T 跨卡 ganging 是否存在最大卡数或最大通道数（只说 any number within a test head；仅给出每卡 160 A @ 2.0 V 的电流上限）。",
+    "文档未给出跨卡 ganging 的完整 pin configuration file 示例（只有 DDIC/DFPS 片段）。",
+    "文档未说明 DDIC/DFPS 与 DPS Pins editor 两种定义方式能否同时使用，以及谁优先。",
+    "文档未说明非 UHC4T 的 DC Scale 卡（如 PVI8）是否也用 DDIC 声明跨卡连接；PVI8 页只描述 GANG_OUT/GANG_IN pogo 布线。",
+    "文档未覆盖“仅把多个 UHC4T 通道在 DUT board 上并联、但未在软件中定义 ganging 组”的具体行为；只有 XPS256 页有 user controlled ganging 的类似警告。"
+  ],
+  "notes": "raw 中 ganging 有两个含义：本题取 DPS 通道并联（02.03.07.01.03、105188、107325、106906），另一个含义是 sequencer-controlled utility block 的串接（02.03.04.05.03 Ganging utility blocks，topic 128452-1），不要把后者当本题定义。另有 PS5000 dcVI 邻通道 ganging（352176）与 PVI8 跨卡 ganging（143547），细节未列入 key point。DDIC 页面有 02.06.02.02.54（topic 106906）与 02.06.10.02.03（topic 106906_2）重复副本，引用取前者。105188 同时出现 \"Gang_out\"/\"Gang_in\" 与 DPS Pins editor 的写法；106906 的 XPS256 句在去标签后句号前有空格（card .），quote 原样保留。文档把 DDIC/DFPS 说成在 pin configuration file 中定义跨卡 ganging 的 Alternatively 方法，DPS Pins editor 的逗号写法是另一条路径；因此“必须先 DDIC”只在该文件方式内成立，不能写成所有跨卡 ganging 的唯一前置。kp16 的推断链：106906 说 DDIC describes the DUT board traces，105188 说 DDIC 定义 which connections are available on the DUT board，故 DDIC 不会在硬件上建立连接，实际 daisy chain 必须先在 DUT board 上存在。20388 说除 XPS256 外 ganged 通道须连续，与 105188 的 successive channels 一致。XPS256 的 user/software controlled ganging 是 raw 中区分“单纯并联”与“软件 ganging 组”的直接表述，但属 XPS256 语境。"
+}

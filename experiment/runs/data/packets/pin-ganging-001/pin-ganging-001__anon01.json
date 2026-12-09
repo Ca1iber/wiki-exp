@@ -1,0 +1,13 @@
+{
+  "anon_id": "pin-ganging-001__anon01",
+  "task_id": "pin-ganging-001",
+  "question": "ganging 是什么？跨卡 ganging 需要先做什么？",
+  "trace": "步骤 1：先读 `index.md`，在「概念」区定位到 `[[ganging]]`（utility block 级联与术语区分），并在「约束」里定位到 `constraints/cross-card-ganging-requires-ddic.md`（跨卡 ganging 的前置条件）。\n\n步骤 2：读 `concepts/ganging.md`，得到 utility block ganging 的原理：每个 utility pogo block 的串行接口/移位寄存器在硬件内部级联；master 最低块号、slave 接口脚悬空、块必须连续、最多八块、字宽相加、整组并行刷新；并明确「ganging」一词在文档中还有第二种用法——DC Scale 电源通道并联。再读 `constraints/cross-card-ganging-requires-ddic.md`，得到跨卡 DC Scale ganging 的前置条件：必须先用 `DDIC` 在 DUT board 上定义并使能可用连接，再用 `DFPS`（或 `PALS` 的 DC Scale 列表）定义 gang。\n\n步骤 3：两页无冲突，是同一术语的两套机制；「跨卡」的规则只在 DC Scale 一侧成立，utility block 一侧反而禁止跨 Utility Card，故按问题语义分别作答，不做混用。",
+  "final_answer": "**「ganging」在这个 wiki 里有两个不同含义，先要分清：**\n\n1. **utility block 的串行级联（concepts/ganging）**：每个 utility pogo block 自带一条串行接口和 32-bit（4-row）移位寄存器，ganging 就是把若干**连续的** utility block 的移位寄存器在**硬件内部**串成一条，让同一组数字 pin 的一次串行传输覆盖整组所有 utility line。要点：块号最低的是 master，只有 master 的串行接口脚要接数字 pin，slave 的接口脚必须悬空；最多八块；字宽按整组相加（2-row 块 16 bit、4-row 块 32 bit），pattern 的串行位长要按整组算；整组线在同一时刻并行刷新；同一块不能同时属于两个 gang。它在 SmarTest 7 用 `UTILITY_SEQ_MODE.pogoBlock(startPogo,endPogo)` 定义、L1 用 `UTSC`、SmarTest 8 用 DUT board description 的 `utilityControl` 元素定义。**这类 ganging 不支持跨卡**：`pogoBlock` 的 `startPogo`/`endPogo` 必须是同一块 Utility Card 的块，且 EXA Scale + SmarTest 7 装多张 Utility Card 时明确不支持跨 Utility Card ganging。\n\n2. **DC Scale 电源通道并联**：同名但另一套硬件和命令族（`DFPS` / `DDIC` / `PALS`，涉及 UHC4/UHC4T、DPS128/64、XPS256），见 `[[cross-card-ganging-requires-ddic]]`。两套规则不能互相套用。\n\n**跨卡 ganging 需要先做什么：** 若是 DC Scale 的跨卡（cross-card / between boards）ganging，**必须先用 `DDIC` 命令在 DUT board 上定义并使能可用的 ganging 连接，然后才能用 `DFPS` 定义 gang**。原文：「Before cross-card ganging can be used, the connection must be enabled by command DDIC.」「First the DDIC command must define, which connections are available on the DUT board, then the gang can be defined by the DFPS command.」工程上的写法是：在 pin configuration file **开头**先写 `DDIC CONN,(...GO,...GI)`（给出 GANG_IN / GANG_OUT 两个 pogo，示例 `DDIC CONN,(230GO,227GI)`），再写 `DFPS (...),POS,(pin)`。`PALS` 的 DC Scale 列表同样要求跨板 ganging 前用 DDIC 使能。卡内 ganging（同一卡内连续通道）不要求 DDIC——该前置句只限定 cross-card / between boards。另外 XPS256 是例外：`DDIC` 不适用于它，其跨卡 ganging 由内部数据路径控制。\n\n**补充**：若你问的其实是 utility block 的「跨卡 ganging」，那答案不是 DDIC，而是**不支持**——必须在同一块 Utility Card 内、且块连续。",
+  "citations": [
+    "concepts/ganging.md",
+    "constraints/cross-card-ganging-requires-ddic.md",
+    "index.md"
+  ],
+  "uncertainty": "- 未先执行 `DDIC` 就做跨卡 DC Scale ganging 时的具体报错文本，wiki 明确写「文档未覆盖」；`DFPS` 的 Errors 列表里也没有这一项。\n- SmarTest 8 `utilityControl` 元素的完整通用语法本语料未收录，只看到示意片段。\n- 两页均标注 `verified: doc-only`，未在机台验证。"
+}

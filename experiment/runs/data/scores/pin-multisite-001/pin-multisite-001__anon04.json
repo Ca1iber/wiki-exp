@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-multisite-001__anon04",
+  "task_id": "pin-multisite-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案开头明确点出核心结论：「文档明写的核心顺序只有三步：先把 site 1 配好 → 用 PSTE 声明要配置几个 site → 用 PALS 给新 site 的 pin 分配通道。」并说明 site 1 通道由 DFPN 定义、PSTE 只声明 site 数、PALS 只给 site 1 以外分配通道，分工完整。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "直接引原文：「Define the pin configuration for site 1 (which always exists) → Use the PSTE command to define the required number of sites → Use the PALS command to assign channels to the pins of the new sites. All the other configuration data will be shared with site 1.」以及「Note that PALS must be used before any other setup command (including CONF).」"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 stages/pin.md（引 02.06.03.01.09 三步）、objects/pals.md、objects/pste.md、constraints/pals-before-other-setup.md 等，均直接对应多 site pin 配置、PALS/PSTE 命令与前置约束，确实支持答案结论；机械检查 citations_missing 为空。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐多项限制：「All the other configuration data will be shared with site 1」；「PALS 只负责 site 1 以外的 site（参数 site 必须 > 1）」；「PALS 必须在任何其他 setup 命令之前，包括 CONF」；「执行前 sequencer 必须是 OFF；测试不能正在运行」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现如「PALS 给 site 1 分配通道」「PSTE 分配通道」「顺序可任意」「RUN 状态下可执行 PALS」等与答案键相悖的无据断言；额外提及的 DFLV/DDIC 顺序与单元格变黄未被键否定，按规则不扣。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 15.9,
+  "finished_at": "2026-12-08T02:29:14+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"答案开头明确点出核心结论：「文档明写的核心顺序只有三步：先把 site 1 配好 → 用 PSTE 声明要配置几个 site → 用 PALS 给新 site 的 pin 分配通道。」并说明 site 1 通道由 DFPN 定义、PSTE 只声明 site 数、PALS 只给 site 1 以外分配通道，分工完整。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"直接引原文：「Define the pin configuration for site 1 (which always exists) → Use the PSTE command to define the required number of sites → Use the PALS command to assign channels to the pins of the new sites. All the other configuration data will be shared with site 1.」以及「Note that PALS must be used before any other setup command (including CONF).」\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 含 stages/pin.md（引 02.06.03.01.09 三步）、objects/pals.md、objects/pste.md、constraints/pals-before-other-setup.md 等，均直接对应多 site pin 配置、PALS/PSTE 命令与前置约束，确实支持答案结论；机械检查 citations_missing 为空。\"},\n  \"后果完整\": {\"points\": 1, \"evidence\": \"补齐多项限制：「All the other configuration data will be shared with site 1」；「PALS 只负责 site 1 以外的 site（参数 site 必须 > 1）」；「PALS 必须在任何其他 setup 命令之前，包括 CONF」；「执行前 sequencer 必须是 OFF；测试不能正在运行」。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现如「PALS 给 site 1 分配通道」「PSTE 分配通道」「顺序可任意」「RUN 状态下可执行 PALS」等与答案键相悖的无据断言；额外提及的 DFLV/DDIC 顺序与单元格变黄未被键否定，按规则不扣。\"},\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

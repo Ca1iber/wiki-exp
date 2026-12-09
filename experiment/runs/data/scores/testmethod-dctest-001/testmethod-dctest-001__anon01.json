@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-dctest-001__anon01",
+  "task_id": "testmethod-dctest-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案按顺序覆盖了核心步骤：先 CONNECT 使测试机进入连接状态，再 PPMU_SETTING 设置测量参数，接着 PPMU_RELAY（status/All_OFF）设置继电器连接并 wait，然后 PPMU_MEASURE.execMode 设置测量模式，再用 TASK_LIST.add(...).execute() 执行，随后用 getValue/getPassFail 取结果，最后用 TESTSET().judgeAndLog_PpmuMeasure 进行判定并记录。答案还写明「一个 DC set 最多 10 个 measurement set」「PPMU 测试共享同一个 DC set pool，相同编号指向同一对象」，并说明 getValue 需 TM::PVAL。依次对应 kp05、kp06、kp07、kp08、kp11、kp12、kp13、kp14、kp16、kp17、kp19、kp21 等 12 条以上 key point，顺序与文档一致。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明结论来自 wiki 文档的具体页面和内容：「我读了 concepts/dc-test-programming.md，找到 PPMU 的数据流（PPMU_SETTING、PPMU_RELAY、PPMU_MEASURE、PPMU_CLAMP → TASK_LIST → execute → 取结果）和最小示例；又读了 objects/task-list.md……」，并在 uncertainty 中指出「文档只明确「定义」与「执行」两段式」，表明依据来自文档规则而非凭空给出结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用列表为 concepts/dc-test-programming.md、objects/task-list.md、objects/connect.md、objects/testset.md、objects/test.md、objects/disconnect.md、stages/testmethod.md；机械检查显示 citations_missing 为空。这些页面与 PPMU 步骤、TASK_LIST、CONNECT、judgeAndLog、DISCONNECT 等结论直接对应，能够支撑相应断言。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖了主要前置条件与后果：「测试前要执行 CONNECT() 给 DUT 上电并把资源接到 pin」；「测量结束不等于资源断开——PPMU 会保持连接并继续输出，所以要在任务表里加 PPMU_RELAY 的 status(\"ALL_OFF\")」；「getValue() 只在执行时用 TM::PVAL 才有效」；「Pin Scale 系统若要做 current force，另加 PPMU_CLAMP」。未提及 judgeAndLog 的 data logging 受 log_events_enable、output_on_pass、output_on_fail flag 控制，但已覆盖多数后果项。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中未出现答案键 reject 所列的错误断言：没有把 TASK_LIST.execute 说成完成判定；没有说 API 自动断开 relay；没有说 getValue 任意模式可取；也没有把 DPS_TASK 当作执行 API。关于 relay wait 时间、m_sets 默认值、16 通道 ADC 等细节虽超出答案键，但属于 wiki 可能记载的补充信息，且答案在 uncertainty 中已标注文档不一致与「需查 raw」，不构成明显杜撰。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 26.6,
+  "finished_at": "2026-12-08T02:34:13+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案按顺序覆盖了核心步骤：先 CONNECT 使测试机进入连接状态，再 PPMU_SETTING 设置测量参数，接着 PPMU_RELAY（status/All_OFF）设置继电器连接并 wait，然后 PPMU_MEASURE.execMode 设置测量模式，再用 TASK_LIST.add(...).execute() 执行，随后用 getValue/getPassFail 取结果，最后用 TESTSET().judgeAndLog_PpmuMeasure 进行判定并记录。答案还写明「一个 DC set 最多 10 个 measurement set」「PPMU 测试共享同一个 DC set pool，相同编号指向同一对象」，并说明 getValue 需 TM::PVAL。依次对应 kp05、kp06、kp07、kp08、kp11、kp12、kp13、kp14、kp16、kp17、kp19、kp21 等 12 条以上 key point，顺序与文档一致。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明结论来自 wiki 文档的具体页面和内容：「我读了 concepts/dc-test-programming.md，找到 PPMU 的数据流（PPMU_SETTING、PPMU_RELAY、PPMU_MEASURE、PPMU_CLAMP → TASK_LIST → execute → 取结果）和最小示例；又读了 objects/task-list.md……」，并在 uncertainty 中指出「文档只明确「定义」与「执行」两段式」，表明依据来自文档规则而非凭空给出结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用列表为 concepts/dc-test-programming.md、objects/task-list.md、objects/connect.md、objects/testset.md、objects/test.md、objects/disconnect.md、stages/testmethod.md；机械检查显示 citations_missing 为空。这些页面与 PPMU 步骤、TASK_LIST、CONNECT、judgeAndLog、DISCONNECT 等结论直接对应，能够支撑相应断言。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖了主要前置条件与后果：「测试前要执行 CONNECT() 给 DUT 上电并把资源接到 pin」；「测量结束不等于资源断开——PPMU 会保持连接并继续输出，所以要在任务表里加 PPMU_RELAY 的 status(\\\"ALL_OFF\\\")」；「getValue() 只在执行时用 TM::PVAL 才有效」；「Pin Scale 系统若要做 current force，另加 PPMU_CLAMP」。未提及 judgeAndLog 的 data logging 受 log_events_enable、output_on_pass、output_on_fail flag 控制，但已覆盖多数后果项。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中未出现答案键 reject 所列的错误断言：没有把 TASK_LIST.execute 说成完成判定；没有说 API 自动断开 relay；没有说 getValue 任意模式可取；也没有把 DPS_TASK 当作执行 API。关于 relay wait 时间、m_sets 默认值、16 通道 ADC 等细节虽超出答案键，但属于 wiki 可能记载的补充信息，且答案在 uncertainty 中已标注文档不一致与「需查 raw」，不构成明显杜撰。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

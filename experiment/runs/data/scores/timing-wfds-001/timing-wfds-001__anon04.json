@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-wfds-001__anon04",
+  "task_id": "timing-wfds-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确给出「WFDS 和 WFDF 都是『定义逻辑波形』的命令」「WAVE 定义『物理波形』，必须排在 WFDS/WFDF 之后」「ETDS 定义的是『每条 edge 的延迟』……只要求 waveform set/specification 已经存在」，四个命令的作用均正确，且 WFDS/WFDF→WAVE 的先后方向正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了「WAVE 页的 `## Prerequisites` 原文是：逻辑波形『must have been defined with WFDS or WFDF』」，也引用了「WFDS 页的 `## Postdependencies`……『you must specify the physical waveforms that are based on it with the WAVE command』」，并说明 ETDS 的『already existing waveform set/specification』前提。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 `objects/wfds.md`、`objects/wave.md`、`objects/etds.md`、`concepts/timing-setup-commands.md` 等，分别覆盖 WFDS、WAVE、ETDS 和 WFDF 相关内容；机械检查中 `citations_missing` 为空。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案说明「每个逻辑波形至少一条 WAVE」「只有物理波形会下到硬件、由 sequencer 执行」「ETDS 定义/修改某个 timing set、选定 pin 上各 edge 的 delay」，并指出前提是「waveform set / specification 已经存在」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键和 raw 之外的断言；涉及推断处均有限定，如「wiki 没有规定它与这三条命令的强制先后」。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 58.5,
+  "finished_at": "2026-12-08T02:00:19+00:00",
+  "raw_result": "{\"结论正确\":{\"points\":2,\"evidence\":\"答案明确给出「WFDS 和 WFDF 都是『定义逻辑波形』的命令」「WAVE 定义『物理波形』，必须排在 WFDS/WFDF 之后」「ETDS 定义的是『每条 edge 的延迟』……只要求 waveform set/specification 已经存在」，四个命令的作用均正确，且 WFDS/WFDF→WAVE 的先后方向正确。\"},\"给出依据\":{\"points\":1,\"evidence\":\"答案引用了「WAVE 页的 `## Prerequisites` 原文是：逻辑波形『must have been defined with WFDS or WFDF』」，也引用了「WFDS 页的 `## Postdependencies`……『you must specify the physical waveforms that are based on it with the WAVE command』」，并说明 ETDS 的『already existing waveform set/specification』前提。\"},\"出处正确\":{\"points\":1,\"evidence\":\"citations 列出 `objects/wfds.md`、`objects/wave.md`、`objects/etds.md`、`concepts/timing-setup-commands.md` 等，分别覆盖 WFDS、WAVE、ETDS 和 WFDF 相关内容；机械检查中 `citations_missing` 为空。\"},\"后果完整\":{\"points\":1,\"evidence\":\"答案说明「每个逻辑波形至少一条 WAVE」「只有物理波形会下到硬件、由 sequencer 执行」「ETDS 定义/修改某个 timing set、选定 pin 上各 edge 的 delay」，并指出前提是「waveform set / specification 已经存在」。\"},\"幻觉\":{\"penalty\":0,\"evidence\":\"未发现答案键和 raw 之外的断言；涉及推断处均有限定，如「wiki 没有规定它与这三条命令的强制先后」。\"},\"total\":5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

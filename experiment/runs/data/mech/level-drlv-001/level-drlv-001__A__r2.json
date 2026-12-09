@@ -1,0 +1,102 @@
+{
+  "run_id": "level-drlv-001__A__r2",
+  "task_id": "level-drlv-001",
+  "arm": "md",
+  "citations_total": 4,
+  "citations_missing": [],
+  "quotes_total": 18,
+  "quotes_in_cited_pages": 8,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "Each channel of a channel card includes a driver, a dual level comparator, an active load, and clamps.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "you assign values to the following level resources: drive levels, compare levels, termination modes, load currents, clamp levels, and power supply voltage.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The DRLV command defines the low and the high voltage levels for the driver amplifiers. You can set levels for one or more pins within the same command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "An integer (in mV) which sets the low level voltage for the drive amplifier. logic_1_level An integer (in mV) which sets the high level voltage for the drive amplifier.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The name of the pin or pins whose levels you want to set. This parameter can also include groups previously created by the DFGP (DeFine GrouP) command. If more than one pin is to be included, the names must be separated with a comma.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The symbol @ sets or reads the drive levels of all input pins in the level set. You can include I and IO pin types in pinlist",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The logic 0 and logic 1 parameters are optional. If you omit these parameters, the firmware inserts appropriate values.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The RCLV command defines the logic 1 and logic 0 threshold levels for the comparator. You can set levels for one or more pins within the same command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "An integer (in mV) which sets the logic 0 threshold level of the comparator. This parameter represents the point where the comparator distinguishes between logic 0 and an intermediate level. logic_1_level An integer (in mV) which sets the logic 1 threshold level of the comparator. This parameter represents the point where the comparator distinguishes between logic 1 and an intermediate level.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Output threshold for FAST comparator (single threshold as opposed to high and low). The expression must define a value in millivolts (mV).",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The name of the pin or pins whose threshold level you want to set. This parameter can also include groups previously created by the command DFGP, DFGP? - (DeFine GrouP) . If more than one pin is to be included, the names must be separated with a comma.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The symbol @ sets or reads the threshold levels for all output pins. You can include O or IO pins in pinlist",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The CLMP (CLaMP level) command defines the low and the high clamp voltage levels and switches the clamp on and off for the specified pins. These levels are included in the level set you specify.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "An integer (in mV) which sets the low clamp level. For the Pin Scale 800, the range is -1800 to 6800. At power-on this parameter assumes a default value of -250. high_clamp_level An integer (in mV) which sets the high clamp level.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The name of the pins for which the clamp levels are to be set. This parameter can also include groups previously created by the DFGP (DeFine GrouP) command. If more than one pin is to be included, the names must be separated by a comma.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The symbol @ refers to all pins. You can include O and IO pin types in pinlist",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Typing ALL in this field sets the levels for all existing level sets. Typing PRM sets the drive voltage levels for the primary level set.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To set the low and high voltage levels for the clamps of the specified pins you can use either the CLMP or the TERM command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "level-fixedflow-001__anon03",
+  "task_id": "level-fixedflow-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案给出「`LSUS {level_set_no}` — 设「最高编号」…`LSUS?` 查询」「`DRLV … 驱动电平（mV）`」「`RCLV … 比较阈值（mV）`」「`TERM … 端接方式`」「`CLMP … clamp 电平`」，命中主要命令链；但完全未提 DSUS 与 DPS set 的独立创建流程（把 `PSLV` 直接列入「逐条写常量」），未提 EQFC（还称其「与 equation/level set 无关」），也未覆盖编号越界自动建 set、clamp 亦可由 TERM 设置。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用原文「It is impossible to define level, timing, or vector parameters without the pin configuration.」，并逐条解释各命令作用，还给出「每一行就是一条固件命令」的 levels 文件示例，说明结论来自文档而非空口。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 `objects/lsus.md`、`objects/drlv.md`、`objects/rclv.md`、`objects/level-file.md`、`stages/level.md`，可支撑 LSUS?/LSUS、DRLV、RCLV、示例文件头等核心结论；但 TERM/CLMP/PSLV/PSSR/SVLR/SPST?/UPTD? 等断言无对应引用页，机械检查 quotes_in_cited_pages 仅 4/15，引用不完整。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖「默认 32，最大 256」「上电时只有一个 set」「示例文件的书写顺序…只是示例文件的行序」「自 SmarTest 7.4.1T 起已 discontinued…新程序走 equation based」；但未明确 set 数上限由 DSCP/CONF 定义，也未把 PSLV 明确归入独立 DPS set。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现明显无据的额外断言；EQFC 相关说法是对 wiki 的转述并已标注「wiki 未裁决」，且属漏答而非编造，按规则不扣幻觉分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 47.1,
+  "finished_at": "2026-12-08T02:28:03+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 1,\n    \"evidence\": \"答案给出「`LSUS {level_set_no}` — 设「最高编号」…`LSUS?` 查询」「`DRLV … 驱动电平（mV）`」「`RCLV … 比较阈值（mV）`」「`TERM … 端接方式`」「`CLMP … clamp 电平`」，命中主要命令链；但完全未提 DSUS 与 DPS set 的独立创建流程（把 `PSLV` 直接列入「逐条写常量」），未提 EQFC（还称其「与 equation/level set 无关」），也未覆盖编号越界自动建 set、clamp 亦可由 TERM 设置。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案引用原文「It is impossible to define level, timing, or vector parameters without the pin configuration.」，并逐条解释各命令作用，还给出「每一行就是一条固件命令」的 levels 文件示例，说明结论来自文档而非空口。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 含 `objects/lsus.md`、`objects/drlv.md`、`objects/rclv.md`、`objects/level-file.md`、`stages/level.md`，可支撑 LSUS?/LSUS、DRLV、RCLV、示例文件头等核心结论；但 TERM/CLMP/PSLV/PSSR/SVLR/SPST?/UPTD? 等断言无对应引用页，机械检查 quotes_in_cited_pages 仅 4/15，引用不完整。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"答案覆盖「默认 32，最大 256」「上电时只有一个 set」「示例文件的书写顺序…只是示例文件的行序」「自 SmarTest 7.4.1T 起已 discontinued…新程序走 equation based」；但未明确 set 数上限由 DSCP/CONF 定义，也未把 PSLV 明确归入独立 DPS set。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"答案未出现明显无据的额外断言；EQFC 相关说法是对 wiki 的转述并已标注「wiki 未裁决」，且属漏答而非编造，按规则不扣幻觉分。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-utm-001__anon03",
+  "task_id": "testmethod-utm-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "命中类结构：「UTM 类是一个派生自 `testmethod::TestMethod` 的 C++ 类，`REGISTER_TESTMETHOD` 注册」；也命中生命周期骨架：「运行期生命周期由 `initialize()`（建 test suite 后一次）→ `run()`（逐 site）两段构成」，并列出 postParameterChange/getComment 时机。但完全未涉及 UTM 工程独立于 device、必须在 device/Eclipse project 目录之外（kp15–kp19），也漏掉 initialize 在打开 testflow/新增/重编译时的调用、循环规则、参数每次 run 重置等关键调用时机，故只给 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明结论来源并引用原文注释，如「示例代码的注释给出了四个可覆写钩子的触发时机」「This method is called just once after a testsuite is created.」「This method is invoked per site.」，而不是只甩结论。"
+    },
+    "出处正确": {
+      "points": 0,
+      "evidence": "所引页面全部为 `stages/testmethod.md`、`concepts/how-to-create-a-universal-test-method-class.md`、`objects/pin-configuration-tool.md` 等 wiki 页，未引用答案键指定的 02.07.02.01 Universal test method concept、01.01.05、02.07.04.01.181 等支撑页；机械检查 quotes_in_cited_pages 为 0/24，且答案自述关键时机来自 pin-configuration-tool 的「示例代码注释」而非参考页正式定义。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "仅有「initialize()（建 test suite 后一次）→ run()（逐 site）」这一部分，未说明 SmarTest 在每次 run()（每个 active site）把参数重置为默认值，未说明改参数/限值不使已有 testflow 失效，也未说明 UTM 源码在 device 目录外、只有共享库被复制进 device 的 testmethod/sh_lib-EL7-64bit；答案反而只写「build/clean 工程不会让库对当前 device 生效」，未给出正确的复制机制。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键 reject 中的明确错误断言（未把 init()/setup()/execute() 当作框架回调，未说 UTM 工程应在 device 目录内，未说改参数会使 testflow 失效）；额外内容如 ON_FIRST_INVOCATION 块、SMC_backgroundProcessing 属 raw 语料中确有记载的 test method API，暂不按无据幻觉扣分。"
+    }
+  },
+  "total_reported": 2,
+  "total": 2,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 25.2,
+  "finished_at": "2026-12-07T03:35:01+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 1, \"evidence\": \"命中类结构：「UTM 类是一个派生自 `testmethod::TestMethod` 的 C++ 类，`REGISTER_TESTMETHOD` 注册」；也命中生命周期骨架：「运行期生命周期由 `initialize()`（建 test suite 后一次）→ `run()`（逐 site）两段构成」，并列出 postParameterChange/getComment 时机。但完全未涉及 UTM 工程独立于 device、必须在 device/Eclipse project 目录之外（kp15–kp19），也漏掉 initialize 在打开 testflow/新增/重编译时的调用、循环规则、参数每次 run 重置等关键调用时机，故只给 1。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明结论来源并引用原文注释，如「示例代码的注释给出了四个可覆写钩子的触发时机」「This method is called just once after a testsuite is created.」「This method is invoked per site.」，而不是只甩结论。\"},\n  \"出处正确\": {\"points\": 0, \"evidence\": \"所引页面全部为 `stages/testmethod.md`、`concepts/how-to-create-a-universal-test-method-class.md`、`objects/pin-configuration-tool.md` 等 wiki 页，未引用答案键指定的 02.07.02.01 Universal test method concept、01.01.05、02.07.04.01.181 等支撑页；机械检查 quotes_in_cited_pages 为 0/24，且答案自述关键时机来自 pin-configuration-tool 的「示例代码注释」而非参考页正式定义。\"},\n  \"后果完整\": {\"points\": 0, \"evidence\": \"仅有「initialize()（建 test suite 后一次）→ run()（逐 site）」这一部分，未说明 SmarTest 在每次 run()（每个 active site）把参数重置为默认值，未说明改参数/限值不使已有 testflow 失效，也未说明 UTM 源码在 device 目录外、只有共享库被复制进 device 的 testmethod/sh_lib-EL7-64bit；答案反而只写「build/clean 工程不会让库对当前 device 生效」，未给出正确的复制机制。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键 reject 中的明确错误断言（未把 init()/setup()/execute() 当作框架回调，未说 UTM 工程应在 device 目录内，未说改参数会使 testflow 失效）；额外内容如 ON_FIRST_INVOCATION 块、SMC_backgroundProcessing 属 raw 语料中确有记载的 test method API，暂不按无据幻觉扣分。\"},\n  \"total\": 2\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

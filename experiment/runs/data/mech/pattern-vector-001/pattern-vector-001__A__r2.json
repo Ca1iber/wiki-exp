@@ -1,0 +1,82 @@
+{
+  "run_id": "pattern-vector-001__A__r2",
+  "task_id": "pattern-vector-001",
+  "arm": "md",
+  "citations_total": 6,
+  "citations_missing": [],
+  "quotes_total": 14,
+  "quotes_in_cited_pages": 2,
+  "quotes_in_answer": 1,
+  "quote_checks": [
+    {
+      "quote": "A label is the name of a pattern.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A label is the basic processing unit of SmarTest. It consists of a sequence of instructions that serve to send a vector stream to the DUT, and is identified by a unique name.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "A label consists of three main components: A label definition that specifies the (unique) name, the type, the base wavetable, and the port of the label An array of waveform DC/DC power units that identifies the vectors A program that serves to apply these vectors to the pins of the port",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A (test) vector is a sequence of waveforms, each of which is applied to one pin of the port in one and the same tester cycle. The basic purpose of a test vector is to apply certain drive waveforms to the input pins of the port and then to check if the device reacts to this input as intended; this is done by comparing its actual output with the expected output at the output pins. If the port comprises n pins, a vector comprises n waveforms.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Every column of this array corresponds to one pin of the port to which the label belongs, and each of its rows corresponds to one vector. The index rows are also called \"vectors\".",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Sequencer instructions control the flow of vectors to the DUT.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The sequencer program is contained in a sequencer area",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The combination of a vector generating instruction with its associated vector block sequences in the vector areas of all pins of the label port is called a sequencer construct",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The first label contains two sequencer constructs",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "The two main instructions for applying parallel vectors to the DUT are GENV and RPTV . Both have a length parameter that specifies the number of vectors to be generated. RPTV also has a repetition parameter that defines how often the specified number of vectors is to be applied.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This (vertical) index sequence is stored in a vector area of the respective pin",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Burst and multi-port burst labels serve to execute several MAIN labels using the same primary sets successively as if they were a sequence of subroutines.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Multi-port burst labels serve to start the execution of bursts for different ports in parallel.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A pattern is a sequence of vectors and sequencer instructions.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

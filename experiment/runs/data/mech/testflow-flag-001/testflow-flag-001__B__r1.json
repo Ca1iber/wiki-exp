@@ -1,0 +1,82 @@
+{
+  "run_id": "testflow-flag-001__B__r1",
+  "task_id": "testflow-flag-001",
+  "arm": "html",
+  "citations_total": 3,
+  "citations_missing": [],
+  "quotes_total": 14,
+  "quotes_in_cited_pages": 5,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "The Testflow Tool provides four types of flags for debugging and controlling the execution of a test. Testflow flags Testflow flags for data logging Test suite flags Site control flags",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The testflow flags are primarily used for debugging the testflow. The flags are available per testflow.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The data logging flags (sometimes referred to as system flags) constitute an additional set of tools that allow you to control the test program. They define global information, relevant to the whole test. The flags are available per testflow.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The test suite flags are used to control the output of the test suite. With them you set which results are acquired during the execution of the test suite, and are included in the report window output and in the files you defined in your application model. The test suite flags are available per test suite.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Site control flags allow to modify the focus on one specific site or change from parallel to serial execution. The site control flags are available per test suite.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "By default, all test suite flags are inactive.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The changes made from the Set Flags controls only apply to the settings of the changed run in memory (working copy of the test flow). No configuration file is changed until the test flow is saved.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The testflow flags are stored in the flags section of the Testflow file .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The data logging flags are stored in the flags section of the Testflow file .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The test suite flags are stored in the test_suites section of the Testflow file .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Testflows are parsed as they are loaded. A warning message is displayed.if an undefined or invalid testflow flag is found.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The individual test suite flags, Set pass, Set fail and Bypass have priority over the global testflow flags.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Should a pass level and fail level in the testflow flags be in conflict, the pass level has priority.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "You have to set the testflow flags, system flags, and test suite flags according to your test purpose.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

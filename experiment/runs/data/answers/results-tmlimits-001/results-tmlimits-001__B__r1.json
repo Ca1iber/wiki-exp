@@ -1,0 +1,211 @@
+{
+  "run_id": "results-tmlimits-001__B__r1",
+  "task_id": "results-tmlimits-001",
+  "trace": "步骤 1：先读 `index.md`，在「概念] 区找到 [[concepts/test-number-generator-and-tmlimits]]（“测试编号生成与 TMLimits 的键/列关系”），并在「对象」相关链接里定位到 TMLimits 与 CSV 结构页。\n\n步骤 2：读了四层材料——\n- [[concepts/test-number-generator-and-tmlimits]]：编号生成的三层设置（GUI / TestNumGen API / testflow flags）、编号在两个时刻发生（生成阶段 + 运行期 `test_number_inc`）、TMLimits 行身份由 key columns 而非 test number 决定、`-1` 默认值与各种错配后果。\n- [[objects/structure-of-a-tmlimits-csv-file]]：两行 header、key column 优先级、最小列集合、`Test number` 列语义。\n- [[objects/tmlimits]]：`LimitInfo.TestNumber`、`setLookupKey()`、`getLimitRef()` 的可选 `testnumber` 参数、`load()` 的重复警告级别。\n- [[objects/testset]] 与 [[constraints/testname-requires-matching-limits]]：`TESTSET().testnumber()` / `testnumber_default()` 的编号来源、新增 testName 必须补同名 limits 的相邻约束。\n\n步骤 3：页面之间没有直接冲突，只是粒度不同——概念页给“关系与规则”，结构页给“列的逐项定义”，TMLimits 页给“API 查找语义”。以概念页为主干、结构页与 TMLimits 页为佐证。凡页面标注「推断」或「文档未覆盖」的，我照原样保留，不当作文档事实。",
+  "final_answer": "**结论：Test Number Generator 生成的编号写进的是 TMLimits 表里 `Test number` 这一“普通列”，不是行的键。行的身份由 key columns 决定；test number 只有在 lookup 显式把它纳入时才变成查找键。**\n\n### 1. 编号与 TMLimits 的“键”是什么关系\n\nTMLimits 的行按 key 组合识别，优先级从高到低（只有前一组不存在才评估后一组）：\n\n1. `Suite name` + `Test name` + `Pins`\n2. `Suite name` + `Test name` —— **推荐，SmarTest 自己创建 TMLimits CSV 时用这组**\n3. `Limit key` + `Pins`\n4. `Limit key`\n\n关键事实：\n\n- **`Test number` 不在默认 key 组合里**。它是与 limits 并列的一份“附带数据”，同一身份行绑定一个号。例：`“Continuity2”, “DC_CONT_P”, “555”, ...` 表示 `Continuity2 / DC_CONT_P` 这个身份绑定号 555 与 -0.1..0.1 的 limits。\n- **默认查找不考虑 test number**：`getLimit()` / `getLimitRef()` 的 `testnumber` 参数是可选的，省略时“the test number is not considered for finding the test limits”。\n- **只有显式指定时才变成键**：调用 `setLookupKey(\"Test number\")`，或把号传给 `TESTSET().testnumber(555).judgeAndLog_ParametricTest(..., tmLimits, ...)` 时，编号才参与匹配，此时它必须唯一、且与调用侧一致。直接以 `tmLimits` 作 `judgeAndLog_ParametricTest()` 输入时，key 只能用 `Suite name / Test name / Pins / Test number` 的组合。\n- **key 列不能带 test mode、不能有多个版本**；非 key 列（含 `Test number`）可按 test mode 给多个版本。重复 key 时按 key 查找返回**第一个**匹配项，后面的同名行不会被这条引用取到。\n- **无编号时的默认值**：CSV 里没写 test number 就按 `-1` 处理。\n- **编号必须是数值**（STDF 要求 4-byte unsigned integer），且每个测量、每个 loop 迭代都要能独立追溯，所以“唯一”是硬要求。\n\n### 2. 新增测试时编号怎么处理\n\n先说 wiki 的边界：**wiki 没有一页专门讲“新增测试的编号操作流程”**，以下是由概念页/结构页/API 页的规则组合出的处理方式；标注「推断」处是按文档规则推导，不是原文步骤。\n\n**(a) 在 testflow 里新增 test suite / test（推荐做法）**\n\n- 新 test suite 的 `Test Number` 属性留空，由软件生成；该属性只在 `test_number_enable` 为 on 时生效。\n- 用 GUI：Tests 页 → `Test Numbering Preferences` 设 `First test number` / `Increment size` / 是否覆盖 → 选中 Test Number 列执行 `Generate Test Numbers` → 保存 testflow。**不要勾 `Overwrite existing test numbers during generation`**——该选项为 false 时“只给空格填号”，即只给新增的、空白的 test 编号，已有编号保持不变；勾上则全部重编。若只是为了给新测试补号，重编全部会改变已发布数据的身份，通常不可取。\n- **必须给 loop 留号段**：运行期 `test_number_inc` 会在 loop 每轮（第一轮除外）把号自动加上该值（默认 1，范围 0–9999），作用于 test method loop、testflow loop 以及所有编号方式；SmarTest 7.1.4 起也作用于 test table 编号。所以新增测试时若与相邻测试号挨得太近，前一个测试的 loop 迭代会撞上后一个的号。文档给的验证办法：生成后**运行 testflow**，冲突单元格会以红色虚线边框标出，再调大相应的 loop increment。\n- 生成前确认开关前提：`TestNumGen` 只在 `test_number_enable` 置位时工作，且 `test_num_mgr_enabled` 必须关闭。\n- 「推断」：编号生成是“可重复”的（不随多次运行或换机台变化），适合跨 run 聚合；但**表格里看到的号只是 loop 第一轮的号**，实际记入 EDL 的号会再加 `test_number_inc`。\n\n**(b) 手工指定编号的替代方式**\n\n`TESTSET().testnumber(...)` 支持按 test name 取 offset/increment、直接给整数、或传 `TESTNUMBER` 对象；`testnumber_default()` 生成默认 ID（test table 编号 + Properties view Flags 区编号；不用 test table 时是 Limits 区编号 + Flags 区编号）；`testnumber_none()` 则不写号（即使 `test_number_enable` 已开）。这些同样只在 `test_number_enable` 开启时把号写进 EDL 的 TestId。\n\n**(c) 在 TMLimits CSV 里新增一行测试**\n\n- 新增行必须有标识列（`Suite name` + `Test name`，或你的 key 组合）；`Test number` 列没填则记为 `-1`。最小可用列是标识列 + `Test number` + `Lsl` + `Usl` + `Units`。\n- 新号要与表内已有号不重复。`load()` 默认会对 duplicate keys 和 duplicate test numbers 输出警告（可用 `LIMIT_NO_DUPLICATE_KEY_WARNING` / `LIMIT_NO_DUPLICATE_TEST_WARNING` / `LIMIT_NO_WARNING` 降噪），**警告只降噪，不代表冲突消失**。\n- 若该表会被 `setLookupKey(\"Test number\")` 或 `judgeAndLog_ParametricTest` 按号查找，新号必须与调用侧完全一致且唯一；若按名称/pin 查找，则编号只是附带数据，但改号仍会改变数据侧身份。\n- 不要用 Export 快捷命令生成 TMLimits 文件（产物与 TMLimits 类不兼容）；标准位置是 device directory 下的 `testtable/`。\n\n**(d) 校验与“新增后最容易踩的坑”**\n\n- `test_number_enable = 2`（on + validity check）会在执行 `judgeAndLog...` / `TEST()` / `SMC_TEST()` 时检查编号是否为 0、缺失、或已分配给别的 test；任一情况出现，**该 test suite 直接以 fail 停止**。所以新增测试后若没补号又开着这档校验，整条 suite 会挂。\n- 每 pin 编号：`PerPinTestNumberAutoGenEnable` 开启后，以 test table 的 base test number 为起点、按 `PerPinTestNumberIncNum` 按 pin 递增；若与已有号冲突，report window 报 `Error: Duplicate testnumber '$number' detected in $testsuite_name.`\n- **相邻但不同的规矩**：新增 test method 的 `testName`（新的 test name）时，还必须往 test suite 加**同名 limits**；这是名字匹配约束，不是编号规则，但两者常一起改。",
+  "citations": [
+    "concepts/test-number-generator-and-tmlimits",
+    "objects/structure-of-a-tmlimits-csv-file",
+    "objects/tmlimits",
+    "objects/testset",
+    "constraints/testname-requires-matching-limits"
+  ],
+  "uncertainty": "- **新增测试的“专门流程” wiki 未覆盖**：没有页面描述“在已有 testflow 中插入一个新 test 后，生成器从哪个号开始/如何只补新号”的具体算法。只有“覆盖模式 false 只给空格填号”“起始号 + 步长”这两条文档事实；不能断言新号一定接在现有最大号之后。\n- **`-1` 在校验档下的归类未覆盖**：`test_number_enable = 2` 是否把 `-1` 当作“missing”，文档未写，不能断言。\n- **CSV 与 testflow 的全局编号一致性**：文档只写了按名称/pin 查找与重复号警告，没写 SmarTest 会在加载 TMLimits 时自动比对 testflow 当前编号与 CSV `Test number` 列；若名称命中但两处编号不同，最终记哪个号也未被文档说明。\n- **`test_number_inc` 与 TMLimits 行内静态号的交互**：概念页只注明表格号是 loop 第一轮的号（该处标为「推断」），EDL 实际号与 CSV 可见号可能不同；未在机台验证。\n- 本页内容均来自 doc-only wiki（SmarTest 7.10.3 文档整理），**未上机验证**；需要精确行为时应查 raw 原文档或上机确认。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\test-number-generator-and-tmlimits.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*test-number*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\test-number-generator-and-tmlimits.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*tmlimits*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "新增|添加测试|add.*test|new test",
+        "glob": "**/*.md",
+        "output_mode": "files_with_matches",
+        "-i": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\structure-of-a-tmlimits-csv-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\tmlimits.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\add-limit.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\constraints\\testname-requires-matching-limits.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Overwrite existing|First test number|Increment size|Generate Test Numbers|覆盖已有|生成编号",
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "-n": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "test number|test number 编号|编号",
+        "glob": "stages/*.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Test Number|test number|testnumber|编号",
+        "glob": "stages/testflow.md",
+        "output_mode": "content",
+        "-n": true,
+        "-C": 3,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "新增测试|新增的测试|增加测试|加新测试|new test suite|adding a test|Adding tests|adding tests",
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "-n": true,
+        "-i": true,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "test_number_enable|override_test_number|PerPinTestNumber",
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\testset.md",
+        "offset": 4440,
+        "limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\testset.md",
+        "offset": 2350,
+        "limit": 45
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Test Number|test number|testnumber|编号",
+        "glob": "objects/{test-suite,test-suites-page,testflow-tool,testflow-file,testflow-properties-view}.md",
+        "output_mode": "content",
+        "-n": true,
+        "-C": 2,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\testflow-file.md",
+        "offset": 400,
+        "limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Tests page|Tests 页|test suite.*add|添加.*test suite",
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "-n": true,
+        "-C": 2,
+        "head_limit": 100
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Read the concept page test-number-generator-and-tmlimits.md.",
+    "Need to find the file path. Use Glob.",
+    "Now let's also read related pages mentioned: structure-of-a-tmlimits-csv-file, tmlimits, limit maybe. The question: \"test number generator 生成的测试编号与 TMLimits 的键和列是什么关系？新增测试时编号怎么处理？\"\n\nThe second part \"新增测试时编号怎么处理？\" — need to check whether wiki covers that. Let's check tmlimits page, structure page, and maybe testname-requires-matching-limits. Also search for \"新增测试\" or \"add test\".",
+    "Read structure-of-a-tmlimits-csv-file.md and tmlimits.md. Also add-limit.md perhaps relevant for adding tests.",
+    "Now the second part of the question: \"新增测试时编号怎么处理？\" This may be a specific scenario: when adding a new test to testflow, what happens to numbering. The wiki concept page mentions \"生成阶段必须给每个 test 留出足够宽的号段\" and \"Overwrite existing test numbers during generation\" — so adding a test: existing numbers preserved if overwrite off; generation fills empty cells only. Also per-pin base numbering. But is there something about adding a new test row to TMLimits CSV? The structure page says \"可继续加行/列\".\n\nMaybe there's a page \"add-limit\" that covers adding limits in TMLimits test table. Let's check add-limit.md. Also check constraints testname-requires-matching-limits. And maybe mapping-testmethod, stages/testmethod.\n\nLet me read add-limit.md and grep for \"Generate Test Numbers\" or \"覆盖\" in relevant pages.",
+    "Now \"新增测试时编号怎么处理\" — wiki concept page has relevant facts: overwrite mode, generation only fills empty cells, must regenerate and reserve loop widths, per-pin numbering, test_number_enable check catches duplicate/0/missing. Also TMLimits CSV: adding a row requires Test number; if unspecified -1 assigned.\n\nLet me check if there's anything in stages/testmethod or mapping-testmethod about test numbering. Maybe search for \"overwrite\" and \"First test number\" across wiki. Also search for \"编号\" occurrences.",
+    "Now, is there a specific page discussing \"新增测试\" in the context of testflow assembly? Maybe stages/testflow has a section on adding test suites and test numbers. Search for \"testnumber_increment\" or \"Test Number\" in stages/testflow.md.",
+    "The question's second part \"新增测试时编号怎么处理？\" could be asking: When adding new tests to testflow/test table, how to handle numbering. The wiki concept page probably has what we need, but it doesn't have a dedicated \"新增测试\" section. Let me check log.md or grep for \"新增测试\" in the whole wiki to see if a page addresses it. Grep matched many files due to \"add.*test\" case-insensitive. Let's search exact \"新增测试\" or \"新增的测试\".",
+    "Let's look at testset.md around testnumber and PerPinTestNumber to get details on how adding a test gets a number, e.g., testnumber_default() based on test table + Flags offset. This is relevant to \"新增测试时编号怎么处理\". Let's read a portion around lines 4440-4470 and 2350-2400.",
+    "Now we have enough for the core answer. But the \"新增测试时编号怎么处理\" is ambiguous. Could refer to adding a new test in the TMLimits CSV/test table—does it need a new test number? Or adding a test suite to the testflow—do you have to regenerate numbers? Let's look at concept page: GUI process, overwrite mode false fills only empty; so new tests get numbers on re-generation while existing preserved. Also per-pin feature: base number + increment by pin.\n\nAlso maybe the wiki has \"test-suite.md\" or \"test-suites-page.md\" or \"testflow-tool.md\" about adding test suites. Let's grep \"Test Number\" in objects/test-suite.md, test-suites-page.md, testflow-tool.md, testflow-file.md.",
+    "Search for \"Test Number\" column in testflow file or \"test_suite\" adding. Maybe not necessary.\n\nLet me check testflow-file.md around 428 for test_number_enable and also maybe test suite properties.",
+    "We have enough. But the question \"新增测试时编号怎么处理？\" might be answered by the concept page's \"生成\" facts and the `-1` default, plus per-pin mechanism. I should be clear about what wiki says vs not:\n\n- New test in testflow (add test suite): if Test Number property empty, software generates it (when test_number_enable on); generating via Test Number Generator with overwrite off fills only empty cells; overwrite on renumbers all — which may break previously logged data identity/comparisons.\n- Must leave enough number space for loops (`test_number_inc` at runtime), rerun and check red dashed borders.\n- New row in TMLimits CSV: must give Test number, or it defaults to -1; if test_number_enable=2, 0/missing/duplicate triggers fail. Whether -1 counts as missing is not documented.\n- Adding a new test to test table: row key is Suite/Test (+Pins), not number; if you add a row with existing test number, load() warns duplicate test numbers (suppressible). Lookup by key returns first match. If using Test number as lookup key, must be unique and consistent.\n- Per-pin: base number from test table + increments per pin; conflicts report \"Duplicate testnumber ...\".\n\nAlso important nuance: \"生成的测试编号\" relationship to key columns: Test Number is a data column, not a key column; key columns are Suite name/Test name/Pins or Limit key/Pins. Test number only becomes a lookup key when setLookupKey(\"Test number\") or passing it to judgeAndLog_ParametricTest. The CSV's row identity is key columns; the number is attached data per row. Also test number can be manually or auto generated. TMLimits files store test tables generated by Test Number Generator. Minimum columns include identifier + Test number + Lsl/Usl/Units.\n\nAlso version: test_number_inc applies to test tables since 7.1.4.\n\nI should cite concept page and structure page + tmlimits page + testset maybe. The answer needs \"结论先行\". Also mention \"wiki 未覆盖\" for details like exact behavior of adding a test in SmarTest GUI (whether generator automatically assigns only new ones). Well, concept page says overwrite false only fills empty cells — that's doc fact. For adding a test with existing numbering when generating: new empty cell gets number based on sequence; but exact assignment order/range? TestNumGen generates over a range and sequence; wiki says setStartNum/setNumIncrement. Not explicit that it starts from highest existing. So I should say the wiki does not document a dedicated \"新增测试\" workflow; derive from documented rules.\n\nAlso note \"Test Number\" property empty → software generates; only active when test_number_enable on.\n\nLet's also check `alphabetical-list-of-flags.md` line 58 and maybe flags page for exactness. Already have from grep. Could cite flags page. But citations should be pages actually read? I read grep snippets from alphabetical-list-of-flags; that's okay but I didn't read whole page. The rule doesn't forbid. However citations should be accurate. I can cite [[concepts/test-number-generator-and-tmlimits]], [[objects/structure-of-a-tmlimits-csv-file]], [[objects/tmlimits]], [[objects/testset]], [[constraints/testname-requires-matching-limits]].\n\nLet me maybe read testset.md lines around 1890-1910 to know test_number_enable context? Not necessary.\n\nOne more: \"键和列\" — explicitly key columns priority. Explain:\n1. Suite name + Test name + Pins\n2. Suite name + Test name (recommended; SmarTest uses)\n3. Limit key + Pins\n4. Limit key\n\nTest number is a normal column, not among key columns. Default lookup doesn't include it; getLimitRef/getLimit optional testNumber param ignored if omitted. It becomes identity only when setLookupKey(\"Test number\") used or passed to judgeAndLog_ParametricTest; even then, per TMLimits doc, only combinations of Suite name, Test name, Pins or Test number can be lookup keys for direct tmLimits input.\n\nAlso LimitInfo.TestNumber corresponds to Test number column.\n\n\"新增测试时编号怎么处理\" — I'll structure:\n1. Distinguish two \"add\" cases: add test suite/test to testflow vs add a row to TMLimits CSV.\n2. For testflow: leave Test Number blank → software generates (test_number_enable on). Use generator: overwrite OFF to fill only empty (preserve existing numbers); overwrite ON renumbers everything (only if intentionally renumbering all, but breaks cross-run comparability). Set start/increment leaving enough gap for loops; runtime test_number_inc adds per loop iteration (except first), default 1, range 0-9999; since 7.1.4 also for test table. After generation, run and check red dashed borders; increase loop increments if collisions.\n3. For CSV: add row with identifier columns; Test number required if you need it; if absent -1. Keep unique; load() warns duplicate test numbers. If test number used as lookup key, must match invocation and be unique.\n4. test_number_enable = 2 validity check catches 0/missing/duplicate and stops test suite with fail. Important: after adding tests, if flag on+validity, any unnumbered new test kills the suite.\n5. Per-pin: base number + PerPinTestNumberIncNum; duplicate error.\n\nAlso mention not to use Export to create TMLimits file.\n\nCaveats:\n- Whether the generator numbers only new tests under overwrite=false is documented (\"只给空格填号\") but exact algorithm (whether new number continues from existing max) not documented.\n- Whether -1 counts as missing under validity check not documented.\n- Whether SmarTest auto-compares testflow numbers vs CSV numbers not documented.\n- Adding a new test also requires matching limits (testName constraint) — from constraint page: new test names require adding same-named limits. This is adjacent but relevant to \"新增测试\".\n\nI need provide trace.\n\nLet me be careful about the \"first header row column name\", \"second row test mode\". Also mention test mode restrictions on key columns: key columns cannot have test mode / multiple versions. That's relevant to columns relationship.\n\nAlso note LimitInfo fields → columns mapping: SuiteName, TestName, PinName, TestNumber, Lsl/Usl, Units, etc. Most elements correspond to CSV columns.\n\nNow write the answer in Chinese. Format strict.\n\nTrace: step 1 index.md → located concept page; step 2 read concept, structure, tmlimits, testset, constraint; step 3 conflicts/priority. Mention no conflicts, different granularity; concept page is the most direct source, structure page gives column-level facts, tmlimits gives API-level, testset gives TESTSET().testnumber. Note inference vs doc fact.\n\nCitations with relative paths. Use [[concepts/test-number-generator-and-tmlimits]] etc.\n\nIn final answer, conclusions first. Keep reasonable length but thorough.\n\n\"新增测试时编号怎么处理\" — I'll answer conditionally and note the wiki lacks a dedicated procedure page.\n\nAlso note test number must be numeric (STDF 4-byte unsigned integer) — relevant to numbering.\n\nMention \"编号不是行键\": The row's identity is key columns; changing number doesn't change row identity, but if lookup by Test number, it does. Also duplicate key: first match wins.\n\nLet's draft.\n\nOne nuance: \"Test Number Generator 生成的测试编号\" — generated test numbers are stored in test table which is stored in TMLimits file. So when you generate numbers for a testflow, they go into the Test Number column of TMLimits CSV/test table. That's the relationship. Also default Test Number col missing → -1.\n\nAlso \"新增测试\" could mean adding a new test suite in testflow that uses TM. Then the Test Number property defaults blank; software generates. Also TESTSET().testnumber_default() = test table number + Properties Flags number; testnumber_none() no write. Could mention as alternative manual handling, but be careful — that is from testset.md. The question likely focuses on generator/TMLimits. Include briefly.\n\nLet me write final."
+  ],
+  "tool_result_chars": 103329
+}

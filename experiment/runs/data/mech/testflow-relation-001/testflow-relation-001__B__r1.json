@@ -1,0 +1,62 @@
+{
+  "run_id": "testflow-relation-001__B__r1",
+  "task_id": "testflow-relation-001",
+  "arm": "md",
+  "citations_total": 9,
+  "citations_missing": [],
+  "quotes_total": 10,
+  "quotes_in_cited_pages": 3,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "A testflow is an interconnected collection of individual tests, each one testing a particular parameter.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The components of a testflow include: Test suites",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This is the collective name given to individual, independent, executable device tests (a functional test, for example). The test suite contains the various timing and level sets and equations and the set of test suite flags.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Each test suite contains a test method.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Test method is a standard or customized C++ test program created with test method APIs.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The test method program in a test suite returns a pass or fail of the test suite to the Testflow according to the judgment results of the tests executed in the test method program.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "UTM is a C++ based test method framework. Each test method is one class and each test suite is represented as one object.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Changing the test method parameter values and test method limits of one of the clones will result in the same change in all the clones.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The testflow tool stores the data in the testflow file located in the directory <device_dir>/testflow",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The components of a testflow include: Test suites",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

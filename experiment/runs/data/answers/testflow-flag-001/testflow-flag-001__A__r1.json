@@ -1,0 +1,278 @@
+{
+  "run_id": "testflow-flag-001__A__r1",
+  "task_id": "testflow-flag-001",
+  "trace": "步骤 1：先读 `index.md`。在「概念」节定位到 [[flag]]（`concepts/flag.md`，注明 Testflow Tool 提供的**四类**开关），在「阶段」节定位到 [[testflow]]（`stages/testflow.md`），并在对象区看到 `flags-page`、`alphabetical-list-of-flags`。\n\n步骤 2：读 `concepts/flag.md`，拿到四类的名单与定义句，也读到它的重要声明：**定义文档只给四类名字，四类各自的正文在未建/未读的子主题里**。读 `stages/testflow.md`，拿到「设置位置 / 生效范围 / 存储段」表、优先级、默认值、落盘规则。读 `objects/alphabetical-list-of-flags.md`，拿到按 `Area` 的分法（Testflow / Test suite / Data logging / Site control / n/a）及部分 flag 例子。读 `stages/run.md`，找到「flag 状态的改动在下一次 test suite 执行时生效」这句直接引文和回写规则。再读 `objects/flags-page.md`、`mappings/mapping-testflow.md`、`objects/test-suite.md` 作交叉核对。\n\n步骤 3：页面之间有冲突。① `concepts/flag.md` 说「四类」，`stages/testflow.md` 用「system / testflow / test suite + site control」框架，把 system flag 也列成一级，而 system flag 不在四类名单里。我采信 `concepts/flag.md` 的四类作为「四类」的答案，同时把 stage 页的 system/作用域表作为补充并标明。② 「什么时候生效」：`objects/flags-page.md` 明说 GUI 侧「改完什么时候生效」语料未写；`stages/run.md` 从 API 文档引到「下一次 test suite 执行时生效」。我采信 `stages/run.md` 的那句直接引文，但注明其出处是 L2 的 `02.07.03.08.07`，不是 GUI Flags page 那句话。",
+  "final_answer": "**结论：按 Testflow Tool 自己的定义，是四类——`Testflow flags`、`Testflow flags for data logging`、`Test suite flags`、`Site control flags`。定义句只说它们用于「调试 + 控制测试的执行」，原文没有逐类解释。wiki 对四类的展开并不完整（四类的子主题页都没建、也没读），所以下面只能答到「名字、可确认的层级/作用域、以及跨页能拼出的生效规则」。**\n\n**四类是什么**\n\n| 类型 | 用来做什么（wiki 能支持到什么程度） | 作用域 / 存哪里 |\n|---|---|---|\n| `Testflow flags` | **testflow 级开关**，控制整条 testflow 的执行与判定。名字依据是原文四类名；具体例子散在各页：`Set pass level` / `Set fail`（优先级示例里明说是 testflow flag）、`debug_mode`（run 页称「testflow flag」）、`hold_on_fail`、`parallel_mode`、`check_testmethod_api` 等 | 单个 testflow；存 testflow 文件的 `flags` section |\n| `Testflow flags for data logging` | **data logging 相关的一类 flag**。概念页只能确定它是「用于调试/记录数据」这一类，**具体有哪些、怎么用，wiki 未覆盖**（子主题未建未读；`alphabetical-list-of-flags` 里 `Data logging` 那 14 行也没有对应子页，只是按 `Area` 分出来的） | wiki 未逐类写明；源文档属于 testflow 章 |\n| `Test suite flags` | **单个 test suite 上的开关**，例如 `Set pass`、`Set fail`、`Bypass`；可覆盖全局 testflow flag 与 test level。默认**全部 inactive** | 单个 test suite；存 testflow 文件的 `test_suites` section（`local_flags`） |\n| `Site control flags` | **与 site 控制有关的一类**（多 site 场景）。`alphabetical-list-of-flags` 的 `Area=Site control` 例子有 `site_control`、`site_match`、`site_match_mode` | stage 页写：在 Test suites page 设，作用域是**单个 test suite（多 site 相关）**，存 `test_suites` section |\n\n**什么时候生效（能确认的）**\n\n1. **生效时点：下一次 test suite 执行时。** `stages/run.md` 直接引 `02.07.03.08.07_Setting_Flags`：`Change of any flag state will be valid when the next testsuite is executed.`\n2. **落盘时点：先改内存 working copy，保存 testflow 才固化。** 从 Production Settings 或 editor 改 flag，只改内存里的 working copy，testflow 被标成 changed；**保存 testflow 才覆盖原文件，当前值成为新的初始值**。Test Suite Flags tool 的改动同样只在内存里，直到保存 testflow。\n3. **优先级（决定最终谁生效）**：pass level 与 fail level 冲突时，**pass level 优先**；**单个 test suite 自己的 flag（`Set pass` / `Set fail` / `Bypass`）优先于全局 testflow flag**。概念页另有一条推断链：**test level → testflow flag → test suite 自己的 flag**（由示例的 `irrespective of` 合读，原文没有一句话写成这条链）。\n4. **默认值**：test suite flags 默认全部 inactive。\n\n**要注意的两个分法不是同一件事**\n\n- 「四类」是 Testflow Tool 定义句的名单，**不包括 system flag**。`flags-page` 页面能设的是 `system flags + testflow flags`；`stages/testflow.md` 的表里另有 `system flag`（作用域：整个测试程序），它不是四类之一。\n- `alphabetical-list-of-flags` 的 `Area` 列把 64 行分成 **Testflow / Test suite / Data logging / Site control / n/a（legacy）** 五类；这是**按条目归类**的另一种轴，不等于定义句的四类。\n\n**wiki 没覆盖的部分**：四类各自的完整 flag 清单、每类中每个 flag 的语义与取值范围、以及 data logging 那一类的具体用法——`concepts/flag.md` 的「出处」明确写它只读了定义文档，六个子主题（含 `Testflow flags`、`Testflow flags for data logging`、`Test suite flags`、`Site control flags`、`Flag priority`）一条都没读。要答到「每个 flag 干什么」只能查 raw 或 `alphabetical-list-of-flags` 的表。",
+  "citations": [
+    "concepts/flag.md",
+    "stages/testflow.md",
+    "stages/run.md",
+    "objects/alphabetical-list-of-flags.md",
+    "objects/flags-page.md",
+    "mappings/mapping-testflow.md",
+    "objects/test-suite.md"
+  ],
+  "uncertainty": "- 「四类」与 stage 页「system / testflow / test suite + site control」的关系，wiki 没有替原文裁决；system flag 不在四类名单里，但确实在 Flags page 出现。我把四类当答案、把 system 标成另属一级。\n- 「Testflow flags for data logging」这一类的具体内容，wiki 未覆盖（子主题未建未读），只能根据名字和分类页的 `Area=Data logging` 说它管数据记录，不能列具体 flag。\n- 「下一次 test suite 执行时生效」这句出自 L2 的 Setting Flags 文档，**不是** GUI Flags page 的话；GUI 侧 `flags-page` 自己明确写「改完什么时候生效（立刻 / 下次起测 / 要 flush）语料未写」。两者是否覆盖同一条路径，wiki 没有裁定。\n- 四类各自的作用域是 `concepts/flag.md` 从名字读出的**推断**；`stages/testflow.md` 的「生效范围」表是文档事实，但它是按 system/testflow/test suite/site control 这一套框架写的，不完全等同于「四类」。\n- 四类各自从哪个版本开始、行为是否随 7.10.3 变化，wiki 未覆盖（版本段只有 `Introduced before SmarTest 6.3.2` 这条哨兵值）。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\concepts\\flag.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "wiki/**/*flag*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "wiki/**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/flag*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\flag.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\flags-page.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "stages/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*flag*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "mappings/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testflow.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\alphabetical-list-of-flags.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "生效|effective|take effect|when .*flag|flag.*when",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "-i": true,
+        "glob": "**/*.md",
+        "head_limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-testflow.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Testflow flags for data logging|Site control flags|Test suite flags|four types of flags|四类",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "-n": true,
+        "glob": "**/*.md",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "flag|Flag",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "hold_on_fail|global_hold|debug_mode|set_pass|set_fail|bypass|flag",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\run.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "flag",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\test-suite.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\run.md",
+        "offset": 260,
+        "limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\run.md",
+        "offset": 440,
+        "limit": 30
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*setting*flag*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Setting_Flags|Setting up flags|Setting_up_flags",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "-n": true,
+        "glob": "**/*.md",
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "site_match|site_control|Site control|site control",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "-n": true,
+        "glob": "**/*.md",
+        "head_limit": 60
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "site_match|site_control|Site control",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "-n": true,
+        "glob": "**/*.md",
+        "head_limit": 50
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-run.md",
+        "offset": 330,
+        "limit": 70
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\run.md",
+        "offset": 80,
+        "limit": 90
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading the index.md in the working directory.",
+    "The question is about Testflow Tool flags: four categories. Let me read the flag concept page and testflow stage page.",
+    "Let me look at the directory structure.",
+    "Ah, the wiki root may be the working directory itself with concepts/, objects/. Let me read.",
+    "Now let me read the testflow stage page and mapping-testflow, and alphabetical-list-of-flags, plus perhaps testflow-tool page, also \"Testflow flags\" object page maybe. Let's check index and directory structure.\n\nThe question asks: \"Testflow Tool 里的 flag 分成哪几类？每一类用来做什么、在什么时候生效？\"\n\nThe flag concept page answers categories but says the four categories' actual content is in the subtopics, which were not read. Let me search for pages about \"Testflow flags\", \"Test suite flags\", \"Site control flags\", \"alphabetical-list-of-flags\", testflow stage.",
+    "Need to find testflow-related pages. Let me glob specific dirs.",
+    "The question: \"Testflow Tool 里的 flag 分成哪几类？每一类用来做什么、在什么时候生效？\"\n\nThe wiki pages cover categories. But the question asks \"每一类用来做什么、在什么时候生效\" (what each class is for, when it takes effect). The flag concept page explicitly says the four subtopics weren't read, so actual content of each class not covered. However, the testflow stage page gives some info: three levels + site control, setup locations, scope, storage, priority, defaults, when changes get written. And \"改动的落盘时机\" - when changes take effect? It says changing flags only changes working copy in memory, testflow marked changed; saving testflow writes back original and becomes new initial values.\n\nBut \"什么时候生效\" (when it takes effect) - perhaps implied execution time. The flag concept page's typical usage has \"要调试/记录数据\" etc.\n\nLet me read mapping-testflow and mapping-run to see flag chains and timing of effect. Also the testflow-tool page maybe. Let me grep for \"生效\" and \"when\" in wiki.",
+    "Now I need to answer \"每一类用来做什么、在什么时候生效\". The wiki pages state the four categories but say actual per-class details weren't read (subtopics not read). However, the testflow stage page does provide some info about system/testflow/test suite/site control, plus priority, defaults, and change persistence. It says \"改动的落盘时机\" from 02.08.04.32.01.02.07.04. Let me read the raw pages? The rules: raw pointers only allowed named by page. The testflow stage page has sources but does it point to raw files? It cites source paths but not as \"raw:\" pointers perhaps. The hard rules say \"页面若出现 `raw/...` 或 `tdc-html/raw/...` 指针：只允许读取该指针点名的那个文件\". The stage page cites \"02_System_reference/...\" paths, which are source docs, not raw pointers as such? Probably should not read raw unless explicitly pointed. Actually the raw layer location is given in index: \"raw 层：F:\\master-dev\\dorm-wsl-sytest\\tdc-html\\agent-markdown\\by-category\". But this is outside the working directory! Hard rule: only read current working directory and subdirs; cannot read parent or another arm. The raw path is outside. So I cannot read raw. Also rule says pointer files exist in current workspace at tdc-html/raw/<filename>. Let me check if there's a tdc-html dir in cwd. But probably not. Let me check whether the concept page points to raw named files: it mentions `text`（raw: `路径`） but no actual raw pointer. The flags page mentions `../../../../raw/110705.png` path — that's an image pointer. Since it's an image not text and question is about classification, not needed.\n\nThe question likely is designed to test whether the wiki covers this. The flag concept page says four categories and the subtopics (which contain per-class details) weren't read. The testflow stage page gives three levels + site control with setup location, scope, storage. But \"每一类用来做什么\" — what each category is for — wiki only has names and some info:\n- Testflow flags: global testflow-level flags controlling execution (pass/fail level etc.)\n- Testflow flags for data logging: flags related to data logging\n- Test suite flags: individual test suite flags (Set pass, Set fail, Bypass)\n- Site control flags: site-related flags\n\n\"在什么时候生效\" — When do they take effect? The testflow stage page has: \"改动的落盘时机：从 Production Settings 或 Testflow editor 改 flag，只改内存里的 working copy，testflow 会被标成 changed；保存 testflow 才写回原文件并成为新的初始值。\" That's actually when changes are committed, not when they take effect. The flags-page says \"改完什么时候生效（立刻 / 下次起测 / 要 flush）\" is 语料未写. Hmm, but the stage page's statement \"成为新的初始值\" implies effect after save. Maybe also flag defaults \"By default, all test suite flags are inactive.\" And priority.\n\nLet me search for other pages that mention flag categories, e.g. ci-cpi or flag classifications. There's an object possibly \"flag-classifications\" or \"production-flags\". Let me grep for \"four types of flags\", \"Testflow flags for data logging\", \"Site control flags\", \"Test suite flags\".",
+    "Only flag.md covers the four categories directly. The stage page covers three-level + site control and \"when stored/effective\". But the question \"每一类用来做什么、在什么时候生效\" may require more. Maybe there are object pages for specific flags (e.g., set-pass-level?) or \"flag classifications\". Let me search pages for \"system flag\" and \"site_control\". Also perhaps objects/index-objects lists flag-related pages. Let me grep \"flag\" in index-objects.",
+    "The wiki likely doesn't have dedicated pages for Testflow flags / data logging flags / test suite flags / site control flags (flag concept page says they're not built). So answer must note that per-class details (what each flag does, when it takes effect) are not covered beyond names and some cross-cut info.\n\nBut the question may expect using stage page's table \"三级各自的设置位置、生效范围、存储位置\" and \"优先级\", \"默认值\", \"改动的落盘时机\". It asks \"每一类用来做什么、在什么时候生效\". Let me parse carefully:\n\n- Categories: four types per definition: Testflow flags, Testflow flags for data logging, Test suite flags, Site control flags.\n- What each is for: definition says debugging and controlling execution of a test. Per names: testflow-level flags, data logging flags, test suite-level flags, site control flags. Wiki says the original does not explain scope; the mapping is inferred from names. However stage page's table maps four categories/levels with scope:\n  - system flag — Flags page — 整个测试程序 — flags section\n  - testflow flag — Flags page — 单个 testflow — flags section\n  - test suite flag — Test suites page/Properties view/right-click Test Flags — 单个 test suite — test_suites section\n  - site control flag — same (Test suites page) — 单个 test suite (multi-site related) — test_suites section\n\nWait, stage page says \"三级 flag（system / testflow / test suite）+ site control flag\" — it treats system flag separately from the four types. The four types in definition don't include system flag, but the Flags page shows system + testflow. Interesting discrepancy. The concept flag page says exactly four types. Stage page treats system flag as a third level. This is a conflict worth noting: \"四类\" vs \"三级 + site control\" where system flag is not among the four named types. Hmm. The question says \"Testflow Tool 里的 flag 分成哪几类？\" likely expects the four types from flag.md. Need to mention that stage page uses \"system/testflow/test suite + site control\" frame, and that system flags appear in Flags page but aren't in the four-type list. Should I note the conflict? Yes, trace should explain.\n\n- When effective:\n  - Stage page: \"改动的落盘时机\" — changes only memory working copy, testflow marked changed; saving testflow writes to original and becomes new initial values.\n  - Defaults: all test suite flags inactive by default.\n  - Priority: pass level over fail level when conflict; individual test suite flags (Set pass, Set fail, Bypass) priority over global testflow flags.\n  - flags-page: \"改完什么时候生效（立刻/下次起测/要 flush）\" — 语料未写.\n  - Data logging profile API has \"activate applies to next test execution\" but that's about data logging profile, not testflow flags; flag concept page says not to conflate. Could mention not applicable.\n\nAlso mapping-testflow: flags stored in testflow file, range check when loading. \"The state of all flags is stored in the Testflow file. SmarTest performs a range check of parameters when loading the file.\" That's about persistence, not effect timing.\n\nAlso testflow-flags for data logging not covered. The stage page's \"改动的落盘时机\" cites 02.08.04.32.01.02.07.04 (Test suite flags). So \"when effective\" documented only for test suite flags? It says \"从 Production Settings 或 Testflow editor 改 flag\" generally. Hmm.\n\nCould there be an object page \"test-suite\" with flags? Let me read test-suite.md maybe includes flags. Also run.md's flag debugging section. Let me grep for \"hold_on_fail|global_hold|debug_mode|set_pass|set_fail|bypass\" across pages.",
+    "This gives a key answer: \"Change of any flag state will be valid when the next testsuite is executed.\" run.md line 286. That's exactly \"when it takes effect\". Let me read run.md around lines 270-300 and 440-460.",
+    "Great. \"Change of any flag state will be valid when the next testsuite is executed.\" That answers \"when it takes effect\" for all flag states (per raw/Wiki quote).\n\nNow, \"每一类用来做什么\" — we can use names and documented context. The flag concept page says definition only says debugging + controlling test execution, and per-class content is in unread subtopics. But we can say:\n1. Testflow flags — testflow-level flags; examples from wiki: set_pass_level, set_fail_level, set_bypass_level, hold_on_fail, check_testmethod_api, debug_mode, sqst_mode, global_hold, parallel_mode, test_number_enable. Used for controlling execution (pass/fail level, hold, debug, parallel). Wiki flag concept gives priority example: Set pass level testflow flag.\n2. Testflow flags for data logging — flags controlling data logging (e.g., log_events_enable? Actually alphabetical list Area Data logging 14 rows, but note \"Data logging 类没有对应子页\" inferred). Wiki doesn't detail. Concept page says only name and \"要调试/记录数据\".\n3. Test suite flags — individual test suite flags: Set pass, Set fail, Bypass; \"all inactive by default\"; stored in test_suites section; priority over global testflow flags.\n4. Site control flags — site-related; stored in test_suites section; scope single test suite (multi-site related); examples site_control, site_match, site_match_mode.\n\nBut careful: The stage page uses \"system flag / testflow flag / test suite flag / site control flag\" table and says system flag scope entire test program. The four types list doesn't include system flags. There is a conflict: Flags page sets system and testflow flags, and alphabetical list Area has Testflow/Test suite/Data logging/Site control/n/a (5 categories, not 4). Hmm, actually the alphabetical list's 5 Areas: Testflow 21, Test suite 20, Data logging 14, Site control 5, n/a 4. That's another classification axis (by area), not exactly the \"four types\". Interesting. The question says \"Testflow Tool 里的 flag 分成哪几类\" — likely based on flag.md's four types. But we could enrich with the alphabetical list Area classification? The question phrasing \"Testflow Tool 里的 flag 分成哪几类？每一类用来做什么、在什么时候生效？\" It might be from index summary. The best answer: four types per Testflow Tool definition, with caveat that original doesn't explain each; then supplement with cross-page info where available.\n\nNeed to decide what to include. I should present:\n- Primary answer: four types, names.\n- What each does:\n  - Testflow flags: testflow-scoped switches; control pass/fail judgment (set pass level/fail level), hold on fail, debug mode, check_testmethod_api etc. They apply to a single testflow and stored in flags section.\n  - Testflow flags for data logging: data logging-related; details not covered by wiki (the only page is alphabetical list with Data logging area 14 flags, but it explicitly says Data logging area has no child page). The concept page only groups it as \"debugging/recording data\".\n  - Test suite flags: per-test-suite flags; Set pass/Set fail/Bypass; override testflow flags and test level; default all inactive; stored in test_suites section.\n  - Site control flags: site-related; scope single test suite (multi-site related); stored in test_suites section; examples site_control/site_match/site_match_mode.\n- When effective:\n  - Change of any flag state valid when the next test suite is executed (run page quoting 02.07.03.08.07).\n  - Changes are made to in-memory working copy; testflow marked changed; saving testflow writes back and becomes new initial values. Until saved, file unchanged.\n  - Priority: pass level > fail level when conflicting; individual test suite flags (Set pass/Set fail/Bypass) > global testflow flags. test level → testflow flag → test suite flag (concept page inference).\n  - Note: flags-page says \"改完什么时候生效（立刻/下次起测/要 flush）语料未写\" — conflict with run page which gives \"next testsuite\". Important: pages conflict. The flags-page only covers GUI Flags page (system/testflow flags) and says 语料未写; run page's quote comes from 02.07.03.08.07 Setting Flags (L2 API) and says any flag state valid next test suite. The question \"什么时候生效\" — we can say the only explicit timing statement is \"when next test suite is executed\", but note that this comes from the L2 Setting Flags page; the GUI Flags page itself doesn't say. Also conflict/scope difference: flags-page refers to setting via GUI; run quote refers to API setter changes. Hmm, \"Change of any flag state\" is general but in context of API. We should be honest.\n\nActually let's read run.md at top around lines 85 and 147 maybe for more. But we have enough. Let me also check if there's an object page for \"setting-flags\" or \"setting-up-flags\". Glob.",
+    "Let me read mapping-run's flag chain and perhaps run.md lines 80-170 for scope. Also check whether \"site control flag\" details in site-control-window or controlling-multiple-sites pages. But the question asks class-level. The wiki might not have detailed per-class content. Let me quickly grep \"site_control|site_match\" in relevant pages.",
+    "Grep failed? Odd—ripgrep missing? Earlier greps worked. Maybe transient. Retry.",
+    "Tool issue. Try smaller path maybe concepts/objects. Or maybe rg crash due to some pattern. Let me just use Read of relevant pages maybe site-control-window. But not necessary. Could retry Glob or Grep. Let me read mapping-run flag chain maybe.",
+    "Now we have enough. Let me also check the run.md line 690-780 for warnings and flag save, but not needed. The \"when effective\" statement is key.\n\nPotentially, there is an object page \"debug-mode\" etc. Not needed.\n\nLet me formulate carefully and honestly:\n\nAnswer structure:\n1. 结论先行: Testflow Tool 定义里是四类：Testflow flags、Testflow flags for data logging、Test suite flags、Site control flags. However, wiki's flag concept page explicitly warns the defining doc only gives the four names and no per-class descriptions; details are in five unbuilt subtopics. So \"每一类用来做什么\" can only be answered at name/scope level; and \"什么时候生效\" has cross-page evidence.\n2. Four types and what they do:\n   - Testflow flags: testflow-level switches, used to debug/control execution; examples in wiki: Set pass level/Set fail, hold_on_fail, debug_mode, global_hold, parallel_mode, check_testmethod_api, sqst_mode. Stored in testflow file's flags section; applies to single testflow.\n   - Testflow flags for data logging: data logging-related; wiki doesn't cover details; only known it's a class and it's grouped with \"调试/记录数据\". Note alphabetical list's Data logging Area 14 flags but no child page; wiki doesn't link them to this type as doc fact (inference).\n   - Test suite flags: flags on an individual test suite; Set pass/Set fail/Bypass; default all inactive; stored in test_suites section local_flags; override global testflow flags and test level.\n   - Site control flags: site-related flags; stage page says set at Test suites page, scope single test suite (multi-site related), stored in test_suites section; examples site_control/site_match/site_match_mode from alphabetical list (though those are Area=Site control, association is by name/Area — inference).\n3. When effective:\n   - Explicit timing: \"Change of any flag state will be valid when the next testsuite is executed.\" (run page; from 02.07.03.08.07 Setting Flags, in API context)\n   - Persistence: changes go to in-memory working copy, testflow marked changed; only saving testflow overwrites original file and becomes new initial values. Test Suite Flags tool changes only in-memory until save.\n   - Priority: pass level > fail level in conflict; individual test suite flags (Set pass/Set fail/Bypass) > global testflow flags; concept page infers test level → testflow flag → test suite flag.\n   - Caveat: flags-page (GUI entry) explicitly says \"改完什么时候生效（立刻/下次起测/要 flush）语料未写\" — conflicting/absent for GUI path. So the \"next test suite\" timing is from L2 Setting Flags page, not the GUI Flags page.\n4. Conflicts:\n   - 四类 list vs stage page's \"system / testflow / test suite + site control\": stage page treats system flag as a level and site control as add-on; system flag is not among the four named types. Flags page shows system flags and testflow flags. Also alphabetical list's Area has 5 values (Testflow/Test suite/Data logging/Site control/n/a). So don't mistake \"四类\" with Area classification or system flags.\n   - Flag priority: concept says inference from example, stage page quotes explicit rule; stage page has doc fact from 07.06. We can trust stage page's direct quote.\n\nNeed to be precise with \"生效范围\" vs \"生效时间\". The user asks \"在什么时候生效\" not \"作用范围\". Could also mean \"生效范围\" (when/where applies) in Chinese? \"在什么时候生效\" = at what time. But perhaps they want \"when does each class take effect (its applicable scope)\". I'll cover both: 作用域 (scope) and 生效时点.\n\nNow citations. Page relative paths: concepts/flag.md, stages/testflow.md, stages/run.md, objects/alphabetical-list-of-flags.md, objects/flags-page.md, mappings/mapping-testflow.md. Use [[concepts/flag]]? The index uses [[flag]] wikilinks but actual paths are concepts/flag.md. The output format asks [[页面相对路径]]. So use [[concepts/flag.md]], etc. Let me cite path style as shown.\n\nNeed mention that wiki does not cover per-class details because subtopics (Testflow flags / data logging / Test suite flags / Site control flags) not built/read — per concepts/flag.md 出处. Important for honesty.\n\nAlso note: \"system flag\" appears in Flags page and stage table; the original definition's four types excludes it. Note \"system flags\" can be set in Flags page, but they are not one of the four types. This is a discrepancy that a careful answer should surface.\n\nLet me double-check the alphabetical list Area: 5 categories, 4 legacy n/a. Could mention as a different classification axis. The question \"分成哪几类\" might accept either the 4 types or the 5 Area. But wiki's main answer to \"four types\" is flag.md. We can add \"另一条按 Area 列的分法\" as a separate axis, but not confuse. Good.\n\n\"每一类用来做什么\":\n- For testflow flags, the wiki gives examples across pages, but careful: those flag names are not explicitly categorized as \"Testflow flags\" in flag.md, except Set pass level referred to as \"testflow flag\" in the Flag priority example. The alphabetical list Area=Testflow includes global_hold, parallel_mode, test_number_enable. So saying debug_mode/hold_on_fail are testflow-level may rely on run page's phrase \"debug_mode testflow flag\" and \"hold_on_fail\". Let's check run.md line 541 says \"debug_mode testflow flag\". line 159 says flags. So okay. For site control, saying examples site_control etc. is from alphabetical list's Area column; the stage page says site control flag scope. Fine, label as evidence from Area table (inference link).\n\nLet's avoid overclaiming: \"wiki 没有逐类展开，只能给到...\" Good.\n\nLet's compose final with required sections Trace, 最终答案, 引用, 不确定.\n\nTrace: \nStep 1 index → concept flag + stage testflow.\nStep 2 read flag.md, testflow.md, alphabetical-list-of-flags.md, run.md, flags-page.md, mapping-testflow.md, test-suite.md.\nStep 3 conflicts: four-type list vs stage's system/testflow/test suite + site control, and \"when effect\" statement vs flags page saying 语料未写. Adopt: four types per definition page (primary); stage page's structure as supplement; timing adopt run page direct quote but flag that it comes from API context, GUI page silent.\n\nFinal answer in Chinese, conclusion first.\n\nNeed be careful: \"生效范围\" from stage table:\n- system flag: entire test program (but not one of four)\n- testflow flag: single testflow\n- test suite flag: single test suite\n- site control flag: single test suite (multi-site related)\nThis is stage page document facts. Note the \"system\" row is separate.\n\n\"什么时候生效\":\n- any flag state change valid at next test suite execution\n- save semantics.\n\nAlso mention: flags are stored in testflow file; state of all flags stored there; SmarTest range checks on load (alphabetical list). This helps.\n\nOne nuance: \"Change of any flag state will be valid when the next testsuite is executed\" is in run.md under L2 API. It may apply to any flag state (word \"any\"). Good.\n\nLet me write."
+  ],
+  "tool_result_chars": 163366
+}

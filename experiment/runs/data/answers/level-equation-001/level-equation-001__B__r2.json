@@ -1,0 +1,108 @@
+{
+  "run_id": "level-equation-001__B__r2",
+  "task_id": "level-equation-001",
+  "trace": "步骤 1：先读 `index.md`，在「概念」区找到 [[concepts/equation-based-level-setup]]（索引里写成 `[[equation-based-level-setup]]`，实际文件在 `concepts/`），并在「阶段」区找到 [[stages/level]]。\n\n步骤 2：通读 concept 页和 stage 页。两页给出 equation set / spec / spec set / level set 的定义、块结构，以及“三者如何选中一套电平”的组合公式。再读 [[mappings/mapping-level]] 核对同一套概念在 GUI/文件/L1/L2/L3 的对应；读了 [[objects/spec-set]] 与 [[objects/level-equation-file]]，两者都是 `（待补）` 骨架，没有可用内容；最后读 [[constraints/constraint-level-mode-context-match]]，确认 `MODECONTEXT` 紧跟 `EQNSET` 的约束。\n\n步骤 3：概念页与阶段页没有冲突；两处一致说 level set 由 specset 引用 equation set 时产生，且运行测试必须同时选 equation set + level set + spec set。`objects/spec-set` 与 `objects/level-equation-file` 为空骨架，因此其内容按「wiki 未收录」处理，不自行补充。",
+  "final_answer": "结论先行：**equation set 是“公式与结构”的容器，spec（spec 变量/spec set）是“代入公式的数值”，level set 是“把算出来的值绑到具体引脚”的那一层。**三者叠在一起才得到一组真实电平：spec set 给变量赋值 → equation set 的 EQUATIONS 算出 derived 值 → level set 的 PINS 把值写到各引脚的资源上。\n\n### 1. Equation set（`EQNSET`）\n\n- level 文件里的顶层块，编号 1–256 且必须唯一，描述可选、最多 60 字符。`MODECONTEXT \"name\"` 必须紧跟 `EQNSET` 行，不写默认 `DEFAULT`。\n- 一个 equation set 包含：`SPECS`（变量声明）、`EQUATIONS`（方程/derived spec）、可选的 `DPSPINS`（DPS 侧电平，供本 equation set 内所有 level set 使用）、以及若干 `LEVELSET`。\n- 作用域：equation 的 derived 值只在**本 equation set** 内有效；一个 level 文件可以有多个 `EQNSET` 块（并行编辑时可拆成 `eqnset_01.lev` 等子文件，由 `levels.mfh` 组装）。\n- 编辑入口是 Equation editor（NEdit），整套数据作为一个 data block 下载（`EQSP`），不是逐条命令下发。\n\n### 2. Spec —— 要分清“声明”和“赋值”两层\n\n- **`SPECS` 模块**：只声明 spec 变量名与**单位**，不给值；单位只能在这里定义，且声明的变量必须与 Level Specification Component 里的 level specs 对应。\n- **spec set（`SPECSET`，1–99）**：给 `SPECS` 声明的变量赋具体数值的地方，在 Spec Tool 里创建/复制/删除/赋值；不同 spec set 可用于不同测试。文档明确 spec set **不在 equation editor 里显示**，要看只能在 ASCII 编辑器里打开 level 文件。\n- 所以“spec”本身是变量，真正让公式有数的是某个 **spec set**。运行时改 spec 值（`SVLR` / L2 `LEVEL_SPEC.change()`）只改 runtime，不改 level 文件。\n\n### 3. Level set（`LEVELSET`）\n\n- 编号 1–99（单个 equation set 内）；所有 equation set 合计最多 256 个，系统级还受 `.technology` / `DSCP` 的 `level_set` 上限（默认 32、最大 256）约束。\n- 一个 level set 必须定义 pin configuration 中**所有 I/O 引脚的输入和/或输出电平**；未列出的 I/O 引脚会警告并使用默认设置。\n- 写法是 `LEVELSET n \"desc\"` 后跟 `PINS <pin list>`，再写资源赋值：`vil`/`vih`/`v3h`/`vihh`/`vol`/`voh`/`vth`/`iol`/`ioh`/`vt`/`vcl`/`vch`/`hyst`/`irng`/`orng`/`rec_offset`/`rec_swing`/`term`（`term` 若用必须排第一）。\n- 文档事实：level set 不是在 equation set 里“凭空创建”的，而是当 Level Specification Component 里的某个 specset **引用**某个 equation set 时生成的，生成个数 = 被引用 equation set 里定义的 level set 数。\n\n### 4. 它们如何组合出电平\n\n文档给出的组合链是：\n\n1. `SPECS` 声明变量（如 `vcc_level [V]`、`vcc_offset [V]`）。\n2. 某个 **spec set** 给这些变量赋具体值（Spec Tool）。\n3. `EQUATIONS` 用这些 spec 变量（连同常量、运算符）算出 derived spec，例如 `aclk_vih = aclk_vil + aclk_vi_swing`；`DPSPINS` 用表达式算 DPS 侧（`vout = vcc_level + vcc_offset`）。\n4. `LEVELSET` / `PINS` 把这些（算出的）变量绑到具体 pin 的资源上，例如 `PINS aclkout` → `vil = aclk_vil`、`vih = aclk_vih`。\n5. 跑测试时**必须同时选**：一个 equation set + 该 set 下的一个 level set + 一个 spec set。三者合起来才唯一确定“每个引脚此刻的电压/阈值/端接”。\n\n这个三元组在固件命令里被编码成：\n\n```\nlevel_set_id = 100000 * equation_set_no + 1000 * specset_no + level_set_no\nDPS set ID   = 100000 * equation_set_no + 1000 * specset_no + 1\n```\n\n直观理解：**equation set = 公式模板，spec set = 代入的参数值，level set = 引脚绑定表**；换 spec set 就换参数（同一套公式出不同电压），换 level set 就换绑定/端接方案，换 equation set 就换整套公式。另外固定电平（fixed level setup）自 SmarTest 7.4.1T 起停止支持，7.10.3 下应以 equation-based 为主；level set 0（高阻行为）例外，只能用 fixed 编程、不能写进 equation-based。",
+  "citations": [
+    "concepts/equation-based-level-setup",
+    "stages/level",
+    "mappings/mapping-level",
+    "constraints/constraint-level-mode-context-match",
+    "objects/level-spec"
+  ],
+  "uncertainty": "- `objects/spec-set.md`、`objects/level-equation-file.md` 两页是 `（待补）` 空骨架，关于 spec set 的**逐字语法块**（`SPECSET` 的完整写法）wiki 未收录，需查 raw `02.06.05.01.04.02.09_Spec_sets.htm`；本回答只依据 concept/stage 页的转述。\n- `SPECSET` 里是否支持按引脚分别赋值：wiki 只在 L2 `LEVEL_SPEC.change(spec, value, pin)` 层提到 per-pin，未说明 setup 文件层的 `SPECSET` 是否支持 per-pin，属 wiki 未覆盖。\n- “equation variable”与“spec variable”在 `EQUATIONS` 里混用时的完整求值细节（例如没有 equation system 时如何报错）wiki 未展开，只写了“方程数必须等于变量数”。\n- 上述内容均来自文档整理、`verified: doc-only`，未在机台上验证。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\equation-based-level-setup.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/equation-based-level-setup.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*level*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\equation-based-level-setup.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\spec-set.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\level-equation-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\level-spec.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\constraints\\constraint-level-mode-context-match.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "There's a concept page `equation-based-level-setup`. Let me read it.",
+    "The user's question: \"equation-based level setup 里 equation set、spec 和 level set 分别是什么？它们如何组合出电平？\" Also perhaps \"spec\" means spec set (SPECSET) and spec variable. Let me also check related object pages: level-equation-file, spec-set, level-spec, setup-level-set-0, and mapping-level maybe. Let me read a couple relevant pages for more detail about spec sets and level sets composition.",
+    "The object pages are stubs. Main content is in the concept page and level stage page. Also check mapping-level for the combination formula and specset. Let me read mapping-level.",
+    "Now I have rich content. Let me also check the level-setup-tool object perhaps, and objects/level-spec.md (L2 API) maybe not needed. The question asks: what are equation set, spec, and level set; how do they combine to produce levels.\n\nI should be careful: \"spec\" may mean \"SPECS\" declarations / spec variables / spec set (SPECSET). I'll cover both: SPECS module declares spec variables; SPECSET/spec set assigns values (in Spec Tool). Level set selects pins and binds resources to derived expressions.\n\nLet me check whether \"spec\" is separately described in objects/level-spec.md (L2 LEVEL_SPEC) — that's a test method, not the same. Let me check quickly to avoid confusion.\n\nAlso maybe check objects/level-setup-tool.md. But enough. Let me quickly read objects/level-spec.md to see if it's L2.",
+    "Now I have enough. Let me compose the answer, structured per the required output format.\n\nKey points:\n\n1. Equation set (EQNSET): the top-level container in the level equation file — number 1–256 unique, optional description up to 60 chars; contains SPECS, EQUATIONS, optional DPSPINS, LEVELSET blocks. Scope: equation variables / derived specs are scoped to this equation set; DPSPINS defined in it usable by all level sets in that equation set. `MODECONTEXT` immediately follows EQNSET (default DEFAULT). Built in equation editor (NEdit). One level file can have several EQNSETs.\n\n2. Spec / spec variable / spec set: SPECS module declares spec variables and units (no values; units only defined here); must correspond to level specs in Level Specification Component. Values are provided by SPECSET (spec set) in Spec Tool, numbering 1–99; different spec sets for different tests; NOT displayed in equation editor (only in ASCII file). So \"spec\" = variable declaration (SPECS) vs. spec set (SPECSET) which assigns values. Spec Tool creates/copies/deletes spec sets and assigns values.\n\n3. Level set (LEVELSET): per-pin binding block: `LEVELSET n [desc]`, `PINS <pins>` then resource assignments (vil/vih/vol/voh/term/vcl/vch/iol/ioh/vt etc.). Number 1–99 per equation set; all equation sets together max 256, and system-level capped by DSCP level_set (default 32, max 256). Must define all I/O pins' input and/or output levels; unlisted I/O pins warn and use default. Level sets are not \"created\" inside equation set per se — created when a specset in the Level Specification Component references an equation set; number created = number of level sets defined in the referenced equation set.\n\n4. How they combine:\n- SPECS declares variables + units.\n- EQUATIONS compute derived specs from spec variables and constants using arithmetic/logical operators; equation variables defined in equation editor's equation system. Number of equation lines must equal number of equation variables.\n- SPECSET (spec set) supplies concrete values for spec variables (Spec Tool).\n- LEVELSET/PINS binds the (evaluated) variable/derived expressions to per-pin level resources; DPSPINS computes DPS side (vout etc.).\n- The triple (equation set, spec set, level set) selects the actual level: testing requires choosing one equation set, one level set under it, one spec set (from `02.06.05.01.04.03`). Hence level_set_id = 100000*equation_set_no + 1000*specset_no + level_set_no for firmware commands. DPS set id = 100000*eqn + 1000*spec + 1.\n- Download as a whole data block (EQSP), not per command.\n\nFlow: spec variable values (spec set) → substitute into EQUATIONS → derived values → LEVELSET pins resources → actual levels.\n\nAlso mention fixed level setup discontinued since 7.4.1T; equation-based recommended.\n\nCitations: concepts/equation-based-level-setup.md, stages/level.md, mappings/mapping-level.md, objects/spec-set.md (stub), objects/level-spec.md maybe.\n\nLet me write with the required format. Note that wiki paths are relative; use [[concepts/equation-based-level-setup]] etc.\n\nUncertainties:\n- Object pages for spec set and level equation file are stubs (\"待补\") — details came from concept page and stage page.\n- The wiki does not show a full SPECSET syntax block example (only references that it exists in level file, not displayed in equation editor). The precise SPECSET syntax isn't in this wiki. Also whether spec values can be per-pin in SPECSET — not covered; only L2 LEVEL_SPEC.change per-pin.\n- Exact \"how expression evaluates\" ordering / scope details (equation variables scope limited to equation set; not fully documented).\n- 99 vs 256 limits appear consistent.\n\nLet me write."
+  ],
+  "tool_result_chars": 114364
+}

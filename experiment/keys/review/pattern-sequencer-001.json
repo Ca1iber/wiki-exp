@@ -1,0 +1,163 @@
+{
+  "task_id": "pattern-sequencer-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "10523 首句在 raw 中逐字存在，'patterns' 确为 label 的同义词。后半句'本题说的执行 pattern 就是执行 label'是据该同义词对题干做的范围映射，属作者框定而非原文直述；核心事实有据，不判外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07_Vector_Setup_Commands.htm",
+      "quote": "In the vector setup, you define the labels of the test (also called test labels , vector labels , sequencer labels , or patterns )."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "10525 首句逐字存在，出处正确；该页随后还列出 SQLB 指定的名称/类型/程序起止命令号/base wavetable/端口，结论未超出原文。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.01.01_The_label_definition.htm",
+      "quote": "A label is defined with the SQLB command."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "98748 这两句逐字存在。'高层命令'一词不在本 quote，但 APTS 专页 98316 明写 'The high-level (edit) command APTS'，可作互证；98316 还说 APTS 也支持 DSRC，kp3 只称 MAIN/SVEC 可用、未作排他声明，不构成矛盾。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.236_SQLB__SQLB__-__SeQuencer_LaBel_definition.htm",
+      "quote": "If you want to insert a label of type MAIN or SVEC , use the APTS - (APpend TeSt) command. APTS automatically expands the size of the sequencer area and then appends the new label."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "59064 'About this task' 首句逐字存在，三步与同页 Procedure 一一对应。括注'向量数据'是依同页 'waveform DC/DC power units' 的释义，非原文措辞，属轻度注记。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.01.01_Creating_a_label_with_low_level_commands.htm",
+      "quote": "The creation of a label with low level commands consists of three main steps, expanding the sequencer area and defining the label, adapting the sequencer program, and downloading the waveform DC/DC power units."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "98815 开头两句逐字存在，出处正确；同页只把 TSTL 与编辑/下载类命令绑定，未说它是执行前置。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.281_TSTL__TSTL__-__TeST_Label.htm",
+      "quote": "The TSTL (TeST Label) command activates the label specified by label for editing. Many commands that modify the sequencer or the vector areas of a label require that the label has been activated with TSTL ."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "96731 首段逐字存在（含原文笔误 'overwite'）。同页随后明确 GENV/RPTV 情形应改用 INGV，kp6 写'一般做法'，与例外相容。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.03.01_Inserting_a_sequencer_instruction.htm",
+      "quote": "It uses the edit command INSI to insert a command line into the sequencer area and the SQPG command to overwite this dummy line with the appropriate instruction."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "10554 首句逐字存在，出处正确。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.08.01_Vector_generating_instructions.htm",
+      "quote": "The two main instructions for applying parallel vectors to the DUT are GENV and RPTV ."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "98313 Predependencies 段逐字存在；同页 Errors 亦列 'No label has been activated for editing'，Application 标为 Edit command，'编辑命令'有同页依据。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The APDV command can only be issued after a label has been selected for editing with the TSTL command."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "59064 第三步首句逐字存在，VECD 同时是该步的操作命令与说明主语。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.01.01_Creating_a_label_with_low_level_commands.htm",
+      "quote": "Download the waveform DC/DC power units into the vector areas of the pins with VECD ."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "10552 Procedure 第一步三句连续逐字存在；同页下一句还给出 MAIN@/BRST/MPBU 限制，与 kp11/12 一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.04_Executing_a_label.htm",
+      "quote": "Specify the label to be executed with the SQSL command. This command informs the sequencer which label it is to execute. This label is called the start label."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "98751 第二段首句逐字存在；10552 亦写 'It must be a MAIN label that is associated with the default port, or a burst or multi-port burst label'，两页口径一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.240_SQSL__SQSL__-__SeQuencer_Start_Label.htm",
+      "quote": "Only labels of the types MAIN , BRST (burst), and MPBU (multiport burst) can be activated with SQSL ."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "98751 紧接句逐字存在；'this' 指上句 'can be activated with SQSL'，point 把限定对象写清，理解正确。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.240_SQSL__SQSL__-__SeQuencer_Start_Label.htm",
+      "quote": "For labels with type MAIN this is only possible if the label is associated with the default port @ , which contains all pins."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "98751 首段第二句逐字存在；前句 'activates an existing label for execution with the FTST? query' 支持'前提是 label 已存在'，结论未外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.240_SQSL__SQSL__-__SeQuencer_Start_Label.htm",
+      "quote": "A label exists if it has been defined by the SQLB command."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "98751 首段第三句逐字存在，出处正确。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.240_SQSL__SQSL__-__SeQuencer_Start_Label.htm",
+      "quote": "If no start label is defined, FTST? issues an error message."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "10552 Procedure 第二步两句逐字存在，'timing and level setup' 与 point 一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.04_Executing_a_label.htm",
+      "quote": "Specify the primary sets to be used with the SPRM command. This command determines which timing and level setup is to be used for label execution."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "10552 第三步内逐字存在（原文作 'level set1'，无空格，quote 照原样）。原文是条件句 'If you have not issued SPRM'，point 用'默认'概括属语义等价；原文无 default 一词，措辞可接受。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.07.04_Executing_a_label.htm",
+      "quote": "If you have not issued SPRM , FTST? will use waveform set 1 with timing set 1, level set1, and dps set 1."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "10540 表内 'SQST' 行的描述格逐字存在；quote 只含描述格，SQST 在相邻命令格，属表格分格引用而非整句。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.06.02_Controlling_the_sequencers.htm",
+      "quote": "Serves to start and stop the sequencers"
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "pass",
+      "reason": "98752 'Example' 段逐字存在；原文是示例说明句 'This example starts...'，point 转述为命令语义，未超出示例所演示的 SQST RUN 用法。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.241_SQST__SQST__-__SeQuencer_STate.htm",
+      "quote": "SQST RUN This example starts a global sequencer run."
+    },
+    {
+      "key_point_id": "kp19",
+      "verdict": "pass",
+      "reason": "10540 表内 FTST? 行的描述格逐字存在；quote 未含主语，'This query' 指相邻命令格的 FTST?，属表格分格引用，point 补主语正确。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.06.02_Controlling_the_sequencers.htm",
+      "quote": "This query starts the sequencers and stops them again after the test has completed."
+    },
+    {
+      "key_point_id": "kp20",
+      "verdict": "pass",
+      "reason": "98752 RUN 条目 Note 句逐字存在，对 SQGB 页的引用原样保留，point 与原文一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.241_SQST__SQST__-__SeQuencer_STate.htm",
+      "quote": "Note that if the sequencer state changes from OFF or BRK to RUN , the sequencer runs with the global settings that have previously been defined with SQGB, SQGB? - (SeQuencer GloBal) ."
+    },
+    {
+      "key_point_id": "kp21",
+      "verdict": "pass",
+      "reason": "98752 第三句逐字存在；'this label' 指前句 'the current start label'，point 的指代理解正确。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.241_SQST__SQST__-__SeQuencer_STate.htm",
+      "quote": "The port set of this label constitutes the global execution context."
+    },
+    {
+      "key_point_id": "kp22",
+      "verdict": "pass",
+      "reason": "inference 成立：quote 给出用户定义 context 的端口须为 current start label 端口的子集，结合 kp21 的全局 context 定义，可推出启动前需由 SQSL 设好 start label；原文未直述 SQST RUN 缺 start label 的后果，作者已列入 uncovered，推断标注恰当。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.241_SQST__SQST__-__SeQuencer_STate.htm",
+      "quote": "The ports of a user defined execution context must be a subset of the ports that are contained in the current start label."
+    }
+  ],
+  "disputes": [],
+  "overall": "22 条 key point 全部可回 raw 逐字核实，结论未发现过度外推；label 定义/创建/执行/sequencer 控制的分工与 SQSL、SQST RUN、FTST? 的区别清楚。仅有两处注记，不影响判分：(1) 作者 notes 称 SPRM 在 02.06.07.02 下也有内容相同的命令页，实际该目录无 SPRM 页，SPRM 副本在 02.06.05.02/02.06.06.02/02.08.04.34.02.02（即 98742_2/_3/_4）；TSTL/SQSL/SQST/SQLB/APDV 的 02.06.07.02 副本经 md5 比对与主版本字节相同。(2) rubric『后果完整』把『SQST RUN 不自动停』写成事实，raw 只有 FTST? 测试后停止、SQGB 默认执行一次/EL 无限循环的表述，建议该分句改为推断或删去。",
+  "recommended_action": "accept"
+}

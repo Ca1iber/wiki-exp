@@ -1,0 +1,170 @@
+{
+  "task_id": "testmethod-dctest-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp01",
+      "verdict": "pass",
+      "reason": "65679 开篇句逐字存在；该页标题与子主题列表均以 DC Test Methods/DC Sets/Measurement Sets 为主题，出处正确。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06_DC_Test_Methods__DC_Sets__and_Measurement_Sets.htm",
+      "quote": "A DC test comprises two main parts, definition of the measurement parameters, and test execution with subsequent retrieval of the results."
+    },
+    {
+      "key_point_id": "kp02",
+      "verdict": "pass",
+      "reason": "65624 开篇句逐字存在；'第一步'对应原文 first。紧随其后的 Note 'Use FlexDC APIs for dc test programming to save test time.' 是附加建议，不否定该步骤。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02_DC_Test_Programming.htm",
+      "quote": "To create a DC test program, first, set up the DC resources using the following APIs, depending on the DC resource type and your purpose."
+    },
+    {
+      "key_point_id": "kp03",
+      "verdict": "pass",
+      "reason": "30218 首句逐字存在，九个 API 与 point 的分组列举一一对应，未多列也未漏列。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "The following APIs can be used in the DC test programming with PPMU: PPMU_SETTING , PPMU_PIN_SETTING , PPMU_RELAY , PPMU_PIN_RELAY , PPMU_CLAMP , PPMU_PIN_CLAMP , PPMU_MEASURE , PPMU_PIN_MEASURE , TASK_LIST ."
+    },
+    {
+      "key_point_id": "kp04",
+      "verdict": "pass",
+      "reason": "原文 'at least DC tasks for ... must be defined'；point 的'至少必须定义三类'是忠实转述，没有把这三类说成全部 task 类型。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "To program a DC test with PPMU, at least DC tasks for setting up measurement parameters, relay connections and measurement mode must be defined."
+    },
+    {
+      "key_point_id": "kp05",
+      "verdict": "pass",
+      "reason": "逐字匹配；'按引脚'对应原文 'for each pin'，该段随后给出 obj.pin(\"pinName\").func1.func2...funcN 的用法。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "To set up measurement parameters, first, define a class object of the PPMU_SETTING API as shown below: PPMU_SETTING obj; To set up measurement conditions for each pin, use the member functions of the PPMU_PIN_SETTING class"
+    },
+    {
+      "key_point_id": "kp06",
+      "verdict": "pass",
+      "reason": "draft quote 只覆盖复合结论的后半（'After you defined an object...'），前半'先定义 PPMU_RELAY 对象'在同页前一句有逐字原文，review 已延长引文补足；结论未被过度外推。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "To set up relay connections, first, define a class object of the PPMU_RELAY API as shown below: PPMU_RELAY obj; After you defined an object, set up the relay connections using the status() member function of the PPMU_PIN_RELAY class"
+    },
+    {
+      "key_point_id": "kp07",
+      "verdict": "pass",
+      "reason": "逐字匹配；PPMU_ON/ALL_OFF 用于 relay_stat、设置连接后用 wait() 设定等待时间均在同一段。原文另给各卡最小等待值（如 PS1600 连接至少 4.32 ms），point 未提但不构成错误。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "For a typical DC test, set PPMU_ON to connect PPMU relays and ALL_OFF to disconnect all the relays of the PMUs for relay_stat . Other specifiers are shown in PPMU_RELAY . After you set up the relay connections, set the wait time for the relay control using the wait() member function of the PPMU_RELAY API."
+    },
+    {
+      "key_point_id": "kp08",
+      "verdict": "pass",
+      "reason": "draft quote 只覆盖后半（'After you defined an object...'），前半'先定义 PPMU_MEASURE 对象'在同页前一句有逐字原文，review 已延长引文；execMode 属 PPMU_PIN_MEASURE 与原文一致。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "To set up measurement mode, first, define a class object of the PPMU_MEASURE API as shown below: PPMU_MEASURE obj; After you defined an object, set up the measurement mode using the execMode() member functions of the PPMU_PIN_MEASURE class"
+    },
+    {
+      "key_point_id": "kp09",
+      "verdict": "pass",
+      "reason": "quote 开头是小节标题 'Setting up the clamp voltage' 与正文 'to set up the clamp voltage' 拼接出的伪重复，属去标签后的排版现象；clamp_on/clamp_off 两个对象及各自用途逐字对上。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "Setting up the clamp voltage to set up the clamp voltage, define two class objects of the PPMU_CLAMP API to enable and disable the clamp as shown below: PPMU_CLAMP clamp_on; PPMU_CLAMP clamp_off; For the object clamp_on , set up the clamp voltage, status and current range with the member functions of the PPMU_PIN_CLAMP class. For the object clamp_off , disable the clamp voltage with the status() member function of PPMU_PIN_CLAMP ."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "该句是 75653 四组设置的列表项（名词短语片段），'only required for Pin Scale systems' 逐字；30218 的子主题 'PPMU voltage clamp on Pin Scale systems' 可互证。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.02_Using_DC_Sets_Economically__DC_Sets_and_Measurement_Sets.htm",
+      "quote": "Controlling the voltage clamp circuit of the PPMU (only required for Pin Scale systems)"
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "draft quote 只覆盖后半；'先定义 TASK_LIST 对象'在同页前两句有逐字原文（'For this purpose, first, define a class object of the TASK_LIST API...'），review 已延长引文；execute() 顺序执行的表述一致。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "To perform a measurement, create a task list that defines a sequence of the DC tasks, and execute the task list. For this purpose, first, define a class object of the TASK_LIST API as shown below: TASK_LIST obj; After you defined an object, add and execute the DC tasks using the add() and execute() member functions of the TASK_LIST API as shown below: obj.add(obj1).add(obj2)...add(objN).execute(); where, obj1 to objN mean objects defined with the PPMU_SETTING , PPMU_CLAMP , PPMU_RELAY and PPMU_MEASURE APIs, and execute() performs the DC tasks in the task list sequentially."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "quote 为句中片段，point 的'取结果阶段…读取测量结果'由同节 'To retrieve measurement results ... use the member functions of the PPMU_MEASURE API' 支撑。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "func means the member function getPassFail() or getValue() of PPMU_MEASURE"
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "逐字匹配；'mode 参数'确指 execute 成员函数的 mode，getValue 需 TM::PVAL 的举例完整引用。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "Note that you can retrieve only the data specified with the mode parameter of the execute member function of the TASK_LIST API. For example, to retrieve data with getValue, the measurement must be done with TM::PVAL mode."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "逐字匹配；同页紧随的代码行把函数名误写成 judgeAbdLog_PpmuMeasure，而页面末尾 Example 用的是 judgeAndLog_PpmuMeasure，draft notes 已记为文档笔误，不影响本句结论。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "To judge the PPMU test result, you can use the judgeAndLog_PpmuMeasure() member function of TESTSET API."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "条件逐项对上（system flag log_events_enable 且 output_on_pass/output_on_fail 之一为 on）。原文用 if 而非 only if，point 的'只在…才'是轻微加强，属行为描述的自然读法，不改判 fail，仅提示措辞强度。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "The member function performs data logging if the system flag \" log_events_enable \" and either test suite flag \" output_on_pass \" or test suite flag \" output_on_fail \" is \" on \"."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "逐字匹配；65624 另说 'After the measurement finishes, the pin PMU remains connected to the pin and continues to output. Alternatively, you can set up your program such that...'，与'不会自动断开、需自行准备 task'一致，不构成矛盾。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.02_DC_Test_Programming_with_PPMU.htm",
+      "quote": "If you program a DC test using the PPMU_XXX APIs , relays will not be disconnected and the output from PPMU will not be stopped automatically. You need to prepare a task to disconnect the relays like below: relay2.pin(\"@\").status(\"ALL_OFF\");"
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "draft quote 只覆盖 Note 第一句；'在 test method 中用 CONNECT API 实现'在同页紧接的 'To do this in a test method program, use the CONNECT API.' 有逐字原文，review 已延长引文。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02_DC_Test_Programming.htm",
+      "quote": "You need to execute the CONNECT sequence before the test, to apply the power to DUT and connect the target pins to tester resources. To do this in a test method program, use the CONNECT API."
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "pass",
+      "reason": "75771 首句逐字存在；'测量参数'与'编号标识'均保留。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.01_DC_set_management.htm",
+      "quote": "Every DC test stores its measurement parameters in a DC set , which is identified by a number."
+    },
+    {
+      "key_point_id": "kp19",
+      "verdict": "pass",
+      "reason": "逐字匹配；point 保留 '(can)' 的限定，未把共用池扩大成所有 DC 测试。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.01_DC_set_management.htm",
+      "quote": "All those DC tests that (can) define a PPMU test use a common pool of DC sets, which are stored in the Sequencer Memory: if the firmware commands they issue specify the same DC set number, they refer to the same object."
+    },
+    {
+      "key_point_id": "kp20",
+      "verdict": "pass",
+      "reason": "quote 是 75653 四个列表项去标签后的连引，属跨列表项拼接（形式瑕疵）；四组设置与四个 API 的对应、'in this order' 的顺序与 30218 Procedure（参数→relay→测量模式→clamp）一致。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.02_Using_DC_Sets_Economically__DC_Sets_and_Measurement_Sets.htm",
+      "quote": "The totality of the PPMU test settings can be divided into four groups whose definition can be assigned to different tasks. These subsets are Setting up the measurement parameters (for example, measurement type, limits for judgment), Controlling the relays, Defining the result type (for example, global PASS/FAIL or value) Controlling the voltage clamp circuit of the PPMU (only required for Pin Scale systems) The DC task API's PPMU_SETTING PPMU_RELAY PPMU_MEASURE PPMU_CLAMP implement each of these tasks (in this order) as a measurement set within a DC set."
+    },
+    {
+      "key_point_id": "kp21",
+      "verdict": "pass",
+      "reason": "逐字匹配；'up to 10' 限定在 DC set 内。75771 另给每个 DC set pool 最多 256 个 DC set，属不同层级，draft notes 已区分。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.02.06.02_Using_DC_Sets_Economically__DC_Sets_and_Measurement_Sets.htm",
+      "quote": "One DC set can contain up to 10 measurement sets."
+    },
+    {
+      "key_point_id": "kp22",
+      "verdict": "pass",
+      "reason": "MSET/MEAS/MEAR/PMUR? 四条逐项对上；page 自称 'low level PMU commands'，point 的'另有一套'属归纳，且与 65624 的 flexDC 高层路径并列不冲突。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.10.01.03_DC_Measurements_Using_the_PMU.htm",
+      "quote": "MSET, MSET? - (definition of Measurement SET) defines a sequencer program for pin PMU measurements. MEAS - (execute a MEASurement set) executes a sequencer program defined with the MSET command. MEAR (retrieve MEAsurement Results) retrieves and stores the results of the last measurement executed with the MEAS command. PMUR? (read PPMU result) retrieves the result of the measurement that is set up and performed with the MSET command."
+    },
+    {
+      "key_point_id": "kp23",
+      "verdict": "pass",
+      "reason": "逐字匹配；该页属 Command Reference，推荐回 DC Test Programming 的高层 API，与 65624 的 FlexDC note 方向一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.10.01.03_DC_Measurements_Using_the_PMU.htm",
+      "quote": "For DC measurements, it is recommended to use the APIs described in DC Test Programming ."
+    }
+  ],
+  "disputes": [],
+  "overall": "23 条 key point 全部能在 raw 中找到逐字依据，来源页正确、结论未被过度外推；仅存在形式瑕疵（kp06/08/11/17 的 quote 只覆盖复合句后半，前半在同页另有逐字原文；kp09 为小节标题与正文拼接；kp20 为跨列表项连引）及 kp15 由 if 改写成“只在…才”的轻微加强，均不构成 fail。建议人工裁决时补记 30218 的 run() 约束（flexDC 对象须在 test method 的 run() 内定义）与 relay wait 的按卡最小等待值，并注意 65624 的 PPMU API 清单未列 PPMU_CLAMP（与 30218 的完整清单属宽窄差异，不是矛盾）。",
+  "recommended_action": "accept"
+}

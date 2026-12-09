@@ -1,0 +1,142 @@
+{
+  "run_id": "results-dcmap-001__A__r1",
+  "task_id": "results-dcmap-001",
+  "arm": "md",
+  "citations_total": 5,
+  "citations_missing": [],
+  "quotes_total": 26,
+  "quotes_in_cited_pages": 2,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "There are two competing ways to configure the recording parameters. You can either use the SQGB command, or the set of the DCGM , DCRM , DCRP , DCRT commands.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "It should only be used for controlling the sequencer termination. As a means for configuring the Error Map recording, it is only supported for compatibility reasons and should be avoided in new applications.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The DC xx commands provide much more flexibility. Furthermore, the special features of the Pin Scale and Smart Scale Digital Cards (Error Map location, resolution of error code) can only be activated with them.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The DCGM command sets the recording mode for the detailed Error Map and specifies how the position value defined with DCRP is to be interpreted.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "DCGM { acqu_mode },{ emap_pos_int },{ ovem_pos_int }",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "All cycles are recorded (cycle oriented mode). In this mode, recording will wrap around to the start when the error map is full before the specified stop position or the end of the test. In this mode, the response time of the result queries EMAP? and ERMP? will be better than in the FAIL mode. FAIL Only failed cycles are recorded (failure acquire mode). In this mode, recording for the detailed Error Map will always stop when the map is full. Note that this may happen before the area of interest is reached. In this mode, more data can be stored in the detailed Error Map. STRD SmarTest is to decide whether ALL or FAIL is selected.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The Error Map position is interpreted as a start value. If the start position is greater than the total number of test cycles, no data will be recorded. HALT The Error Map position is interpreted as a stop value. Recording will stop at this position at the latest. If the stop position is greater than the total number of test cycles, recording will stop at the end of the test. NONE The Error Map position is ignored. Recording will stop at the end of the test or (if the recording mode is FAIL ) when the Error Map is full.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The Error Map position is interpreted as a stop value. Recording will stop at this position. When the error map is full before this position is reached, recording will wrap around. If the stop position is greater than the total number of test cycles, recording will stop at the end of the test. This value is only allowed if the emap_pos parameter is also set to HALT . NONE The Error Map position is ignored. Recording will stop at the end of the test.When the error map is full before the test ends, recording will wrap around.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that the options STRT and HALT cannot be used with the sequencer modes EL , SE , SEEL , STSQ , and STSV (as set with SQGB ). If one of these sequencer modes is active, DCGM will issue a warning, and FTST? will refuse to run.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The DCRM command serves to configure the Error Maps. The DCRM? query returns the current settings.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "EMAP Detailed Error Map OVEM Overview Error Map",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In this case mode specifies the maximum number of results that are recorded per cycle. The possible values are 1, 2, 4, 6, 8; 6 is only supported by Smart Scale cards. 1 is the default.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "PF Only a one bit Pass/Fail result will be returned. PFC In case of failure, a more detailed two bit code will be recorded. This is the default.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This parameter, which is only valid if map is set to EMAP , defines the sub-cycles.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The number of cycles to be compressed in FCM mode. It must be divisible by 16. Note that this number is not affected by a switch to LMAP . If you switch back to FCM the compression factor will be the same as before the switch to LMAP . The default is 4096.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "the compression factor of the overview Error Map must be set to BFLM (only for Smart Scale) or LMAP with the DCRM command. This will have the effect that the overview Error Map returns one PASS/FAIL result for every pattern of a burst.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The DCRP command defines the recording position for Error Map recording. The interpretation of the recording position is defined with the DCGM command separately for both Error Maps; the position can be used as a start or a stop position, or it can be ignored.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This parameter specifies the single port which is used for counting the cycles specified with the error_map_pos parameter. When this reference port has completed the specified number of cycles, cycle recording will be started or stopped for all ports.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If the value is interpreted as a start (stop) value, recording will start (stop) at the largest multiple of 8 smaller than error_map_pos",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "a definition of the Error Map position with DCRP is ignored (and a warning will be issued), if any non-standard sequencer mode is active. The definition is stored, however, and can be (re)activated by changing the sequencer mode to STRD with SQGB",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The DCRT command defines where the detailed error map data is to be stored, within the test processor or in the external memory (RDRAM).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "TP The error map data is stored within the test processor. This is the default. RAM The error map data is stored in the external memory as the vector memory.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The performance is better in the former case, but the external memory provides much more space. The external memory is especially useful when you set the result granularity to 8 with DCRM",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "DCRT sets the location of the detailed error map on the port level. If the timing ports and vector ports of a multi-port setup are not identical, it is the vector ports that determine the error map location.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This example defines that 6000 cycles will be compressed into one Overview Error Map bit when the next test will be executed.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "DCGM ALL,STRT,NONE # Start recording at first cycle: DCRP EMAP,0,(@) # Record 1 bit results on edge level: DCRM EMAP,8,PF,(@) # Put detailed Error Map into external memory: DCRT RAM,(@) # Execute functional test FTST?",
+      "in_cited_pages": true,
+      "in_answer": false
+    }
+  ]
+}

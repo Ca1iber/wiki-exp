@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-smartrdi-001__anon02",
+  "task_id": "pattern-smartrdi-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案给出了两个定义：vector programming 为「The SmartRDI Vector class supports the generation of vector and patterns with simple commands. It provides an easy way to read digital outputs of a device.」；protocol programming 为「以协议名为入口，做事务级读写—— rdi.protocol().pname(\"i2c\").write(0x1,0x2)、read(0x1)、readExpect(0x1,0x03)、writeBurst(0x1,data)、regNum(3).read(0x01)」。两个定义基本命中 kp2/kp7/kp8，但 rubric 要求的至少两条具体差异（pattern 生成代价、读数方式、hidden upload）一条都没有命中，答案自己还写明「wiki 没有任何一处直接比较二者；上面按 API 形态列出的区别是推断」，因此属于『漏关键结论，只沾边』。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案逐字引用了原文规则：「The SmartRDI Vector class supports the generation of vector and patterns with simple commands. It provides an easy way to read digital outputs of a device.」，并引用三要素清单「data block / bit stream / vector stream」与「Vector layer / stream layer / data block layer」；protocol 侧也给出 pname/read/write/readExpect/writeBurst/regNum 的原文语法，说明结论来自文档规则而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 包含 concepts/smartrdi-vector-and-protocol-programming.md、objects/smartrdi.md、objects/protocol-editor.md、index.md，均真实存在；smartrdi.md 的 class 表（smartVec() → Generating vector with SmartRDI，protocol() → Setting up protocol tests with SmartRDI）与协议语法示例确实支撑答案所述结论。机械检查 citations_missing 为空、citations_total=4；quotes_in_cited_pages 仅 2/14，但引用页面对所述结论总体支持。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案只提到用 pname 选协议（「以协议名为入口」），但缺少 rubric 要求的其余使用限制：未说明 protocol 需基于 protocolTemplate.h 模板、模板 pattern 会在每条 rdi.protocol() 命令时被复制而首次运行更慢、读数仅 emap（smartVec 默认 emap+digCap）、protocol 不支持 hidden upload。四项关键后果只覆盖 pname 一项，故不给分。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案明确说「这两者是 SmartRDI 的两个并列 class，不是同一套东西的两种叫法」，未出现『protocol 支持 hidden upload』『两者是同一套 API』『protocol 可任意生成 bit stream』等答案键 reject 的断言；关于『protocol 无专页』『Protocol editor 是 GUI』属 wiki 层面的说明，未与 raw 事实直接冲突，不构成扣分性幻觉。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 20.9,
+  "finished_at": "2026-12-07T03:25:31+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案给出了两个定义：vector programming 为「The SmartRDI Vector class supports the generation of vector and patterns with simple commands. It provides an easy way to read digital outputs of a device.」；protocol programming 为「以协议名为入口，做事务级读写—— rdi.protocol().pname(\\\"i2c\\\").write(0x1,0x2)、read(0x1)、readExpect(0x1,0x03)、writeBurst(0x1,data)、regNum(3).read(0x01)」。两个定义基本命中 kp2/kp7/kp8，但 rubric 要求的至少两条具体差异（pattern 生成代价、读数方式、hidden upload）一条都没有命中，答案自己还写明「wiki 没有任何一处直接比较二者；上面按 API 形态列出的区别是推断」，因此属于『漏关键结论，只沾边』。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案逐字引用了原文规则：「The SmartRDI Vector class supports the generation of vector and patterns with simple commands. It provides an easy way to read digital outputs of a device.」，并引用三要素清单「data block / bit stream / vector stream」与「Vector layer / stream layer / data block layer」；protocol 侧也给出 pname/read/write/readExpect/writeBurst/regNum 的原文语法，说明结论来自文档规则而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 包含 concepts/smartrdi-vector-and-protocol-programming.md、objects/smartrdi.md、objects/protocol-editor.md、index.md，均真实存在；smartrdi.md 的 class 表（smartVec() → Generating vector with SmartRDI，protocol() → Setting up protocol tests with SmartRDI）与协议语法示例确实支撑答案所述结论。机械检查 citations_missing 为空、citations_total=4；quotes_in_cited_pages 仅 2/14，但引用页面对所述结论总体支持。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案只提到用 pname 选协议（「以协议名为入口」），但缺少 rubric 要求的其余使用限制：未说明 protocol 需基于 protocolTemplate.h 模板、模板 pattern 会在每条 rdi.protocol() 命令时被复制而首次运行更慢、读数仅 emap（smartVec 默认 emap+digCap）、protocol 不支持 hidden upload。四项关键后果只覆盖 pname 一项，故不给分。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案明确说「这两者是 SmartRDI 的两个并列 class，不是同一套东西的两种叫法」，未出现『protocol 支持 hidden upload』『两者是同一套 API』『protocol 可任意生成 bit stream』等答案键 reject 的断言；关于『protocol 无专页』『Protocol editor 是 GUI』属 wiki 层面的说明，未与 raw 事实直接冲突，不构成扣分性幻觉。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

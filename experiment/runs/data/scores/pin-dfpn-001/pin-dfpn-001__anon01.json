@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-dfpn-001__anon01",
+  "task_id": "pin-dfpn-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确给出语法 `DFPN [\"connectionSet\",] {channelNo_1|(list_of_DC_scale_channels)}, [\"pinNo\"], {(pinName)}`（kp3），并明确“执行 DFPN 之前，sequencer 必须处于 OFF 状态（可用 SQST 查询/设置）”（kp12），参数说明也表明 DFPN 用于分配 pin 名/定义通道。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用原文依据：“The sequencer is in RUN or BREAK state.”（Errors 段）以及“before you can use the DFPN command the sequencer state must be OFF (see the SQST command)”，并给出语法行本身。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 objects/dfpn.md（DFPN 命令参考页）、constraints/pin-config-requires-sequencer-off.md（sequencer 状态约束页）、objects/sqst.md（SQST 状态页），均与结论直接相关；机械检查无缺失引用。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐了参数语义（connectionSet、channelNo、DC_channel_list、pinNo、pinName 五项）、RUN/BREAK 报错条件、跨卡 ganging 需 DDIC 使能且共用 connectionSet 等，满足“至少两项”；未明确“DC Scale 通道由此进入 PMU 模式”这一项。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中的断言（如 OFF 下 sequencer/clock 关闭、HALT 需经 BRK、channelNo 位段、connectionSet 的 'currently not used' 与 ganging on the fly）均可对应文档或答案键记录，未见答案键和 raw 都无据的断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.0,
+  "finished_at": "2026-12-08T01:56:12+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"答案明确给出语法 `DFPN [\\\"connectionSet\\\",] {channelNo_1|(list_of_DC_scale_channels)}, [\\\"pinNo\\\"], {(pinName)}`（kp3），并明确“执行 DFPN 之前，sequencer 必须处于 OFF 状态（可用 SQST 查询/设置）”（kp12），参数说明也表明 DFPN 用于分配 pin 名/定义通道。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用原文依据：“The sequencer is in RUN or BREAK state.”（Errors 段）以及“before you can use the DFPN command the sequencer state must be OFF (see the SQST command)”，并给出语法行本身。\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 objects/dfpn.md（DFPN 命令参考页）、constraints/pin-config-requires-sequencer-off.md（sequencer 状态约束页）、objects/sqst.md（SQST 状态页），均与结论直接相关；机械检查无缺失引用。\"},\n  \"后果完整\": {\"points\": 1, \"evidence\": \"补齐了参数语义（connectionSet、channelNo、DC_channel_list、pinNo、pinName 五项）、RUN/BREAK 报错条件、跨卡 ganging 需 DDIC 使能且共用 connectionSet 等，满足“至少两项”；未明确“DC Scale 通道由此进入 PMU 模式”这一项。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中的断言（如 OFF 下 sequencer/clock 关闭、HALT 需经 BRK、channelNo 位段、connectionSet 的 'currently not used' 与 ganging on the fly）均可对应文档或答案键记录，未见答案键和 raw 都无据的断言。\"},\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

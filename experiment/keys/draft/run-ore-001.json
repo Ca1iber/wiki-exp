@@ -1,0 +1,157 @@
+{
+  "task_id": "run-ore-001",
+  "question": "离线结果仿真（ORE）是什么？它注入的是哪一层数据、怎样判定？",
+  "scope": "仅限 raw 中 Offline Result Emulation（02.07.12）子树对 ORE 的定义、目的、注入层级与判定方式的说明，以及 Digital / Parametric / analog（含 capture）三条注入路径；不要求 SmartRDI 配置、具体示例代码或 license 配置步骤。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "ORE（offline result emulation，离线结果仿真）允许用户自定义测试与测量结果，用于在器件可用之前离线验证、调试和回归测试 test flow、test method 与 DSP routine，且不需要录制数据。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12_Offline_Result_Emulation.htm",
+      "quote": "Offline result emulation (ORE) enables user defined test and measurements results for offline verification, debugging and regression testing of test flows, test methods, and DSP routines before the device is available, without needing recorded data."
+    },
+    {
+      "id": "kp2",
+      "point": "ORE 的用途是让测试程序在首颗器件可用前就能被评估：用户依据器件规格定义测试程序应检出的各类 failure，从而补充 pre-silicon 阶段对生产过程的评估。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12_Offline_Result_Emulation.htm",
+      "quote": "On the basis of the device specification you define different kinds of failures that your test programs shall detect. With ORE you can start evaluating the test programs before the first device is available and complement the pre-silicon evaluation of the production process."
+    },
+    {
+      "id": "kp3",
+      "point": "ORE 的直接注入能力有明确边界：不能在最低层直接指定 digital DUT response，不能直接注入 parametric measurement 或 captured waveform 的测试结果，也不能直接注入 test suite 结果或 test flow 结果。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.02_Concept_of_offline_result_emulation.htm",
+      "quote": "It is not possible to directly specify the digital DUT response on the lowest level, directly inject test results for parametric measurements or captured waveforms, and directly inject test suite results or test flow results."
+    },
+    {
+      "id": "kp4",
+      "point": "两条路径的注入层级不同：parametric 结果与 captured waveform 注入在结果链的最底层（lowest level），而 digital cycle failure 注入在 test level。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.02_Concept_of_offline_result_emulation.htm",
+      "quote": "It is important to note that parametric results and captured waveforms are injected at the lowest level of the result chain, whereas digital cycle failures are injected at the test level."
+    },
+    {
+      "id": "kp5",
+      "point": "ORE setup file 定义四类可注入数据：digital pattern fails、parametric values、analog waveforms、digital capture waveforms。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.05_Offline_result_emulation_setup_file.htm",
+      "quote": "In the ORE setup file you can define: Digital pattern fails Parametric values Analog waveforms Digital capture waveforms"
+    },
+    {
+      "id": "kp6",
+      "point": "Digital 路径按名字定位 failure：failure 链接到 pattern 名以及 pin 或 pin group 名，因此必须提供 pattern 名和 pin/pin group 名。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.06.01_Digital_offline_result_emulation.htm",
+      "quote": "Failures are linked to patterns and to pins or pin groups by their name, therefore, you must provide a pattern and pin or pin group name."
+    },
+    {
+      "id": "kp7",
+      "point": "Digital failure 可分配到指定 cycle、cycle 区间或全部 cycle。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.06.01_Digital_offline_result_emulation.htm",
+      "quote": "Failures are assigned to dedicated cycles, ranges of cycles or to all cycles."
+    },
+    {
+      "id": "kp8",
+      "point": "Digital 注入机制：ORE 把 tester cycle 内的每个 X-cycle 关联到一个 receive edge，由 result mode 决定记录哪些 edge；与失败 X-cycle 关联的 edge 会被置为 FAILED。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.06.01.01_Processing_a_setup_file_for__digital__offline_result_emulation.htm",
+      "quote": "The offline result emulation associates every X-cycle within one tester cycle with one receive edge. The result mode (which is set in the Result Configuration window) determines which edges are used. The failure injection requires that you request one bit codes in the result configuration ( P/F of the Result Width group in the Result Mode tab), and define the edges in the Edge to Result Relation sub-window, one edge per result (see the example below). The edges that are associated with a failing X-cycle will be set to FAILED."
+    },
+    {
+      "id": "kp9",
+      "point": "Parametric 路径通过名字关联：measurement 链接到 FlexDC task 对象名（可选再指定调用它的 test suite 名），名字作为 execute() 成员函数的附加参数，test method 代码不需要结构性改动。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.06.02_Parametric_offline_result_emulation.htm",
+      "quote": "Measurements are linked to FlexDC task objects by name (and optionally name of the calling test suite) No structural change in test method code required (only names need to be introduced) The name is an additional parameter for the execute() member functions"
+    },
+    {
+      "id": "kp10",
+      "point": "波形捕获（analog API）路径通过 SmartCalc result handle 关联：waveform 链接到 data upload，使用 SmartCalc 的 test method 无需改动，方案覆盖 SmartCalc 与 Burst upload。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.06.03_Offline_result_emulation_for_the_analog_API.htm",
+      "quote": "Waveforms are linked to data uploads by SmartCalc result handles No changes required in test methods using SmartCalc Solution covers SmartCalc and Burst upload"
+    },
+    {
+      "id": "kp11",
+      "point": "ORE 只提供数据，判定仍由既有测试逻辑完成：注入数据作为第二阶段测试的输入，digital 由 pattern 逐 cycle 比对，parametric/captured waveform 通常在 test method 内由 TEST() 语句决定测试结果。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.02_Concept_of_offline_result_emulation.htm",
+      "quote": "The data captured at the first stage becomes the input for the second stage which performs tests, for example comparing actual against expected values (limits), that lead to pass/fail (P/F) results. For the digital DUT responses, this is handled by patterns on a cycle-by-cycle basis. For parametric results and captured waveforms this is typically done inside a test method, with TEST() statements determining the test results."
+    },
+    {
+      "id": "kp12",
+      "point": "ORE 仅在 offline 且启用时生效：offline 未启用时 parametric/captured waveform 返回硬编码值（通常 0.0）、digital pattern 总是 pass；online 模式下无论是否启用 ORE 都无影响。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.02_Concept_of_offline_result_emulation.htm",
+      "quote": "SmarTest runs in offline mode and offline result emulation is disabled: Hard coded values will be returned for parametric measurements and captured waveforms (typically 0.0). Digital patterns will always pass. SmarTest runs in offline mode and offline result emulation is enabled: Parametric values and captured waveforms are taken from the ORE setup data configuration file which has an XML based data format. For digital patterns, failing cycles are specified in this file. SmarTest runs in online mode: offline result emulation has no effect, no matter if enabled or not."
+    },
+    {
+      "id": "kp13",
+      "point": "ORE 需要 S&S_TOOLS_PACKAGE 软件许可；没有该许可时 ORE 被禁用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12_Offline_Result_Emulation.htm",
+      "quote": "Offline result emulation (ORE) is available with the S&S_TOOLS_PACKAGE SW license. If this license is not available ORE is disabled."
+    },
+    {
+      "id": "kp14",
+      "point": "另一页对注入层级的表述为：参数值与仿真波形在 test method 层注入，digital fails 在 firmware 层注入，且 firmware 层的注入使 digital fails 在 test method API 层也可见。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.12.05_Offline_result_emulation_setup_file.htm",
+      "quote": "SmarTest injects emulation waveforms and parametric values on test method level and digital fails on the firmware level. The injection on the firmware level implies that the digital fails are visible on the test method API level as well."
+    }
+  ],
+  "accept": [
+    "ORE 即 offline result emulation / 离线结果仿真，用用户自定义的仿真数据代替真实器件响应。",
+    "ORE 解决“离线执行没有真实 DUT 响应”的问题，使 test flow/test method/DSP routine 可在首颗器件前调试与回归。",
+    "注入的是 data/measurement 层：parametric 值、捕获波形、digital cycle 级 failure；不是最终 P/F、test suite 结果或 bin/test flow 结果。",
+    "Digital：按 pattern/pin 名指定 X-cycle 级 fail，最终反映为 result edge 的 FAILED。",
+    "Parametric：按 FlexDC task/measurement 名匹配，名字作为 execute() 的附加参数。",
+    "Capture：波形通过 SmartCalc result handle 关联到 data upload。",
+    "判定仍由 pattern 的逐 cycle 比较和 test method 的 TEST() 语句完成，ORE 不代替这些判定逻辑。",
+    "提到 ORE 只在 offline 模式有意义，online 模式无影响；或未启用时返回硬编码 0.0、digital 总 pass。"
+  ],
+  "reject": [
+    "ORE 直接注入 pass/fail 结果、test suite 结果、bin 或 test flow 结果。",
+    "ORE 需要录制真实器件数据（recorded data）才能工作。",
+    "ORE 在 online 模式下同样生效。",
+    "ORE 可以直接在最低层指定 digital DUT response。",
+    "ORE 只适用于 digital，不适用于 parametric 或 capture。",
+    "把 ORE 说成由被测器件实时产生响应（而非用户自定义的仿真数据）。"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1/kp2（ORE 是什么、解决什么）、kp3（不能直接注入判定）与 kp4 或 kp14（parametric/capture 与 digital 的注入层级不同）中的核心结论；只展开缩写或只讲用途不算。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否引用 ORE 概念页（02.07.12.02）或 setup file 页（02.07.12.05）的规则/原文来说明注入层级与判定分工。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "所引页面确实支持其结论：概念页支持 lowest level/test level 与“不能直接注入结果”，setup file 页支持四类数据及 test method/firmware 层说法。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说明注入数据随后由 pattern 逐 cycle 比对、TEST() 语句判定（kp11），并至少提到一项生效前提或边界（offline+启用、online 无影响、license，kp12/kp13）。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 ORE 直接决定 bin/test flow、注入真实 DUT 数据、online 也生效、可在最低层指定 digital response）扣 1 分。"
+    }
+  ],
+  "uncovered": [
+    "文档未直接说明启用 ORE 后最终 binning/test flow 结果会如何变化；只说明不能直接注入 test flow 结果（kp3），注入数据与正常 binning 的关系需推断。",
+    "ORE 章节内未说明其与 Hardware Response Emulator 的关系或差异，两页仅互相链接；不能据链接推断二者等价。",
+    "文档未逐字说明注入的 digital fail 是否驱动 test suite 的 fail branch 或改变 binning；只说在 test method API 层可见、并在 Pattern Debug 中显示。",
+    "总览只说 ORE 可用于 DSP routine 的回归测试，未说明对 DSP routine 的具体注入粒度或数据形式。"
+  ],
+  "notes": "1) kp4 与 kp14 是同一主题在两页的不同层级命名：概念页（129322/02.07.12.02）说 parametric/capture 在 lowest level of the result chain、digital cycle failure 在 test level；setup file 页（128892/02.07.12.05）说 parametric values 与 emulation waveforms 在 test method level、digital fails 在 firmware level（并在 test method API 层可见）。raw 未见页面调和这两种命名，按共用规矩并列记录、不选边；评分时两者任一表述均可，只要区分“参数值/波形这类数据在判定之前注入”与“digital 注入的是 cycle 级 fail”，且不声称注入最终判定。两者共同点：都不能直接注入 test suite/test flow 结果。2) kp3 的一句原文同时否定三类直接注入；“test results” 指 parametric/capture 的 P/F 结果，“test suite results/test flow results” 指更高层判定。3) kp8 同页还说明 x-mode 由 base wavetable 的 STATEMAP 或 device cycle 名确定；为控制 key point 粒度未单列。4) kp12 合并了同页连续三个模式段落，作为一条“生效条件”结论；如评分偏好拆分，可按 offline-disabled/offline-enabled/online 分别计。5) 题目不要求但 raw 另载：ORE 需要由 activation test method 读取 setup file；analog/digital capture 的 test method 若未用 SmartCalc API 需改用（02.07.12.03）；未单列为 key point。6) 所有 quote 均为对应 raw 页归一化后的连续原文，已通过 validate_key.py --strict。"
+}

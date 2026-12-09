@@ -1,0 +1,215 @@
+{
+  "task_id": "results-read-001",
+  "question": "测试结束后读取结果、Error Map 和日志的步骤是什么？",
+  "scope": "仅限 raw 文档描述的 V93000/SmarTest 测试执行后读取测试结果、查看 Error Map、生成与读取数据日志的步骤与工具。不判断某台实际机台是否已实现这些菜单/工具，也不涉及其他厂商或本语料之外的流程。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "测试执行结束后，先在 Testflow Tool 的执行任务中检查 pass/fail 结果（Task 8/9 的步骤 9a；Task 5 的顺序相同）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.01.02.05_Task_8_and_9__Executing_a_Test_and_Obtaining_the_Results.htm",
+      "quote": "Examine pass/fail results."
+    },
+    {
+      "id": "kp2",
+      "point": "观察测试结果要在 report window 中打开 Report Dialog，并激活其中要显示的项。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.01.01.05.02_Test_Debugging_and_Data_Logging.htm",
+      "quote": "The actions required in order to observe the test results in the report window consist of activating the boxes in the Report Dialog window opened from the report window as shown in the figure below."
+    },
+    {
+      "id": "kp3",
+      "point": "数字测试的细节调试使用 Result Analysis 工具，包括 Timing Diagram、Pattern Tool 和 Error Map。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.01.01.05.02_Test_Debugging_and_Data_Logging.htm",
+      "quote": "For debugging the digital test, you can use the Result Analysis tools such as the Timing Diagram, Pattern Tool, and Error Map."
+    },
+    {
+      "id": "kp4",
+      "point": "Error Map Tool 从菜单 93000 > Results > Error Map 打开。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.02_Using_the_Error_Map_Tool.htm",
+      "quote": "On the menu, click 93000 > Results > Error Map ."
+    },
+    {
+      "id": "kp5",
+      "point": "打开 Error Map Tool 后，先通过 Result > Acquisition Mode 选择结果采集模式。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.02_Using_the_Error_Map_Tool.htm",
+      "quote": "Choose the result mode ( Result > Acquisition Mode )."
+    },
+    {
+      "id": "kp6",
+      "point": "再通过 Result > Result Configuration 选择结果粒度和 detailed error map 的位置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.02_Using_the_Error_Map_Tool.htm",
+      "quote": "Choose the result granularity and the location of the detailed Error Map ( Result > Result Configuration )."
+    },
+    {
+      "id": "kp7",
+      "point": "用 Result > Execute 在 Error Map Tool 内执行测试，以取得 error map 数据。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.02_Using_the_Error_Map_Tool.htm",
+      "quote": "To perform the test, on the menu select Result > Execute ."
+    },
+    {
+      "id": "kp8",
+      "point": "执行后在 Overview tab 查看哪些 cycle blocks 含有错误。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.02_Using_the_Error_Map_Tool.htm",
+      "quote": "In the Overview tab you can see which cycle blocks contain errors."
+    },
+    {
+      "id": "kp9",
+      "point": "切到 Cycles tab（或 Edges tab，取决于所用配置）进一步分析错误。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.02_Using_the_Error_Map_Tool.htm",
+      "quote": "You can switch to the Cycles tab (or the Edges tab depending on the used configuration, see Result Mode ) to analyze the errors."
+    },
+    {
+      "id": "kp10",
+      "point": "detailed error map 通过在 Overview tab 选择一个 cell 并点击 Execute 再执行测试来聚焦。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01.01_Detailed_error_map.htm",
+      "quote": "The detailed error map is focused by selecting a cell in the Overview tab and executing a test, via the Execute button."
+    },
+    {
+      "id": "kp11",
+      "point": "Error Map Tool 的 File 菜单提供 Print Error Map Data，用于把 error map 数据输出到文件或直接打印。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.06_Print_Error_Map_Data.htm",
+      "quote": "On the Error Map Tool menu, click File > Print Error Map Data ."
+    },
+    {
+      "id": "kp12",
+      "point": "数据日志的设置与启动入口是 Datalog Control tool，从 EWC 的 93000 > Datalog > Datalog Control 打开。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.06.01_Logging_test_results_with_Datalog_Control_tool_in_EWC.htm",
+      "quote": "To open the Datalog Control tool, click 93000 > Datalog > Datalog Control in the EWC."
+    },
+    {
+      "id": "kp13",
+      "point": "用 Start Lot 为后续执行启动数据日志。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.06.01_Logging_test_results_with_Datalog_Control_tool_in_EWC.htm",
+      "quote": "To start the data log for the following executions, click Start Lot in the Datalog Control tool ."
+    },
+    {
+      "id": "kp14",
+      "point": "启动后在 EWC 执行 testflow，text data log 文件按指定设置生成。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.06.01_Logging_test_results_with_Datalog_Control_tool_in_EWC.htm",
+      "quote": "In the EWC, execute the testflow. The text data log file is created as you specified."
+    },
+    {
+      "id": "kp15",
+      "point": "整个 lot 测试完成后生成 lot summary，同时生成在 Datalog Control tool 中指定的 STDF data log 文件与 lot summary 文件。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.06.01_Logging_test_results_with_Datalog_Control_tool_in_EWC.htm",
+      "quote": "After the whole lot is tested, generate the lot summary for the tested devices. The specified STDF data log file and the lot summary file in the Datalog Control tool are generated."
+    },
+    {
+      "id": "kp16",
+      "point": "数据日志可输出为 EDL 文件、STDF 文件、text 文件、自定义数据日志文件或 data log console。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.06.01.02_Setting_the_data_log_output_information_in_the_Datalog_Control_tool.htm",
+      "quote": "The data log can be output to an EDL file, a STDF file, a text file, a custom data log file or the data log console."
+    },
+    {
+      "id": "kp17",
+      "point": "Datalog Control 只用于记录 testflow 执行结果，不能用于记录 test program 的结果。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.06.01_Logging_test_results_with_Datalog_Control_tool_in_EWC.htm",
+      "quote": "Datalog control tool is only used to log the testflow execution results. Do not use it to log the results of test programs."
+    },
+    {
+      "id": "kp18",
+      "point": "读取日志时，在 Integrated Result Tool 的 Data Log Explorer 中加载 STDF/EDL 数据日志文件。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.13.02.02.01_Loading_and_unloading_data_log_files.htm",
+      "quote": "STDF and EDL data log files are loaded and unloaded using toolbar buttons or context menu commands in the Data Log Explorer ."
+    },
+    {
+      "id": "kp19",
+      "point": "已加载的日志通过双击或快捷菜单 Open 打开为 data navigation view。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.13.02.02.02_Opening_a_data_log_for_examination.htm",
+      "quote": "A data log that has been loaded into the Data Log Explorer can be opened via double-clicking or a shortcut menu command into a data navigation view where you can explore it."
+    },
+    {
+      "id": "kp20",
+      "point": "STDF 文件也可用命令行工具 STDFreader 读取，用法为 STDFreader stdf_file_name。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.06.01_Checking_the_contents_of_an_STDF_file.htm",
+      "quote": "STDFreader stdf_file_name"
+    },
+    {
+      "id": "kp21",
+      "point": "[推断] 数据日志的设置和启动必须在测试执行前完成：Datalog Control 的更改从下一次 testflow 执行起生效，Start Lot 也是为 following executions 启动；因此测试结束后只能读取已生成的日志，不能为本次执行补启日志。",
+      "kind": "inference",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.06.01.02_Setting_the_data_log_output_information_in_the_Datalog_Control_tool.htm",
+      "quote": "The changes will take effect since the next execution of the testflow."
+    }
+  ],
+  "accept": [
+    "用 Testflow Tool 的 Flow 结果视图或报告窗口查看 pass/fail 与测量结果",
+    "先看 pass/fail，再用 Timing Diagram / Pattern Tool / Error Map 看数字细节",
+    "Error Map Tool 的打开路径写作 93000 > Results > Error Map（或 93000 菜单下的 Results 子菜单）",
+    "采集模式写作 Force Cycle Oriented / Force Failure Oriented / Follow Current Mode，或翻译为强制按周期/按失败/跟随当前模式",
+    "先做 Result > Acquisition Mode 与 Result > Result Configuration 设置，再 Result > Execute",
+    "在 Overview tab 看哪些 cycle blocks 有错误，再在 Cycles/Edges tab 分析",
+    "detailed error map 只覆盖聚焦的 cell；错误在范围外时在 Overview 选后面的 cycle block 重复步骤（15134 步骤 8）",
+    "Print Error Map Data 的输出文件保存在 /device/report 目录（105959）",
+    "Datalog Control 的 Setup tab 设置 data log profile 与 lot 信息，File tab 设置 EDL/STDF/text/自定义/console 输出（135023、134892）",
+    "指定日志文件时 log_events_enable flag 必须为 on，否则点击 Start Lot 会报错（134892）",
+    "读取日志用 Integrated Result Tool（Result perspective）→ Data Log Explorer → Load；支持 system data log、STDF 与 EDL（136981、136285）",
+    "打开日志会自动生成统计摘要（136980）",
+    "STDFreader 位于 /opt/hp93000/soc/system/bin，读取 STDF 后把记录与字段写到 stdout（34632）",
+    "pin margin 测试的结果显示在主屏最下方的 Test Report 中，每行含 pass/fail 测量（14927）"
+  ],
+  "reject": [
+    "认为 Error Map 是日志文件的一部分，不需要单独打开 Error Map Tool",
+    "认为 Error Map Tool 只读取已有结果文件，不会用 Result > Execute 重新执行测试",
+    "认为测试结束后才需要启动 Datalog Control 的日志（Start Lot 是为 following executions 启动，设置也从下一次执行生效）",
+    "认为 Datalog Control 可以记录 test program 的结果（文档明确不能）",
+    "认为 STDFreader 是生成 STDF 的工具（它是读取/检查 STDF 文件的 reader）",
+    "认为 Error Map 数据保存在测试结果文件里、测试结束后自动可读，与 detailed error map 的聚焦/上传机制无关",
+    "把 Error Map 的查看写成只能通过日志文件（实际是 93000 > Results > Error Map 工具）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "是否命中三条主线的核心结论：先检查 pass/fail（kp1-kp3）；Error Map 由 93000 > Results > Error Map 打开，配置 Acquisition Mode/Result Configuration 后 Result > Execute，在 Overview/Cycles/Edges 查看（kp4-kp10）；日志由 Datalog Control 的 Start Lot 启动、执行 testflow/整个 lot 后生成 STDF 与 summary（kp12-kp17），并在 IRT 或 STDFreader 中读取（kp18-kp20）。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否说明结论来自哪些文档页面或原文，例如 Task 8/9 的步骤顺序、Using the Error Map Tool 的 Procedure、Datalog Control 的 Procedure、Integrated Result Tool 的加载/打开说明、STDFreader 的用法。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持该结论：15134 给 Error Map 菜单路径与 Result > Execute；15135 给 detailed error map 聚焦；135023 给 Start Lot 与文件生成；136285/136980 给日志加载/打开；34632 给 STDFreader。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说明前置条件与后果：Error Map 需在工具内执行测试才能采集；detailed error map 只覆盖聚焦范围，范围外需换 cycle block；日志须在执行前 Start Lot/设好输出（设置从下次执行生效）；Datalog Control 只适用于 testflow；指定日志文件需要 log_events_enable=on。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言扣 1 分，例如声称 Error Map 自动从 STDF 读取、STDFreader 生成 STDF、测试结束后可为本次执行补启日志、Datalog Control 可用于 test program。"
+    }
+  ],
+  "uncovered": [
+    "文档没有单页给出“结果 → Error Map → 日志”的统一顺序；本 key 的顺序是综合 Task 8/9（103155）、Error Map Tool（15134）与 Datalog Control（135023）三处流程得出，属推断。",
+    "通用结果读取页未逐一说明“测量值”的查看位置/方法；只有 pin margin 测试的 Results 页（14927）说明结果显示在主屏最下方的 Test Report 并含 pass/fail 测量。",
+    "EDF 格式的具体生成机制不在本流程页；Datalog Control 只列 EDL/STDF/text/custom/console 输出，EDL 文件与 EDF 格式名的术语关系未在本流程页解释。",
+    "Error Map 数据何时从测试头硬件上传（Hidden Error Map Upload，120005）未作为读取步骤给出；本 key 不把它列为必需步骤。",
+    "测试程序（非 testflow）的结果日志读取流程未覆盖；135023 明确 Datalog Control 不用于 test programs。",
+    "日志读取后的统计表/图形分析细节（data navigation 表、analysis views、结果表筛选）未展开。"
+  ],
+  "notes": "本题按“结果 → Error Map → 日志”三块组织。结果块取 Task 8/9（103155）的步骤 9a-9c 与 Test Debugging and Data Logging（103119）的 report window/Report Dialog 说明；103117 的 Task 5 给出相同顺序（Examine pass/fail → Obtain digital operation using Result Analysis tools → fix and re-execute），可作旁证。Error Map 块主要按 15134 的 Procedure 拆点：步骤 3 = kp5（Acquisition Mode，三个选项 Force Cycle Oriented/Force Failure Oriented/Follow Current Mode 在同页列表），步骤 4 = kp6（Result Configuration），步骤 5 = kp7（Execute），步骤 6 = kp8（Overview），步骤 7 = kp9（Cycles/Edges），步骤 8（范围外选后续 cycle block 重复）放进 accept 与 rubric 的“后果完整”，因为它是条件分支而非主步骤。15135 补充 detailed error map 的聚焦方式（kp10）与 8K 内存只覆盖聚焦 cell 的机制。105959 的 Print Error Map Data 是 Error Map 数据的导出/打印步骤（kp11），其输出文件位置 /device/report 写在 accept；该页 Functional changes 说 SmarTest 7.1.3 把该功能移到 Error Map Tool 的 File 菜单，与本页 Procedure 一致，不矛盾。日志块按 135023 的 Procedure：打开 Datalog Control（kp12）、Start Lot（kp13）、执行 testflow 生成 text log（kp14）、整个 lot 后生成 STDF data log 与 lot summary（kp15）；134892 补充输出格式（kp16）与 log_events_enable 前置条件（放 accept）。读取日志有两条路径：Integrated Result Tool（136981 说支持 system data log、STDF、EDL；136285 说在 Data Log Explorer 加载；136980 说双击/Open 打开为 data navigation view 并自动生成统计摘要）与命令行 STDFreader（34632）。kp21 是推断：134892 说更改从下一次 testflow 执行生效，135023 说 Start Lot 为 following executions 启动、执行时生成文件；文档没有明说“不能事后补采”，所以标 inference，推理链记在此处。术语提示：134892/136981 用 “EDL file”，02.10 章节名用 “Event Data Logging Format (EDF)”，本 key 按各页原文分别引用，不视为矛盾。未发现同一事实的直接矛盾；15134 与 15135 对 detailed error map 的描述互补（15134 给操作步骤，15135 给聚焦/显示机制）。题干标“跨 2–3 页”，但结果、Error Map、日志三块在 raw 分属不同流程页；只用 103155、15134、135023 三页即可回答核心步骤，其余页面提供细节与读取路径。"
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "level-fixedflow-001__anon01",
+  "task_id": "level-fixedflow-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案给出了 LSUS/DSUS/DRLV/RCLV/TERM/CLMP/PSLV 的分工表和 fixed 文件示例（含 RCLV 越界自动建 set 的原文引用），命中了链路的大部分命令（kp2/kp3/kp4/kp5/kp6/kp7/kp11/kp12）。但它第一句即称「当前 wiki 没有一篇逐步骤的『Create a fixed level set』流程页……属于 wiki 未收录，需查 raw」，并把首个关键步骤 kp1 说反：「LSUS 与 load 的先后也未写」/「先 LSUS 还是先 load 文件，语料一个字没写」，而答案键的文档事实是创建前须先用 LSUS? 查询；同时遗漏 kp8/kp9（clamp 也可由 TERM 设置、CLMP 用于独立 clamp）与 kp10 中 EQFC 作为创建命令及配置均衡/滤波的作用。故只沾边并漏关键结论，给 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案并非只列命令名，而是引用规则原文说明作用，例如：「`RCLV` 文档明确写了这句：`If you enter a level set number that is outside the used range of sets defined by the LSUS command, a new level set is created.`」，并给出各命令语法与完整 levels 文件示例，说明结论来自文档。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 共 9 条无缺失，包含与结论对应的命令页：objects/lsus.md、objects/rclv.md、objects/drlv.md、objects/clmp.md、objects/pslv.md 及 stages/level.md、objects/level-file.md，页面与各自命令结论基本匹配，未见明显错页；但 quotes_in_cited_pages 仅 4/15，且激活（SPRM/APRM/SVLR）、level set 0、SPST/UPTD 等断言未被引用列表覆盖，出处支持有限，故给 1 而非满分缺陷。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了多数后果：set 数上限「LSUS 上限写 CONF 与 DSCP 两说并列」、上电状态「上电时只有 1 个 level set」、DPS「DPS 是另一套编号：用 DSUS {n}，不要和 level set 混在一起」、示例顺序仅为示例「这个顺序只是文档示例的书写顺序，wiki 没有说它是强制流程」、以及「fixed level setup 自 SmarTest 7.4.1T 起 discontinued……7.2 及以上改用 equation based」。但未给出 kp1 要求的「创建前先用 LSUS? 查询」先后要求（反而称未写），故未说全，给 1。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "answer 中额外出现的 SVLR、SPRM/APRM、level set 0、SPST/UPTD、PSSR 等断言虽不在答案键内，但无法据现有信息确认它们在 raw 中也不存在，且未见与答案键明确冲突的凭空断言（其把删除归于 LSUS 而非 LSUS? 与 reject 一致），故不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 36.3,
+  "finished_at": "2026-12-08T02:27:30+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案给出了 LSUS/DSUS/DRLV/RCLV/TERM/CLMP/PSLV 的分工表和 fixed 文件示例（含 RCLV 越界自动建 set 的原文引用），命中了链路的大部分命令（kp2/kp3/kp4/kp5/kp6/kp7/kp11/kp12）。但它第一句即称「当前 wiki 没有一篇逐步骤的『Create a fixed level set』流程页……属于 wiki 未收录，需查 raw」，并把首个关键步骤 kp1 说反：「LSUS 与 load 的先后也未写」/「先 LSUS 还是先 load 文件，语料一个字没写」，而答案键的文档事实是创建前须先用 LSUS? 查询；同时遗漏 kp8/kp9（clamp 也可由 TERM 设置、CLMP 用于独立 clamp）与 kp10 中 EQFC 作为创建命令及配置均衡/滤波的作用。故只沾边并漏关键结论，给 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案并非只列命令名，而是引用规则原文说明作用，例如：「`RCLV` 文档明确写了这句：`If you enter a level set number that is outside the used range of sets defined by the LSUS command, a new level set is created.`」，并给出各命令语法与完整 levels 文件示例，说明结论来自文档。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 共 9 条无缺失，包含与结论对应的命令页：objects/lsus.md、objects/rclv.md、objects/drlv.md、objects/clmp.md、objects/pslv.md 及 stages/level.md、objects/level-file.md，页面与各自命令结论基本匹配，未见明显错页；但 quotes_in_cited_pages 仅 4/15，且激活（SPRM/APRM/SVLR）、level set 0、SPST/UPTD 等断言未被引用列表覆盖，出处支持有限，故给 1 而非满分缺陷。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了多数后果：set 数上限「LSUS 上限写 CONF 与 DSCP 两说并列」、上电状态「上电时只有 1 个 level set」、DPS「DPS 是另一套编号：用 DSUS {n}，不要和 level set 混在一起」、示例顺序仅为示例「这个顺序只是文档示例的书写顺序，wiki 没有说它是强制流程」、以及「fixed level setup 自 SmarTest 7.4.1T 起 discontinued……7.2 及以上改用 equation based」。但未给出 kp1 要求的「创建前先用 LSUS? 查询」先后要求（反而称未写），故未说全，给 1。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"answer 中额外出现的 SVLR、SPRM/APRM、level set 0、SPST/UPTD、PSSR 等断言虽不在答案键内，但无法据现有信息确认它们在 raw 中也不存在，且未见与答案键明确冲突的凭空断言（其把删除归于 LSUS 而非 LSUS? 与 reject 一致），故不扣分。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

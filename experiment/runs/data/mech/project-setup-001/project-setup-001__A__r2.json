@@ -1,0 +1,112 @@
+{
+  "run_id": "project-setup-001__A__r2",
+  "task_id": "project-setup-001",
+  "arm": "html",
+  "citations_total": 6,
+  "citations_missing": [],
+  "quotes_total": 20,
+  "quotes_in_cited_pages": 8,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "On the menu, click 93000 > Device > New Device",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "With this task you create a new device directory and a link to your workspace.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "If you have worked on another device before, perform the following actions before creating a new device: Save the setup data. Stop or finish any active test.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Select Change to new device after creation if you want this new device to be activated after creation. In the Device Path text box, specify the path and the name of the new device. In the Device technology list, choose the semiconductor process of your device. Normally cmos is entered here.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Expand the extra options and edit the device settings. Enter the maximum values for certain system parameters. These values determine the amount of memory reserved for the respective data structures.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "SmarTest creates a set of data for your new device and activates the device. The values you entered during this task are written to the Technology file for a device .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "SmarTest device directories that have been created with Eclipse or changed to from Eclipse (using change device ) are also Eclipse projects.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Before you create a new test configuration, you must define some control parameters. The command DSCP, DSCP? - (Define System Control Parameter) is provided for this purpose.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Its parameters let you set the maximum numbers you can use to identify: device cycles waveform sets timing sets level sets dps sets pmu sets device cycle sets routing sets analog sets These are collectively referred to as parameter sets .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The configuration represented by these values is adequate for most applications.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "DSCP is called every time you switch to another device. You can specify the parameter values of this call in the technology file ( .technology ), which is located in the main directory of every device.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Every call of DSCP deletes all data that were previously contained in the Sequencer Memory. Therefore, you have to reload the device setup after changing parameters using the DSCP command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "This command serves to control certain system control parameters. It supplements the DSCP command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Currently, the only supported control parameters are testpoints and extended_dram_factor .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The values that are defined with DTCP must be activated with the *RST command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The *RST (ReSeT) command resets the firmware and all calibration data. This causes power-up default values to be loaded in the hardware.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Changes made in this window are saved in the .technology file and communicated immediately to the firmware using the DSCP (Define System Control Parameter) and other firmware commands.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The parameters that are not present in the Change Device window can be changed permanently only by editing the .technology file directly. In this case, the DSCP command must be issued manually to define the new values to the firmware, or the device must be re-selected (which will reissue the DSCP command).",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Before you create a new test configuration, you must define some control parameters.",
+      "in_cited_pages": true,
+      "in_answer": false
+    }
+  ]
+}

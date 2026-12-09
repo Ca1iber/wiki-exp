@@ -1,0 +1,18 @@
+{
+  "task_id": "level-fixedflow-001",
+  "decisions": [
+    {
+      "key_point_id": "kp3",
+      "issue": "draft 把 RCLV 的“越界编号自动建 level set”推广为任意 level 命令；TERM 页要求编号不得超过 LSUS 已用范围。",
+      "decision": "narrow_to_rclv",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.05.02.18_RCLV__RCLV__-__ReCeiver_LeVel.htm",
+          "quote": "If you enter a level set number that is outside the used range of sets defined by the LSUS command, a new level set is created."
+        }
+      ],
+      "rationale": "只保留 RCLV 的原文事实；TERM 的相反要求并列记录，不推广到所有命令。",
+      "applied": "keys/final/level-fixedflow-001.json"
+    }
+  ]
+}

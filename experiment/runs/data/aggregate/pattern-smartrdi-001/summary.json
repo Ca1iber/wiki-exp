@@ -1,0 +1,105 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 3,
+      "total_sd": 0.0,
+      "结论正确_mean": 1,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 42277,
+      "cache_read_tokens_mean": 186304,
+      "output_tokens_mean": 6398.5,
+      "total_tokens_mean": 234979.5,
+      "thinking_tokens_mean": 3006.5,
+      "cost_usd_mean": 0.464499,
+      "cost_usd_total": 0.928999,
+      "num_turns_mean": 14.5,
+      "tool_calls_mean": 13.5,
+      "reads_mean": 7.5,
+      "greps_mean": 4.5,
+      "unique_read_files_mean": 4,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 3,
+      "wiki_reads_mean": 7,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 3,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 103336.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 0.5,
+      "failed_reads_mean": 0.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 1.0,
+        "constraints": 0.5,
+        "objects": 1.5
+      },
+      "grep_modes_mean": {
+        "content": 3.5,
+        "files_with_matches": 1.0
+      }
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 3,
+      "total_sd": 0.0,
+      "结论正确_mean": 1,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 84838,
+      "cache_read_tokens_mean": 598080,
+      "output_tokens_mean": 8515,
+      "total_tokens_mean": 691433,
+      "thinking_tokens_mean": 4270,
+      "cost_usd_mean": 0.936105,
+      "cost_usd_total": 1.87221,
+      "num_turns_mean": 19,
+      "tool_calls_mean": 18,
+      "reads_mean": 6,
+      "greps_mean": 10.5,
+      "unique_read_files_mean": 4.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 1,
+      "wiki_reads_mean": 5.5,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 10.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 216761.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 0.5,
+      "failed_reads_mean": 0.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 1.0,
+        "objects": 1.5,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 9.5,
+        "files_with_matches": 1.0
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "pattern-smartrdi-001",
+      "html": 3,
+      "md": 3,
+      "diff_md_minus_html": 0
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": 0,
+    "md": 0,
+    "html": 0,
+    "tie": 1
+  }
+}

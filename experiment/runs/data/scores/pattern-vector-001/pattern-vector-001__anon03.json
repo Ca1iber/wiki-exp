@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-vector-001__anon03",
+  "task_id": "pattern-vector-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确给出三层包含关系：「pattern（= label）是最大的单位」并引「A label is the name of a pattern」「A pattern is a sequence of vectors and sequencer instructions」；「sequencer construct 是 pattern 内部更小的『指令＋它所生成/占用的那段向量区』的绑定单元」；「vector 是数据侧、被 construct 引用的东西」；末尾总结「pattern 包含 sequencer program，sequencer program 由 sequencer construct 组成，而每个 construct 把一条指令和一段 vector 数据绑在一起」，层级 pattern ⊃ construct ⊃ vector 清晰。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "多处标注来源原文，如「mappings/mapping-pattern.md 引用原文说『A label is the name of a pattern』」；「原文的例子最清楚：label test_1 里有两个 sequencer construct——第一个 = RPTV 指令加上 vector area 中从地址 408 开始的那串 memory words；第二个 = GENV 指令加上 416、424 两个 words」；并区分「raw 引文层的事实」与 wiki 正文定义。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 stages/pattern.md、objects/sequencer.md、objects/vector-setup-file.md、mappings/mapping-pattern.md、concepts/command-reference.md 等，机械检查 citations_missing 为空、页面均存在；正文也回指 raw 段 02.08.04.16.04.01 与 02.06.07.01.04，与结论主题一致。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐了关键细节：「第一个 = RPTV 指令加上 vector area 中从地址 408 开始的那串 memory words」体现一个 label 含多个 construct；「STVA 指向这片物理波形数据的位置」说明 vector 数据在 vector area；「RPTV 的 length 是 vector 数，重复次数才是 cycle 的倍数」体现 repetition 参数。仅未涉及 burst 顺序执行 MAIN labels 这一层，故未给满分。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见无据断言：对 construct 用命令号识别、STVA 指向波形数据、7×5=35 cycles 均标明为原文/页面推断，未臆造 construct 数量上限或把 vector 等同于 sequencer instruction。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 24.7,
+  "finished_at": "2026-12-07T03:26:05+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案明确给出三层包含关系：「pattern（= label）是最大的单位」并引「A label is the name of a pattern」「A pattern is a sequence of vectors and sequencer instructions」；「sequencer construct 是 pattern 内部更小的『指令＋它所生成/占用的那段向量区』的绑定单元」；「vector 是数据侧、被 construct 引用的东西」；末尾总结「pattern 包含 sequencer program，sequencer program 由 sequencer construct 组成，而每个 construct 把一条指令和一段 vector 数据绑在一起」，层级 pattern ⊃ construct ⊃ vector 清晰。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"多处标注来源原文，如「mappings/mapping-pattern.md 引用原文说『A label is the name of a pattern』」；「原文的例子最清楚：label test_1 里有两个 sequencer construct——第一个 = RPTV 指令加上 vector area 中从地址 408 开始的那串 memory words；第二个 = GENV 指令加上 416、424 两个 words」；并区分「raw 引文层的事实」与 wiki 正文定义。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 列出 stages/pattern.md、objects/sequencer.md、objects/vector-setup-file.md、mappings/mapping-pattern.md、concepts/command-reference.md 等，机械检查 citations_missing 为空、页面均存在；正文也回指 raw 段 02.08.04.16.04.01 与 02.06.07.01.04，与结论主题一致。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"补齐了关键细节：「第一个 = RPTV 指令加上 vector area 中从地址 408 开始的那串 memory words」体现一个 label 含多个 construct；「STVA 指向这片物理波形数据的位置」说明 vector 数据在 vector area；「RPTV 的 length 是 vector 数，重复次数才是 cycle 的倍数」体现 repetition 参数。仅未涉及 burst 顺序执行 MAIN labels 这一层，故未给满分。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未见无据断言：对 construct 用命令号识别、STVA 指向波形数据、7×5=35 cycles 均标明为原文/页面推断，未臆造 construct 数量上限或把 vector 等同于 sequencer instruction。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

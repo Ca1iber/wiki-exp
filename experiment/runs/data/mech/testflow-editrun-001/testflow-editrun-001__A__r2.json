@@ -1,0 +1,82 @@
+{
+  "run_id": "testflow-editrun-001__A__r2",
+  "task_id": "testflow-editrun-001",
+  "arm": "md",
+  "citations_total": 10,
+  "citations_missing": [],
+  "quotes_total": 14,
+  "quotes_in_cited_pages": 0,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "To open the Testflow Tool, in the Test Program Explorer view, double-click the testflow item.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In the Test Program Explorer view, right-click the testflow item and select New . The New Testflow window opens. In this window, Enter the testflow name.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "There are two methods to create the sequence of the testflow: Use the Flow Sequence Editor to create the sequence of the testflow. Then use the Flow Data Editor to set up the attributes of all test suites. Add the test suites and bins in the Flow Data Editor as floating test suites and floating bins. Then connect the floating test suites to the testflow.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "On the Setups page of the Flow Data Editor, double-click the File column of the Pin Configuration row to enter the cell editing mode. Press Ctrl + Space to display the list of existing pin configuration files appears.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To load all setup files, on the Setups page , right-click and select Load All Setups .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In the Flow Sequence Editor, click an insertion point to highlight it. The point becomes red. On the Palette, click Run Test (or Run and Branch ) according to your requirement. The New Run Node Wizard opens. Type the test suite name in the Test Suite Name text box. Enter a string describing the test suite in the Comment text box. Select the test to be executed in the test suite. Selecting a test differs depending on the type of test suite. See Selecting a test to be executed , below, for details. Enter the numbers of the timing setup components, level setup components, and the analog set. The descriptions for the setup component are displayed automatically in the filed to the right of the setup component numbers. Enter the pattern name. Click Finish .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Depending on whether you have chosen a \"Run test\" or \"Run and Branch\" node, the pass/fail result determines the further flow of the test.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Flow control nodes represent conditional branches and loops in the testflow.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "After inserting a test suite into the testflow , you can edit the settings of the test suite on the Test suites page of the Flow Data Editor or in the Properties view.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Set the test suite flags, testflow flags, and system flags.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Save the testflow. (See Changing setup data and saving the changes .)",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To output the result to the report window, set the debug_mode testflow flag to any value except off on the Flags page .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To open this dialog, in the SmarTest Work Center, choose Run > Run configurations .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "After you have set the configuration in the Run dialog, keep the dialog open, click Run .",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

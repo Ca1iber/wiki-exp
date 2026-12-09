@@ -1,0 +1,39 @@
+{
+  "anon_id": "project-technology-001__anon01",
+  "task_id": "project-technology-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确说「`.technology` 是每个 device 目录里的一个隐藏文件，用来定这件事：technology 源目录（`cmos` 或 `ecl`）、若干 device 专属系统参数、以及若干系统参数的**上限**」；引用「`DSCP is called every time you switch to another device.`」说明切换 device 时文件值经 DSCP 下发；并写「在 `93000 > Change Device` 对话框（Edit Device 页）里改，值被写入 `.technology`，并**立即用 DSCP 等固件命令告诉固件**」「此时**必须手工补发 DSCP 命令**……或者**重新选一次这个 device**」。核心事实 kp1/kp2/kp3/kp6/kp7/kp9/kp10 均命中。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案多处引原文作依据：「`DSCP is called every time you switch to another device.`」「原文定位：`.technology` 定义 technology 相关设置的源目录、一些 device 专属系统参数、以及一些系统参数的最大值」「`Each device directory contains a .technology file.`」「`supplements the DSCP command`」，而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 objects/technology-file-for-a-device.md、objects/dscp.md、objects/dtcp.md、mappings/mapping-project.md、stages/project.md，均与所述定义、DSCP 调用时机、DTCP 关系相关；机械检查 citations_total=5、citations_missing 为空、quotes_in_cited_pages=11/15，无错页引用。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案涵盖了未定义参数取默认值（`文件里没写的参数，用 DSCP 的默认值`）、DSCP 清空 Sequencer Memory 需重载（`每调一次 DSCP 都会删掉 Sequencer Memory 里原有的一切数据，所以用 DSCP 改完参数必须重载 device setup`）以及窗口与直接编辑的生效差别；但未给出 kp12 的风险警示（修改 .technology 可能导致加载 setup 数据或执行测试出问题、technology 数据规定测试机资源分配、与 device 需求不符时之后可能无法编辑或测试该 device），故后果未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现答案键 reject 类断言：明确「每个 device 目录里的一个隐藏文件」而非 workspace 级；称 DSCP 为「固件命令」；明确「直接编辑……必须手工补发 DSCP 命令，否则固件不知道」；且「把值送到固件」而非上传文件内容。未见与答案键或文档明显冲突的无据断言。"
+    }
+  },
+  "total_reported": 3,
+  "total": 4,
+  "issues": [
+    "total_reported=3 与重算 4 不一致"
+  ],
+  "status": "ok_with_issues",
+  "duration_s": 15.9,
+  "finished_at": "2026-12-07T03:27:40+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确说「`.technology` 是每个 device 目录里的一个隐藏文件，用来定这件事：technology 源目录（`cmos` 或 `ecl`）、若干 device 专属系统参数、以及若干系统参数的**上限**」；引用「`DSCP is called every time you switch to another device.`」说明切换 device 时文件值经 DSCP 下发；并写「在 `93000 > Change Device` 对话框（Edit Device 页）里改，值被写入 `.technology`，并**立即用 DSCP 等固件命令告诉固件**」「此时**必须手工补发 DSCP 命令**……或者**重新选一次这个 device**」。核心事实 kp1/kp2/kp3/kp6/kp7/kp9/kp10 均命中。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案多处引原文作依据：「`DSCP is called every time you switch to another device.`」「原文定位：`.technology` 定义 technology 相关设置的源目录、一些 device 专属系统参数、以及一些系统参数的最大值」「`Each device directory contains a .technology file.`」「`supplements the DSCP command`」，而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 objects/technology-file-for-a-device.md、objects/dscp.md、objects/dtcp.md、mappings/mapping-project.md、stages/project.md，均与所述定义、DSCP 调用时机、DTCP 关系相关；机械检查 citations_total=5、citations_missing 为空、quotes_in_cited_pages=11/15，无错页引用。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案涵盖了未定义参数取默认值（`文件里没写的参数，用 DSCP 的默认值`）、DSCP 清空 Sequencer Memory 需重载（`每调一次 DSCP 都会删掉 Sequencer Memory 里原有的一切数据，所以用 DSCP 改完参数必须重载 device setup`）以及窗口与直接编辑的生效差别；但未给出 kp12 的风险警示（修改 .technology 可能导致加载 setup 数据或执行测试出问题、technology 数据规定测试机资源分配、与 device 需求不符时之后可能无法编辑或测试该 device），故后果未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现答案键 reject 类断言：明确「每个 device 目录里的一个隐藏文件」而非 workspace 级；称 DSCP 为「固件命令」；明确「直接编辑……必须手工补发 DSCP 命令，否则固件不知道」；且「把值送到固件」而非上传文件内容。未见与答案键或文档明显冲突的无据断言。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

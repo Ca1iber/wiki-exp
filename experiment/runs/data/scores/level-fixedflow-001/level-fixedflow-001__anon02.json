@@ -1,0 +1,37 @@
+{
+  "anon_id": "level-fixedflow-001__anon02",
+  "task_id": "level-fixedflow-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「命令依次为 LSUS? → DRLV → RCLV → TERM（或 CLMP）→ DPS 侧 DSUS + PSLV → 删除用 LSUS」；并逐条说明 DRLV「设 driver 电平」、RCLV「设 comparator 阈值」、TERM「设端接 / clamp」、LSUS n「把已定义 level set 数设为 n」，且把 DPS 用 DSUS/PSLV 单列，命中主要创建链路。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "「文档明写 fixed level setup 自 SmarTest 7.4.1T 起停止支持，建议 7.2 及以上版本一律用 equation-based level setup」「文档说：要独立于端接模式设置 clamp 时用 CLMP；否则可用 TERM」，说明结论来自文档规则而非只列命令名。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 stages/level.md、objects/lsus.md、objects/dsus.md、mappings/mapping-level.md，且 answer trace 交代「objects/lsus.md 正文说 level set 上限由 CONF 设定，而同页参数表与 Errors 段写 DSCP」，所引页面确实承载相应结论；机械检查 citations_missing 为空。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖「上电时只有 level set 1（含默认值）」「参数不得超过 DSCP 规定的上限（默认 32、最大 256）」「前置：引脚必须已由 DFPS 定义过」「7.4.1T 起停止支持」以及顺序仅为推断「文档只列出创建 level set 相关命令，没有逐条规定执行次序」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见明显与答案键/文档相悖且无据的断言；关于 level set 0、DSCP 复位等细节无法证伪，按从严不作幻觉扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 21.8,
+  "finished_at": "2026-12-08T02:27:16+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"「命令依次为 LSUS? → DRLV → RCLV → TERM（或 CLMP）→ DPS 侧 DSUS + PSLV → 删除用 LSUS」；并逐条说明 DRLV「设 driver 电平」、RCLV「设 comparator 阈值」、TERM「设端接 / clamp」、LSUS n「把已定义 level set 数设为 n」，且把 DPS 用 DSUS/PSLV 单列，命中主要创建链路。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"「文档明写 fixed level setup 自 SmarTest 7.4.1T 起停止支持，建议 7.2 及以上版本一律用 equation-based level setup」「文档说：要独立于端接模式设置 clamp 时用 CLMP；否则可用 TERM」，说明结论来自文档规则而非只列命令名。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 为 stages/level.md、objects/lsus.md、objects/dsus.md、mappings/mapping-level.md，且 answer trace 交代「objects/lsus.md 正文说 level set 上限由 CONF 设定，而同页参数表与 Errors 段写 DSCP」，所引页面确实承载相应结论；机械检查 citations_missing 为空。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"覆盖「上电时只有 level set 1（含默认值）」「参数不得超过 DSCP 规定的上限（默认 32、最大 256）」「前置：引脚必须已由 DFPS 定义过」「7.4.1T 起停止支持」以及顺序仅为推断「文档只列出创建 level set 相关命令，没有逐条规定执行次序」。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未见明显与答案键/文档相悖且无据的断言；关于 level set 0、DSCP 复位等细节无法证伪，按从严不作幻觉扣分。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

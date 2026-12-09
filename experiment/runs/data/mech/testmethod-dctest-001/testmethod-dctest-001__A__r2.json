@@ -1,0 +1,127 @@
+{
+  "run_id": "testmethod-dctest-001__A__r2",
+  "task_id": "testmethod-dctest-001",
+  "arm": "html",
+  "citations_total": 7,
+  "citations_missing": [],
+  "quotes_total": 23,
+  "quotes_in_cited_pages": 4,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "A DC test comprises two main parts, definition of the measurement parameters, and test execution with subsequent retrieval of the results.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "To create a DC test program, first, set up the DC resources using the following APIs, depending on the DC resource type and your purpose.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The following APIs can be used in the DC test programming with PPMU: PPMU_SETTING , PPMU_PIN_SETTING , PPMU_RELAY , PPMU_PIN_RELAY , PPMU_CLAMP , PPMU_PIN_CLAMP , PPMU_MEASURE , PPMU_PIN_MEASURE , TASK_LIST .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To program a DC test with PPMU, at least DC tasks for setting up measurement parameters, relay connections and measurement mode must be defined.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To set up measurement parameters, first, define a class object of the PPMU_SETTING API as shown below: PPMU_SETTING obj; To set up measurement conditions for each pin, use the member functions of the PPMU_PIN_SETTING class",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "After you defined an object, set up the relay connections using the status() member function of the PPMU_PIN_RELAY class",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For a typical DC test, set PPMU_ON to connect PPMU relays and ALL_OFF to disconnect all the relays of the PMUs for relay_stat . Other specifiers are shown in PPMU_RELAY . After you set up the relay connections, set the wait time for the relay control using the wait() member function of the PPMU_RELAY API.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "After you defined an object, set up the measurement mode using the execMode() member functions of the PPMU_PIN_MEASURE class",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Setting up the clamp voltage to set up the clamp voltage, define two class objects of the PPMU_CLAMP API to enable and disable the clamp as shown below: PPMU_CLAMP clamp_on; PPMU_CLAMP clamp_off; For the object clamp_on , set up the clamp voltage, status and current range with the member functions of the PPMU_PIN_CLAMP class. For the object clamp_off , disable the clamp voltage with the status() member function of PPMU_PIN_CLAMP .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Controlling the voltage clamp circuit of the PPMU (only required for Pin Scale systems)",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "After you defined an object, add and execute the DC tasks using the add() and execute() member functions of the TASK_LIST API as shown below: obj.add(obj1).add(obj2)...add(objN).execute(); where, obj1 to objN mean objects defined with the PPMU_SETTING , PPMU_CLAMP , PPMU_RELAY and PPMU_MEASURE APIs, and execute() performs the DC tasks in the task list sequentially.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "func means the member function getPassFail() or getValue() of PPMU_MEASURE",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that you can retrieve only the data specified with the mode parameter of the execute member function of the TASK_LIST API. For example, to retrieve data with getValue, the measurement must be done with TM::PVAL mode.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "To judge the PPMU test result, you can use the judgeAndLog_PpmuMeasure() member function of TESTSET API.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The member function performs data logging if the system flag \" log_events_enable \" and either test suite flag \" output_on_pass \" or test suite flag \" output_on_fail \" is \" on \".",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If you program a DC test using the PPMU_XXX APIs , relays will not be disconnected and the output from PPMU will not be stopped automatically. You need to prepare a task to disconnect the relays like below: relay2.pin(\"@\").status(\"ALL_OFF\");",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "You need to execute the CONNECT sequence before the test, to apply the power to DUT and connect the target pins to tester resources.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Every DC test stores its measurement parameters in a DC set , which is identified by a number.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "All those DC tests that (can) define a PPMU test use a common pool of DC sets, which are stored in the Sequencer Memory: if the firmware commands they issue specify the same DC set number, they refer to the same object.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The totality of the PPMU test settings can be divided into four groups whose definition can be assigned to different tasks. These subsets are Setting up the measurement parameters (for example, measurement type, limits for judgment), Controlling the relays, Defining the result type (for example, global PASS/FAIL or value) Controlling the voltage clamp circuit of the PPMU (only required for Pin Scale systems) The DC task API's PPMU_SETTING PPMU_RELAY PPMU_MEASURE PPMU_CLAMP implement each of these tasks (in this order) as a measurement set within a DC set.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "One DC set can contain up to 10 measurement sets.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "MSET, MSET? - (definition of Measurement SET) defines a sequencer program for pin PMU measurements. MEAS - (execute a MEASurement set) executes a sequencer program defined with the MSET command. MEAR (retrieve MEAsurement Results) retrieves and stores the results of the last measurement executed with the MEAS command. PMUR? (read PPMU result) retrieves the result of the measurement that is set up and performed with the MSET command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For DC measurements, it is recommended to use the APIs described in DC Test Programming .",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

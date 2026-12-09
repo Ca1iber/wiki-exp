@@ -1,0 +1,156 @@
+{
+  "task_id": "testflow-pact-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "原文首句逐字给出 PACT 的用途，标题也展开为 Parallel ACTivities control。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "The PACT command allows you to mask or activate specific sites."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "同段原文逐字给出两个使用场景（串行 suite、分支后部分 site 走不同路径）；point 未超出该句。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "It is used by the Site Control window, and also during testflow execution if the test suite is requested to run serially, or if after a branch, some sites follow a different execution path."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "同页 Note 逐字；even if only one site is specified 与 point 的“即使只指定一个 site”一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "Note that every execution of the PACT command resets the results of all sites, even if only one site is specified in the command."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "Parameters 下 control 的 ACTIVE 定义句逐字。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "When a site is ACTIVE it receives all test data, and generates results for the tests."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "MASKED 定义句逐字；原文“MASKED ,”中的空格来自加粗标签边界，不是原文标点。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "When a site is MASKED , it receives all test data, as with the ACTIVE parameter. However, the receivers for the site are disabled and no result information is available."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "site 参数定义句逐字；语法行中它与 ALL 并列（PACT { control }, { site | ALL }）。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "A single integer representing a site number."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "site_string 定义逐字，四个分句同在一段；“0/1”语义与 point 一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "A string consisting of \"0\" and \"1\". One character must be given for every site that is configured in the pin configuration. \"0\" indicates that the respective site is (to be) masked. \"1\" indicates that the respective site is (to be) activated."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "ALL 条目逐字，review 的 quote 向上延展到“ALL means that”以补足主语；括注说明“可用于测试”即未使用 MCDIgnore 中停用的通道。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.171_PACT__PACT__-__Parallel_ACTivities_control.htm",
+      "quote": "ALL means that all configured sites that are available for testing (that is, do not use a channel that is inactivated in the MCDIgnore file) are to be activated or masked."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "10663 的 CAUTION 逐字；98678 同页 Note 用“tpi interface for multisite testing…this firmware command”表述同一建议（draft notes 已交代）。point 用“建议”略弱于原文 CAUTION 的语气，不影响结论。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.01_Activating_and_masking_a_site.htm",
+      "quote": "This command implements the tpi interface for multi-site testing. Use the tpi call instead of the PACT firmware command."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "首段首句逐字，含 base (spec) variable 与 recalculates the timing or levels。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "The SVLR command sets a base (spec) variable to the supplied value and recalculates the timing or levels."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "首段第二句逐字；min/max 限定明确。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "The value must be within the minimum and maximum range specified in the given spec set."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "首段第三句逐字；“才生效”对应 activated at the start of the next functional test。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "The new values are activated at the start of the next functional test."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "首段 Note 逐字。注意同页 pinlist Note 把 previous modifications 进一步限定为“a different spec variable”（原文：If you make a new modification on a different spec variable, only the last modification is kept while the previous spec variable is reset…）；point 与引言一致，但答案若宣称“同一变量再改也会被重置”会超出该 Note。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "Note that SVLR does not change the setup value of the spec variable. The previous modifications are reset to the setup values when you make a new one."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "spec_type 参数说明逐字，LEV/TIM 分别对应 levels/timing。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "Which specification type to use. Use: LEV to specify levels, or TIM to specify timing."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "单端口语法行逐字（位于 For single-port specifications 标题下），方括号表示 pinlist 可选；注意该语法行含引号包裹的 spec_name，point 只是去掉了排版引号。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "SVLR { spec_type }, { equation_set_no }, { specset_no }, {\" spec_name \"}, { value } [,( pinlist )]"
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "98764 正文句逐字；同一句也作为 143608“Site dependent firmware commands”表中 Command site focus (setup focus) 列的说明文字出现，可互证；该页同时把 SVLR 的 Query site focus 标为 Yes。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "With this command you configure setups of those sites that have the setup focus"
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "Application 小节的列表项逐字；原文是省略句（The assign value node in the testflow.），point 写“应用点”是合理归纳。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "The assign value node in the testflow."
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "pass",
+      "reason": "紧接 kp17 的 Note 逐字；“通过 assign value”由前一 Application 列表项承接，不是该 Note 独有文字。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "Each site in a multisite environment can set its own value."
+    },
+    {
+      "key_point_id": "kp19",
+      "verdict": "pass",
+      "reason": "55323 首句逐字，SVLR 与 New Assign Level/Timing Spec Wizard 并列作为运行期改值方式。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.01.12.05_Changing_spec_values_at_run_time.htm",
+      "quote": "Level and timing spec values can change at run time using the firmware command SVLR or in the New Assign Level Spec Wizard and New Assign Timing Spec Wizard windows in the Flow Sequence Editor."
+    },
+    {
+      "key_point_id": "kp20",
+      "verdict": "pass",
+      "reason": "pinlist Note 逐字；原文“temporarily .”里的空格是加粗标签边界造成的排版伪影，语义为“临时”。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "You can use the pinlist parameter to modify the value of a spec variable of an individual pin, temporarily ."
+    },
+    {
+      "key_point_id": "kp21",
+      "verdict": "pass",
+      "reason": "CAUTION 末句逐字；In both cases 指 LEVEL_SPEC/TIMING_SPEC API 与固件两条路径，point 泛化为“运行期改 spec 值”与该指代一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.252_SVLR__SVLR__-__Spec_VaLues_at_Runtime.htm",
+      "quote": "In both cases, changing spec values takes effect without changing the level or timing file! If you want to change spec values permanently you must do so in the corresponding setup file itself."
+    }
+  ],
+  "disputes": [],
+  "overall": "21 条 key point 的 quote 均在 raw 中逐字匹配，source 与结论一致；PACT/SVLR 的用途、参数、临时性与生效时机都有原文直接支持。仅有措辞强度与覆盖范围的小问题：kp9 原文是 CAUTION（比“建议”强）；kp13 的“之前的修改被重置”在同页 pinlist Note 中另有 different spec variable 的限定；accept 里的 assign level/timing value 节点由 98809/20289/55323 支持，但未在 98764 与 SVLR 直接绑定。均不影响 key point 成立。",
+  "recommended_action": "accept"
+}

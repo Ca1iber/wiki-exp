@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-waveform-001__anon02",
+  "task_id": "timing-waveform-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "明确命中三个核心区分：waveform set 引原文「A waveform set is a logical entity stored in system memory that holds:」；timing set 引「A timing set forms a part of a waveform set and stores:」并给出「The test system period」与「Edge placement delays for the configured pins」；wavetable 说明它「回答的是『波形形状/动作序』，不是边沿落在第几 ns」。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "多处用原文作为依据，例如「A waveform set is a logical entity stored in system memory that holds:」「A timing set forms a part of a waveform set and stores:」，而非只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 concepts/waveform-set、objects/wavetable、objects/timing-set-selector、stages/timing、mappings/mapping-timing 等 7 个页面，均存在（citations_missing 为空），且分别对应该题所需的 waveform set/timing set 定义、wavetable 定义与 equation based timing 三段式结构。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖波形集 all-pin 内容「System clock period、Default device cycle name」与 per-pin 内容「Device cycle definitions in a device cycle table / Physical waveform definitions in a physical waveform table / One or more timing sets」，并说明「一个 waveform set 里可以有多个 timing set」「wavetable 提供『波形形状』，被 timing specification 与 equation set 合成」，覆盖 3 项以上。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见答案键与 raw 之外的断言；答案反而把「physical waveform table 与 wavetable 是否同一物」明确标为不确定，并未虚构 waveform set 包含 wavetable 之类的包含关系。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 45.5,
+  "finished_at": "2026-12-04T03:26:13+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"明确命中三个核心区分：waveform set 引原文「A waveform set is a logical entity stored in system memory that holds:」；timing set 引「A timing set forms a part of a waveform set and stores:」并给出「The test system period」与「Edge placement delays for the configured pins」；wavetable 说明它「回答的是『波形形状/动作序』，不是边沿落在第几 ns」。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"多处用原文作为依据，例如「A waveform set is a logical entity stored in system memory that holds:」「A timing set forms a part of a waveform set and stores:」，而非只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 concepts/waveform-set、objects/wavetable、objects/timing-set-selector、stages/timing、mappings/mapping-timing 等 7 个页面，均存在（citations_missing 为空），且分别对应该题所需的 waveform set/timing set 定义、wavetable 定义与 equation based timing 三段式结构。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖波形集 all-pin 内容「System clock period、Default device cycle name」与 per-pin 内容「Device cycle definitions in a device cycle table / Physical waveform definitions in a physical waveform table / One or more timing sets」，并说明「一个 waveform set 里可以有多个 timing set」「wavetable 提供『波形形状』，被 timing specification 与 equation set 合成」，覆盖 3 项以上。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见答案键与 raw 之外的断言；答案反而把「physical waveform table 与 wavetable 是否同一物」明确标为不确定，并未虚构 waveform set 包含 wavetable 之类的包含关系。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

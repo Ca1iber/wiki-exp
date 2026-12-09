@@ -1,0 +1,132 @@
+{
+  "run_id": "testmethod-utm-001__A__r2",
+  "task_id": "testmethod-utm-001",
+  "arm": "html",
+  "citations_total": 3,
+  "citations_missing": [],
+  "quotes_total": 24,
+  "quotes_in_cited_pages": 6,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "A test method class is a C++ class implementation file. This is the test method source file. It always contains the following methods:",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Used defined TestMethod class must inherit from * testmethod::TestMethod.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This API makes a universal test method class visible in the testflow. It is used at the end of a test method class. The REGISTER_TESTMETHOD(\"identifier\", class) makes the C++ class class (which must be derived from base class testmethod::TestMethod) visible in the testflow under the name identifier .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "initialize() The functions defines a parameter and limit interface to the test method.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The APIs addParameter() and addLimit() are used in the method to define parameters and limits for the test method. Other test method APIs for setup, execution, and result calculation cannot be used in this function.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "initialize() The functions defines a parameter and limit interface to the test method. Calling the function: The function is called once when the testflow is opened or when a new test method is added. The function is called once when an already loaded test method is changed and recompiled. At run-time, the function is called for each run of the testflow once at the beginning of each test suite.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "When looping the testflow, the function is called only for the first iteration once at the beginning of each test suite. When looping a single test suite, the function is called for each iteration at the beginning of the test suite.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "run() The function defines the test setting and measurement. Calling the function: The function is called once in each test suite for each active site during the test suite execution.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The test method APIs except for addParameter() and addLimit() can only be used in the run() method .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Although the initialize() function is called only once at the beginning of each test suite, SmarTest initializes the parameters to the default value for each invocation of the run() function and therefore for each active site.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "postParameterChange(const std::string& parameterIdentifier) The optional function needs to be implemented only if the custom parameter checking functionality is required in a test method. It defines the actions that will be taken after a parameter's value is changed.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "getComment() This function returns the comment of the test method class. Calling the function: The function is called once when the Select Test Method dialog of the New Run Node Wizard is opened and a test method is selected. The comment of the test method class is displayed in the Info section of the dialog.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The typical testing flow in a test method program consists of five steps: Changing the existing setup data (or setting up new setup data), executing a test, retrieving the raw measurement data, performing computation, and judging the result.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "recommended approach is to break down the test into three sections: // 1. doSetup() // 2. doMeasurement() // 3. doDatalog()",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A test method project is a pure C++ project. The project is independent of all devices. You can use the test method in multiple devices by making reference to it.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "A universal test method project directory must be outside of any device directory and any Eclipse project directory.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "SmarTest device directories that have been created with Eclipse or changed to from Eclipse (using change device ) are also Eclipse projects.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Eclipse projects stand alone: you cannot nest projects within projects in Eclipse.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Universal Test Methods (UTMs) are handled by Eclipse like standard C++ projects. The Test Method source code resides outside of the device directory and only the Test Method shared library is copied into the device directory.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "By creating a test method project, two project environment files are created under the test method project directory. .project: The general descriptions of the Eclipse project. .cproject: The information about the build setup, for example, the setup for the source code / library search path, required libraries and compile options.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To use the test method library in a device testing, copy the library to the testmethod/sh_lib-EL7-64bit sub-directory of the device directory.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Test method parameters and limits can be changed in the test method code without invalidating existing testflow files.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "When you build a device project in the SmarTest Work Center, all its referenced test method projects will be automatically built and the shared libraries will be copied here.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "When you execute a UTM-based testflow, the first UTM executor is started if it is not running yet. The executor will not be terminated after the testflow execution. As a result, if there are any global or static variables used in UTM programming, they will not be re-initialized next time you run the testflow.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

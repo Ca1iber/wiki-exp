@@ -1,0 +1,14 @@
+{
+  "anon_id": "testflow-relation-001__anon03",
+  "task_id": "testflow-relation-001",
+  "question": "testflow、test suite 和 test method 三者是什么关系？",
+  "trace": "步骤 1：先读 `index.md`，定位到 [[stages/testflow]]、[[stages/testmethod]] 两个阶段页，以及 `objects/` 下的 [[objects/test-suite]]。\n\n步骤 2：读 [[stages/testflow]]：得到 testflow 的定义（互相连接的测试集合）、test suite 是 testflow 的节点/组件、test suite 包含 timing/level sets、equations 与 test suite flags，且「每个 test suite 含一个 test method，必须定义 primary sets」。读 [[objects/test-suite]]：test suite 是独立可执行测试，分 Run / Run and Branch / Special / Multibin SmartDisconnect / Floating 四类，作为 testflow 节点使用。读 [[stages/testmethod]]：test method 是 C++ 测试程序，UTM 类编译为共享库；其「名称对照」表把 test suite 定义为「test method + primaries + parameter/limit 值」的实例，并说明文档中没有「Test Instance」这个术语。补读 [[concepts/how-to-create-a-universal-test-method-class]]：调用频率是一个 test suite 对应一次 `initialize()`，其每个 active site 对应一次 `run()`。\n\n步骤 3：三者关系在两页间没有冲突。testflow 页从组装视角说「suite 含 test method」，testmethod 页从程序视角说「suite = test method + primaries + 参数/限值」，两者是同一关系的两种说法；我采信二者合并的表述，并把「一个 test method 可被多个 suite 引用」标为推断（wiki 未逐字写明）。",
+  "final_answer": "三者是**三层嵌套**关系，不是平级概念：\n\n**test method（最底层，代码层）**\n- 用 Test Method API 写的 C++ 测试程序（现行为 universal test method，UTM 类）；一个 UTM 工程编译成 `lib<Project>.so` 共享库。\n- 它只负责：在 `initialize()` 里声明参数（`addParameter`）与限值（`addLimit`），在 `run()` 里做测试设置、测量、取数、计算和 pass/fail 判定。\n- 它**不知道**自己被哪个 testflow 使用，也不描述 primaries（level/timing/pattern）——文档明确说 primaries 由 testflow 在每个 test suite 开始时自动下载和设定。\n\n**test suite（中间层，实例/绑定层）**\n- 是 testflow 里的**可执行测试单元与节点**，本质是一次「绑定」：选一个 test method + 一组 primaries（timing/level sets、primary analog set、start label、vector 等）+ 该实例的参数值与 limit 值 + 一组 test suite flags。\n- 因此同一个 test method 可以被不同 test suite 以不同参数/限值/primaries 复用（此点为推断，见「不确定」）。\n- 分四类：Run、Run and Branch（按 pass/fail 分支）、Special（Init / Download / bin_disconnect 等特定时点执行）、Multibin SmartDisconnect；另有 Floating test suite 不接入序列，只用于调试——说明 test suite 可以先存在、后接入 testflow。\n- 调用粒度：一个 test suite 执行时 `initialize()` 调一次，`run()` 对每个 active site 调一次。\n\n**testflow（最上层，组装/调度层）**\n- 是「互相连接的测试集合」，把多个 test suite 按顺序、分支（if/repeat/while/for）、bin 归属、flag 开关、testflow 变量组装成一份可执行的量产测试程序；它不直接包含 test method，只通过 test suite 间接引用。\n- 产物是文本文件，位于 `<device_dir>/testflow`，含 `test_suites`、`test_flow`、`binning`、`flags`、`context` 等段。\n\n一句话概括链路：**test method（写测试内容）→ test suite（把代码 + primaries + 参数/限值绑成实例）→ testflow（把实例按流程、分支、bin 编排成整支程序）**。注意文档不使用「Test Instance」一词，其它 ATE 常说的 test instance 在本 wiki 里应读作 test suite。",
+  "citations": [
+    "stages/testflow.md",
+    "stages/testmethod.md",
+    "objects/test-suite.md",
+    "concepts/how-to-create-a-universal-test-method-class.md"
+  ],
+  "uncertainty": "- 「一个 test method 可被多个 test suite 引用」：两页只写「每个 test suite 含一个 test method」和「UTM 库可供 testflow/device 引用」，没有逐字写「多对一复用」，此点按推断处理。\n- 「Test Instance」：wiki 明确记为文档未收录该术语，只能按 test suite 理解；若需原文依据需查 raw。\n- testflow 是否强制「至少一个 test suite」、floating test suite 是否算在 testflow 文件内：wiki 未逐字说明，属未覆盖。"
+}

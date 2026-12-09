@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-apdv-001__anon04",
+  "task_id": "pattern-apdv-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "语法完全正确：\"APDV {cmd_No}, {vect_length}\"；参数也正确：\"cmd_No：一个编号，用来标识该 label 所属端口 sequencer area 内的那条命令。要填所选 label 内某条 GENV 或 RPTV 指令的命令号\"，\"vect_length：要追加的向量条数，填 0 到最大向量长度之间的整数\"；并给出去向 \"在 sequencer construct 的末尾追加向量\"。三项均与 kp1–kp4 一致。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "明确标注来源与原文，如\"（raw 定义句：The APDV (APpenD Vectors) command appends vectors at the end of a sequencer construct.）\"、\"两个参数按 wiki 所引原文的参数表\"，并逐字引用参数原文（\"A number that identifies the command within the sequencer area...\"、\"The number of vectors you wish to append...\"），而非泛泛描述。"
+    },
+    "出处正确": {
+      "points": 0,
+      "evidence": "citations 为 concepts/command-reference.md、stages/pattern.md、constraints/label-edit-requires-tstl-selection.md，未含 APDV 页面（02.06.02.02.02 / 02.06.07.02.01）或其 raw 文件；答案自陈参数表在 wiki 页内\"只是表格指针，指向 tdc-html/raw/98313.htm\"，参数释义实际取自未被引用的 raw，故所引页面本身并不直接支持 cmd_No/vect_length 的原文结论（机械检查亦显示 7 条引文中仅 1 条落在被引页面）。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "仅提到\"必须先 TSTL 把 label 选为编辑态，才能发 APDV\"（kp6），未提\"instruction 必须是 GENV、RPTV 或 MRPT\"（kp5），更未提后置条件\"必须用 VDCP 覆盖追加向量写入合适 physical waveform DC/DC power units\"（kp7），前置与后置两组条件均不完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见与 raw/答案键冲突的无据断言；示例 \"APDV 2,25\" 及\"属于 40 条 vector setup 命令之一\"属页面/目录可支持的表述，不构成幻觉。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 23.7,
+  "finished_at": "2026-12-08T01:56:21+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"语法完全正确：\\\"APDV {cmd_No}, {vect_length}\\\"；参数也正确：\\\"cmd_No：一个编号，用来标识该 label 所属端口 sequencer area 内的那条命令。要填所选 label 内某条 GENV 或 RPTV 指令的命令号\\\"，\\\"vect_length：要追加的向量条数，填 0 到最大向量长度之间的整数\\\"；并给出去向 \\\"在 sequencer construct 的末尾追加向量\\\"。三项均与 kp1–kp4 一致。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"明确标注来源与原文，如\\\"（raw 定义句：The APDV (APpenD Vectors) command appends vectors at the end of a sequencer construct.）\\\"、\\\"两个参数按 wiki 所引原文的参数表\\\"，并逐字引用参数原文（\\\"A number that identifies the command within the sequencer area...\\\"、\\\"The number of vectors you wish to append...\\\"），而非泛泛描述。\"}, \"出处正确\": {\"points\": 0, \"evidence\": \"citations 为 concepts/command-reference.md、stages/pattern.md、constraints/label-edit-requires-tstl-selection.md，未含 APDV 页面（02.06.02.02.02 / 02.06.07.02.01）或其 raw 文件；答案自陈参数表在 wiki 页内\\\"只是表格指针，指向 tdc-html/raw/98313.htm\\\"，参数释义实际取自未被引用的 raw，故所引页面本身并不直接支持 cmd_No/vect_length 的原文结论（机械检查亦显示 7 条引文中仅 1 条落在被引页面）。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"仅提到\\\"必须先 TSTL 把 label 选为编辑态，才能发 APDV\\\"（kp6），未提\\\"instruction 必须是 GENV、RPTV 或 MRPT\\\"（kp5），更未提后置条件\\\"必须用 VDCP 覆盖追加向量写入合适 physical waveform DC/DC power units\\\"（kp7），前置与后置两组条件均不完整。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见与 raw/答案键冲突的无据断言；示例 \\\"APDV 2,25\\\" 及\\\"属于 40 条 vector setup 命令之一\\\"属页面/目录可支持的表述，不构成幻觉。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

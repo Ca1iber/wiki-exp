@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-startdebug-001__anon02",
+  "task_id": "run-startdebug-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案按顺序给出了「确认 testflow 已加载」→「Flags page 把 debug_mode 设为 off 以外的任意值」→「Run → Run configurations，选 Testflow (Full)/勾 Enable 'single step' execution mode」→「保持对话框打开，点击 Run」→「SmarTest 会自动显示 Debug view，用 Suspend/Step over/Resume 控制」→「report window 显示结果，节点绿/红/黄」，并写明 「Testflow (Full) 不能直接单步…绕法：先跑第一个 test suite 的 Run and Hold after here」，核心主干齐全；仅漏了「激活/切换 device」这一前置（kp1/kp2），但主结论无误。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确指出依据出处，如「`Running a testflow` 的 `Before you begin` 只有这一句」、「run 页把它列为『单步调试要先在 Run dialog 打开单步模式』」、「`Limitation`：『You cannot start a full testflow execution (default name: Testflow (Full)) in the single step mode.』」，说明结论来自文档而非凭空给出。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 stages/run.md、objects/run-dialog.md、objects/debug-view.md、mappings/mapping-run.md、objects/testflow-tool.md，机械检查显示 citations_missing 为空，且答案内容（Run dialog 配置、Debug view 的 Resume/Suspend/Terminate/Step over、单步限制）与这些页面主题一致。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案说全了前置条件（「确认 testflow 已加载」「运行前确认各 site 可用…用 Site Control window 设好」）、单步限制与替代做法（「Testflow (Full) 不能直接单步…先跑第一个 test suite 的 Run and Hold after here，等 hold 停住后再 Step Over」）、各按钮含义（Resume/Suspend/Terminate/Step over）以及结果查看（「report window 显示执行结果与 loop 信息；Flow Sequence Editor 中 passed/failed/bypassed 节点分别为绿/红/黄」）；仅未提 device 激活前置。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键 reject 中的错误断言（如必须设断点、full testflow 可直接单步、必须关闭 Run 对话框、debug_mode 必须为 off）。「Stop sign（Break 按钮）不能中止 loop…PAUSE → ABORT → Quit」虽不在 key_points 内，但与答案键 accept 中 Operator Control/ABORT 停止方式的记载相容，未见明确无据断言，故不扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 12.9,
+  "finished_at": "2026-12-08T02:32:38+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"答案按顺序给出了「确认 testflow 已加载」→「Flags page 把 debug_mode 设为 off 以外的任意值」→「Run → Run configurations，选 Testflow (Full)/勾 Enable 'single step' execution mode」→「保持对话框打开，点击 Run」→「SmarTest 会自动显示 Debug view，用 Suspend/Step over/Resume 控制」→「report window 显示结果，节点绿/红/黄」，并写明 「Testflow (Full) 不能直接单步…绕法：先跑第一个 test suite 的 Run and Hold after here」，核心主干齐全；仅漏了「激活/切换 device」这一前置（kp1/kp2），但主结论无误。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"答案明确指出依据出处，如「`Running a testflow` 的 `Before you begin` 只有这一句」、「run 页把它列为『单步调试要先在 Run dialog 打开单步模式』」、「`Limitation`：『You cannot start a full testflow execution (default name: Testflow (Full)) in the single step mode.』」，说明结论来自文档而非凭空给出。\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 stages/run.md、objects/run-dialog.md、objects/debug-view.md、mappings/mapping-run.md、objects/testflow-tool.md，机械检查显示 citations_missing 为空，且答案内容（Run dialog 配置、Debug view 的 Resume/Suspend/Terminate/Step over、单步限制）与这些页面主题一致。\"},\n  \"后果完整\": {\"points\": 1, \"evidence\": \"答案说全了前置条件（「确认 testflow 已加载」「运行前确认各 site 可用…用 Site Control window 设好」）、单步限制与替代做法（「Testflow (Full) 不能直接单步…先跑第一个 test suite 的 Run and Hold after here，等 hold 停住后再 Step Over」）、各按钮含义（Resume/Suspend/Terminate/Step over）以及结果查看（「report window 显示执行结果与 loop 信息；Flow Sequence Editor 中 passed/failed/bypassed 节点分别为绿/红/黄」）；仅未提 device 激活前置。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键 reject 中的错误断言（如必须设断点、full testflow 可直接单步、必须关闭 Run 对话框、debug_mode 必须为 off）。「Stop sign（Break 按钮）不能中止 loop…PAUSE → ABORT → Quit」虽不在 key_points 内，但与答案键 accept 中 Operator Control/ABORT 停止方式的记载相容，未见明确无据断言，故不扣分。\"},\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

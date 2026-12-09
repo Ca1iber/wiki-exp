@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-dc-001__anon03",
+  "task_id": "testmethod-dc-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确回答了核心问题：「DC set 用 DC set identification number 标识，编号范围 1–256」「一个 DC set 最多包含 10 个 measurement set」，并引出定义句「The MSET command defines a measurement set within a DC set of the PPMU pool. ... Every measurement set can be executed ... independently」；对三者场景也给出了正确对应：「PPMU 适合 per-pin 的独立 force/measure，DPS 适合多 site/多测量的并行与电源类测量，DMM 在 wiki 里只被记成 Utility DC pin / 外部高精度电压表这条路」。未落入 reject（如 measurement set 独立于 DC set、PPMU 不能 force、DMM 每引脚内置等）。虽未逐字使用『DC set 是 DC 测量条件的集合』这一表述，但以编号容器/池 + 内含 measurement set 的结构准确传达了语义，意思对即可。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出机制句与原文引用，如「按命令参考里 PPMU pool 这一条路线（MSET 的原文）」下的「The MSET command defines a measurement set within a DC set of the PPMU pool...」以及 PPMU 能力原文「you can program an individual force voltage or current value per pin, apply it to the pin, and perform a measurement.」，并说明 DC set 拆成多个 measurement set 的理由与 MSET 例子，不只是甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用均指向真实且主题对应的页面并逐项挂结论，如「[[objects/dscp.md]] 里 pmu_set 这个参数的口径也印证了层级关系」「[[objects/dps-task.md]] 说 DPS_TASK 就是「一个对象代表一批并行跑的 DC 测量」」「[[objects/model-file.md]] 有独立的 DMM 节」「在 Digital Pins Editor 里，HW 列可出现 DMM（Utility DC pin）」，未发现明显张冠李戴。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "未补齐关键后果/前置条件：只写「编号范围 1–256」而未提第 257 个起回退到 DC set 1（及 2）并每次循环重新下载；对 measurement set 节省 DC set 的机制只提「TASK_LIST::setup() 可以改一个已经下过设置的 MSET 并复用它，目的是避免把 MSET 用光」，未点出『当前 DC set 满 10 个 task 才新建』；对 DMM 只提 model file 的 DMM 节，未补齐『定义引脚 + 设置 test method』两项前置条件；PPMU 的 ADC 限制也未点出『16 通道共享同一 ADC』。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现与答案键/reject 相矛盾的无据断言：未称 DMM 为每引脚内置、未称 measurement set 独立于 DC set、未称 PPMU 不能 force 电压/电流。所述 SPMU/PPMU 时序数值、pmu_set 1024/12800、『测完不自动停』等属额外细节，虽答案键未列，但均为可能源自文档的具体描述，不足以判定为编造。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 81.1,
+  "finished_at": "2026-12-04T03:26:33+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案明确回答了核心问题：「DC set 用 DC set identification number 标识，编号范围 1–256」「一个 DC set 最多包含 10 个 measurement set」，并引出定义句「The MSET command defines a measurement set within a DC set of the PPMU pool. ... Every measurement set can be executed ... independently」；对三者场景也给出了正确对应：「PPMU 适合 per-pin 的独立 force/measure，DPS 适合多 site/多测量的并行与电源类测量，DMM 在 wiki 里只被记成 Utility DC pin / 外部高精度电压表这条路」。未落入 reject（如 measurement set 独立于 DC set、PPMU 不能 force、DMM 每引脚内置等）。虽未逐字使用『DC set 是 DC 测量条件的集合』这一表述，但以编号容器/池 + 内含 measurement set 的结构准确传达了语义，意思对即可。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案给出机制句与原文引用，如「按命令参考里 PPMU pool 这一条路线（MSET 的原文）」下的「The MSET command defines a measurement set within a DC set of the PPMU pool...」以及 PPMU 能力原文「you can program an individual force voltage or current value per pin, apply it to the pin, and perform a measurement.」，并说明 DC set 拆成多个 measurement set 的理由与 MSET 例子，不只是甩结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"引用均指向真实且主题对应的页面并逐项挂结论，如「[[objects/dscp.md]] 里 pmu_set 这个参数的口径也印证了层级关系」「[[objects/dps-task.md]] 说 DPS_TASK 就是「一个对象代表一批并行跑的 DC 测量」」「[[objects/model-file.md]] 有独立的 DMM 节」「在 Digital Pins Editor 里，HW 列可出现 DMM（Utility DC pin）」，未发现明显张冠李戴。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"未补齐关键后果/前置条件：只写「编号范围 1–256」而未提第 257 个起回退到 DC set 1（及 2）并每次循环重新下载；对 measurement set 节省 DC set 的机制只提「TASK_LIST::setup() 可以改一个已经下过设置的 MSET 并复用它，目的是避免把 MSET 用光」，未点出『当前 DC set 满 10 个 task 才新建』；对 DMM 只提 model file 的 DMM 节，未补齐『定义引脚 + 设置 test method』两项前置条件；PPMU 的 ADC 限制也未点出『16 通道共享同一 ADC』。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未出现与答案键/reject 相矛盾的无据断言：未称 DMM 为每引脚内置、未称 measurement set 独立于 DC set、未称 PPMU 不能 force 电压/电流。所述 SPMU/PPMU 时序数值、pmu_set 1024/12800、『测完不自动停』等属额外细节，虽答案键未列，但均为可能源自文档的具体描述，不足以判定为编造。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,35 @@
+{
+  "task_id": "project-dscp-001",
+  "decisions": [
+    {
+      "key_point_id": "kp4",
+      "issue": "draft 把 DSCP 参数全称概括为“每个参数都是某类 set 的最大数量”；同页 period_res_prec 是周期分辨率精度、pmu_set 是 PPMU measurement-set actions 上限，均不是 set 数量。",
+      "decision": "narrow_to_verbatim_fact",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+          "quote": "The timing_set parameter is an integer that defines the maximum combined total of timing sets for fixed and equation based timing you can create."
+        }
+      ],
+      "rationale": "只保留 timing_set 的逐字事实；period_res_prec / pmu_set 的例外与 10410 的 analog sets 参数差异写入 notes，不再做全称判断。",
+      "applied": "keys/final/project-dscp-001.json"
+    },
+    {
+      "key_point_id": "kp17",
+      "issue": "draft 的 uncovered/reject 声称 .technology 没有 routing_sets，与 131039、116532 冲突。",
+      "decision": "add_doc_fact_and_fix_absence",
+      "raw_evidence": [
+        {
+          "source": "03_Use_cases_and_application_papers/03.05_How_to_set_up_a_dynamic_DC_test/03.05.01.01_Enabling_test_points_in_the_.technology_file.htm",
+          "quote": "routing_sets: 256"
+        },
+        {
+          "source": "01_Getting_started/01.04_SmarTest_system_parameters_-_default_values_and_limits/01.04_SmarTest_system_parameters_-_default_values_and_limits.htm",
+          "quote": "Maximum number of routing sets managed by firmware"
+        }
+      ],
+      "rationale": "131039 的 .technology 示例含 routing_sets: 256；116532 系统参数表列出默认 256/上限 512。原 absence 只在 49363 详细参数表内成立，已收窄并删除错误的 reject 条目。",
+      "applied": "keys/final/project-dscp-001.json"
+    }
+  ]
+}

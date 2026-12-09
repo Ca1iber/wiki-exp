@@ -1,0 +1,106 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 4.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0.5,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 51312.5,
+      "cache_read_tokens_mean": 319552,
+      "output_tokens_mean": 6869,
+      "total_tokens_mean": 377733.5,
+      "thinking_tokens_mean": 3505,
+      "cost_usd_mean": 0.588064,
+      "cost_usd_total": 1.176127,
+      "num_turns_mean": 24,
+      "tool_calls_mean": 23,
+      "reads_mean": 10.5,
+      "greps_mean": 6.5,
+      "unique_read_files_mean": 9.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 9.5,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 4.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 123718.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1,
+      "failed_reads_mean": 1,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "errors": 0.5,
+        "mappings": 1.0,
+        "objects": 6.0,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 4.5,
+        "files_with_matches": 2.0
+      }
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 3.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 1,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0.5,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 49109,
+      "cache_read_tokens_mean": 544640,
+      "output_tokens_mean": 8313,
+      "total_tokens_mean": 602062,
+      "thinking_tokens_mean": 4575.5,
+      "cost_usd_mean": 0.72569,
+      "cost_usd_total": 1.45138,
+      "num_turns_mean": 25,
+      "tool_calls_mean": 24,
+      "reads_mean": 8,
+      "greps_mean": 10,
+      "unique_read_files_mean": 7,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 7,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 9.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 112584.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1.5,
+      "failed_reads_mean": 1,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "errors": 1.0,
+        "objects": 4.0,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 9.0,
+        "files_with_matches": 1.0
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "project-deviceobjects-001",
+      "html": 4.5,
+      "md": 3.5,
+      "diff_md_minus_html": -1.0
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": -1.0,
+    "md": 0,
+    "html": 1,
+    "tie": 0
+  }
+}

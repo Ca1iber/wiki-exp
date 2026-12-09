@@ -1,0 +1,145 @@
+{
+  "task_id": "results-edf-001",
+  "question": "EDF 的数据类型有哪些？各自的宽度和字节序是什么？",
+  "scope": "仅限 Event Data Logging Format (EDF)：EDF data types 页的数据类型清单、各类型宽度与字节序，以及为说明字段—类型关系所需的 EDF 记录结构（事件记录/属性记录）和属性类型页的字段类型标注。不包括 DRL 的 C 结构体类型、STDF 转换或数据文件格式。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "EDF 的有符号整数类型共四种，宽度分别为：char 1 字节、short 2 字节、int 4 字节、long long 8 字节。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.02_EDF_data_types.htm",
+      "quote": "char one-byte signed integer short two-byte signed integer int four-byte signed integer long long eight-byte signed integer"
+    },
+    {
+      "id": "kp2",
+      "point": "EDF 的无符号整数类型共三种，宽度分别为：unsigned char 1 字节、unsigned short 2 字节、unsigned int 4 字节。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.02_EDF_data_types.htm",
+      "quote": "unsigned char one-byte unsigned integer unsigned short two-byte unsigned integer unsigned int four-byte unsigned integer"
+    },
+    {
+      "id": "kp3",
+      "point": "real 是 8 字节浮点数，采用 IEEE 754 格式。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.02_EDF_data_types.htm",
+      "quote": "real eight-byte floating point number in the IEEE 754 format"
+    },
+    {
+      "id": "kp4",
+      "point": "string 是 null-terminated string（以 null 结尾的字符串）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.02_EDF_data_types.htm",
+      "quote": "string null-terminated string"
+    },
+    {
+      "id": "kp5",
+      "point": "（推断）string 以 null 结尾，因此没有固定字节宽度；文档只说明它是 null-terminated string，未给出定长或最大长度。",
+      "kind": "inference",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.02_EDF_data_types.htm",
+      "quote": "string null-terminated string"
+    },
+    {
+      "id": "kp6",
+      "point": "EDF 数据使用小端字节序（little-endian），最低有效字节先存储。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.02_EDF_data_types.htm",
+      "quote": "Little-endian byte order is used; the least significant byte is stored first."
+    },
+    {
+      "id": "kp7",
+      "point": "文档记载 SmarTest 7.2.0 将 EDF 的字节序改为 little-endian。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.02_EDF_data_types.htm",
+      "quote": "SmarTest 7.2.0: Changed byte order to little-endian"
+    },
+    {
+      "id": "kp8",
+      "point": "事件记录和属性记录都由 header section 和 body section 两部分组成。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.01_EDF_data_organization.htm",
+      "quote": "Both records consist of a header section and a body section."
+    },
+    {
+      "id": "kp9",
+      "point": "事件记录头包含两个字段：Record Length（4 字节，记录 event record body 的长度）和 Event Type（2 字节，事件符号名）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.01_EDF_data_organization.htm",
+      "quote": "The header section of an event record contains two elements: The Record Length element is a field four bytes long that holds the length of the event record body. This is needed to find the beginning of the next event record. The Event Type element is a field two bytes long that holds the symbolic name of the event as defined in the header file dcl_drl.h."
+    },
+    {
+      "id": "kp10",
+      "point": "属性记录头包含两个字段：Record Length（4 字节，记录 attribute record body 的长度）和 Attribute Type（2 字节，属性类型，如 DeviceAttrType）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.01_EDF_data_organization.htm",
+      "quote": "The header section of an attribute record contains two elements: The Record Length element is a field four bytes long that holds the length of the attribute record body. This is needed to find the beginning of the next attribute record in the event record body. The Attribute Type element is a field two bytes long that holds the type of the attribute, for example, DeviceAttrType."
+    },
+    {
+      "id": "kp11",
+      "point": "属性类型页给出字段与标量类型的对应示例：BinAttrType 中 length 为 int、type 为 short、is_good_bin 为 char、bin_number 为 int，bin_name/bin_description/hardware_bin_description 为 string。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.05.03_BinAttrType.htm",
+      "quote": "length int Attribute length These fields form the attribute header. type short Attribute type is_good_bin char Good or bad bin specification: 1 if good bin 0 if bad bin bin_number int Bin number bin_name string Bin name bin_description string Software bin description hardware_bin_description string Hardware bin description optional"
+    },
+    {
+      "id": "kp12",
+      "point": "ShmooTestAttrType 页的字段表把属性头的 type 字段标为 string，并把 resultResolution、xStart、xStop、yStart、yStop 等浮点字段标为 double。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.05.46_ShmooTestAttrType.htm",
+      "quote": "type string Attribute type title string Shmoo plot title testMode string Shmoo test mode resultPins string The pins contributing to the result. otherDescription string Shmoo description resultResolution double Result resolution xStart double Start value of X axis xStop double Stop value of X axis"
+    }
+  ],
+  "accept": [
+    "小端 / little-endian / LSB first / 最低有效字节在前 / Intel x86 原生字节序（EDF data organization 页的说法）",
+    "real 为 8 字节 IEEE 754 浮点数，可称双精度/双字节浮点",
+    "string 为以 null（\\0）结尾的字符串，无固定宽度",
+    "char 1 字节有符号；short 2 字节；int 4 字节；long long 8 字节",
+    "unsigned char 1 字节；unsigned short 2 字节；unsigned int 4 字节",
+    "事件记录头为 Record Length 4 字节 + Event Type 2 字节；属性记录头为 Record Length 4 字节 + Attribute Type 2 字节",
+    "指出记录头字段（Record Length/Event Type/Attribute Type）是记录结构字段，不是数据类型的名称"
+  ],
+  "reject": [
+    "声称 EDF 使用大端字节序 / 最高有效字节在前",
+    "把 char 说成无符号，或把 short/int/long long/real 的宽度说错（如 int 2 字节、real 4 字节）",
+    "把 Record Length、Event Type、Attribute Type 当作 EDF 的数据类型来列",
+    "声称 string 是定长字符串或不是 null 结尾",
+    "只列 4-5 种类型，遗漏 unsigned char/unsigned short/unsigned int 或 long long",
+    "把 bool、4 字节 float、指针或 DRL 结构体（DRL*Attr）列为 EDF data types 清单中的类型",
+    "声称 SmarTest 7.2.0 把字节序改为大端"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "是否覆盖 kp1-kp3、kp4-kp5、kp6：九种数据类型及宽度、real 的 IEEE 754 说明、string 的变长特性、小端字节序"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否引用 EDF data types 页的类型表/小端原句，或 EDF data organization 页对字节序与记录头的说明"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的 02.10.01.06.02（必要时 02.10.01.06.01、02.10.01.06.05 属性页）确实支持所述结论"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说明 string 无固定宽度、7.2.0 才改为小端、Record Length/Event Type/Attribute Type 是记录头字段而非数据类型（kp5、kp7-kp10）"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如清单外类型、大端、错误宽度）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "SmarTest 7.2.0 之前 EDF 采用何种字节序（文档只写“Changed byte order to little-endian”，未写旧值；只能推断不是小端）",
+    "string 的最大长度或定长时的字节数（文档只说 null-terminated）",
+    "事件记录/属性记录 body 中数值字段的对齐、填充或打包规则",
+    "属性类型页出现的 double、long、unsigned long long 与 EDF data types 清单的正式映射关系（文档未说明 double 是否等同 real）",
+    "bool 或 4 字节浮点是否存在于 EDF（清单未列，文档未说明）",
+    "各数据类型在记录 body 中的排列顺序"
+  ],
+  "notes": "核心依据是单页 02.10.01.06.02 EDF data types（topic 97614），其类型表共 9 种：char/short/int/long long/unsigned char/unsigned short/unsigned int/real/string；同一页写明 little-endian、最低有效字节先存，并在 Functional changes 写 SmarTest 7.2.0: Changed byte order to little-endian（未写旧字节序，故列入 uncovered）。02.10.01.06.01 EDF data organization 重复 little-endian 并补充“native Intel x86 byte order”，与类型页一致，不构成矛盾；该页只给记录头字段的字节长度（Record Length 4 字节、Event Type/Attribute Type 2 字节），未给 C 类型名，把它映射为 int/short 来自属性类型页。字段—类型方面：属性类型页用这些标量类型标注字段，如 BinAttrType 的 length=int、type=short；但存在文档不一致：ShmooTestAttrType 页把 type 标为 string（与属性头 2 字节及 BinAttrType 的 short 冲突），且大量属性页把浮点字段标为 double（约 30 处）、个别用 long/unsigned long long，而 EDF data types 清单只有 real 且无 double/long/unsigned long long。本条以 kp12 并列记录该页原文，未选边，也不把这些写法当成清单成员。另：plain char 的符号性在 C 中可实现定义，但本文档明写 char 为 one-byte signed integer，按文档记。"
+}

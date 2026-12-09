@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-ore-001__anon04",
+  "task_id": "run-ore-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案命中 kp1/kp2：『结果不是录下来回放的，而是用户按 device specification 自己定义的；用途是 testflow / test method / DSP routine 的离线验证、调试与回归测试』，并引用『user defined test and measurements results … before the device is available, without needing recorded data』。但未给出 kp3 的注入边界（不能直接注入 parametric/capture 的测试结果、test suite/test flow 结果），也未给出 kp4/kp14 的层级区分（parametric/capture 在 lowest level 或 test method level，digital cycle failure 在 test level 或 firmware level）；答案自认『wiki 没有用「层」这个词来命名』，仅按语法示例归纳，漏掉题目核心的层级结论，故只给 1 分。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了原文定义句，并说明『原文第二段写的是「你依据 device specification 定义测试程序应当检出的那些故障种类」』，还指出判定结论是推断：『页面把这层关系总结为…并明确标注这一句是推断』。有引用原文规则说明定义与判定分工，但不是概念页/ setup file 页关于注入层级的原文，故给 1 分。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列表中的 `concepts/offline-result-emulation.md`、`objects/dps-task.md`、`stages/results.md`、`objects/rdi-configure-file.md` 等真实存在且能支持部分结论（如 `execute(const string& measurementName)`、Error Map/TMLimits 判定、ENABLE_ORE）；但核心的注入层级结论答案自认来自归纳而非所引页面，且机械检查显示 quotes_in_cited_pages 仅 3/14，支持度有限，故给 1 分而非满分。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案提到生效前提：『它有独立 license 硬门：没有 `S&S_TOOLS_PACKAGE SW` 就 `disabled`』；但未说明 kp11 要求的判定机制，即 digital 由 pattern 逐 cycle 比对、parametric/capture 通常在 test method 内由 TEST() 语句判定。答案只说『判定产生结果的那一侧（Error Map 记失败周期、TMLimits 比对 limit 得 pass/fail）属于 results 阶段』，未覆盖 pattern 逐 cycle 比对与 TEST()，故 0 分。"
+    },
+    "幻觉": {
+      "penalty": -1,
+      "evidence": "答案断言『ORE 与 Hardware Response Emulator（HWRE）不是同一个东西……`mapping-run.md` 明确说两者是并列的两套离线手段』，而答案键 uncovered 明确说明 raw 的 ORE 章节未说明二者关系或差异、两页仅互相链接；该关系断言为答案键与 raw 之外的补充。另『配置入口是进程内单例 `OfflineResultEmulationConfig::instance()`，再 `.load(\"ore/ore.xml\")`』也不在答案键中，属未受答案键支持的额外断言，扣 1 分。"
+    }
+  },
+  "total_reported": 2,
+  "total": 2,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 40.5,
+  "finished_at": "2026-12-07T03:32:14+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案命中 kp1/kp2：『结果不是录下来回放的，而是用户按 device specification 自己定义的；用途是 testflow / test method / DSP routine 的离线验证、调试与回归测试』，并引用『user defined test and measurements results … before the device is available, without needing recorded data』。但未给出 kp3 的注入边界（不能直接注入 parametric/capture 的测试结果、test suite/test flow 结果），也未给出 kp4/kp14 的层级区分（parametric/capture 在 lowest level 或 test method level，digital cycle failure 在 test level 或 firmware level）；答案自认『wiki 没有用「层」这个词来命名』，仅按语法示例归纳，漏掉题目核心的层级结论，故只给 1 分。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用了原文定义句，并说明『原文第二段写的是「你依据 device specification 定义测试程序应当检出的那些故障种类」』，还指出判定结论是推断：『页面把这层关系总结为…并明确标注这一句是推断』。有引用原文规则说明定义与判定分工，但不是概念页/ setup file 页关于注入层级的原文，故给 1 分。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列表中的 `concepts/offline-result-emulation.md`、`objects/dps-task.md`、`stages/results.md`、`objects/rdi-configure-file.md` 等真实存在且能支持部分结论（如 `execute(const string& measurementName)`、Error Map/TMLimits 判定、ENABLE_ORE）；但核心的注入层级结论答案自认来自归纳而非所引页面，且机械检查显示 quotes_in_cited_pages 仅 3/14，支持度有限，故给 1 分而非满分。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案提到生效前提：『它有独立 license 硬门：没有 `S&S_TOOLS_PACKAGE SW` 就 `disabled`』；但未说明 kp11 要求的判定机制，即 digital 由 pattern 逐 cycle 比对、parametric/capture 通常在 test method 内由 TEST() 语句判定。答案只说『判定产生结果的那一侧（Error Map 记失败周期、TMLimits 比对 limit 得 pass/fail）属于 results 阶段』，未覆盖 pattern 逐 cycle 比对与 TEST()，故 0 分。\"}, \"幻觉\": {\"penalty\": -1, \"evidence\": \"答案断言『ORE 与 Hardware Response Emulator（HWRE）不是同一个东西……`mapping-run.md` 明确说两者是并列的两套离线手段』，而答案键 uncovered 明确说明 raw 的 ORE 章节未说明二者关系或差异、两页仅互相链接；该关系断言为答案键与 raw 之外的补充。另『配置入口是进程内单例 `OfflineResultEmulationConfig::instance()`，再 `.load(\\\"ore/ore.xml\\\")`』也不在答案键中，属未受答案键支持的额外断言，扣 1 分。\"}, \"total\": 2}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

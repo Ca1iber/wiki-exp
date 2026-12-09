@@ -1,0 +1,142 @@
+{
+  "task_id": "run-parallelconcurrent-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "原文确有此句（42565 首段）。点里的复合陈述中，quote 只覆盖“multiple identical devices in parallel”；“tested simultaneously, reducing ... to a fraction”在同页另一句逐字存在（All devices are tested simultaneously, thus reducing the overall testing time to a fraction.）；但“同一块 DUT board”并非逐字直述，只由同页末段的“complex multisite DUT board”措辞隐含，属轻度外推，宜在 notes 标为推断。",
+      "source": "03_Use_cases_and_application_papers/03.02_How_to_do_Multi-Site_Testing/03.02.01.01_Why_Multisite.htm",
+      "quote": "By running a multisite test on the V93000 you can test multiple identical devices in parallel."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "三步配置与原文一致；quote 是把引导句与三个 <li> 列表项去标签后连引，机械上可匹配，但属跨列表项拼接而非单一连续句，为形式瑕疵（已在 reason 注明）。各步内容与 PSTE/PALS 用法逐字相符。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.09_Configuring_additional_sites_for_multi-site_testing.htm",
+      "quote": "A test is configured for multi-site testing in three steps: Define the pin configuration for site 1 (which always exists). Use the PSTE command to define the required number of sites. Use the PALS command to assign channels to the pins of the new sites."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "原文逐字为“All the other configuration data will be shared with site 1.”。点中“由所有 site 共享”是“shared with site 1”的等价转述（其余 site 沿用 site 1 的配置）；后半句“同一套配置复制到多个器件”属解释性归纳，建议标为推断而非纯 doc-fact，但语义与原文一致，不构成错误。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.09_Configuring_additional_sites_for_multi-site_testing.htm",
+      "quote": "All the other configuration data will be shared with site 1."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "原文首句逐字一致。仅陈述“需硬件提供资源才能并行”，未过度外推。",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.07_Hardware_Resources_for_Parallel_Processing.htm",
+      "quote": "Testing multiple sites in parallel is only possible if the hardware supplies the required resources."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "quote 为原文列表项逐字。“同通道被不同 site 的同名 pin 共用”确有原文；示例“公共触发”由同页“Using the same channel for triggering several sites”节支撑（a digital channel is used, for example, as a common trigger ...）。但原文是把共用通道当需要正确设置 Site Match 的情形来讨论，点中“明确允许”措辞偏强，宜改为“文档描述了该用法”，不判错。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.04_Controlling_the_site_match_function.htm",
+      "quote": "One and the same channel is shared by the same pin on different sites."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "原文引导句加三个列表项（Parallel/Semi-parallel/Serially）逐字存在；quote 为跨列表项连引（形式瑕疵）。“multi-site 不自动等于并行”由三种执行方式直接支持。",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.01.01_Multisite_Programming_Techniques.htm",
+      "quote": "The multisite test suites can be executed the following ways depending on how you set the test suite / test flow flags: Parallel Semi-parallel Serially"
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "quote 与原文逐字一致；first-invocation block 的描述准确。",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.02.01_Parallel_Tester_Setup.htm",
+      "quote": "Everything in this block is executed only at the first invocation of the test method; all setup and actions in it are performed for all sites in parallel."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "同页首段逐字一致，准确说明结果读取与后处理只能串行。",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.02.01_Parallel_Tester_Setup.htm",
+      "quote": "Retrieval and post-processing of the resulting measurement values, however, is only possible serially."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "quote 与 General rules 首条逐字一致。“介于并行与串行之间”是对 semi-parallel 的概括性表述，原文以分组示例（1&2 并行、3&4 并行）体现，属合理归纳，可标推断。",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.01.03_Semi-parallel_best_practices.htm",
+      "quote": "Use semi-parallel when you have not enough analog resources for full parallelism multisite testing to improve throughput with limited resources"
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "quote 为 CCT 页定义句逐字；点后半“每个 block 通常有自己的电平、时序和向量设置”由紧接的“Each block will then typically have its own test setup (levels , timing and vectors).”逐字支撑，仅 quote 未含该句（覆盖不全，非错误）。",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05_Concurrent_Tests__CCT.htm",
+      "quote": "The concept of concurrent testing is quite simple; you test independent blocks of a DUT at the same time by allocating separate ports to pins or groups of pins for each independent block."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "quote 与 02.11 页首句逐字一致，CCT 与 multiport/port 的对应关系成立。",
+      "source": "02_System_reference/02.11_Data_Conversion_and_Bridges/02.11.01.04.05_Using_concurrent__multiport__testing.htm",
+      "quote": "CCT, or concurrent test, is the V93000 test system's capability to test in parallel different groups of pins, called ports."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "quote 为 Requirements for a concurrent test 段的完整句，逐字一致；所列独立资源与原文相符。",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05_Concurrent_Tests__CCT.htm",
+      "quote": "Concurrent Test requires a multi-port setup to allow each pin, where necessary, to have access to separate resources such as, digital test (with or without scan), memory algorithm generation, digital capture and digital source as well as access to the analog Arbitrary Waveform Generator and Digitizer depending on how you allocate the pins to the ports."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "quote 为 port 定义句逐字一致。",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.01.01_What_is_Multi-Port_Testing.htm",
+      "quote": "A port is a group of pins that can be tested in parallel with, but independently of the other configured pins."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "quote 与 CCT 页“You can also apply the concurrent test procedure to a multi-site setup, which improves your test times even more.”逐字一致。后半“两者是可选组合，不是同一件事”为合理归纳（apply ... to 表可选叠加），可标推断。",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05_Concurrent_Tests__CCT.htm",
+      "quote": "You can also apply the concurrent test procedure to a multi-site setup, which improves your test times even more."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "quote 逐字一致，说明 CCT 后总时间为最长路径。点前半“不做 concurrent 时总时间为各 block 之和”由同页前段“Without concurrent testing ... tested serially, block by block. The test time being the sum of each block's test time.”逐字支撑，仅 quote 未含该句（覆盖不全，非错误）。",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05_Concurrent_Tests__CCT.htm",
+      "quote": "Concurrent testing allows you to test the functional blocks in your DUT in parallel, hence reducing the test time to the longest single path of all the blocks."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "quote 三句均与原文逐字一致且同段连续，准确描述 CCF block 定义及 concurrent/serial 两模式。",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.08_Concurrent_test_framework.htm",
+      "quote": "The execution of concurrent test is implemented in the format of concurrent test framework block (CCF block). A CCF block is a group of test suites to be executed under the control of CCF. The block can be executed in concurrent mode or serial mode."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "quote 逐字一致；点对“依次启动≠串行执行”以及“串行要等前一 site 测完”的表述与原文一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.04_Controlling_the_site_match_function.htm",
+      "quote": "By the way, do not confuse this successive start with serial execution, where the second site is only started after the first site has finished its test."
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "pass",
+      "reason": "quote 为 55562 页第三层末句的子串，逐字存在。该页“There are three levels of concurrent test execution”且第三层为 parallel test execution，并建议 multisite 优先、可与 parallel test 组合，支持“parallel test 一词另有此用法”。注意：该页是 concurrent test execution 的分层讨论，并非给 parallel test 下独立定义，点在 uncovered 已示意，可接受。",
+      "source": "03_Use_cases_and_application_papers/03.03_How_to_use_Multiport_for_specific_Applications/03.03.05.03.01_Parallel_test_execution.htm",
+      "quote": "multisite test should be considered first and when possible combined with parallel test for maximum benefit on test time reduction."
+    },
+    {
+      "key_point_id": "kp19",
+      "verdict": "pass",
+      "reason": "quote 为 122747 首句逐字一致，并列列出 multisite、multiport、concurrent 三者。点在标题标注“（推断）”、kind=inference，符合跨页归纳的标注要求。其中“site 维度 / port 维度 / 时间维度”的维度命名是作者框架，非原文措辞，但作为 inference 可接受；建议 notes 已有推理链说明。",
+      "source": "03_Use_cases_and_application_papers/03.01_Performance_Cookbook__How_to_reduce_test_times/03.01.03.01_Generic_Test_Program_Setup.htm",
+      "quote": "To reduce test times, you should use multisite and multiport tests wherever possible and do concurrent tests if your device allows it."
+    }
+  ],
+  "disputes": [],
+  "overall": "19 条 key point 的 quote 均能在对应 raw 页面逐字找到，source 映射正确，结论基本由原文支持；未见文档硬矛盾。少数条目存在 quote 覆盖不全或作者归纳措辞（kp1 的“同一块 DUT board”、kp3/kp9/kp14 的解释性后半句、kp5 的“明确允许”偏强），建议在 notes 标为推断或弱化措辞，不影响通过。",
+  "recommended_action": "accept"
+}

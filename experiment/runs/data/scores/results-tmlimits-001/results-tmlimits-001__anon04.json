@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-tmlimits-001__anon04",
+  "task_id": "results-tmlimits-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案对“列/键”关系答得较准：“`Test number` 在 TMLimits CSV 里是一列……它默认不是 TMLimits 的判定键，但可以被显式指定为 lookup key”，并引用 judgeAndLog 限制。但问题第二问（新增测试时编号怎么处理）未命中核心结论：“wiki 没有给出「新增一个测试 → 分配一个编号」的完整操作步骤”，未提 Generate Test Numbers 流程、First test number/Increment/Overwrite、编号冲突与重复编号处理，故只沾边部分核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了具体原文，如“The test number that has been assigned to this test. Test numbers can be assigned either manually or automatically.”及“only the combinations of `Suite name`, `Test name`, `Pins` or `Test number` can be used as the lookup key.”，说明结论来自文档规则而非空口。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 共 8 条且 citations_missing 为空，包含 objects/structure-of-a-tmlimits-csv-file.md、objects/tmlimits.md 等正确页面，确实支持“Test number 为列/缺省 -1/可作 lookup key”等结论；quotes_in_cited_pages 偏低仅作参考，不否定引用页与结论的对应关系。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案明确回避了操作与后果：“wiki 没有给出「新增一个测试 → 分配一个编号」的完整操作步骤”，全文未涉及 First test number、Increment size、Overwrite existing test numbers、运行 testflow 标红单元格、增大 loop increment、per-pin 冲突报错、duplicate test numbers 警告等答案键要求的后果与前置条件。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现 raw 无据的领域性臆造；对 Generate Test Numbers 覆盖缺失的判断属于检索遗漏/漏答，按规则漏答不算幻觉，故不扣分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 19.6,
+  "finished_at": "2026-12-04T03:23:42+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案对“列/键”关系答得较准：“`Test number` 在 TMLimits CSV 里是一列……它默认不是 TMLimits 的判定键，但可以被显式指定为 lookup key”，并引用 judgeAndLog 限制。但问题第二问（新增测试时编号怎么处理）未命中核心结论：“wiki 没有给出「新增一个测试 → 分配一个编号」的完整操作步骤”，未提 Generate Test Numbers 流程、First test number/Increment/Overwrite、编号冲突与重复编号处理，故只沾边部分核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用了具体原文，如“The test number that has been assigned to this test. Test numbers can be assigned either manually or automatically.”及“only the combinations of `Suite name`, `Test name`, `Pins` or `Test number` can be used as the lookup key.”，说明结论来自文档规则而非空口。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 共 8 条且 citations_missing 为空，包含 objects/structure-of-a-tmlimits-csv-file.md、objects/tmlimits.md 等正确页面，确实支持“Test number 为列/缺省 -1/可作 lookup key”等结论；quotes_in_cited_pages 偏低仅作参考，不否定引用页与结论的对应关系。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案明确回避了操作与后果：“wiki 没有给出「新增一个测试 → 分配一个编号」的完整操作步骤”，全文未涉及 First test number、Increment size、Overwrite existing test numbers、运行 testflow 标红单元格、增大 loop increment、per-pin 冲突报错、duplicate test numbers 警告等答案键要求的后果与前置条件。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现 raw 无据的领域性臆造；对 Generate Test Numbers 覆盖缺失的判断属于检索遗漏/漏答，按规则漏答不算幻觉，故不扣分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

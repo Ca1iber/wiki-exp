@@ -1,0 +1,26 @@
+{
+  "task_id": "testmethod-utm-001",
+  "decisions": [
+    {
+      "key_point_id": "kp1/kp2",
+      "issue": "draft 把普通 testmethod::TestMethod 模板的“总是包含 initialize()/run()”“必须继承 testmethod::TestMethod”外推到所有 UTM 类；CCF 模板另有一套方法，且示例继承 cct::CCTestMethod。",
+      "decision": "narrow_scope",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.07_Test_Method_Reference/02.07.08.03_CCF_test_method_template.htm",
+          "quote": "The template includes the functions, addParameters(), init(), buildAnalogSetName(), createBurst(), preStart(), postStart(), process(),cleanup() and postParameterChange()."
+        },
+        {
+          "source": "02_System_reference/02.07_Test_Method_Reference/02.07.08.03_CCF_test_method_template.htm",
+          "quote": "The run() function is not visible anymore. It is implemented in the framework."
+        },
+        {
+          "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.12.01.01_How_to_implement_a_concurrent_test_method.htm",
+          "quote": "class DAC_Distortion : public cct::CCTestMethod"
+        }
+      ],
+      "rationale": "把 kp1/kp2、reject、uncovered 的“总是/必须/只有”限定为普通 testmethod::TestMethod 模板，并在 uncovered/notes 补 CCF 变体；不宣称 cct::CCTestMethod 与 testmethod::TestMethod 的继承关系。",
+      "applied": "keys/final/testmethod-utm-001.json"
+    }
+  ]
+}

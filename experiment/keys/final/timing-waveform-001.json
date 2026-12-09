@@ -1,0 +1,170 @@
+{
+  "task_id": "timing-waveform-001",
+  "question": "waveform set、timing set 和 wavetable 有什么区别？各自保存什么内容？",
+  "scope": "SmarTest 数字 timing setup 语境下 waveform set、timing set、wavetable 三个概念的定义、各自保存的内容，以及它们之间的包含/引用关系。不涉及 level set、vector setup、Memory Test Plus 的 wavetable 文件格式与协议引擎 wavetable。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "waveform set 是存放在系统内存中的一个逻辑实体（容器），不是单个波形，也不是一组 edge 数值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "A waveform set is a logical entity stored in system memory that holds:"
+    },
+    {
+      "id": "kp2",
+      "point": "waveform set 中“对所有 pin 共同”的部分保存两项：system clock period 与 default device cycle name。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "For all pins together: System clock period Default device cycle name"
+    },
+    {
+      "id": "kp3",
+      "point": "waveform set 中“逐 pin”的部分保存 device cycle 定义（在 device cycle table 中）、physical waveform 定义（在 physical waveform table 中），以及一个或多个 timing set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "Per pin: Device cycle definitions in a device cycle table Physical waveform definitions in a physical waveform table One or more timing sets"
+    },
+    {
+      "id": "kp4",
+      "point": "timing set 属于 waveform set 的一部分，保存 test system period 和已配置 pin 的 edge placement delays。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "The test system period Edge placement delays for the configured pins"
+    },
+    {
+      "id": "kp5",
+      "point": "一个 timing set 只能属于一个 waveform set，不能跨多个 waveform set 复用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03.01_Relationship_between_waveform_sets_and_timing_sets.htm",
+      "quote": "A timing set always belongs to one waveform set. You cannot use the same timing set in several waveform sets."
+    },
+    {
+      "id": "kp6",
+      "point": "每个 waveform set 至少包含一个 timing set，称为 Timing Set 1（TS 1）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03.01_Relationship_between_waveform_sets_and_timing_sets.htm",
+      "quote": "Each waveform set contains at least one timing set. This is called Timing Set 1 (TS 1)."
+    },
+    {
+      "id": "kp7",
+      "point": "一个 waveform set 最多可存 256 个 timing set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03.01_Relationship_between_waveform_sets_and_timing_sets.htm",
+      "quote": "You can store a maximum of 256 timing sets to a waveform set."
+    },
+    {
+      "id": "kp8",
+      "point": "执行测试时系统总是同时使用一个 waveform set 和一个 timing set；可在测试运行中切换到其它 timing set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03.01_Relationship_between_waveform_sets_and_timing_sets.htm",
+      "quote": "When the system runs a test, it always uses one waveform set and one timing set."
+    },
+    {
+      "id": "kp9",
+      "point": "wavetable 定义波形（waveforms）和 device cycle，用名字标识，名字最多 40 个字符。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Wavetables define waveforms and device cycles. They are identified by a name. The name can consist of up to 40 characters."
+    },
+    {
+      "id": "kp10",
+      "point": "wavetable 只定义要施加到指定 pin 上的波形形状，不定义 edge timing；它独立于 Timing Equation Component 和 Timing Specification Component。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.04.03.03_Timing_Wavetables_-_Reference.htm",
+      "quote": "Wavetables are used to define the waveforms to be applied to specific pins without defining edge timings."
+    },
+    {
+      "id": "kp11",
+      "point": "wavetable 还用于定义 default device cycle 和 display mode。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.04.03.03_Timing_Wavetables_-_Reference.htm",
+      "quote": "Wavetables are also used to define default device cycles and display mode."
+    },
+    {
+      "id": "kp12",
+      "point": "在 equation based timing 中，数据分为三类集合：equation set（含 timing set 与变量定义）、wavetable（定义波形）、timing specification 内的 specification set（给变量赋值）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Equation based timing setups consist of three main types of data collections: Timing sets and variable definitions are contained in an equation set"
+    },
+    {
+      "id": "kp13",
+      "point": "timing specification 把 equation set、wavetable 以及变量的取值集合组合成一个完整 timing。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "A timing specification defines which equation set, wavetable, and value set for the variables is to be used in a test."
+    },
+    {
+      "id": "kp14",
+      "point": "变量（spec）的取值定义在 timing specification 内的 specification set 中，而不是定义在 timing set 中。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "The values for the variables are defined in a specification set within a timing specification"
+    },
+    {
+      "id": "kp15",
+      "point": "用 fixed timing 的措辞表述：每个 waveform set 含一套 waveform shapes（physical/logical waveforms、device cycles）和一个或多个 timing set，不同 timing set 提供不同的一组 edge position 值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions."
+    },
+    {
+      "id": "kp16",
+      "point": "fixed timing 使用 waveform set，equation-based timing 使用 wavetable；文档在 .technology 的 waveform_sets 参数中把两者合并计数（Total of waveform sets (fixed timing) and wavetables (equation-based timing)）。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "Total of waveform sets (fixed timing) and wavetables (equation-based timing)"
+    }
+  ],
+  "accept": [
+    "waveform set 是系统内存中的逻辑容器，包含所有 pin 的 system clock period、default device cycle，以及逐 pin 的 device cycle 定义、physical waveform 定义和 timing set",
+    "timing set 是 waveform set 的一部分，只保存 test system period 和 edge placement delays（edge 位置），不保存波形形状",
+    "wavetable 定义波形形状和 device cycle，不定义 edge timing；在 equation based timing 中与 equation set 一起被 timing specification 引用",
+    "waveform set 与 timing set 是一对多：一个 waveform set 至少有一个 timing set，timing set 不能跨 waveform set 复用",
+    "spec/spec set 给 equation set 中声明的变量赋值，位于 timing specification 内，而不是在 timing set 或 waveform set 中",
+    "wavetable 按名字标识，equation set 与 timing set 按编号标识，waveform set 按编号标识"
+  ],
+  "reject": [
+    "说 wavetable 包含在 waveform set 内、是 waveform set 的子集（raw 只把 timing set 列为 waveform set 的成员）",
+    "说 timing set 保存物理波形、device cycle 形状或 pin 电平（timing set 只保存 period 与 edge delays）",
+    "说一个 timing set 可以在多个 waveform set 之间共享",
+    "说 wavetable 保存 edge delays 或 period 数值",
+    "说 waveform set 保存 spec 变量的值（spec 值在 timing specification 的 specification set 中）",
+    "把 waveform set 与 base/primary waveform set 混为一谈，或声称 waveform set 就是单个 pin 的波形"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1（waveform set 是逻辑容器）、kp4（timing set 只存 period+edge delays）、kp9/kp10（wavetable 定义波形形状与 device cycle、不含 edge timing）三个核心区分；缺一个核心区分扣分，三个都错为 0。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "至少引用一句 raw 原句作为依据，如 'A waveform set is a logical entity stored in system memory'、'Wavetables define waveforms and device cycles' 或 'The test system period Edge placement delays for the configured pins'。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持该结论：waveform set/timing set 内容应出自 02.08.04.34.03 或 02.08.04.34.03.01，equation based timing 结构应出自 02.08.04.34.02.01.02，wavetable 定义应出自 02.08.04.34.04.03.03；引错页面（如拿 Memory Test Plus 的 wavetable 页充当 SmarTest timing setup 定义）不给分。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说清层级/引用关系：waveform set 含一个或多个 timing set（timing set 不跨 waveform set 复用），waveform set 的 all-pin 内容（system clock period、default device cycle）与 per-pin 内容（device cycle table、physical waveform table），以及 equation based timing 中 wavetable 与 equation set 由 timing specification 组合、spec 值在 specification set；覆盖 3 项以上给满分，只覆盖 1-2 项酌减。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 wavetable 是 waveform set 的子集、timing set 存物理波形、任意新的包含关系）扣 1 分；总分下限 0。"
+    }
+  ],
+  "uncovered": [
+    "文档没有明确说明 equation based timing 中的 wavetable 与固件/系统内存中的 waveform set 是否同一层级、是否相互包含；只能分别从两类页面描述推断。",
+    "waveform set 中的 'system clock period' 与 timing set 中的 'test system period' 是否为同一数值/同一概念，文档未直接说明。",
+    "文档正文只有结构图（figure）示意 waveform set 内含 timing set，图内容无法从 raw 文本读出，故具体层级图未作为 key point。",
+    "Wavetable Editor 中 'select which waveform sets and pins you want as part of the wavetable' 与 waveform set 成员关系的确切语义，文档未展开。",
+    "glossary 21705 写 Timing Specifications 是 “A timing setup component where wavetables are defined.”，与 10597 的 “timing specification 引用 wavetable” 表述不同；两处并列，未选边。"
+  ],
+  "notes": "本题的核心在两个不同的组织体系：(1) 工具/固件层（02.08.04.34.03、.03.01、.02.01.07.01）：waveform set 是系统内存中的逻辑实体，含 all-pin 的 system clock period/default device cycle、per-pin 的 device cycle table/physical waveform table，以及一个或多个 timing set；timing set 只含 test system period 与 edge placement delays。(2) equation based timing 源数据层（02.08.04.34.02.01.02、02.08.04.34.04.03.03）：数据分 equation set（含 timing sets 与变量定义）、wavetable（波形与 device cycle，不含 edge timing）、specification set（spec 赋值），由 timing specification 组合。两套描述并不矛盾，但 raw 未显式给出 wavetable 与 waveform set 的包含关系，故 kp16 标为 inference 并在 uncovered 说明。固定 timing 页把 'waveform shapes (physical and logical waveforms, device cycles)' 放在 waveform set 内，与 equation based 页把波形放在 wavetable 内，是两种表述，kp15 单独记录以免混淆。文档示例中的 'TS 1' 与 'Timing Set 1' 为同一概念。 裁决：kp16 原“wavetable 是源数据块、waveform set 是下载后实体”的推断无原文支持，已改为 doc-fact（两种 timing 模式的对应资源）；kp13 保留，glossary 的另一说法写入 uncovered。见 keys/adjudication/timing-waveform-001.json。"
+}

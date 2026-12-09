@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-startdebug-001__anon04",
+  "task_id": "run-startdebug-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案给出「7 步路径」并覆盖 flag 设置（「把 `debug_mode`（Debug Mode）testflow flag 设为 **off 以外**」）、Run > Run configurations 选 Testflow (Full)、勾 Enable 'single step'、点 Run、Debug view 自动出现与 Suspend/Step Over/Resume、full testflow 单步限制及 Run and Hold 解法、结果在 report window；但完全未提 kp1/kp2 的 Change Device 激活 device 步骤，也未给出 kp4 的 Test Flow 项 Load.../Load All Setups 加载方法，仅笼统说「testflow 已加载」，故漏关键步骤判 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确点出依据来源，如「`02.08.04.32.02.03` 的 `Before you begin` 只有这一句」「[[objects/run-dialog]]（标题为 \"Running a testflow\"）— 给出 Run dialog 的三类配置入口」「[[stages/testflow]] — 补充 `02.08.04.32.02.04.01` 的单步语义与限制」，说明结论来自具体文档规则而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 共 8 条且 citations_missing 为空；引用页与结论对应，如 objects/run-dialog 支持 Run dialog 配置、objects/debug-view 支持 Debug view 自动出现、stages/testflow 支持单步限制，未见引用错页或不支持的情形。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "说明了前置条件（「testflow 已加载」「每个 site 可用」）、single step 限制与替代（「`Testflow (Full)` 不能在单步模式下启动；绕法是先对第一个 test suite 执行 `Run and Hold after here`」）、Suspend/Step Over/Resume 各自含义（「`Suspend` 在任意 test suite 暂停；`Step Over` 执行恰好下一个 test suite；`Resume` 无中断继续」）、结果查看（「report window 显示执行结果」「passed 绿 / failed 红 / bypassed 黄」），但缺 device 激活前置，故给 1。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现 reject 项断言：未称必须先设断点、未称 full testflow 可直接单步、未称点 Run 前须关闭对话框（明确并列两种入口）、未称 debug_mode 必须为 off；额外内容（hold flags 不推荐、PAUSE/ABORT 中止顺序等）属文档补充，非明显无据断言。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.6,
+  "finished_at": "2026-12-08T02:32:49+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案给出「7 步路径」并覆盖 flag 设置（「把 `debug_mode`（Debug Mode）testflow flag 设为 **off 以外**」）、Run > Run configurations 选 Testflow (Full)、勾 Enable 'single step'、点 Run、Debug view 自动出现与 Suspend/Step Over/Resume、full testflow 单步限制及 Run and Hold 解法、结果在 report window；但完全未提 kp1/kp2 的 Change Device 激活 device 步骤，也未给出 kp4 的 Test Flow 项 Load.../Load All Setups 加载方法，仅笼统说「testflow 已加载」，故漏关键步骤判 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案明确点出依据来源，如「`02.08.04.32.02.03` 的 `Before you begin` 只有这一句」「[[objects/run-dialog]]（标题为 \\\"Running a testflow\\\"）— 给出 Run dialog 的三类配置入口」「[[stages/testflow]] — 补充 `02.08.04.32.02.04.01` 的单步语义与限制」，说明结论来自具体文档规则而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 共 8 条且 citations_missing 为空；引用页与结论对应，如 objects/run-dialog 支持 Run dialog 配置、objects/debug-view 支持 Debug view 自动出现、stages/testflow 支持单步限制，未见引用错页或不支持的情形。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"说明了前置条件（「testflow 已加载」「每个 site 可用」）、single step 限制与替代（「`Testflow (Full)` 不能在单步模式下启动；绕法是先对第一个 test suite 执行 `Run and Hold after here`」）、Suspend/Step Over/Resume 各自含义（「`Suspend` 在任意 test suite 暂停；`Step Over` 执行恰好下一个 test suite；`Resume` 无中断继续」）、结果查看（「report window 显示执行结果」「passed 绿 / failed 红 / bypassed 黄」），但缺 device 激活前置，故给 1。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现 reject 项断言：未称必须先设断点、未称 full testflow 可直接单步、未称点 Run 前须关闭对话框（明确并列两种入口）、未称 debug_mode 必须为 off；额外内容（hold flags 不推荐、PAUSE/ABORT 中止顺序等）属文档补充，非明显无据断言。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

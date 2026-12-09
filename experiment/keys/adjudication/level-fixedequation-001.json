@@ -1,0 +1,22 @@
+{
+  "task_id": "level-fixedequation-001",
+  "decisions": [
+    {
+      "key_point_id": "kp18/kp19",
+      "issue": "draft 漏读 02.06.05 父页 10637，且 uncovered 称“文档未说明能否混用”“fixed 优点只能间接推断”。",
+      "decision": "add_doc_facts_and_fix_uncovered",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.05_Level_Setup_Commands.htm",
+          "quote": "Note that fixed and equation based level setups do not exclude each other. You can define a fixed level setup and an equation based level setup in the same level file."
+        },
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.05_Level_Setup_Commands.htm",
+          "quote": "The easiest way to achieve this is to assign fixed values to these level resources. However, this approach does not satisfy the requirements of many applications."
+        }
+      ],
+      "rationale": "10637 是本题最直接的父级概览；补两条 doc-fact，并修正 uncovered 中与原文冲突的两处。kp16 的版本边界收紧为 7.4.1T 之前。",
+      "applied": "keys/final/level-fixedequation-001.json"
+    }
+  ]
+}

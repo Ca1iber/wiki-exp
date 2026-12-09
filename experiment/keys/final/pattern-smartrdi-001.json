@@ -1,0 +1,156 @@
+{
+  "task_id": "pattern-smartrdi-001",
+  "question": "SmartRDI 的 vector programming 和 protocol programming 分别是什么？有什么区别？",
+  "scope": "仅限 SmartRDI 测试方法编程：vector programming = smartVec()/Vector 类生成 vector/pattern；protocol programming = protocol() 类搭建 protocol test。RA 库 protocol class 模板、非 SmartRDI 的 transaction-based protocol testing / protocol engine 不在本题范围内。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "SmartRDI 把 smartVec() 与 protocol() 列为两个独立的类，前者负责生成 vector，后者负责搭建 protocol test。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13_SmartRDI.htm",
+      "quote": "protocol() class: Setting up protocol tests with SmartRDI route() class: rdi.route() smartVec() class: Generating vector with SmartRDI"
+    },
+    {
+      "id": "kp2",
+      "point": "vector programming 由 SmartRDI 的 Vector 类（smartVec()）完成：用简单命令生成 vector 和 pattern，并提供读取器件数字输出的简便方式。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.24_SmartRDI__Vector_and_protocol_programming.htm",
+      "quote": "The SmartRDI Vector class supports the generation of vector and patterns with simple commands. It provides an easy way to read digital outputs of a device."
+    },
+    {
+      "id": "kp3",
+      "point": "smartVec() 创建 pattern 时支持三种数据输入方式：data block、bit stream、vector stream。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.24_SmartRDI__Vector_and_protocol_programming.htm",
+      "quote": "3 different data input options for the pattern creation (data block, bit stream, vector stream)."
+    },
+    {
+      "id": "kp4",
+      "point": "smartVec() 可创建含 structured burst data 的 pattern（此外还支持多端口 parallel data burst 以及由一系列命令生成大 pattern）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.24_SmartRDI__Vector_and_protocol_programming.htm",
+      "quote": "Creation of patterns with structured burst data."
+    },
+    {
+      "id": "kp5",
+      "point": "Vector 生成类按不同层次提供 API 和命令：Vector layer、stream layer、data block layer。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.24_SmartRDI__Vector_and_protocol_programming.htm",
+      "quote": "The vector generation class provides APIs and commands for different \"layers\": Vector layer, stream layer and data block layer."
+    },
+    {
+      "id": "kp6",
+      "point": "smartVec() 生成 pattern 时把 bit 值 0、1、2 对应到 wavetable 中定义的 0、1、Z 或 L、H、X device cycles（DVC），即 vector 编程直接工作在 bit/device-cycle 层。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.24.01_Relationship_between_bits_and_device_cycles.htm",
+      "quote": "In the pattern generation through the smartVec() class, SmartRDI allows the bit values 0, 1, and 2 specified by some APIs to match with 0, 1, Z or L, H, X device cycles (DVC) defined in your wavetable."
+    },
+    {
+      "id": "kp7",
+      "point": "protocol programming 由 protocol() 类及相关函数完成，用于搭建 protocol test。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.10_SmartRDI__d2s-like_protocol_test_setup.htm",
+      "quote": "SmartRDI provides the protocol() class and following related functions to set up protocol tests."
+    },
+    {
+      "id": "kp8",
+      "point": "protocol() 的命令以地址/数据为操作对象（如 write、read、readExpect、writeBurst、regNum），即协议层读写而非逐 bit 构造。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.10_SmartRDI__d2s-like_protocol_test_setup.htm",
+      "quote": "Write the data to and read the data from the specific address."
+    },
+    {
+      "id": "kp9",
+      "point": "protocol programming 依赖协议模板文件：SmartRDI 提供名为 protocolTemplate.h 的模板，用户复制、改名并修改参数来创建自己的协议。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.10.01_RDI_protocol_template.htm",
+      "quote": "SmartRDI provides a protocol template file which is named as protocolTemplate.h ."
+    },
+    {
+      "id": "kp10",
+      "point": "protocol test 用 pname() 指定要使用的已定义协议。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.10.02_pname.htm",
+      "quote": "Specifies a protocol to be used in a protocol test."
+    },
+    {
+      "id": "kp11",
+      "point": "pattern 生成上的差异：protocol() 的模板 pattern 会在每条 rdi.protocol() 命令时被复制，因此 build 后首次运行可能更慢；smartVec() 的 pattern 在 build 后首次运行创建。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.10_SmartRDI__d2s-like_protocol_test_setup.htm",
+      "quote": "Pattern The template pattern will be copied for each rdi.protocol().... command, which may take a longer time in the first run after build. The pattern is created in the first run after build."
+    },
+    {
+      "id": "kp12",
+      "point": "读取数据上的差异：比较表中 protocol() 标注为 Only for emap()，smartVec() 标注为 For both emap() and digCap() by default。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.10_SmartRDI__d2s-like_protocol_test_setup.htm",
+      "quote": "Reading data Only for emap() . For both emap() and digCap() by default."
+    },
+    {
+      "id": "kp13",
+      "point": "hidden upload 上的差异：protocol() 类不支持 hidden upload 功能，而比较表中 smartVec() 标注为 Support。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.10_SmartRDI__d2s-like_protocol_test_setup.htm",
+      "quote": "This class does not support hidden upload features ."
+    },
+    {
+      "id": "kp14",
+      "point": "两者的联系（推断）：smartVec() 与 protocol() 都按同一种 RDI 命令结构使用——以 rdi 开头、可选指定 RDI 类、后接成员函数调用，并以所有 RDI 类共有的 execute() 收尾。",
+      "kind": "inference",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.13.05_Code_structure_with_SmartRDI.htm",
+      "quote": "Normal RDI commands begin with the RDI main class rdi , optionally define an RDI class to be used, followed by one or more member function calls of the defined class and are closed by execute() that is a member function of all RDI classes."
+    }
+  ],
+  "accept": [
+    "smartVec()/Vector 类是 vector programming 的 API，用于直接生成 vector/pattern，并读取数字输出",
+    "protocol() 类是 protocol programming 的 API，用 pname() 选协议、按地址/数据做 read/write/readExpect/writeBurst",
+    "protocol programming 需要用户基于 protocolTemplate.h 建立协议模板",
+    "protocol() 的模板 pattern 每条协议命令都会复制，build 后首次运行可能更慢；smartVec 的 pattern 在首次运行创建",
+    "protocol() 读数只走 emap，smartVec 默认同时支持 emap 和 digCap",
+    "protocol() 不支持 hidden upload，smartVec 支持",
+    "两者使用相同的 rdi....execute() 命令形式和 RDI_BEGIN/RDI_END 结构"
+  ],
+  "reject": [
+    "把 smartVec() 与 protocol() 说成同一套 API 或同一层的两种叫法",
+    "声称 protocol() 支持 hidden upload",
+    "声称 vector programming 必须先用协议模板/protocolTemplate.h",
+    "声称 protocol() 可以任意生成 bit stream / bit-level pattern 而不受协议模板约束",
+    "声称两者都只能在 code-based 模式下执行、与 pattern burst 无关"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "同时给出 vector programming（smartVec()/Vector 类生成 vector 与 pattern）和 protocol programming（protocol() 类按协议/地址做 protocol test）两个定义，并至少命中两条差异（pattern 生成代价、读数方式、hidden upload）"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "至少引用 149036 或 141815 中的原文规则/比较表，而不是只给结论"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面（149036、141815、142069、142828 等）确实支持所引结论"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说明 protocol 需模板和 pname、模板 pattern 每条命令复制、读数仅 emap、不支持 hidden upload 等使用限制"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 protocol 支持 hidden upload、两者是同一套 API、protocol 可任意生成 bit stream）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "raw 没有把“vector programming”和“protocol programming”作为术语给出定义；二者只出现在页面标题“SmartRDI: Vector and protocol programming”中，正文分别讲 smartVec()/Vector 类与 protocol() 类。",
+    "文档未说明在什么场景下应选 vector programming 还是 protocol programming，没有给出选择准则。",
+    "除“may take a longer time in the first run after build”外，文档没有量化 protocol() 复制模板 pattern 的性能代价。",
+    "文档没有明确说 protocol() 与 smartVec() 在能力上互斥或可以互相替代。",
+    "SmartRDI 文档下还存在 RA 库的 protocol class 模板（I2C/JTAG/SPI，Protocol management，Functional changes 标注 Introduced in SmartRDI 7.6.0），raw 未说明它与 protocol() 类的关系。"
+  ],
+  "notes": "149036 页标题为 SmartRDI: Vector and protocol programming，但正文只描述 Vector 类（smartVec()）；protocol programming 的正文在同级页 141815（d2s-like protocol test setup）。142069 把两类分别列为 smartVec() class: Generating vector with SmartRDI 与 protocol() class: Setting up protocol tests with SmartRDI。141815 的 Comparison with smartVec() 表是二者差异最集中的来源：Reading data 行的 Only for emap() . For both emap() and digCap() by default. 与 hidden upload 行的 NOT support. Support. 都是表格单元格去标签后的连续文本，列序为先 protocol() 后 smartVec()；quote 只能按单元格顺序引用，需结合表头理解。原文 rdi.protocol().... 的四个点保留未改。kp14 的“同一命令结构”属推断：142604 给出通用 RDI 命令规则，141815/141704 的示例显示 protocol() 也以 .execute() 收尾。"
+}

@@ -1,0 +1,144 @@
+{
+  "task_id": "project-dscp-001",
+  "reviewer_verdict": "fail",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "quote 与 98578 首段逐字一致；point 准确概括该句，参数集实例数与 Sequencer Memory 预留空间同在一句，未被外推。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "quote 逐字存在；DSCP? 返回现有设置。同页紧接一句 'This command replaces the command CNTR , CNTR? used in previous releases.' 可支持 accept 中的 CNTR 说。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The DSCP? query returns the existing settings."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "语法行逐字存在，方括号内外的空格来自原文的 <a> 链接标签（归一化后与 quote 一致），9 个参数及顺序正确。注意 10410 把 analog sets 也算作 DSCP 参数并给出 10 个默认值，与 98578 的 9 参数语法不一致；作者已在 notes 3 披露，但 key point 内未并列，见 disputes。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "DSCP [ device_cycle ], [ waveform_set ], [ timing_set ], [ level_set ], [ dps_set ], [ pmu_set ], [ devicecycle_set ], [ routing_set ], [ period_res_prec ],"
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "fail",
+      "reason": "quote 只覆盖 timing_set 一例，不能支撑前置的全称句 '每个参数是整数，表示可创建的某类 set 的最大数量'。同页对 period_res_prec 写的是精度定义（非 set 数量），对 pmu_set 写的是 'maximum number of actions'（非 set 数量），全称表述被原文证伪。建议改写为“set 类参数为整数上限，period_res_prec 为例外”，而不是删掉本条。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The timing_set parameter is an integer that defines the maximum combined total of timing sets for fixed and equation based timing you can create."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "quote 逐字存在。49363 的 'the device must be re-selected (which will reissue the DSCP command)' 与之互证：切换/重选 device 都会触发 DSCP。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "DSCP is called every time you switch to another device."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "quote 逐字存在；同段给出 .technology 位于每个 device 主目录。16269 另写 root folder of the device，属互补措辞。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "You can specify the parameter values of this call in the technology file ( .technology ), which is located in the main directory of every device."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "quote 逐字存在，'below' 指本页各参数的 Default 值。三处默认值本身并不一致（98578 pmu 1024 / waveform 32 / period 4；10410 pmu 16；116532 waveform 16 / period 9），但不影响“未定义时用本页默认值”这一条结论；作者 notes 3 只列了 98578 与 10410，116532 的差异可补记。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "For parameters not defined in the technology file, DSCP uses the defaults specified below."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "quote 逐字存在，删除 Sequencer Memory 数据与须重载 device setup 的因果关系完整。10410 用 'all sequencer instructions and all existing sets are reset to the power-on defaults' 描述同一后果，措辞不同但方向一致；作者 notes 5 已并列，建议 answer 两说并提。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "Every call of DSCP deletes all data that were previously contained in the Sequencer Memory. Therefore, you have to reload the device setup after changing parameters using the DSCP command."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "quote 逐字存在；同段后文 'These changes are permanent and apply each time the device is selected thereafter.' 支持 Change Device 修改的永久性与自动传递。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "Changes made in this window are saved in the .technology file and communicated immediately to the firmware using the DSCP (Define System Control Parameter) and other firmware commands."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "quote 逐字存在，'only by editing the .technology file directly' 的限定完整保留。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "The parameters that are not present in the Change Device window can be changed permanently only by editing the .technology file directly."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "quote 逐字存在；给出“手动 DSCP”与“重选 device 重发 DSCP”两条路径，与 kp5 不矛盾，正是本题要求区分的两条调用路径。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "In this case, the DSCP command must be issued manually to define the new values to the firmware, or the device must be re-selected (which will reissue the DSCP command)."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "quote 逐字存在于参数表前的字段说明段，确实定义了表中 'DSCP command:' 一列的含义。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "DSCP command: The corresponding parameter of command DSCP in the Command Reference manual"
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "quote 为参数表 pdc_sets 条目的字段串连引（跨表行字段，非连续句），字段顺序与原文一致；同页另有 m_sets→pmu_set、period_res_precision→period_res_prec 等异名对应，支撑“不要求同名”。但该页详细参数表没有 routing_sets 行，而 131039 的 .technology 示例含 routing_sets: 256，draft 由此推出的 uncovered #1 与 reject 条目有问题，见 disputes。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "pdc_sets Short description: Maximum number of physical device cycle sets. Values: Default: 1 Maximum: 128 Change Device wizard: PDC sets DSCP command: devicecycle_set"
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "quote 为 testpoints 条目字段串连引，DSCP command: n/a 逐字存在。同页 Application note 说明 testpoints 的内存是在加载 device 时用 DTCP 与 *RST 预留的，与 kp15/kp16 一致；“不由 DSCP 传递”成立。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "testpoints Short description: Number of testpoints per pin Values: Default: 10 000 Maximum: 1 048 576 3) Change Device wizard: Testpoints DSCP command: n/a"
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "draft quote 只截到 'It supplements the DSCP command.'，但 point 中的“用于控制某些系统控制参数”在同页前一句有逐字原文，两说连续可引；按覆盖不全处理，不判错。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "This command serves to control certain system control parameters. It supplements the DSCP command."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "quote 逐字存在；同页 Examples 只用 testpoints 与 extended_dram_factor 两个 key，与“仅支持这两个控制参数”互证。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "Currently, the only supported control parameters are testpoints and extended_dram_factor"
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp4",
+      "issue": "draft 把 DSCP 参数概括为“每个参数是整数，表示可创建的某类 set 的最大数量”；但同页 period_res_prec 被定义为周期分辨率计算精度，pmu_set 被定义为所有 PPMU DC set 的 measurement-set actions 上限，二者都不是“某类 set 的最大数量”。全称表述应改为对 set 类参数成立、period_res_prec 例外。",
+      "author_source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "author_quote": "The timing_set parameter is an integer that defines the maximum combined total of timing sets for fixed and equation based timing you can create.",
+      "reviewer_source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "reviewer_quote": "This parameter defines the precision with which the period resolution is calculated by the system"
+    },
+    {
+      "key_point_id": "kp13",
+      "issue": "draft 的 uncovered #1 称 .technology 参数表中没有 routing_sets、文档未说明其值如何从 .technology 取得，reject 又把“routing_sets 存在并与 DSCP routing_set 对应”列为错误。但 131039 的 .technology 示例明确含 routing_sets: 256，116532 也把 'Maximum number of routing sets managed by firmware'（默认 256/上限 512）列为系统参数。49363 的详细参数表确实没有该行，三处说法不一致：absence 只在 49363 表内成立，不能写成全语料结论；reject 条目按现有原文不能判错。",
+      "author_source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "reviewer_source": "03_Use_cases_and_application_papers/03.05_How_to_set_up_a_dynamic_DC_test/03.05.01.01_Enabling_test_points_in_the_.technology_file.htm; 01_Getting_started/01.04_SmarTest_system_parameters_-_default_values_and_limits/01.04_SmarTest_system_parameters_-_default_values_and_limits.htm",
+      "reviewer_quote": "pdc_sets: 1 m_sets: 1024 routing_sets: 256 period_res_precision: 9"
+    },
+    {
+      "key_point_id": "kp3",
+      "issue": "98578 的 DSCP 语法只列 9 个参数（无 analog_set），10410 却把 analog sets 也算作 DSCP 可设置的参数集合，并给出 10 个默认值（DSCP 256, 16, 256, 32, 32, 16, 16,32,256, 256）。两页对 DSCP 参数的个数/组成不一致；作者 notes 3 已提及“参数数目不一致”，但 key point 内按 98578 单边写成 9 参数语法，按规矩宜并列两处出处，由人工裁决。",
+      "author_source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "reviewer_source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "reviewer_quote": "Its parameters let you set the maximum numbers you can use to identify: device cycles waveform sets timing sets level sets dps sets pmu sets device cycle sets routing sets analog sets"
+    }
+  ],
+  "overall": "16 条 key point 中 15 条 quote 逐字有据且结论未被过度外推；kp4 的“每个参数=某类 set 最大数量”被同页 period_res_prec/pmu_set 定义证伪，须改写。另外 draft 的 uncovered #1 与 reject 中关于 routing_sets 的 absence 断言被 131039 的 .technology 示例和 116532 的系统参数表证伪；kp3 的 9 参数语法与 10410 的 analog sets/10 个默认值构成跨页不一致，需人工裁决。",
+  "recommended_action": "revise"
+}

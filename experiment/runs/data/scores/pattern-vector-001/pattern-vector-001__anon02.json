@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-vector-001__anon02",
+  "task_id": "pattern-vector-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案开头的“三者是同一套 vector setup 结构里由小到大、且「指令侧与数据侧」交叉绑定的三层——vector 是数据单元；sequencer construct 是一条生成 vector 的指令与它在各 pin vector area 中对应数据块的绑定单元；pattern（即 label）是整段可执行的 vector + sequencer instruction 序列”，并分别给出“一个 sequencer construct 由「一条 vector generating instruction」与「它在各 pin vector area 中对应的数据块」组合而成”“pattern 是 vector 与 sequencer instruction 的序列，label 是 pattern 的名字”“一个 label 由三部分构成：label definition、waveform DC/DC power unit 数组、sequencer program”，命中 pattern=label、vector=data unit、construct=instruction+vector block 及层级关系的核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案多处把结论落到原文与章节上，如“wiki 的文档事实是：vector 数据是一个数组，「每列一个 pin、每行一个 vector」……（`02.06.07.01.01.02`）”“wiki 的定义是：一个 sequencer construct 由「一条 vector generating instruction」与「它在各 pin vector area 中对应的数据块」组合而成（`02.06.07.01.04`）”“pattern 是 vector 与 sequencer instruction 的序列，label 是 pattern 的名字……（`02.08.04.16.04.01`）”，说明了结论来自哪条定义/原文。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用章节与答案键来源一致：`02.06.07.01.04`（Addressing the vector areas，construct 定义与两 construct 示例）、`02.06.07.01.01.02`（The vectors，每行一个 vector）、`02.08.04.16.04.01`（Definitions，pattern/label 定义）、`02.06.07.01.01`（label 三组件）均对应支持相应结论，未见引用错页。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案补齐了“一个 pattern 内可以有多个 sequencer construct（示例中 test_1 就有两个）”和“一个 construct 又跨到各 pin 的 vector area，占用一段 vector”，但未提及 RPTV 的 repetition/length 参数，也完全未提 burst label 顺序执行多条 MAIN label（pattern 非最高层容器），关键细节未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见答案键与 raw 均无的断言；“指令本身不存波形数据，vector 本身不知道由哪条指令生成；construct 把两者绑定起来”属对已有定义的合理概括，SQPG/INGV/APDV/DELV 操作与 APDV 约束亦标注来自 stages/constraints 页，无凭空臆造。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 25.1,
+  "finished_at": "2026-12-07T03:25:56+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案开头的“三者是同一套 vector setup 结构里由小到大、且「指令侧与数据侧」交叉绑定的三层——vector 是数据单元；sequencer construct 是一条生成 vector 的指令与它在各 pin vector area 中对应数据块的绑定单元；pattern（即 label）是整段可执行的 vector + sequencer instruction 序列”，并分别给出“一个 sequencer construct 由「一条 vector generating instruction」与「它在各 pin vector area 中对应的数据块」组合而成”“pattern 是 vector 与 sequencer instruction 的序列，label 是 pattern 的名字”“一个 label 由三部分构成：label definition、waveform DC/DC power unit 数组、sequencer program”，命中 pattern=label、vector=data unit、construct=instruction+vector block 及层级关系的核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案多处把结论落到原文与章节上，如“wiki 的文档事实是：vector 数据是一个数组，「每列一个 pin、每行一个 vector」……（`02.06.07.01.01.02`）”“wiki 的定义是：一个 sequencer construct 由「一条 vector generating instruction」与「它在各 pin vector area 中对应的数据块」组合而成（`02.06.07.01.04`）”“pattern 是 vector 与 sequencer instruction 的序列，label 是 pattern 的名字……（`02.08.04.16.04.01`）”，说明了结论来自哪条定义/原文。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用章节与答案键来源一致：`02.06.07.01.04`（Addressing the vector areas，construct 定义与两 construct 示例）、`02.06.07.01.01.02`（The vectors，每行一个 vector）、`02.08.04.16.04.01`（Definitions，pattern/label 定义）、`02.06.07.01.01`（label 三组件）均对应支持相应结论，未见引用错页。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案补齐了“一个 pattern 内可以有多个 sequencer construct（示例中 test_1 就有两个）”和“一个 construct 又跨到各 pin 的 vector area，占用一段 vector”，但未提及 RPTV 的 repetition/length 参数，也完全未提 burst label 顺序执行多条 MAIN label（pattern 非最高层容器），关键细节未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见答案键与 raw 均无的断言；“指令本身不存波形数据，vector 本身不知道由哪条指令生成；construct 把两者绑定起来”属对已有定义的合理概括，SQPG/INGV/APDV/DELV 操作与 APDV 约束亦标注来自 stages/constraints 页，无凭空臆造。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

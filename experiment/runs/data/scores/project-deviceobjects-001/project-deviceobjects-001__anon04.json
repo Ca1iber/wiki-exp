@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-deviceobjects-001__anon04",
+  "task_id": "project-deviceobjects-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案对 workspace 与 device project 给出了正确说明，例如「workspace 是一个 Eclipse 环境/容器；它可以有任意多个 device project」「磁盘上的实体就是 device 目录（device 工程目录）」，并列出 configuration/levels/timing/vectors/testflow 等子目录内容，命中 kp1/kp2/kp4/kp9-kp13/kp21；但对题目核心的层级关系明确判为不可知——「device folder、device file 只是被并列列在同一个集合句里，没有说明它们的归属层级」「device folder 与 device file 在 wiki 里只有名字、没有定义，不能替它们编关系或内容」——漏掉并把 kp3（device projects 在顶层、device folders/files 在其下）与 kp15 判反，故只给 1。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案多处给出原文与来源页，如「原话是『A workspace is an Eclipse environment, which contains the configuration settings and your projects you are currently working on. The workspace contains a collection of device projects, device folders, and device files. ... A workspace can have any number of device projects.』」「『The system stores device-specific setup data in device directories...』」，并逐一注明 stages/project.md、objects/device-directory.md 等页面，属于有据可查。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 共 7 个且 citations_missing 为空；stages/project.md 确含所引 workspace 集合句，objects/device-directory.md 支持 device 目录=实体、objects/device-technology-directory.md 支持子目录/文件清单，引用页面与所述结论基本对应。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了「建 device 是『磁盘上建 device 目录』+『往 workspace 挂一条链接』两步，不是把目录物理搬进 workspace」「workspace 目录不能放在 project 目录里面，反之亦然」「可以有任意多个 device project」等后果；但未说明设备激活时目录才成为 device project 且位置不变、只在激活时加入 .project 等点文件，也未提『同一时刻只有一个 active device』，故只给 1。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "主要断言均有 raw 依据（.project、.technology、锁文件、各子目录用途、UPTD 的 current device file 等），对不确定处明确标注『不确定/需查 raw』，未见答案键与 raw 之外的无据断言。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 19.5,
+  "finished_at": "2026-12-07T03:27:24+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案对 workspace 与 device project 给出了正确说明，例如「workspace 是一个 Eclipse 环境/容器；它可以有任意多个 device project」「磁盘上的实体就是 device 目录（device 工程目录）」，并列出 configuration/levels/timing/vectors/testflow 等子目录内容，命中 kp1/kp2/kp4/kp9-kp13/kp21；但对题目核心的层级关系明确判为不可知——「device folder、device file 只是被并列列在同一个集合句里，没有说明它们的归属层级」「device folder 与 device file 在 wiki 里只有名字、没有定义，不能替它们编关系或内容」——漏掉并把 kp3（device projects 在顶层、device folders/files 在其下）与 kp15 判反，故只给 1。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案多处给出原文与来源页，如「原话是『A workspace is an Eclipse environment, which contains the configuration settings and your projects you are currently working on. The workspace contains a collection of device projects, device folders, and device files. ... A workspace can have any number of device projects.』」「『The system stores device-specific setup data in device directories...』」，并逐一注明 stages/project.md、objects/device-directory.md 等页面，属于有据可查。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 共 7 个且 citations_missing 为空；stages/project.md 确含所引 workspace 集合句，objects/device-directory.md 支持 device 目录=实体、objects/device-technology-directory.md 支持子目录/文件清单，引用页面与所述结论基本对应。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了「建 device 是『磁盘上建 device 目录』+『往 workspace 挂一条链接』两步，不是把目录物理搬进 workspace」「workspace 目录不能放在 project 目录里面，反之亦然」「可以有任意多个 device project」等后果；但未说明设备激活时目录才成为 device project 且位置不变、只在激活时加入 .project 等点文件，也未提『同一时刻只有一个 active device』，故只给 1。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"主要断言均有 raw 依据（.project、.technology、锁文件、各子目录用途、UPTD 的 current device file 等），对不确定处明确标注『不确定/需查 raw』，未见答案键与 raw 之外的无据断言。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-edf-001__anon02",
+  "task_id": "results-edf-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "表格列出 `char` 1 字节、`short` 2 字节、`int` 4 字节、`long long` 8 字节、`unsigned char` 1 字节、`unsigned short` 2 字节、`unsigned int` 4 字节、`real` 8 字节 IEEE 754、`string` 变长 null-terminated；并写明「全部是 **little-endian（小端）——最低有效字节在前**」。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "引用原句「Little-endian byte order is used; the least significant byte is stored first.」，并说明类型表来自 `concepts/edf-data-types.md` 主答案来源。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 `concepts/edf-data-types.md`（主答案来源）与 `concepts/edf-data-organization.md`（佐证字节序与记录级 header 宽度），机械检查 citations_missing 为空，两页内容与所述类型宽度、小端结论一致。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "说明「**`string` 是唯一不给字节数的类型**，长度只有读到 `null` 时才知道」、「**SmarTest 7.2.0 才「改成」little-endian**」，以及 `Record Length`/`Event Type`/`Attribute Type`「属于 [[edf-data-organization]] 的「记录怎么排」，不是「数据类型表」的一部分」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": ""
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 14.8,
+  "finished_at": "2026-12-04T03:23:12+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"表格列出 `char` 1 字节、`short` 2 字节、`int` 4 字节、`long long` 8 字节、`unsigned char` 1 字节、`unsigned short` 2 字节、`unsigned int` 4 字节、`real` 8 字节 IEEE 754、`string` 变长 null-terminated；并写明「全部是 **little-endian（小端）——最低有效字节在前**」。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"引用原句「Little-endian byte order is used; the least significant byte is stored first.」，并说明类型表来自 `concepts/edf-data-types.md` 主答案来源。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 含 `concepts/edf-data-types.md`（主答案来源）与 `concepts/edf-data-organization.md`（佐证字节序与记录级 header 宽度），机械检查 citations_missing 为空，两页内容与所述类型宽度、小端结论一致。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"说明「**`string` 是唯一不给字节数的类型**，长度只有读到 `null` 时才知道」、「**SmarTest 7.2.0 才「改成」little-endian**」，以及 `Record Length`/`Event Type`/`Attribute Type`「属于 [[edf-data-organization]] 的「记录怎么排」，不是「数据类型表」的一部分」。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

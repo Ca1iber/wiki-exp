@@ -1,0 +1,118 @@
+{
+  "run_id": "level-fixedequation-001__A__r1",
+  "task_id": "level-fixedequation-001",
+  "trace": "步骤 1：先读 `index.md` 定位。索引的「概念」节列了 [[concepts/equation-based-level-setup]]（`n/a/level`，定位为「用方程而不是常数描述 level 条件」），「映射」节的 [[mappings/mapping-level]] 摘要直接给出关键一句：**「level 有两条互斥路线」——equation based 时 level 是 `EQSP` 的一个字符串参数；fixed 时要用固件命令逐 set 写常量**。\n\n步骤 2：读了四页正文——`stages/level.md`（两条路线的完整对照、命令清单、前置条件、常见错误）、`concepts/equation-based-level-setup.md`（equation based 的定位与机制）、`mappings/mapping-level.md`（文件语义与 L1 列怎么读）、`objects/level-file.md`（fixed 的定义原文、停用声明、能否共存）。另读了 `objects/setup-level-set-0.md` 核对 level set 0 的限制。\n\n步骤 3：页面之间有一处措辞冲突——`mappings/mapping-level.md` 反复称两条路线「互斥」，而 `stages/level.md` 引了 `02.06.05_Level_Setup_Commands` 的原句 **「fixed and equation based level setups do not exclude each other. You can define a fixed level setup and an equation based level setup in the same level file.」**，`objects/level-file.md` 也明说「两篇里没有任何一句写『两者互斥』」。我采信**直接引文的那个说法**：同一 level 文件里可以两种都有；「互斥」只能理解为「同一个 level set 的赋值方式二选一、两条路线文件语义不同」，而不是「不能共存」。另外 `concepts/equation-based-level-setup.md` 列 level 资源为四样、`stages/level.md` 列六样——这是两篇原文各自的列表，不是冲突，不影响本题结论。",
+  "final_answer": "**一句话：fixed 是「用固件命令把每个 level 值写成常量」，equation based 是「用变量、常量加算术/逻辑运算符写成表达式，可定义参数之间的依赖，整块下载」；前者已经停用、只在读老程序/调 level set 0 时用，后者是现行标准路线。**\n\n### 机制上的区别\n\n| 维度 | fixed level setup | equation based level setup |\n|---|---|---|\n| 值是什么 | **常量**：「you use firmware commands to specify the level values **as constants** within every level set」 | **表达式**：「the levels are determined by **expressions** that are built up from variables (and constants) by arithmetic and logical operators」 |\n| 能不能互相依赖 | 不能，逐条写死 | **能**：「define **dependencies between different parameters** in a general form」，文档称「more flexibility」 |\n| 文件是什么 | **命令序列**，文件里一行就是一条固件命令（例：`HP93000,level,0.1` 下直接 `PSLV` / `DRLV` / `RCLV` / `TERM`） | **数据块**，不是命令序列；是 `EQSP` 命令的**一个字符串参数**，「setup elements are part of larger data blocks which are downloaded to the test system **as a whole**」 |\n| 下载粒度 | 「each setup element is defined by **calling a firmware command**」——逐个元素下发 | **整块一起下发** |\n| 对应的 L1 | `DRLV`（驱动）、`RCLV`（比较）、`PSLV`/`PSSR`（DPS）、`TERM`（端接）、`CLMP`（钳位） | `EQSP`（下载/查询数据块）、`EQFS`（LOAD/SAVE 文件） |\n| 文件结构 | 逐行命令 | `EQNSET` + `SPECS` / `EQUATIONS` / `DPSPINS` / `LEVELSET`+`PINS`（可选 `MODECONTEXT`），另有 master file 指各 eqnset 子文件 |\n| 值的分层 | 没有 spec set 这一层，值就在命令里 | **两层**：equation set 声明/计算，**spec set 给具体值**；运行时三个坐标同时选：一个 equation set + 它的一个 level set + 一个 spec set |\n| 运行期改值 | 改完还要**激活**（`DRLV` 每调用一次都要求 level set 被激活，用 `SVLR` 触发） | 有 spec 变量，`SVLR` 运行时改值并重算；L2 有 `LEVEL_SPEC(eqnset, specset)` / `Primary.getLevelSpec().change(...)` |\n| 现状 | **「support for fixed level setups is discontinued with SmarTest version 7.4.1T」**，文档建议 7.2 以上一律改用 equation based | 标准路线；本 wiki 面向 7.10.3 |\n\n`mappings/mapping-level.md` 还点出一条很实用的读法：对照表里 **L1 列填具体命令的那几行，只在 fixed 路线成立**；equation based 路线对应的 L1 格是 `EQSP` / `EQFS`。因为 fixed 是「一行文件 = 一条命令」，equation based 是「整个文件 = 一条 `EQSP` 的参数」。\n\n### 各自适合什么场景\n\n**equation based（新程序默认选它）：**\n- **新写测试程序**——文档对 7.2 及以上版本明确建议改用它，且 fixed 自 7.4.1T 起已 discontinued。\n- **level 值之间要联动**——例如某个阈值要跟着另一个电源电压按公式走、要用 spec 变量参数化（`vih = Vcc - 0.5` 这类写法）。这是它相对 fixed 唯一不可替代的能力，不是「写法更短」。\n- **同一套方程要覆盖多组取值**——靠 equation set + 多个 spec set 的组合来切换，fixed 没有 spec set 这层。\n- **差分 pin / FAST 模式**——`stages/level.md` 的前置条件明写：差分 / FAST 模式必须走 equation based。\n- **DPS modulation**——「DPS 的 modulation 必须通过 Level Equation 实现，不能走别的方式」。\n\n**fixed（只在受限场景用）：**\n- **level set 0（sequencer OFF 时的高阻态）**——文档明写它**只能用 fixed level setup 定义，不能是 equation based**，只能支持 termination mode `OFF`/`T`/`C`/`A`。\n- **读老程序 / 排查老 level 文件**——fixed 已停用，「文档只说 discontinued、没说不能读」，所以 fixed 路线宜作读旧程序、调试时的知识。\n- **调试验证时临时改单个值**——`DRLV` / `RCLV` / `TERM` / `PSLV` 这条命令族在调试与逐点确认时仍有 `?` 回读（`DRLV?`、`CLMP?` 等）的价值；但要走这条路就得记住每次 `DRLV` 后需要 `SVLR` 激活。\n\n**不要误以为二者不能共存**：文档原句是两种 setup「do not exclude each other」，可以在同一个 level 文件里同时定义。所以工程上常见的形态是：主体用 equation based，个别特殊 set（如 level set 0）用 fixed。",
+  "citations": [
+    "stages/level.md",
+    "concepts/equation-based-level-setup.md",
+    "mappings/mapping-level.md",
+    "objects/level-file.md",
+    "objects/setup-level-set-0.md"
+  ],
+  "uncertainty": "- **equation based 的具体写法 wiki 没覆盖**：`concepts/equation-based-level-setup.md` 明说主文档只有三段话，「equation based level setup 到底怎么写」全在五篇子主题里、**一篇没读**；`objects/level-file.md` 同说九篇子主题一篇没读。所以语法细节（`SPECS`/`EQUATIONS` 的完整规则、mode context 写法等）**wiki 未收录，需查 raw**。\n- **fixed 在 7.10.3 上到底还能不能跑**：`objects/level-file.md` 明说「没有查过 SmarTest 7.10.3 上 fixed 路线到底还能不能用」；只知文档写了 discontinued 和建议改用 equation based。这是文档事实之外的操作性未知。\n- **「两条路线互斥」的措辞**：`mappings/mapping-level.md` 用「互斥」，`stages/level.md` 引原文说「do not exclude each other、可同文件共存」。我按直接引文采信后者，但 `mapping-level` 那页未更正，两页措辞不一致这一点本身值得留意。\n- **level 资源是四样还是六样**：`concepts/equation-based-level-setup.md` 引的四样（drive / compare / load currents / power supply）与 `stages/level.md` 引的六样（多 termination modes、clamp levels）不同，属两篇原文各自的列表，wiki 未调和。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\concepts\\equation-based-level-setup.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\stage\\level.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/equation-based-level-setup.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/mapping-level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\equation-based-level-setup.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "fixed level|Fixed Level|fixed_level",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "glob": "*.md",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*level*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\level-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\setup-level-set-0.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Now read the concept page equation-based-level-setup.md and level.md stage page. Let me find them.",
+    "Need to find paths. Use Glob.",
+    "I have plenty. The user asks: fixed level setup vs equation-based level setup, differences and appropriate scenarios.\n\nI should also maybe check the object page for fixed level setup / data organization. There may be pages like level-file, fixed-level-setup. Let me check objects for \"fixed\" level pages. Also there's the concept page equation-based-level-setup, and stage page covers both. Maybe there's an object page \"level-file\" or \"data-organization-of-fixed-levels\". Let me grep for \"Data_Organization_of_Fixed_Levels\" in wiki or \"fixed level\".\n\nAlso relevant: \"differential/FAST mode must use equation based\". Fixed discontinued with 7.4.1T. Both can coexist in same level file. Level set 0 must be fixed.\n\nLet me check if there are more pages: maybe objects/fixed-level-setup.md. Search.",
+    "Let me read objects/level-file.md and maybe setup-level-set-0.md and constraint-level-mode-context-match.md for extra detail. Also check command-reference mentions fixed. Perhaps level-file has details on both routes.",
+    "Good. Now I have enough. Let me also check constraint-level-mode-context-match maybe not needed. The question: differences and scenarios.\n\nKey facts:\n- Goal of level setup: assign values to level resources: drive levels, compare levels, load currents, power supply voltage (concept page says four; stage page says six including termination and clamp). Slight conflict: equation-based concept quotes four (\"drive levels, compare levels, load currents, power supply voltage\") while stage's purpose quotes six. Not really conflicting, different source docs. Could mention.\n- fixed: use firmware commands to specify level values as constants within every level set (DRLV, RCLV, PSLV, TERM, CLMP, PSSR). File = command sequence, one line = one command.\n- equation-based: levels determined by expressions built from variables/constants + arithmetic/logical operators; can define dependencies between parameters, more flexibility; setup elements part of larger data blocks downloaded to tester as a whole; file isn't command sequence but a string parameter of EQSP. Approach: equation set + spec set, similar to equation-based timing. Three selection coordinates: equation set, level set, spec set.\n- fixed support discontinued with SmarTest 7.4.1T; recommend equation-based for 7.2+. Wiki targets 7.10.3.\n- Both do not exclude each other: can define fixed and equation-based in same level file.\n- Scenarios: equation-based standard route; needed for diff/FAST mode (must go equation-based); level set 0 must be fixed (only fixed).\n- Fixed appropriate for reading old programs / debugging (wiki says fixed route should be knowledge for reading old programs/debugging, not for new programs).\n- DPS modulation must use Level Equation (equation based) — cannot use other way.\n- Granularity difference: equation based downloads whole data blocks; fixed each element defined by calling a firmware command.\n- equation-based allows parameter dependencies and flexibility; spec values controlled by Spec Tool at runtime; SVLR runtime changes.\n- DRLV requires activation of level set via SVLR.\n- 7.4.1T discontinued but wiki says doc only says discontinued not that can't read.\n- Both can coexist.\n- Level set 0 (high-z) is fixed only.\n- Fixed level set \"1\" is default level set (from SetupLevelSet0 page) — an implicit fixed level set.\n\nNeed to answer in Chinese, with trace, final answer, citations, uncertainties.\n\nCitations use relative paths. Which pages: stages/level.md, concepts/equation-based-level-setup.md, mappings/mapping-level.md, objects/level-file.md. Index too maybe. Format [[stages/level]]? The instruction says [[页面相对路径]]. I'll use [[stages/level.md]] etc.\n\nUncertainties:\n- Equation-based concept page only covers positioning; full syntax in 5 subtopics unread — wiki can't give full writing rules.\n- \"两者是否互斥\" — stage page quotes docs \"do not exclude each other\"; object page says no explicit \"mutually exclusive\" and only inference. Actually stage page has direct quote from 02.06.05 Level Setup Commands: \"do not exclude each other. You can define a fixed level setup and an equation based level setup in the same level file.\" That's explicit. mapping-level page says \"两条互斥路线\" while stage says both don't exclude. This is a conflict! Important: in trace step 3, I should mention the conflict: mapping-level calls them \"两条互斥路线\" (mutually exclusive), while stage page quotes the doc directly saying they do not exclude each other and can coexist in same file. Which do I trust? The direct quote from stage page (02.06.05_Level_Setup_Commands) is a doc-fact quote; mapping-level's \"互斥\" is a framing (and object page notes \"两篇里没有任何一句写两者互斥\"). Also object page says \"本页据此与 mapping-level 保持一致，不写反\" but explicitly notes the recommendation wording only implies choose one. So I should flag: \"互斥\" in mapping-level refers to the two routes being alternative ways for a given setup (and L1 reading differs), not \"can't coexist in one file.\" The stage page's direct quote resolves: at file/level they can coexist. Good.\n\nAlso note concept page's four resources vs stage six — not a conflict, different docs.\n\nScenarios for fixed: level set 0 only supports fixed; reading old programs; debugging. But also fixed is discontinued at 7.4.1T. So for new programs, not use.\n\nScenarios for equation-based: standard, new projects, need dependencies, parameterized spec values reused across spec sets, diff/FAST, DPS modulation.\n\nAlso runtime: fixed values changed by DRLV/RCLV etc requiring activation via SVLR; equation-based has spec set + SVLR runtime change of spec values, and LEVEL_SPEC L2 API.\n\nAlso L1 command mapping: fixed → DRLV/RCLV/PLSV/TERM/CLMP/PSSR; equation-based → EQSP (download whole data block)/EQFS (load/save). And the mapping-level most valuable cell: L1 rows filling specific commands only hold in fixed route.\n\nLet me write.\n\nI need \"结论先行\". Structure final answer with a comparison table and scenario recommendations. Keep grounded, cite.\n\nLet's be careful about \"standard route\" claim: stage page says equation based = 标准路线 in table and \"SmarTest also provides the more powerful equation-based approach\". The concept page notes level doc doesn't say whether standard or optional, but stage page's table labels 标准路线. Also timing page says standard timing setup is equation based. I can say stage page labels it standard; note concept page says level doc itself doesn't say standard/optional (uncertainty).\n\nAlso capacity etc not needed.\n\nFixed route file example: hp93330,level,0.1 with PSLV/DRLV/RCLV/TERM. Good to include maybe briefly.\n\nEquation-based file: EQNSET / SPECS / EQUATIONS / DPSPINS / LEVELSET+PINS, with MODECONTEXT, and master file.\n\nDifference in \"what is a file\": fixed file is a command script; equation-based file is data block, string parameter of EQSP.\n\nAnother difference: fixed values are constants; equation-based expressions variables + constants + operators, dependencies, spec variables whose values from Spec Tool (spec sets). Three coordinates selection.\n\nAnother: runtime parametrization across spec sets (equation set + spec set + level set), enables same equations with different spec sets (e.g., different device corners). Not explicitly said but the structure supports it; I should not overstate. The stage page says \"三个 set 的选择是同时的\" and spec set = 一组具名 spec 变量值. I can say equation-based has a spec set layer for values; fixed doesn't.\n\nGranularity of download: equation-based whole block; fixed per element firmware command.\n\nCompatibility: fixed discontinued 7.4.1T; 7.2+ recommend equation based.\n\nLevel set 0 fixed only; diff/FAST must equation based.\n\nCoexistence allowed.\n\nNow uncertainty section:\n- equation-based full syntax not in wiki (concept page: 5 subtopics unread; object page: 9 subtopics unread) → \"wiki 未收录，需查 raw\" for writing details.\n- \"两者互斥\" vs coexist conflict resolved via direct quote, but mapping-level's wording noted.\n- fixed route on 7.10.3 whether still runs: wiki doesn't say; object page says \"没有查过 SmarTest 7.10.3 上 fixed 路线到底还能不能用\"; level page says \"文档只说 discontinued、没说不能读\". So uncertain.\n- four vs six level resources.\n\nCitations: index.md, stages/level.md, concepts/equation-based-level-setup.md, mappings/mapping-level.md, objects/level-file.md, objects/setup-level-set-0.md.\n\nTrace should mention steps.\n\nLet me write concise but complete."
+  ],
+  "tool_result_chars": 138457
+}

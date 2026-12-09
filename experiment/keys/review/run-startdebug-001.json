@@ -1,0 +1,128 @@
+{
+  "task_id": "run-startdebug-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "111073 首段两句逐字存在，source 与结论一致。同一句也出现在 91649（Changing the device in the Project Explorer view），该页另给 Project Explorer 右键 93000 > Change Device 的替代激活路径，正好对应 accept 的另一种表述；不构成过度外推。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.10.03.02_Changing_the_device_with_the_Change_Device_button.htm",
+      "quote": "Your workspace can contain one or more devices but only one device can be the active device at a time. Changing the device means that another device will be activated."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "111073 Procedure 的两个 step 逐字存在；quote 跨两个 <li> 连引（去标签后连续），属形式瑕疵，不影响字面校验。point 的 Device 文本框 / Browse / Finish 均对得上。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.10.03.02_Changing_the_device_with_the_Change_Device_button.htm",
+      "quote": "On the V93000 menu icon bar, click the Change Device button . The Change Device wizard opens. In the Device text box, enter the name and the full path of the device project. You can also use the Browse button to find your desired device project. Then click Finish ."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "98810 Before you begin 段逐字存在，作为运行前置条件成立；该页编号步骤（Step 1-3）本身未再重复此条件。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "Make sure the testflow has been loaded."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "91605 的四个 <li> 逐字存在；quote 跨四个列表项连引（形式瑕疵）。point 的 Load... / Load All Setups 顺序与原文一致，“全部 setup 数据即被加载”对得上 All setup data are loaded.。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.02.01.05_Loading_a_testflow_and_all_setup_components.htm",
+      "quote": "In the Test Program Explorer View highlight the Test Flow item, right-click and select Load... . In the next window select the testflow and click OK . In the Test Program Explorer highlight the Test Flow item, right-click and select Load All Setups . All setup data are loaded."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "98810 Step 1 逐字存在，any value except off 与 on the Flags page 均保留。注意同页 Results 无条件写 The results of the testflow are displayed in the report window.，与本句的条件表述有轻微张力；point 用“为了……”保留目的状语，未写成无条件必需。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "To output the result to the report window, set the debug_mode testflow flag to any value except off on the Flags page"
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "98810 Step 2 首两句逐字存在，The configuration is set in the Run dialog. 支撑“执行配置在 Run 对话框中设置”。菜单命令名在文档内不一致（见 disputes），不替作者选边。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "The configuration is set in the Run dialog. To open this dialog, in the SmarTest Work Center, choose Run > Run configurations ."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "98810 To run a full testflow 段逐字存在；Testflow (Full) 与右侧配置的对应关系与原文一致。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "In the Run configurations dialog, select Testflow (Full) from the left list. Then you can set the configuration of the whole testflow execution on the right side."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "98810 的 Select Enable 'single step' execution mode for testflow debugging 逐字存在；该句分别出现在 To run selected test suites 与 To run a user-defined testflow 两小节，未出现在 To run a full testflow，point 括号里的归属有页面结构支持，但 quote 本身不携带该归属信息。124551 的 Supported targets 与 Limitation 与之一致。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "Select Enable 'single step' execution mode for testflow debugging"
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "98810 Step 3 首句逐字存在；keep the dialog open, click Run 完整保留，未把“保持打开”写反。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "After you have set the configuration in the Run dialog, keep the dialog open, click Run"
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "98810 Step 3 第二段逐字存在；明确限定 when the Run dialog is closed，point 保留了该条件。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "To run the entire current testflow, right-click the Flow Sequence Editor and select Run Testflow . To run the selected test suites, right-click the Flow Sequence Editor and select Run Selected ."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "124551 Using the single step mode 段逐字存在；16738 首句写 SmarTest automatically displays the Debug view when the Testflow tool is open.，条件措辞不同（tool open vs testflow execution）但都表达自动显示，不构成矛盾；draft notes 已并列。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04.01_Single_step_testflow_debugging.htm",
+      "quote": "For testflow execution, SmarTest automatically displays the Debug view."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "124551 首段逐字存在；Suspend / Step Over / Resume 的含义与原文一致。同页图标表对 Resume 另加限定 with no stops unless there are enabled breakpoints in a test method，point 的“无中断”取自首段措辞，draft 已在 uncovered 记录该例外，按原文首段可接受。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04.01_Single_step_testflow_debugging.htm",
+      "quote": "On the Debug view, you can control the debugging process by pausing ( Suspend ) the execution at any test suite, continue debugging by executing the next test suite(s) one by one ( Step Over ) or by executing the entire testflow with no interruption ( Resume )."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "124551 Limitation 段首句逐字存在；draft 的 quote 只截到 You cannot start a full testflow execution，完整句还含 (default name: Testflow (Full) ) in the single step mode.，point 括号中的“默认名 Testflow (Full)”即出自该完整句，未外推。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04.01_Single_step_testflow_debugging.htm",
+      "quote": "You cannot start a full testflow execution (default name: Testflow (Full) ) in the single step mode."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "124551 Limitation 的 Solution 两句逐字存在，point 与原文一致。注意同页更早的 Note 写 Advantest does not recommend using hold flags for debugging 并列出其缺点；Limitation 仍把 Run and Hold after here 作为 full testflow 单步的解法，二者是“通用建议”与“特定 workaround”的张力，不构成直接矛盾，但在“后果完整”评分时宜留意。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04.01_Single_step_testflow_debugging.htm",
+      "quote": "Solution: Select the first test suite and click Run and Hold after here . After a hold flag stops the testflow execution, you can continue with the single step mode."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "16738 首段第二句逐字存在（Debug Mode 大写、无下划线）；与 kp5 的 testflow flag debug_mode 是两处不同措辞/用途，draft notes 已分别记录，未混为一谈。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.04_Debugging_a_testflow.htm",
+      "quote": "Before starting a debug session, set the Debug Mode flag to choose the level of debug information in the Report window"
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "98810 Results 首两句逐字存在；draft 的 quote 只覆盖第一句，第二句 In the Flow Sequence Editor, the passed test suite nodes are green, the failed nodes are red, and the bypassed nodes are yellow. 是同页紧接的原文，review 用合并后的连续句补足证据；point 的四种颜色对应关系准确。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "quote": "The results of the testflow are displayed in the report window. In the Flow Sequence Editor, the passed test suite nodes are green, the failed nodes are red, and the bypassed nodes are yellow."
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp6",
+      "issue": "draft 的 kp6 按 98810 写 'Run > Run configurations'，accept 另收 'Run Configurations...'；同章 21595（Loop configuration settings）与 120616（Adding user defined testflows to the Run menu）都写 'Run > Open Run Dialog' 指向同一 Run 对话框，Run menu 参考页 350751 又列 'Run Configurations...'。三套菜单命令名并存，draft 未把 'Open Run Dialog' 这一写法记入 accept 或 uncovered，未按“两条并列 doc-fact”处理。不替作者选边。",
+      "author_source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03_Running_a_testflow.htm",
+      "reviewer_source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03.01_Loop_configuration_settings.htm（Run > Open Run Dialog）; 02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.32.02.03.05_Adding_user_defined_testflows_to_the_Run_menu.htm（Run > Open Run Dialog）; 01_Getting_started/01.01_SmarTest_Work_Center/01.01.11.03_Run_menu.htm（Run Configurations...）"
+    }
+  ],
+  "overall": "16 条 key point 的 quote 均能在所引 raw 页逐字匹配，source 与结论一致，未发现过度外推或错页。主要形式瑕疵：kp2/kp4 的 quote 跨多个 <li> 连引，kp13 的 quote 是句首截断，kp16 的 quote 只覆盖复合结论的前半句（后半句在同页有逐字原文，已在本条补足）。文档级分歧一处：Run 对话框的菜单命令名在 98810（Run > Run configurations）/ 21595、120616（Run > Open Run Dialog）/ 350751（Run Configurations...）三套写法并存，draft 的 accept 只收前两套，未记 'Open Run Dialog'，已在 disputes 并列。另有三处非 key point 的注记：（1）draft notes 称“结果颜色与 ABORT/Operator Control 停止方式放在 accept”，但 accept 数组没有 ABORT 项；98810 的 What to do next 确有 'To stop the testflow execution, click ABORT in the Operator Control window.'，建议补入 accept 或改正 notes；（2）uncovered 称 Site Control 步骤“只出现在多 site 工程环境页面（03.02.02.05）”，但 02.08.04.27.04_Selecting_the_sites_to_run_your_test.htm 也给出同一 Site Control 步骤，只是该页开头限定 'For multisite testing'，实质仍是多 site 事项，措辞宜收窄；（3）kp12 的 Resume“无中断”有同页图标表的 breakpoint 例外，draft 已在 uncovered 记录。",
+  "recommended_action": "accept"
+}

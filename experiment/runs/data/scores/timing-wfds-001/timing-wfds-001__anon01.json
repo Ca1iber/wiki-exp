@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-wfds-001__anon01",
+  "task_id": "timing-wfds-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "四个命令的宾语与顺序都与答案键一致：“WFDS（WaveForm Definition String）…定义 logical waveform”、“WFDF…同样…定义 logical waveform…只支持最多 6 个 edge”、“WAVE…定义 physical waveform”、“ETDS…在已存在的 waveform set / specification 内…定义或修改 edge delay”，顺序为“WFDF/WFDS（logical 形状）→ WAVE（physical 落地）→ PCLK（周期）→ ETDS（边沿位置）”。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "引用了前置与后置原文：“WAVE 的 Prerequisites：…必须已由 WFDS 或 WFDF 定义（源文：The logical waveform for which physical waveforms are to be created must have been defined with WFDS or WFDF.）”，以及“Therefore at least one WAVE command must be issued for every logical waveform...”，并说明 ETDS 作用于“已存在的 waveform set / specification”。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用列表 concepts/timing-setup-commands、stages/timing、objects/wfds、objects/wave、objects/etds、constraints/wave-requires-logical-waveform 均对应所陈述的定义与前置关系，citations_missing 为空，与结论相符。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "明确“只有 physical waveform 会下载到硬件并由 sequencer 执行；因此每个 logical waveform 至少要发一条 WAVE，即使它不含任何 data parameter”，并指出 ETDS 作用于“已存在的 waveform set / specification 和 timing set”，覆盖了关键后果与前置条件。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现与答案键冲突的断言（未把 WAVE 说成定义 timing set、未颠倒 logical/physical、未说 logical 直接下载硬件）；补充的 BWDS、WFUD、pdiv:n 等细节未与答案键矛盾，不判为幻觉。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 7.5,
+  "finished_at": "2026-12-08T01:59:07+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"四个命令的宾语与顺序都与答案键一致：“WFDS（WaveForm Definition String）…定义 logical waveform”、“WFDF…同样…定义 logical waveform…只支持最多 6 个 edge”、“WAVE…定义 physical waveform”、“ETDS…在已存在的 waveform set / specification 内…定义或修改 edge delay”，顺序为“WFDF/WFDS（logical 形状）→ WAVE（physical 落地）→ PCLK（周期）→ ETDS（边沿位置）”。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"引用了前置与后置原文：“WAVE 的 Prerequisites：…必须已由 WFDS 或 WFDF 定义（源文：The logical waveform for which physical waveforms are to be created must have been defined with WFDS or WFDF.）”，以及“Therefore at least one WAVE command must be issued for every logical waveform...”，并说明 ETDS 作用于“已存在的 waveform set / specification”。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用列表 concepts/timing-setup-commands、stages/timing、objects/wfds、objects/wave、objects/etds、constraints/wave-requires-logical-waveform 均对应所陈述的定义与前置关系，citations_missing 为空，与结论相符。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"明确“只有 physical waveform 会下载到硬件并由 sequencer 执行；因此每个 logical waveform 至少要发一条 WAVE，即使它不含任何 data parameter”，并指出 ETDS 作用于“已存在的 waveform set / specification 和 timing set”，覆盖了关键后果与前置条件。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现与答案键冲突的断言（未把 WAVE 说成定义 timing set、未颠倒 logical/physical、未说 logical 直接下载硬件）；补充的 BWDS、WFUD、pdiv:n 等细节未与答案键矛盾，不判为幻觉。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

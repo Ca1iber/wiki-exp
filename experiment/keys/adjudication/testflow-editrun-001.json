@@ -1,0 +1,12 @@
+{
+  "task_id": "testflow-editrun-001",
+  "decisions": [
+    {
+      "key_point_id": "kp7",
+      "issue": "draft 把 determines the further flow 改写为“是否改变后续流程（即分支的来源）”；Run 菜单名三页不一致。",
+      "decision": "align_wording_and_list_variants",
+      "rationale": "kp7 改为按原文的 determines the further flow；accept 补 Run > Open Run Dialog / Run Configurations... 两种写法。",
+      "applied": "keys/final/testflow-editrun-001.json"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+=== runner B1 ===
+任务 18 道；运行 72 次
+agent: F:\master-dev\wiki-experiment\experiment\runs\agents\wiki-answerer.md
+arm-key: F:\master-dev\wiki-experiment\experiment\runs\data\arm-key.json
+claude: C:\Users\26986\AppData\Roaming\npm\node_modules\@anthropic-ai\claude-code\bin\claude.exe
+并发：每臂 3，共 6
+[skip] testmethod-dc-001__B__r1
+[skip] timing-waveform-001__B__r2
+[ok]   run-ore-001__A__r2
+[ok]   level-equation-001__B__r1
+[skip] pin-utilitylines-001__B__r2
+[ok]   level-fixedequation-001__A__r2
+[ok]   run-parallelconcurrent-001__B__r1
+[skip] timing-waveform-001__A__r1
+[ok]   pin-ganging-001__A__r1
+[ok]   pattern-smartrdi-001__B__r1
+[skip] testmethod-dc-001__A__r1
+[ok]   pattern-vector-001__A__r1
+[ok]   project-deviceobjects-001__A__r1
+[ok]   run-ore-001__A__r1
+[ok]   pin-ganging-001__A__r2
+[ok]   pattern-smartrdi-001__B__r2
+[ok]   results-errorstdf-001__A__r1
+[ok]   pattern-vector-001__B__r2
+[skip] results-edf-001__A__r1
+[skip] testmethod-dc-001__B__r2
+[ok]   level-equation-001__A__r2
+[ok]   project-technology-001__A__r2
+[ok]   timing-fixedequation-001__A__r2
+[ok]   testflow-relation-001__A__r1
+[ok]   project-technology-001__A__r1
+[ok]   run-parallelconcurrent-001__B__r2
+[ok]   testmethod-utm-001__A__r1
+[skip] results-edf-001__A__r2
+[ok]   timing-fixedequation-001__A__r1
+[ok]   results-errorstdf-001__B__r1
+[ok]   testmethod-utm-001__B__r1
+[ok]   timing-fixedequation-001__B__r2
+[ok]   project-deviceobjects-001__A__r2
+[ok]   project-deviceobjects-001__B__r2
+[ok]   pattern-smartrdi-001__A__r1
+[ok]   pin-ganging-001__B__r2
+[ok]   run-ore-001__B__r2
+[skip] timing-waveform-001__B__r1
+[ok]   level-fixedequation-001__B__r1
+[ok]   timing-fixedequation-001__B__r1
+[ok]   pattern-smartrdi-001__A__r2
+[ok]   testmethod-utm-001__A__r2
+[ok]   run-ore-001__B__r1
+[ok]   testmethod-utm-001__B__r2
+[skip] results-edf-001__B__r1
+[skip] testflow-flag-001__A__r1
+[ok]   results-errorstdf-001__A__r2
+[skip] timing-waveform-001__A__r2
+[skip] testflow-flag-001__B__r1
+[ok]   project-deviceobjects-001__B__r1
+[ok]   testflow-relation-001__A__r2
+[ok]   pattern-vector-001__B__r1
+[skip] testflow-flag-001__B__r2
+[skip] pin-utilitylines-001__B__r1
+[ok]   project-technology-001__B__r2
+[ok]   level-fixedequation-001__B__r2
+[ok]   level-equation-001__B__r2
+[ok]   testflow-relation-001__B__r1
+[ok]   testflow-relation-001__B__r2
+[ok]   pattern-vector-001__A__r2
+[ok]   project-technology-001__B__r1
+[skip] pin-utilitylines-001__A__r1
+[ok]   level-fixedequation-001__A__r1
+[ok]   results-errorstdf-001__B__r2
+[skip] testflow-flag-001__A__r2
+[ok]   run-parallelconcurrent-001__A__r2
+[skip] results-edf-001__B__r2
+[skip] pin-utilitylines-001__A__r2
+[skip] testmethod-dc-001__A__r2
+[ok]   run-parallelconcurrent-001__A__r1
+[ok]   pin-ganging-001__B__r1
+[ok]   level-equation-001__A__r1
+完成：ok=52 err=0 skipped=20
+RUNNER_EXIT=0
+=== extract ===
+answers: 92；packets: 92；任务数: 23
+=== mech ===
+mech: 72 条
+=== score ===
+待评 92 份；并发 4
+[ok] level-equation-001__anon03 total=5
+[ok] level-equation-001__anon01 total=5
+[ok] level-fixedequation-001__anon01 total=5
+[ok] level-equation-001__anon02 total=5
+[ok] level-equation-001__anon04 total=4
+[ok] level-fixedequation-001__anon03 total=5
+[ok] level-fixedequation-001__anon02 total=5
+[ok] level-fixedequation-001__anon04 total=5
+[ok] pattern-smartrdi-001__anon01 total=3
+[ok] pattern-smartrdi-001__anon02 total=3
+[ok] pattern-smartrdi-001__anon03 total=3
+[ok] pattern-vector-001__anon01 total=5
+[ok] pattern-vector-001__anon02 total=4
+[ok] pattern-vector-001__anon03 total=5
+[ok] pattern-smartrdi-001__anon04 total=3
+[ok] pin-ganging-001__anon01 total=2
+[ok] pattern-vector-001__anon04 total=4
+[ok] pin-ganging-001__anon02 total=4
+[ok] project-deviceobjects-001__anon02 total=3
+[ok] project-deviceobjects-001__anon01 total=5
+[ok] project-deviceobjects-001__anon04 total=4
+[ok] project-deviceobjects-001__anon03 total=4
+[ok] pin-ganging-001__anon04 total=4
+Traceback (most recent call last):
+  File "F:\master-dev\wiki-experiment\experiment\runs\score.py", line 294, in <module>
+    main()
+    ~~~~^^
+  File "F:\master-dev\wiki-experiment\experiment\runs\score.py", line 276, in main
+    r = fut.result()
+  File "D:\Anaconda\condaInstall\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "D:\Anaconda\condaInstall\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "D:\Anaconda\condaInstall\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "F:\master-dev\wiki-experiment\experiment\runs\score.py", line 154, in run_one
+    proc = subprocess.run(
+        cmd, cwd=str(GRADER_SANDBOX), input=user_msg.encode("utf-8"),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        timeout=timeout, creationflags=CREATE_NO_WINDOW,
+    )
+  File "D:\Anaconda\condaInstall\Lib\subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Anaconda\condaInstall\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Anaconda\condaInstall\Lib\subprocess.py", line 1554, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+OSError: [WinError 216] �ð汾�� %1 �������е� Windows �汾�����ݡ���鿴�������ϵͳ��Ϣ��Ȼ����ϵ���������ߡ�
+SCORE_EXIT=1
+=== aggregate ===
+| 臂 | n | 总分均值 | sd | 结论 | 依据 | 出处 | 后果 | 幻觉率 |
+|---|---|---|---|---|---|---|---|---|
+| html | 25 | 4.52 | 0.823 | 1.88 | 1 | 0.96 | 0.72 | 0.04 |
+| md | 26 | 4.115 | 0.766 | 1.692 | 1 | 0.962 | 0.577 | 0.115 |
+
+| 臂 | n | 输入 | 缓存读 | 输出 | 总 token |
+|---|---|---|---|---|---|
+| html | 25 | 42759 | 170255.36 | 4121.4 | 217135.76 |
+| md | 26 | 67395.769 | 386220.308 | 7261.885 | 460877.962 |
+
+| 臂 | n | 工具调用 | Read | Grep | 去重读页 | raw 指针读 |
+|---|---|---|---|---|---|---|
+| html | 25 | 13.12 | 7.68 | 2.12 | 6 | 0 |
+| md | 26 | 16.885 | 8.962 | 4.885 | 7.731 | 0.192 |
+
+| 臂 | Read wiki / raw | 重复读 | 失败 Read | Grep wiki / raw | 工具结果字符 | 被拒调用 |
+|---|---|---|---|---|---|---|
+| html | 6.36 / 0 | 0.36 | 1.32 | 1.6 / 0 | 99510.8 | 0 |
+| md | 7.962 / 0.154 | 0.423 | 0.808 | 4.154 / 0.038 | 154571.462 | 0 |
+
+配对：12 题；md 胜 3 / html 胜 7 / 平 2；平均差（md − html）= -0.375
+
+逐题汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\<task_id>\summary.md
+全局汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\all\summary.md

@@ -1,0 +1,107 @@
+{
+  "run_id": "level-fixedequation-001__A__r2",
+  "task_id": "level-fixedequation-001",
+  "arm": "md",
+  "citations_total": 7,
+  "citations_missing": [],
+  "quotes_total": 19,
+  "quotes_in_cited_pages": 8,
+  "quotes_in_answer": 2,
+  "quote_checks": [
+    {
+      "quote": "The goal of a level setup is to assign values to the level resources like drive levels, compare levels, load currents, power supply voltage.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "For a fixed level setup, you use firmware commands to specify the level values as constants within every level set.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The fixed level setup commands specify the required driver amplifier and receiver comparator voltage levels, set termination modes, load currents, or the clamp voltage. They also define the device power supply (DPS) voltage levels.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "With equation based level setup, the levels are determined by expressions that are built up from variables (and constants) by arithmetic and logical operators.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This allows you to define dependencies between different parameters in a general form and provides more flexibility.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Because a fixed level setup does not satisfy the requirements of many applications, SmarTest also provides the more powerful equation-based approach to level setup.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In equation based level setup, the setup elements are part of larger data blocks which are downloaded to the test system as a whole.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "to set up voltage levels based on equations you use the following elements: Expressions, equation variables, spec variables.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If you use equation variables you have to set up an equation system (in the equation editor) which determines the values of the equation variables.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If you use spec variables (specs) you have to assign values to these variables in the Spec Tool.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The required modules of a level equation set are: Equation set number Specs module Equations module DPS module Level sets module plus Spec Sets (defined in Spec Tool)",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "When you run a test with equation based level sets you must select the following items: one level equation set (remember, you can define more than one equation set) one level set of the selected equation set (an equation set can contain several level sets) one spec set (an equation set can be associated with several spec sets)",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "An expression can be reduced to a fixed value.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The big advantage of having several alternative setups in a single file is that when you load the file, all the setups within that file are loaded into hardware together. So to change the level setup, or DPS setup, you just have to switch one set in the hardware for another set which is already resident in the hardware.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "For a fixed level setup, you use firmware commands to specify the level values as constants within every level set.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that fixed and equation based level setups do not exclude each other. You can define a fixed level setup and an equation based level setup in the same level file.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The easiest way to achieve this is to assign fixed values to these level resources. However, this approach does not satisfy the requirements of many applications.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

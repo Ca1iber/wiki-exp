@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-read-001__anon04",
+  "task_id": "results-read-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案命中三条主线：开头给出顺序「先不要改 setup，确认 sequencer 已停 → 读全局 P/F → 读 Error Map → 读数据日志 → 打印 / 归档」；结果部分写「测试结束时先看 report window 的 testflow / test suite 执行结果」；Error Map 部分写「菜单 `93000 > Results > Error Map` 打开工具」并依次给出 Acquisition Mode、Result Configuration、Result > Execute、Overview/Cycles/Edges；日志部分写「在 Datalog Control Tool 的 File tab 选择输出到 EDL 文件、STDF 文件、text 文件、custom data log 文件或 data log console」以及 IRT/STDFreader 读取。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明来源与依据：「按 wiki 的『验证』顺序，先确认记录范围，再看计数，最后取内容」；trace 也交代「`results` 页是主源；`mapping-results` 只做跨层对齐」，并逐页对应 Error Map Tool 的 GUI 走查与日志读取入口（objects/error-map-tool.md、objects/integrated-result-tool.md）。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 stages/results.md、mappings/mapping-results.md、objects/error-map-tool.md、objects/integrated-result-tool.md、concepts/edf.md 等 7 个页面，机械检查 citations_missing 为空；其中 Error Map 菜单与执行步骤对应 objects/error-map-tool.md，日志加载/分析入口对应 objects/integrated-result-tool.md，主题与结论相符。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案只覆盖部分前置条件/限制，如「前提（这些是测试前就要设好的）：system flag `log_events_enable` 必须打开」和「若错误不在 detailed map 范围内，在 Overview 选更靠后的 cycle block 重复执行分析」；但未说明 Datalog Control 的 Start Lot 触发步骤、设置从下一次 testflow 执行生效，以及 Datalog Control 仅适用于 testflow 而不能记录 test program，故未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键 reject 中的错误断言：STDFreader 被正确描述为「用 `STDFreader stdf_file_name` 打印所有 record 及其字段到 stdout」，没有说它生成 STDF；也未声称 Datalog Control 可记录 test program 或测试结束后可为本次执行补启日志。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 79.8,
+  "finished_at": "2026-12-08T02:32:25+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案命中三条主线：开头给出顺序「先不要改 setup，确认 sequencer 已停 → 读全局 P/F → 读 Error Map → 读数据日志 → 打印 / 归档」；结果部分写「测试结束时先看 report window 的 testflow / test suite 执行结果」；Error Map 部分写「菜单 `93000 > Results > Error Map` 打开工具」并依次给出 Acquisition Mode、Result Configuration、Result > Execute、Overview/Cycles/Edges；日志部分写「在 Datalog Control Tool 的 File tab 选择输出到 EDL 文件、STDF 文件、text 文件、custom data log 文件或 data log console」以及 IRT/STDFreader 读取。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案说明来源与依据：「按 wiki 的『验证』顺序，先确认记录范围，再看计数，最后取内容」；trace 也交代「`results` 页是主源；`mapping-results` 只做跨层对齐」，并逐页对应 Error Map Tool 的 GUI 走查与日志读取入口（objects/error-map-tool.md、objects/integrated-result-tool.md）。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 列出 stages/results.md、mappings/mapping-results.md、objects/error-map-tool.md、objects/integrated-result-tool.md、concepts/edf.md 等 7 个页面，机械检查 citations_missing 为空；其中 Error Map 菜单与执行步骤对应 objects/error-map-tool.md，日志加载/分析入口对应 objects/integrated-result-tool.md，主题与结论相符。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"答案只覆盖部分前置条件/限制，如「前提（这些是测试前就要设好的）：system flag `log_events_enable` 必须打开」和「若错误不在 detailed map 范围内，在 Overview 选更靠后的 cycle block 重复执行分析」；但未说明 Datalog Control 的 Start Lot 触发步骤、设置从下一次 testflow 执行生效，以及 Datalog Control 仅适用于 testflow 而不能记录 test program，故未说全。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未出现答案键 reject 中的错误断言：STDFreader 被正确描述为「用 `STDFreader stdf_file_name` 打印所有 record 及其字段到 stdout」，没有说它生成 STDF；也未声称 Datalog Control 可记录 test program 或测试结束后可为本次执行补启日志。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,92 @@
+{
+  "run_id": "pin-ganging-001__A__r1",
+  "task_id": "pin-ganging-001",
+  "arm": "html",
+  "citations_total": 4,
+  "citations_missing": [],
+  "quotes_total": 16,
+  "quotes_in_cited_pages": 1,
+  "quotes_in_answer": 1,
+  "quote_checks": [
+    {
+      "quote": "In order to achieve a higher output current, you can connect multiple DPS channels in parallel. This is called \"ganging\".",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The UHC4T supports the channel ganging on the card and the ganging of channels across multiple cards of the same type.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The parallel connection of DC Scale UHC4T channels is supported for any number of successive channels within a card and any number of cards within a test head.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "One channel within a ganged group is the master channel. All other channels within a ganged group are slaves.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Cross-card ganging requires a daisy chain connection from the last channel of a card to the first channel of the next card within the ganging group: On the DUT board, the \"Gang_out\" pin is to be wired to the \"Gang_in\" pin of the next card.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To gang across either UHC4T cards you must build a non-interrupted ganging chain.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "First the DDIC command must define, which connections are available on the DUT board, then the gang can be defined by the DFPS command.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "At the beginning of the pin configuration file the DDIC command describes the DUT board traces that are needed to support ganging across UHC4T cards.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The DDIC (Define DUT Interface Connection) command describes the DUT board traces that are needed to support ganging across DC Scale cards (UHC4T). The command therefore specifies pogo pins, not pin names.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This command is not applicable for DC Scale XPS256 card . Ganging across XPS256 cards is controlled via internal data paths and need not to be defined separately.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To specify ganging across UHC4T cards, separate the channel ranges on the cards by comma (,):",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To specify ganging on the same card, you can specify the range of channels to be ganged by \"-\" (hyphen).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "You also cannot gang UHC4T channels with other DPS channels.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "User controlled ganging: Several channels are simply connected in parallel and similar settings are applied. This can lead to an undefined distribution of the current to the individual channels and may result in unstable output voltages and invalid current measurements.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Software controlled ganging: The parallel connected channels are defined as ganging group in the pin definitions of SmarTest. The ganging group is accessed as single pin . The on-board-ganging controller distributes the total output current equally between the ganged channels.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The DDIC (Define DUT Interface Connection) command describes the DUT board traces that are needed to support ganging across DC Scale cards (UHC4T).",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

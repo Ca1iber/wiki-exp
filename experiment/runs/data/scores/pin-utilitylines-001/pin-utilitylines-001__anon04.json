@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-utilitylines-001__anon04",
+  "task_id": "pin-utilitylines-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "核心区分正确：答案引用 `controlled statically (workstation-controlled) or dynamically (sequencer-controlled)`，并说明动态访问「能（这正是动态访问存在的理由）」与 pattern 同步；sequencer 通路也给出 internal data path 与串行接口。但答案写 `V93000 EXA Scale（无 Utility Card） | 7 | 同上（串行接口）`，与答案键 kp14「EXA Scale 基本配置只支持静态控制的 utility line」相矛盾，且与答案自身「EXA Scale 的串口由 Utility Card（Variant EK051A）提供」冲突，通路结论部分错误。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出原文定义句 `controlled statically (workstation-controlled) or dynamically (sequencer-controlled)`，并列出具体 API：`UTILITY_SEQ_MODE` 打开/关闭动态模式、`UTILITY_SEQ_STATIC_MASK` 定义静态掩码、`SEQ_POGO_MODE_RW` 等，说明结论来自文档规则而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "`citations` 含 `concepts/utility-lines.md`、`concepts/sequencer-controlled-utility-lines.md`、`objects/utility-card.md` 等，`citations_missing` 为空；这些概念页对应答案中的静态/动态定义句，sequencer 页对应 SmarTest 7 setup 与串口说明，object 页对应 API 与规模信息，引用真实存在且核心结论有对应页面支持。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案给出使能前提（`UTILITY_SEQ_MODE` 打开/关闭动态模式）以及块/条数约束：`utility_lines = 128 ... pogo_size = 16`、`4 排块数值翻倍`、`128/32、256/16 这类组合非法`，命中 kp13、kp15 至少两条；但未说明「动态激活时静态访问被阻断」（kp10），也未提 RW 模式块不能静态设状态（kp11），后果说明不完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中的 `UTILITY_SEQ_MODE`、`UTILITY_SEQ_STATIC_MASK`、`SEQ_POGO_MODE_RW`、`utility_lines = 128 ... pogo_size = 16` 等均见答案键；`32 条静态线`、`上限 512 条`等数字来自引用的 `objects/utility-card.md` 等页，未见明确编造 API。EXA 基本配置通路错误已在结论正确扣分，不重复计幻觉。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 104.8,
+  "finished_at": "2026-12-04T03:23:10+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 1,\n    \"evidence\": \"核心区分正确：答案引用 `controlled statically (workstation-controlled) or dynamically (sequencer-controlled)`，并说明动态访问「能（这正是动态访问存在的理由）」与 pattern 同步；sequencer 通路也给出 internal data path 与串行接口。但答案写 `V93000 EXA Scale（无 Utility Card） | 7 | 同上（串行接口）`，与答案键 kp14「EXA Scale 基本配置只支持静态控制的 utility line」相矛盾，且与答案自身「EXA Scale 的串口由 Utility Card（Variant EK051A）提供」冲突，通路结论部分错误。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案给出原文定义句 `controlled statically (workstation-controlled) or dynamically (sequencer-controlled)`，并列出具体 API：`UTILITY_SEQ_MODE` 打开/关闭动态模式、`UTILITY_SEQ_STATIC_MASK` 定义静态掩码、`SEQ_POGO_MODE_RW` 等，说明结论来自文档规则而非只甩结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"`citations` 含 `concepts/utility-lines.md`、`concepts/sequencer-controlled-utility-lines.md`、`objects/utility-card.md` 等，`citations_missing` 为空；这些概念页对应答案中的静态/动态定义句，sequencer 页对应 SmarTest 7 setup 与串口说明，object 页对应 API 与规模信息，引用真实存在且核心结论有对应页面支持。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"答案给出使能前提（`UTILITY_SEQ_MODE` 打开/关闭动态模式）以及块/条数约束：`utility_lines = 128 ... pogo_size = 16`、`4 排块数值翻倍`、`128/32、256/16 这类组合非法`，命中 kp13、kp15 至少两条；但未说明「动态激活时静态访问被阻断」（kp10），也未提 RW 模式块不能静态设状态（kp11），后果说明不完整。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"答案中的 `UTILITY_SEQ_MODE`、`UTILITY_SEQ_STATIC_MASK`、`SEQ_POGO_MODE_RW`、`utility_lines = 128 ... pogo_size = 16` 等均见答案键；`32 条静态线`、`上限 512 条`等数字来自引用的 `objects/utility-card.md` 等页，未见明确编造 API。EXA 基本配置通路错误已在结论正确扣分，不重复计幻觉。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

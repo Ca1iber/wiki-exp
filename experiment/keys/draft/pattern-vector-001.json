@@ -1,0 +1,164 @@
+{
+  "task_id": "pattern-vector-001",
+  "question": "pattern、vector 和 sequencer construct 三者是什么关系？",
+  "scope": "仅限 raw 文档 02_System_reference/02.06_Command_Reference/02.06.07 Vector Setup Commands 及其子页，回答 pattern(label)、vector、sequencer construct 的定义、组成与层级关系；不要求具体的 pattern 文件格式、GUI 操作或 testflow 配置细节。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "pattern 与 label（以及 test label / vector label / sequencer label）是同义词，文档用这些词指同一个对象。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.01.02.07.02.04.01_Creating_a_Pattern__Label.htm",
+      "quote": "The terms label and vector label are often used as a synonym for pattern"
+    },
+    {
+      "id": "kp2",
+      "point": "label/pattern 是 SmarTest 的基本处理单元（basic processing unit），由一串向 DUT 发送 vector stream 的指令组成，并有一个唯一名称。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07_Vector_Setup_Commands.htm",
+      "quote": "A label is the basic processing unit of SmarTest. It consists of a sequence of instructions that serve to send a vector stream to the DUT, and is identified by a unique name."
+    },
+    {
+      "id": "kp3",
+      "point": "label/pattern 由三个主要部分组成：label definition、标识 vector 的 waveform DC/DC power unit 数组、以及把 vector 施加到端口引脚的程序。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.01_The_structure_of_labels.htm",
+      "quote": "A label consists of three main components: A label definition that specifies the (unique) name, the type, the base wavetable, and the port of the label An array of waveform DC/DC power units that identifies the vectors A program that serves to apply these vectors to the pins of the port"
+    },
+    {
+      "id": "kp4",
+      "point": "一个 (test) vector 是同一 tester cycle 内、端口中每个引脚各施加一个 waveform 所组成的 waveform 序列；端口有 n 个引脚时，一个 vector 含 n 个 waveform。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.01_The_structure_of_labels.htm",
+      "quote": "A (test) vector is a sequence of waveforms, each of which is applied to one pin of the port in one and the same tester cycle. The basic purpose of a test vector is to apply certain drive waveforms to the input pins of the port and then to check if the device reacts to this input as intended; this is done by comparing its actual output with the expected output at the output pins. If the port comprises n pins, a vector comprises n waveforms."
+    },
+    {
+      "id": "kp5",
+      "point": "在 label 的 index array 中，每一列对应端口的一个引脚，每一行对应一个 vector；这些 index row 也被直接称为 “vectors”。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.01.02_The_vectors.htm",
+      "quote": "Every column of this array corresponds to one pin of the port to which the label belongs, and each of its rows corresponds to one vector. The index rows are also called \"vectors\"."
+    },
+    {
+      "id": "kp6",
+      "point": "sequencer instruction 控制 vector 流向 DUT 的流程；它本身不是 vector 数据。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.08_Using_sequencer_instructions.htm",
+      "quote": "Sequencer instructions control the flow of vectors to the DUT."
+    },
+    {
+      "id": "kp7",
+      "point": "label 的 sequencer program 存放在 sequencer area 中。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.02_Label_definition__sequencer_program__and_sequencer_area.htm",
+      "quote": "The sequencer program is contained in a sequencer area"
+    },
+    {
+      "id": "kp8",
+      "point": "sequencer construct 是“一条 vector generating instruction + 该 instruction 在 label 端口所有引脚的 vector area 中对应的 vector block sequence”这一组合。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.04_Addressing_the_vector_areas.htm",
+      "quote": "The combination of a vector generating instruction with its associated vector block sequences in the vector areas of all pins of the label port is called a sequencer construct"
+    },
+    {
+      "id": "kp9",
+      "point": "一个 label 可以包含多个 sequencer construct（文档示例中第一个 label 就含有两个）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.04_Addressing_the_vector_areas.htm",
+      "quote": "The first label contains two sequencer constructs"
+    },
+    {
+      "id": "kp10",
+      "point": "GENV 与 RPTV 是向 DUT 施加 parallel vector 的两条主要 vector generating instruction；两者都有指定生成 vector 数的 length 参数，RPTV 另有 repetition 参数决定这组 vector 重复施加多少次。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.08.01_Vector_generating_instructions.htm",
+      "quote": "The two main instructions for applying parallel vectors to the DUT are GENV and RPTV . Both have a length parameter that specifies the number of vectors to be generated. RPTV also has a repetition parameter that defines how often the specified number of vectors is to be applied."
+    },
+    {
+      "id": "kp11",
+      "point": "某个引脚的 vector 数据（vertical index sequence）存放在该引脚的 vector area 中。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.03_Sequencer_areas_and_vector_areas.htm",
+      "quote": "This (vertical) index sequence is stored in a vector area of the respective pin"
+    },
+    {
+      "id": "kp12",
+      "point": "burst label 用于把多条 MAIN label 像子程序序列一样依次执行，从而把多个 pattern/label 串成一个执行序列。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.08.05.03_Burst_labels_and_multi-port_burst_labels.htm",
+      "quote": "Burst and multi-port burst labels serve to execute several MAIN labels using the same primary sets successively as if they were a sequence of subroutines."
+    },
+    {
+      "id": "kp13",
+      "point": "multi-port burst label 用于并行启动不同 port 的 burst。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.08.05.03.02_Multi-port_burst_labels.htm",
+      "quote": "Multi-port burst labels serve to start the execution of bursts for different ports in parallel."
+    },
+    {
+      "id": "kp14",
+      "point": "推断：三者的层级为 pattern(label) ⊃ sequencer construct ⊃ vector——pattern 是顶层处理单元，sequencer construct 是 pattern 内一条 vector generating instruction 与其 vector 数据块的配对，vector 是组成这些数据块的最小单位（每 tester cycle 每引脚一个 waveform）。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.07.01.01_The_structure_of_labels.htm",
+      "quote": "These three components are connected in such a way that the label definition contains a reference to the program, and the program contains an instruction pointing to the location of the waveform DC/DC power units."
+    }
+  ],
+  "accept": [
+    "pattern 就是 label（test label / vector label / sequencer label），不是与 label 并列的另一个层次",
+    "pattern/label 是 SmarTest 的基本处理单元，包含 label definition、vector 数组/vector 数据和 sequencer program",
+    "vector 是同一 tester cycle 内每个引脚一个 waveform 组成的序列；端口 n 个引脚则 vector 含 n 个 waveform",
+    "index array 的一行就是一个 vector，列对应引脚",
+    "sequencer instruction 控制 vector 流向 DUT；vector 是数据，instruction 是控制流",
+    "sequencer construct = 一条 vector generating instruction（如 GENV/RPTV）+ 该 instruction 在所有引脚 vector area 中对应的 vector block sequence",
+    "一个 label/pattern 的 sequencer program 可以包含多个 sequencer construct",
+    "vector 数据存放在各引脚的 vector area 中；vector area 是 port specific 的",
+    "GENV/RPTV 指定生成的 vector 数，RPTV 还有 repetition 参数；repeat 属于 sequencer instruction 的参数，不是 vector 本身",
+    "burst label 顺序执行多条 MAIN label（可把多个 pattern 串起来）；multi-port burst 并行启动不同 port 的 burst",
+    "层级关系可表述为 pattern/label 包含 sequencer program 与 vector 数据，sequencer program 中的 vector generating instruction 与其 vector 块构成 sequencer construct，vector 是最小数据单位"
+  ],
+  "reject": [
+    "说 pattern 与 label 是两个不同对象或不同层级",
+    "说 vector 就是一条 sequencer instruction，或把 sequencer instruction 当成 vector 数据",
+    "说 sequencer construct 是 testflow/test suite 级别的测试项，而不是 instruction 与其 vector 块的组合",
+    "说一个 pattern/label 只能包含一个 sequencer construct",
+    "说 vector 是整条 pattern 的别名，或说 pattern 直接存放在 vector area 中",
+    "说 GENV/RPTV 是 timing/level set 指令，或说 RPTV 的 repetition 参数是 pattern 的重复次数",
+    "说 burst label 与 pattern/label 无关，或说 burst 可以嵌套",
+    "说 vector 与 pattern 之间没有 index array / vector area 这层存储关系"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "分别正确说明 pattern=label 且是基本处理单元、vector 是同周期各引脚 waveform 序列、sequencer construct 是 vector generating instruction 与其 vector 块的组合，并说清 pattern ⊃ sequencer construct ⊃ vector 的层级（命中 kp1–kp14 的核心结论）"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否说明结论来自文档的哪条定义/哪句原文（如 label 的三组件、construct 的定义句、GENV/RPTV 参数、vector area 的说明）"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持对应结论（如 10524/10523/119995/10554/119987/96570/96986 等页）"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否补齐关键细节：label 的 sequencer program 可含多个 construct；vector 数据在 vector area；RPTV 的 repetition 参数；burst 顺序执行 MAIN labels"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如把 vector 等同于 sequencer instruction、断言 pattern 只能有一个 construct、臆造 construct 数量上限或未在文档出现的层级）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "raw 没有一页把 pattern、vector、sequencer construct 三者放在同一张总览图或同一段定义里；三者的层级关系是跨 10524、119995、119987 等页综合得出的，故以 inference key point（kp14）表达。",
+    "raw 未给出 pattern 独立于 label 的形式定义；文档用 synonym 说明二者同义，但未覆盖“Pattern Tool 中 pattern 是否总等于 label”这一更宽泛用法。",
+    "一个 pattern/label 最多能包含多少个 sequencer construct，文档未给出明确上限（只有示例：第一个 label 两个、第二个 label 一个）。",
+    "sequencer construct 与 vector block sequence 的精确位宽、地址计算细节分散在 Addressing the vector areas，本题未展开。",
+    "文档未覆盖 burst label 本身是否也被称为 pattern；burst 是 label 的一种类型（BRST/MPBU），但 raw 未用 pattern 一词指称 burst。",
+    "除 RPTV 的 repetition 参数外，raw 未覆盖其他 repeat 结构（如 testflow 层面的 pattern 重复执行）；这超出本题 scope。"
+  ],
+  "notes": "1) 10523 说 label “consists of a sequence of instructions that serve to send a vector stream”，10524 说 label 由三个主要部分组成（label definition、vector 数组、程序）。这是粒度差异而非矛盾：10523 的“sequence of instructions”对应 10524 的 program（sequencer program），10524 更完整。\n2) 10524 明确“the program of the label is usually called sequencer program”，因为执行它的 tester channel module 叫 sequencer。\n3) 96570 补充：sequencer area 是 port specific，包含该 port 所有 label 的程序；若一个引脚属于多个 port，其内存中有多个 sequencer area。119987 补充：vector area 同样 port specific，一个引脚对每个 port 可有 vector area，且每种 memory type 可各有一个。\n4) 119995 的 Note 说 SRCV、JPPS、JSUB、MRPT、RPTJ 这些 sequencer instruction 会被计为 label(pattern) 的 logical vectors；这是“计数口径”，不改变“instruction 控制流程、vector 是数据”的区分，不应据此把二者等同。\n5) 119995 示例：第一个 label 含两个 sequencer construct，第二个 label 含一个；这是 kp9 的依据。\n6) 10569 列出 label types 为 MAIN、SVEC、BRST、MPBU；burst label（BRST）与 multi-port burst（MPBU）是 label 类型，故 burst 是 pattern/label 之上的执行组织方式，不是另一种 vector。\n7) kp14 的推理链：10524（label = definition + vector array + program） + 119995（construct = vector generating instruction + 其 vector block sequences） + 119987/119995（vector 数据存于 vector area，instruction 与 vector area 子段关联） ⇒ pattern/label ⊃ sequencer construct ⊃ vector。该结论为推断，文档未用一句话直接给出。\n8) 引用版本：02_System_reference 下的页面；03_Use_cases 中存在内容重复的副本时未采用。"
+}

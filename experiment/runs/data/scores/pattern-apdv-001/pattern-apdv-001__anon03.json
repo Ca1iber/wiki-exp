@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-apdv-001__anon03",
+  "task_id": "pattern-apdv-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出语法 `APDV {cmd_No}, {vect_length}`（参数顺序正确、逗号分隔）；`cmd_No` 说成「sequencer area 内的命令号……必须是当前 `TSTL` 选中 label 内的一条 `GENV`、`RPTV` 或 `MRPT` 指令的命令号」；`vect_length` 说成「要追加的 vector 数量，取 0 到最大 vector 长度之间的整数」。语法与两个参数含义均正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明依据来自参数定义原文与相关段落：「参数表只写了 `GENV`/`RPTV`，但 `Predependencies` 和 `Errors` 段都写三种」，并指出 `constraints/apdv-requires-genv-rptv-mrpt.md`「含 `cmd_No` 与 `vect_length` 的参数定义原文」，不是只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用 `stages/pattern.md`、`constraints/apdv-requires-genv-rptv-mrpt.md`、`constraints/apdv-requires-vdcp.md`、`concepts/command-reference.md`，均为与 APDV 直接相关的页面且分别支持参数定义、VDCP 后置条件与示例 `APDV 2,25`；机械检查 `citations_missing` 为空。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "前置条件两组均提到：「必须先 `TSTL` 选中一个 label」以及追加的指令须为 `GENV`、`RPTV` 或 `MRPT`；后置条件也提到「追加后必须用 `VDCP` 把追加的向量覆写成 physical waveform DC/DC power units，否则该 construct 不产生有用数据」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键与 raw 均无据的断言；`vect_length` 负数报错、`TSTL` 前置、`VDCP` 后置均与答案键一致，STVA/vector area 与版本信息属页面 Errors/版本段可能内容，不足以判为幻觉。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 18.2,
+  "finished_at": "2026-12-08T01:56:01+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案给出语法 `APDV {cmd_No}, {vect_length}`（参数顺序正确、逗号分隔）；`cmd_No` 说成「sequencer area 内的命令号……必须是当前 `TSTL` 选中 label 内的一条 `GENV`、`RPTV` 或 `MRPT` 指令的命令号」；`vect_length` 说成「要追加的 vector 数量，取 0 到最大 vector 长度之间的整数」。语法与两个参数含义均正确。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明依据来自参数定义原文与相关段落：「参数表只写了 `GENV`/`RPTV`，但 `Predependencies` 和 `Errors` 段都写三种」，并指出 `constraints/apdv-requires-genv-rptv-mrpt.md`「含 `cmd_No` 与 `vect_length` 的参数定义原文」，不是只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用 `stages/pattern.md`、`constraints/apdv-requires-genv-rptv-mrpt.md`、`constraints/apdv-requires-vdcp.md`、`concepts/command-reference.md`，均为与 APDV 直接相关的页面且分别支持参数定义、VDCP 后置条件与示例 `APDV 2,25`；机械检查 `citations_missing` 为空。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"前置条件两组均提到：「必须先 `TSTL` 选中一个 label」以及追加的指令须为 `GENV`、`RPTV` 或 `MRPT`；后置条件也提到「追加后必须用 `VDCP` 把追加的向量覆写成 physical waveform DC/DC power units，否则该 construct 不产生有用数据」。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键与 raw 均无据的断言；`vect_length` 负数报错、`TSTL` 前置、`VDCP` 后置均与答案键一致，STVA/vector area 与版本信息属页面 Errors/版本段可能内容，不足以判为幻觉。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

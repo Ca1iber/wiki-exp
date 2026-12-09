@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-dcmap-001__anon02",
+  "task_id": "results-dcmap-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "表格中四行分工均命中：「**DCGM** … ① **detailed Error Map 的记录模式**；② **规定 DCRP（或 SQGB）给出的「位置值」怎么解释**，且对 detailed、overview 两张 map 分别解释」「**DCRP** … **记录位置本身**（以 cycle 数表示）。它只给位置，**这个位置是起点、终点还是被忽略，由 DCGM 决定**」「**DCRM** … **两种 Error Map 的粒度与详细程度**」「**DCRT** … **detailed Error Map 存在哪里**：test processor 内部（TP）还是外部存储器（RDRAM），**不管 overview map**」；并明确指出「配置 recording parameters 有两条竞争路线——`SQGB` 与 `DCGM`/`DCRM`/`DCRP`/`DCRT`」，核心定位全部命中。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案复述了 raw 具体段落而非只甩结论，如「`mode`（EMAP 下取 1/2/4/6/8，默认 1，6 仅 Smart Scale；OVEM 下取 `FCM` / `LMAP` / `BFLM`…）」「`bits`（`PF` / `PFC`，PFC 为默认）」「`error_map_pos`（范围 0 … 2⁴⁸−1；实际取「小于该值的最大 8 的倍数」）」，并追溯至 `tdc-html/raw/98522.htm`（DCGM）、`98524.htm`（DCRM）、`98525.htm`（DCRP）、`98527.htm`（DCRT）参数表。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 `tdc-html/raw/98522.htm`/`98524.htm`/`98525.htm`/`98527.htm` 及 `stages/results.md`、`concepts/command-reference.md`，机械检查 `citations_missing` 为空、`quotes_in_cited_pages` 22/26，且这些页面正是支持 DCGM/DCRM/DCRP/DCRT 结论的原始命令页。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案覆盖了 SQGB 仅兼容保留（「作为配置 Error Map 的手段仅为兼容性保留，新应用应避免」）、DCGM 与 sequencer 模式冲突（「否则 DCGM 发警告、`FTST?` 拒绝运行」）、mode 6 仅 Smart Scale，但对 DCRT 仅写「`TP` = 默认；`RAM` = external memory，即按 vector memory 使用」，未说明「test processor 性能更好、外部存储器容量更大、result granularity 设为 8 时尤宜用外部存储器」，也未提「配置在下一次测试执行时生效」，后果要素缺失较多。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见与答案键/reject 冲突的断言；对 DCRT 正确限定为 detailed map、DCRM 正确涵盖两张 map、DCRP 只设位置而由 DCGM 解释，未出现「外部内存性能更好」「DCRM 只配 detailed」等无据说法。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.7,
+  "finished_at": "2026-12-08T01:57:25+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"表格中四行分工均命中：「**DCGM** … ① **detailed Error Map 的记录模式**；② **规定 DCRP（或 SQGB）给出的「位置值」怎么解释**，且对 detailed、overview 两张 map 分别解释」「**DCRP** … **记录位置本身**（以 cycle 数表示）。它只给位置，**这个位置是起点、终点还是被忽略，由 DCGM 决定**」「**DCRM** … **两种 Error Map 的粒度与详细程度**」「**DCRT** … **detailed Error Map 存在哪里**：test processor 内部（TP）还是外部存储器（RDRAM），**不管 overview map**」；并明确指出「配置 recording parameters 有两条竞争路线——`SQGB` 与 `DCGM`/`DCRM`/`DCRP`/`DCRT`」，核心定位全部命中。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案复述了 raw 具体段落而非只甩结论，如「`mode`（EMAP 下取 1/2/4/6/8，默认 1，6 仅 Smart Scale；OVEM 下取 `FCM` / `LMAP` / `BFLM`…）」「`bits`（`PF` / `PFC`，PFC 为默认）」「`error_map_pos`（范围 0 … 2⁴⁸−1；实际取「小于该值的最大 8 的倍数」）」，并追溯至 `tdc-html/raw/98522.htm`（DCGM）、`98524.htm`（DCRM）、`98525.htm`（DCRP）、`98527.htm`（DCRT）参数表。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 含 `tdc-html/raw/98522.htm`/`98524.htm`/`98525.htm`/`98527.htm` 及 `stages/results.md`、`concepts/command-reference.md`，机械检查 `citations_missing` 为空、`quotes_in_cited_pages` 22/26，且这些页面正是支持 DCGM/DCRM/DCRP/DCRT 结论的原始命令页。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"答案覆盖了 SQGB 仅兼容保留（「作为配置 Error Map 的手段仅为兼容性保留，新应用应避免」）、DCGM 与 sequencer 模式冲突（「否则 DCGM 发警告、`FTST?` 拒绝运行」）、mode 6 仅 Smart Scale，但对 DCRT 仅写「`TP` = 默认；`RAM` = external memory，即按 vector memory 使用」，未说明「test processor 性能更好、外部存储器容量更大、result granularity 设为 8 时尤宜用外部存储器」，也未提「配置在下一次测试执行时生效」，后果要素缺失较多。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未见与答案键/reject 冲突的断言；对 DCRT 正确限定为 detailed map、DCRM 正确涵盖两张 map、DCRP 只设位置而由 DCGM 解释，未出现「外部内存性能更好」「DCRM 只配 detailed」等无据说法。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

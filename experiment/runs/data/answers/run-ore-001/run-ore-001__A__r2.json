@@ -1,0 +1,59 @@
+{
+  "run_id": "run-ore-001__A__r2",
+  "task_id": "run-ore-001",
+  "trace": "步骤 1：先读 `index.md`，在「概念」区找到 `[[offline-result-emulation]] — 离线结果仿真（ORE）：注入层级与判定`，同时确认 `results` 阶段页也提到 ORE。\n\n步骤 2：读 `concepts/offline-result-emulation.md`，得到 ORE 的定义、三种离线/在线运行状态、注入层级原文、digital 的 X-cycle→edge→result mode 判定链、parametric/capture 的命名关联，以及全局开关 API。再用 Grep 在 `stages/results.md` 交叉核对，确认它被列为「离线结果」，产出的是模拟结果而非机台真实结果。\n\n步骤 3：两页没有实质冲突。概念页内部记录了一处**文档原文措辞不一致**（同一注入点一处写 lowest level / test level，另一处写 test method level / firmware level），页面选择原文并列、不合并；我同样保留两种说法，只强调「注入的是数据源，不是 verdict」。",
+  "final_answer": "**结论先行：ORE（Offline Result Emulation）是在没有真实器件时，由用户按 device spec 编好「伪 DUT 响应」注入结果链，让离线运行的 testflow / test method / DSP routine 能真正走到 fail 分支的机制。它注入的不是 pass/fail 或 bin，而是最底层的数据源——parametric 数值、capture 波形，以及 digital 的 X-cycle 失败；判定仍由下游的 test method limits 和 result mode 完成。**\n\n具体拆开：\n\n**1）它是什么**\n- 文档定义：在没有器件、也不需要录制数据的前提下，为 testflow、test method、DSP routine 的离线验证、调试和回归测试提供用户定义的测试与测量结果；用途是「按器件规格定义程序应当检出的各类失败」，把预硅评估提前。\n- 需要 **S&S_TOOLS_PACKAGE** 许可，缺许可则 ORE 被禁用；主体自 SmarTest 7.1.3 引入，TMU 的 parametric ORE 自 7.2.0。\n- 三种运行状态：离线 + 未启用 ORE → parametric/capture 返回硬编码值（典型 0.0）、digital pattern 永远 pass；离线 + 启用 ORE → parametric 值与 capture 波形取自 XML setup file，digital 则由文件指定失败 cycle；**在线模式 → ORE 完全无效，开关都不起作用**。\n\n**2）注入的是哪一层**\n- 文档原话：parametric results 与 captured waveforms 注入在「结果链的最底层（the lowest level of the result chain）」，digital cycle failures 注入在「test level」。\n- 明确**不能**做的事：不能直接指定最底层的 digital DUT 响应；不能直接注入 parametric/capture 的测试结果；不能直接注入 test suite result 或 test flow result。\n- 所以 ORE 给的是**数据源**，不是判定：不能写「这个 pattern 失败」而不落到具体 pin 的 X-cycle；不能写「我的测量 pass」而只能给数值；也不能写「走 fail 分支 / 出哪个 bin」。\n- 注意：页面记录了文档措辞不一致——`02.07.12.02` 说 lowest level / test level，`02.07.12.05` 说 test method level / firmware level，并说明 firmware 层的 digital fail 在 test method API 层也可见。页面不裁定哪组更精确，只保留原文；实用结论仍是「注入数据，不注入 verdict」。\n\n**3）怎样判定**\n- **Parametric / capture**：数值或波形进链后，仍由 test method 里的 `TEST()` 语句与 limits 判 pass/fail。数据靠**名字**接到代码：setup file 的 `<measurement name=\"...\">` 必须与代码里 `task.execute(\"...\")` / `TASK_LIST.add(task, \"...\")` 的标识一致，`getValue()` 从外部存储取值；名字对不上就拿不到数据。支持范围是 FlexDC API 的 `PPMU_MEASURE`/`PPMU_PIN_MEASURE`、`DPS_TASK`/`DPS_PIN_TASK`、`SPMU_TASK`/`SPMU_PIN_TASK`、`TASK_LIST`；TMU 另有 raw results、统计量和错误码支持。Analog capture 按 SmartCalc 结果句柄关联；digital capture 由 result area + site 唯一确定，`RESULT_AREA_CONFIG::appendArea()` 是强制的。\n- **Digital**：判定单位是 **X-cycle**，不是 vector 名也不是 pattern 整体。机制是 ORE 先查 pattern 的 base wavetable 推断 x-mode（有 STATEMAP 用 STATEMAP，没有则分析 device cycle 名），再把一个 tester cycle 内的每个 X-cycle 关联到一个 receive edge；**哪些 edge 参与由 Result Configuration 的 result mode 决定**（`P/F of the Result Width` 设为 one bit codes，并在 `Edge to Result Relation` 里一 edge 一 result 定义），失败 X-cycle 对应的 edge 被置为 FAILED，pattern 结果随之变化。\n- 关键陷阱：ORE 不考虑波形里实际使用的 edge；result mode 若与真实波形不符，失败会「消失」或错位（文档例：result mode 选 r3/r4，而波形只用 r1/r2/r7/r8 时，真正用到的 edge 没被置 FAILED）。另外 match loops 永远 pass；粒度只能 1/2/4/6/8，x-mode 非 2 的幂时取大于它的最小粒度；x-mode > 4 时不能自选记录 edge，必须记 6 或 8 个结果。\n- **开关与位置**：`load()` 只加载/替换 setup 数据、不自动启用，须另调 `enable()`；activation test suite 要插在 testflow **最前面**，`disable()`/`unload()` 放在所有测试结束之后，否则可能产生 unwanted effects。",
+  "citations": [
+    "concepts/offline-result-emulation.md",
+    "stages/results.md",
+    "index.md"
+  ],
+  "uncertainty": "- 注入层级的措辞在源文档间不一致（lowest level / test level vs test method level / firmware level），本 wiki 并列保留、未裁定，故此处只能给出两种原文说法。\n- 该页标注为 `verified: doc-only`，面向 SmarTest 7.10.3 文档集整理，未在机台上验证；setup file 格式与支持类列表的版本差异文档未覆盖。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/offline-result-emulation.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\offline-result-emulation.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "ORE|离线结果",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\results.md",
+        "output_mode": "content",
+        "-C": 3
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "The user asks about ORE (Offline Result Emulation?) in the context of 93K TDC. Let me start by reading index.md in the working directory.",
+    "There is a concept page for offline-result-emulation. Let me find its path.",
+    "The page directly answers. Maybe check related results page briefly for corroboration? Not strictly needed. The question: \"离线结果仿真（ORE）是什么？它注入的是哪一层数据、怎样判定？\" The page answers fully. Perhaps read results page section on ORE for cross-check? The page cites results. Could be useful but likely redundant. I'll quickly grep results.md for ORE.",
+    "Consistent. Now formulate answer. Need Trace, 最终答案, 引用, 不确定. Keep concise but complete.\n\nKey points:\n- ORE = user-defined test/measurement results for offline verification/debug/regression, before device available, no recorded data. Need S&S_TOOLS_PACKAGE license, SmarTest 7.1.3+.\n- Inject layer: parametric results and captured waveforms injected at lowest level of result chain; digital cycle failures at test level. It injects data source (measured values / waveforms / X-cycle failures), NOT verdict/pass-fail/bin/test suite/testflow results.\n- How judged: parametric/capture values go through test method TEST()/limits → pass/fail. Digital: specified X-cycle marked FAILED, pattern result changes accordingly; requires X-cycle mapped to receive edge determined by result mode in Result Configuration (one bit codes, Edge to Result Relation); wrong result mode causes fails to disappear/misalign. Match loops always pass. Granularity 1/2/4/6/8. Site optional.\n- Also note doc discrepancy about wording (lowest level/test level vs test method/firmware level).\n\nCite concept page + results page.\n\nUncertain: doc wording inconsistency; not machine-verified; maybe raw not needed. Could mention wiki pages not covering setup file schema nuance? Actually they cover. Uncertain list: 两处措辞不一致; 页面为 doc-only not machine verified."
+  ],
+  "tool_result_chars": 24596
+}

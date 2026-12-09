@@ -1,0 +1,39 @@
+{
+  "anon_id": "run-sitefocus-001__anon01",
+  "task_id": "run-sitefocus-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确区分两条焦点线：“设置（setup）看 setup focus，查询看 query focus”，并指出“同一时刻只能有一个 site 在 query focus 里”；setup 默认“所有 site 都有 setup focus”，且“timing setup 和 level setup 认；大多数 vector setup 命令不认”；切换给出 PSFC/PQFC/Site Control/API；未设 focus 时“通过 HpFwTask 执行固件命令时不会自动获取系统 site focus”，setup 铺到全部 site、查询取默认 site 结果。核心结论全部命中。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出具体规则与原文，如“原文是 `the result of all sites will be identical`”“文档把后果写在 `HpFwTask` 那一篇”“PSFC 管 setup focus，PQFC 管 query focus”，并说明默认 setup focus 为全部 site，而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 `objects/psfc`、`objects/pqfc`、`objects/site-control-window`、`stages/pin`、`concepts/controlling-multiple-sites` 等，分别支持 setup focus/query focus、切换入口、默认第一个可用 site 等结论；机械检查 citations_missing 为空。HpFwTask 行为未单列页面引用，但其概念页在引用集中，整体可支持。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案自己写“`PQFC` 的 site 合法取值范围、是否从 1 起算、越界走 warning 还是 error，`pqfc` 页明确说原文未给”，即未给出 site 不可用时的 warning/error，也未提 setSiteInFocus 对不可用 site 报错不改变 site（kp15/kp22）；虽覆盖了默认第一个可用 site、HpFwTask 默认行为与 PSFC 风险，但按“说全”标准仍缺关键一项。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键禁止的断言，且正确声明默认 query focus“可能不是 site 1”，未声称查询汇总所有 site；SET_TEST_FOCUS 等 API 名称与 PRLT?/CSAS 细节来自其引用的 command-reference 概念页，未构成明显无据编造。"
+    }
+  },
+  "total_reported": 3,
+  "total": 4,
+  "issues": [
+    "total_reported=3 与重算 4 不一致"
+  ],
+  "status": "ok_with_issues",
+  "duration_s": 34.6,
+  "finished_at": "2026-12-04T03:24:21+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确区分两条焦点线：“设置（setup）看 setup focus，查询看 query focus”，并指出“同一时刻只能有一个 site 在 query focus 里”；setup 默认“所有 site 都有 setup focus”，且“timing setup 和 level setup 认；大多数 vector setup 命令不认”；切换给出 PSFC/PQFC/Site Control/API；未设 focus 时“通过 HpFwTask 执行固件命令时不会自动获取系统 site focus”，setup 铺到全部 site、查询取默认 site 结果。核心结论全部命中。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案给出具体规则与原文，如“原文是 `the result of all sites will be identical`”“文档把后果写在 `HpFwTask` 那一篇”“PSFC 管 setup focus，PQFC 管 query focus”，并说明默认 setup focus 为全部 site，而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 含 `objects/psfc`、`objects/pqfc`、`objects/site-control-window`、`stages/pin`、`concepts/controlling-multiple-sites` 等，分别支持 setup focus/query focus、切换入口、默认第一个可用 site 等结论；机械检查 citations_missing 为空。HpFwTask 行为未单列页面引用，但其概念页在引用集中，整体可支持。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案自己写“`PQFC` 的 site 合法取值范围、是否从 1 起算、越界走 warning 还是 error，`pqfc` 页明确说原文未给”，即未给出 site 不可用时的 warning/error，也未提 setSiteInFocus 对不可用 site 报错不改变 site（kp15/kp22）；虽覆盖了默认第一个可用 site、HpFwTask 默认行为与 PSFC 风险，但按“说全”标准仍缺关键一项。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键禁止的断言，且正确声明默认 query focus“可能不是 site 1”，未声称查询汇总所有 site；SET_TEST_FOCUS 等 API 名称与 PRLT?/CSAS 细节来自其引用的 command-reference 概念页，未构成明显无据编造。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

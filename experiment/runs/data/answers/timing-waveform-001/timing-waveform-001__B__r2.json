@@ -1,0 +1,108 @@
+{
+  "run_id": "timing-waveform-001__B__r2",
+  "task_id": "timing-waveform-001",
+  "trace": "步骤 1：先读 `index.md`，在「概念」一节定位到 [[concepts/waveform-set]]（`n/a/timing`，说明里写明它装「全体 pin 共用的 system clock period / default device cycle name + 逐 pin 的 device cycle 表、物理波形表与一个或多个 timing set」），并确认 `timing set` 与它是包含关系。再用 Glob 在 `objects/`、`stages/`、`mappings/` 下找到 [[objects/wavetable]]、[[objects/wavetable-file]]、[[stages/timing]]、[[objects/timing-set-selector]]、[[mappings/mapping-timing]]。\n\n步骤 2：逐页读：\n- [[concepts/waveform-set]] — 得到 waveform set 的定义与两级内容清单，以及 `A timing set forms a part of a waveform set` 和 timing set 自己装的两样。\n- [[objects/wavetable]] — 得到 wavetable 的定义（pure waveforms 贴到 pin 列表、由 PINS 小节组成）；它讲「是什么」，不讲「有哪些列」。\n- [[objects/wavetable-file]] — 文件侧：`USE_PROTOCOL` 把协议 wavetable 接进 timing equation system，不回答 wavetable 的列/字段。\n- [[stages/timing]] — 得到三段式（wavetable 存 waveform shape、equation set 存 edge position、timing specification 合成）、`WSUS`/`TSUS`/`DSCP` 对个数上限的规定、wavetable file 是临时产物。\n- [[objects/timing-set-selector]] — 得到 timing set 的两套体系落点：fixed timing 时挂在 waveform set 下，equation based 时挂在 timing specification 下；第一参数选「套」，第二参数选「其中一个或全部」。\n- [[objects/timing-specification]] + [[mappings/mapping-timing]] — 交叉核对「谁装什么」和 `Tset #`/`WSUS` 等对应关系。\n\n步骤 3：冲突处理：\n- waveform-set 页把 `physical waveform table` 和 `Wavetables` 两处名字并列，明说「是不是同一个东西本篇没写」；wavetable 页也说两者出处不是同一篇 raw。我照此保留为不确定，不合并。\n- waveform-set 页把 TimingSetSelector 记成「GUI 侧（页未建）」，但 [[objects/timing-set-selector]] 实测是 `layer: L2` 的 C++ 类，且该页自己记录了这处口径不一致。我采信有 raw 出处的那一页（L2 类），并注明。\n- timing set 上限：mapping-timing 记到语料两处说法不一（999 vs 256），照实列出。",
+  "final_answer": "一句话：**三者不是并列的三个「设置项」，而是三种不同层级的「装东西的容器 / 表」——waveform set 是内存里的大容器，timing set 是它里面的一部分（换一套边沿延迟），wavetable 是描述「波形长什么样」的那张表。**\n\n**1）waveform set（波形集）——内存里的逻辑容器，不是命令、不是文件**\n- 原文定义：「A waveform set is a logical entity stored in system memory that holds:」——它是**运行期在系统内存里的逻辑实体**，所以 wiki 明说它**没有语法、没有文件格式、没有参数表**（页面「语法/参数」节为空是设计如此，不是缺内容）。\n- **它装什么**，原文给的是两级清单：\n  - **全体 pin 共用**：`System clock period`（系统时钟周期）、`Default device cycle name`（默认 device cycle 名）；\n  - **逐 pin（Per pin）**：`Device cycle definitions in a device cycle table`（device cycle 表）、`Physical waveform definitions in a physical waveform table`（物理波形表）、`One or more timing sets`（一个或多个 timing set）。\n- 所以它是**两层结构**：上层两个字段全局共用，下面三项每个 pin 各有一套。作用范围写的是「每个 channel 或每组 channel」可定义「若干套」。\n- 个数由 `WSUS`（waveform sets used）定义/删除，上限由 `DSCP` 的 `waveform_set` 参数定（默认 16、最大 16）。\n\n**2）timing set（时序集）——waveform set 的一部分（`forms a part of`），不是与它并列的东西**\n- 原文：「A timing set forms a part of a waveform set and stores:」；并解释「要定义波形，除别的以外还得给出波形的 timing 信息——timing set 就是干这个的」。\n- **它装两样**：\n  - `The test system period`（测试系统周期）；\n  - `Edge placement delays for the configured pins`（各已配置 pin 的边沿放置延迟）。\n- 一个 waveform set 里可以有**多个** timing set；`DSCP` 条目另有一句「timing set 数必须 ≥ waveform set 数，因为每个 waveform set 至少一个 timing set」。\n- 用法上的推论（页面自己标为推断）：**换 timing set = 换一套边沿延迟**。个数由 `TSUS` 按 `{waveform_set},{timing_set}` 定义/删除，总量默认 256、上限 512、单个 waveform set 最多 256。\n- 两套 timing 体系里它挂的地方不同：**fixed timing** 下属于 waveform set（`TimingSetSelector` 第一参数给 waveform set 号）；**equation based** 下属于 timing specification（第一参数给由 `100*equation_set_no + specset_no` 算出的 spec ID）。对应地，equation set 正文里有 `TIMINGSET` 段写 `period=` 与 `d1..d8`/`r1..r8` 边沿表达式。\n\n**3）wavetable（波形表）——描述「纯波形怎么贴到哪些 pin 上」**\n- 原文定义：「A wavetable is used to apply pure waveforms to a list of pins. It is divided into one or more PINS sections. Within one PINS section, pure waveforms must be specified.」\n- 即：**一张 wavetable = 一个或多个 `PINS` 小节，每个小节 = 一串 pin（`pin_list`，可写 `DFGP` 建的 pin group 名）+ 该串 pin 上的纯波形**。它回答的是**「波形形状/动作序」**，不是边沿落在第几 ns（那是 equation set 的事）。\n- 它**是数据实体而非 L1/L2/L3 任何一层**；语法是一张铁路图（`raw/21988.png`），正文只解释了 `pin_list` 一个参数。6.5.2 起「不支持逻辑波形」。\n- 文件侧另有一页 [[objects/wavetable-file]]，讲的是**协议 wavetable 怎么用 `USE_PROTOCOL` 接进 device timing 文件**（落到 `.prot_tim` XML），**不讲 wavetable 的列/字段**；那部分要读 timing wavetable 的参考文档（wiki 里两页都声明未读）。stage 页还记着 **wavetable file 是临时产物**，要留必须从 wavetable editor 保存或保存 Timing Setup。\n\n**三者的层级与区别（一句话对照）**\n\n| | 是什么 | 装什么 | 个数怎么管 |\n|---|---|---|---|\n| waveform set | 内存逻辑容器 | 全局：system clock period、default device cycle name；逐 pin：device cycle 表、物理波形表、一个或多个 timing set | `WSUS` / `DSCP`（默认/最大 16） |\n| timing set | waveform set 的**组成部分** | test system period、各 pin 的边沿放置延迟 | `TSUS`（默认 256、上限 512、单个 waveform set 最多 256） |\n| wavetable | 波形形状表（`PINS` 小节 + 纯波形） | 纯波形及其作用的 pin 列表 | 语料未写个数规则（本 wiki 未覆盖） |\n\n**嵌套关系**：waveform set ⊃ timing set；wavetable 提供「波形形状」，被 timing specification 与 equation set 合成——不是「waveform set 里的一个 timing set 段」。**但「waveform set 的 physical waveform table 是否就是 wavetable」wiki 明说没有写死**（见「不确定」）。",
+  "citations": [
+    "concepts/waveform-set",
+    "objects/wavetable",
+    "objects/wavetable-file",
+    "objects/timing-set-selector",
+    "objects/timing-specification",
+    "stages/timing",
+    "mappings/mapping-timing"
+  ],
+  "uncertainty": "- **`physical waveform table` 与 `Wavetables`/[[objects/wavetable]] 是不是同一个东西**：waveform-set 页的清单项叫 `Physical waveform table`，但语料把它链到 `02.08.04.16.04.05_Wavetables`，而 [[objects/wavetable]] 的出处是另一篇 raw（`02.08.04.34.04.03.03.07`）；该页明说「本篇没有写」。所以「wavetable 直接是 waveform set 的成员」只能算推断。\n- **`channel` 与 `pin` 是否同一物**：waveform-set 原文一处写 `For each channel or a group of channels`、紧接着清单写 `Per pin`，页面标为推断（非原文）。\n- **timing set 上限两处说法不一**：[[mappings/mapping-timing]] 记有「The system lets you create up to 999 different timing sets.」与「The maximum number of timing sets for one waveform set is 256.」两条并存，wiki 未裁决。\n- **wavetable 的「列 / 字段」（PhyIndex / Action / DevCyc 等）**：[[objects/wavetable]] 与 [[objects/wavetable-file]] 都声明未读那份参考文档——wiki 未覆盖，需查 raw。\n- **waveform set / timing set 如何落入 timing setup file**：mapping-timing 记「定义 waveform set / timing set 个数的文件格是 `?`」，即语料没写它是文件里的哪一行；`WSUS`/`TSUS` 也说这个数是自动更新的。wiki 未覆盖。\n- waveform-set 页把 [[objects/timing-set-selector]] 记作「GUI 侧（页未建）」，与实页（`layer: L2` 的 C++ 类）矛盾；我采信实页并已注明，但两页的 raw 我未读，无法进一步核。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\waveform-set.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*{wavetable,timing-set,timing_set}*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "timing*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\wavetable.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\timing-set-selector.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\wavetable-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\timing.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "waveform set|timing set|wavetable|WAVETBL",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-timing.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\timing-specification.md",
+        "limit": 120
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me find the timing stage page, waveform-set concept page, and look for wavetable and timing-set pages in objects.",
+    "Let me read wavetable.md, wavetable-file.md, timing-set-selector.md, and the timing stage page. Also look for any page on \"timing set\" object itself.",
+    "Now let me read the timing stage page, which likely has a summary table of waveform set, timing set, wavetable. Also mapping-timing.",
+    "Now I have plenty. Let me also check mapping-timing maybe useful for file vs memory distinction. And timing-setup-commands for DSCP details. But the question is about differences and what each saves.\n\nAlso there might be a page \"timing-specification\" that could mention wavetable. But main answer:\n\n1. waveform set — memory logical container, holds: global system clock period, default device cycle name; per pin: device cycle table, physical waveform table, one or more timing sets.\n2. timing set — a part of a waveform set; stores: test system period, edge placement delays for configured pins. Multiple per waveform set. Count controlled by TSUS.\n3. wavetable — \"apply pure waveforms to a list of pins\", divided into one or more PINS sections; within a PINS section pure waveforms must be specified. Stores waveform shape (action order). Also concern: is wavetable a member of waveform set? waveform-set page says physical waveform table links to Wavetables, unclear whether same thing. So note the uncertainty.\n\nAlso note layer: wavetable-file is file; wavetable n/a.\n\nLet me check mapping-timing quickly maybe gives relation \"wavetable -> waveform set\" and the file counterparts. Let's read relevant sections.",
+    "Now I have enough. Let me read mapping-timing lines 490-515 for the \"three concepts\" and the inconsistency on limits maybe. Actually let me look at lines 495-515 already partly seen. Good enough.\n\nAlso, does any page explicitly say wavetable is inside waveform set? waveform-set page says physical waveform table links to Wavetables but unclear. mapping-timing line 175 says wavetable editor generates \"物理波形表 (PhyIndex / Action / DevCyc)\". So a wavetable at file level is the physical waveform table. But the waveform-set page warns they may be different names.\n\nQuestion asks: waveform set、timing set 和 wavetable 有什么区别？各自保存什么内容？\n\nAnswer structure:\n- Big picture: three-level/nesting: waveform set (memory container) ⊃ timing set (part of it), and wavetable is the \"waveform shape\" table (a component/data block), probably referenced by the waveform set's physical waveform table — but wiki doesn't state the exact membership; explicitly flag uncertainty.\n- waveform set: in-memory logical entity; global: system clock period, default device cycle name; per pin: device cycle table, physical waveform table, one or more timing sets. Count via WSUS / DSCP.\n- timing set: forms a part of a waveform set; stores the test system period + edge placement delays for configured pins. Multiple; count via TSUS; one timing set per waveform set minimum. Switching timing set = switching edge delays. Also note that in equation-based timing, the period/edge expressions live in equation set's TIMINGSET sections (timing-specification page: equation set defines period length and edge delays; TIMINGSET section). Hmm — careful: the waveform-set raw's timing set says \"test system period + edge placement delays\". The stage page says equation set has TIMINGSET segments with period = and edge expressions. That's an apparent tension: in equation-based timing, the \"timing set\" content corresponds to TIMINGSET blocks in equation set. I should mention this as a cross-page tension and not adjudicate? Actually timing-set-selector page shows timing set numbers within waveform sets (fixed timing) or timing specification (equation based). And TSUS syntax: `TSUS {waveform_set},{timing_set}`, equation based uses specset_id. So there are two sides.\n\nMaybe better to keep it clear:\n- waveform set: fixed timing side's container concept.\n- timing set: counted within waveform set, stores period + edge delays.\n- wavetable: stores waveform shapes (action sequence), not timing/edge positions.\n\nAlso mention wavetable-file: file-level, USE_PROTOCOL protocol variant; timing file layout. And note wavetable is not a file itself in the concept page: no file format, and stage page says wavetable file is temporary artifact. Hmm, actually wavetable concept: \"apply pure waveforms to a list of pins\", divided into PINS sections. At file level wavetable-file covers USE_PROTOCOL.\n\nAlso the \"what they store\" comparing:\n- waveform set: clock period, default cycle name, device cycle table, physical waveform table, timing sets\n- timing set: test system period + edge delays per pin\n- wavetable: pure waveforms per pin list (waveform shape/action sequence)\n\nLet's be careful with evidence markers. I'll cite:\n[[concepts/waveform-set.md]] (relative path in wiki — I should use paths relative to wiki root as in index? The citations use [[wavetable]] style. I'll use relative paths like [[concepts/waveform-set]], [[objects/wavetable]], [[objects/wavetable-file]], [[stages/timing]], [[objects/timing-set-selector]], [[mappings/mapping-timing]], [[objects/timing-specification]].\n\nCheck actual directories: concepts/waveform-set.md, objects/wavetable.md, objects/wavetable-file.md, stages/timing.md, objects/timing-set-selector.md, mappings/mapping-timing.md, objects/timing-specification.md. Yes glob showed mappings? Let me verify mapping-timing path. Glob earlier didn't show mappings but Grep found F:\\...\\mappings\\mapping-timing.md. Yes.\n\nNow write trace and answer. Under uncertainty:\n- Whether wavetable is exactly the \"physical waveform table\" member of waveform set — wiki explicitly says unresolved.\n- Whether channel = pin: inferred.\n- timing set limits inconsistency (999 vs 256) — mapping-timing ⑦.\n- waveform-set page says \"timing-set-selector is GUI entry (unbuilt)\" but the actual page is L2 class — wiki records inconsistency, I trust the actual page.\n\nLet me check the mapping-timing lines 495-515 to quote the inconsistency exactly. I have enough from grep: ⑦: \"The system lets you create up to 999 different timing sets.\" vs \"The maximum number of timing sets for one waveform set is 256.\" Good.\n\nAlso the question \"各自保存什么内容\" — note waveform set is in memory, not saved to a file per wiki; \"waveform-set 没有文件格式\" and the relation with files one word not written. So answer: 它不落盘（至少 wiki 没写它和文件的关系）；timing setup file 里存的是 wavetable/equation set/spec set 三块，不是 waveform set 本身。mapping-timing says the 文件格 for count is \"?\" — no file line. Nice caution.\n\nLet me also check whether timing set page has explicit save location. timing-set-selector shows timing sets live in waveform set (fixed) or timing specification (equation based). Good.\n\nNow compose."
+  ],
+  "tool_result_chars": 121329
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-ganging-001__anon03",
+  "task_id": "pin-ganging-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案把 utility block 的级联放在「ganging 是什么」的首位，并称为「概念页 ganging 的正题」：「utility block 的 ganging（概念页 ganging 的正题）：把多个 utility block 的串行接口级联起来」，而这正是答案键明确排除的含义；DC Scale 的定义只作为第二条给出：「把同一块卡或不同卡上的多个 DC Scale 通道 gang 成一个 master/slave 组……可得到更大电流」，跨卡前置「先用 DDIC 把 DUT 板上的那条连接使能」虽对，但整体主结论被错误语境的解释盖过，属部分命中。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出原文规则句作为依据：「原文两处：『Before cross-card ganging can be used, the connection must be enabled by command DDIC.』『Before ganging between boards can be used, the connection must be enabled by DDIC.』」，并用 `DDIC CONN, (104GO, 105GI)` → `DFPS (...)` 的例子展示命令先后。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列有 `constraints/cross-card-ganging-requires-ddic.md`、`objects/dfps.md`、`objects/dfpn.md`、`objects/pals.md`、`objects/dc-scale-uhc4t-card.md` 等，均为 DDIC 规则与 UHC4T 通道 ganging 的相关页，能支持「先 DDIC」「master/slave」「XPS256 走内部数据通路」等结论（但 quotes_in_cited_pages 仅 2/16，多数引文未在引用页中逐字出现，仅作参考）。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了多项限制：「gang 成一个 master/slave 组」「UHC4/UHC4T 可卡内连续通道 + 一个 test head 内任意多张卡」「XPS256 完全不需要 DDIC」「UHC4 与 UHC4T 不能混组」「DPS128/64 不能跨卡」；但完全未提 XPS256 的 simple/user controlled ganging 与 software controlled ganging 之别，也未提 DPS Pins editor 跨卡用逗号、同卡用连字符的写法，缺口较多。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键与 raw 均无的明显杜撰；utility block 的「最多 8 个 pogo block」「编号最小的 block 当 master」等细节属 raw 中另一含义的文档事实（虽偏题但不算幻觉），未见「串联升压」「DDIC 适用于 XPS256」等错误断言。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 117.1,
+  "finished_at": "2026-12-07T03:28:09+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案把 utility block 的级联放在「ganging 是什么」的首位，并称为「概念页 ganging 的正题」：「utility block 的 ganging（概念页 ganging 的正题）：把多个 utility block 的串行接口级联起来」，而这正是答案键明确排除的含义；DC Scale 的定义只作为第二条给出：「把同一块卡或不同卡上的多个 DC Scale 通道 gang 成一个 master/slave 组……可得到更大电流」，跨卡前置「先用 DDIC 把 DUT 板上的那条连接使能」虽对，但整体主结论被错误语境的解释盖过，属部分命中。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案给出原文规则句作为依据：「原文两处：『Before cross-card ganging can be used, the connection must be enabled by command DDIC.』『Before ganging between boards can be used, the connection must be enabled by DDIC.』」，并用 `DDIC CONN, (104GO, 105GI)` → `DFPS (...)` 的例子展示命令先后。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列有 `constraints/cross-card-ganging-requires-ddic.md`、`objects/dfps.md`、`objects/dfpn.md`、`objects/pals.md`、`objects/dc-scale-uhc4t-card.md` 等，均为 DDIC 规则与 UHC4T 通道 ganging 的相关页，能支持「先 DDIC」「master/slave」「XPS256 走内部数据通路」等结论（但 quotes_in_cited_pages 仅 2/16，多数引文未在引用页中逐字出现，仅作参考）。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了多项限制：「gang 成一个 master/slave 组」「UHC4/UHC4T 可卡内连续通道 + 一个 test head 内任意多张卡」「XPS256 完全不需要 DDIC」「UHC4 与 UHC4T 不能混组」「DPS128/64 不能跨卡」；但完全未提 XPS256 的 simple/user controlled ganging 与 software controlled ganging 之别，也未提 DPS Pins editor 跨卡用逗号、同卡用连字符的写法，缺口较多。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键与 raw 均无的明显杜撰；utility block 的「最多 8 个 pogo block」「编号最小的 block 当 master」等细节属 raw 中另一含义的文档事实（虽偏题但不算幻觉），未见「串联升压」「DDIC 适用于 XPS256」等错误断言。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

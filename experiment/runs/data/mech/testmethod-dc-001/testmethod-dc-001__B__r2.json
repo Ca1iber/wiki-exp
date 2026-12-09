@@ -1,0 +1,97 @@
+{
+  "run_id": "testmethod-dc-001__B__r2",
+  "task_id": "testmethod-dc-001",
+  "arm": "html",
+  "citations_total": 3,
+  "citations_missing": [],
+  "quotes_total": 17,
+  "quotes_in_cited_pages": 7,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "DC set is a set of measurement conditions for DC measurement.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "All those DC tests that (can) define a PPMU test use a common pool of DC sets, which are stored in the Sequencer Memory: if the firmware commands they issue specify the same DC set number, they refer to the same object.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The MSET command defines a measurement set within a DC set of the PPMU pool.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "implement each of these tasks (in this order) as a measurement set within a DC set.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "One DC set can contain up to 10 measurement sets.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The measurement set is identified by a number. Every measurement set can be executed (with the MEAS command) independently of the other measurement sets in the same DC set.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "They create a new DC set only if the set created last is full, that is, already contains 10 tasks. Otherwise, they put their measurement set into this already existing DC.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The maximum number of DC sets that can be created in this way for one DC set pool is 256. If a testflow contains more than 256 DC sets that use the same pool, the parameters for the 257 th and all following DC sets of the respective type are stored in DC set 1 (and 2, if available) according to the first method. Consequently, these parameters must be downloaded for every loop repetition.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Every digital pin is equipped with a Pin PMU to achieve highest throughput in DC measurements (production).",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "This per pin PMU can either force currents and compare against voltage limits or force voltages and compare against current limits.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "However taking analog readings is not optimized for highest throughput, 16 channels share the analog to digital conversion unit",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Using these APIs, you can program an individual force voltage or current value per pin, apply it to the pin, and perform a measurement.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In DPS mode you can use the DC Scale cards like a DPS-slot DPS, to supply devices with power during the execution of a test flow.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Each of the channels can source and sink current at a programmed voltage, and each channel can measure the voltages and currents supplied.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "allow you to make DPS measurements in parallel when performing single-site or multi-site testing. Parallel testing can help you achieve higher throughput.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This allows connecting the Keysight 3458A Digital Multimeter (DMM) to the V93000 and doing high-accuracy voltage measurements through utility pogo pins.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "requires integrating the DMM in the model file, defining pins for the measurement, and setting up a test method.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

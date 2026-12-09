@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-dcmap-001__anon04",
+  "task_id": "results-dcmap-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确指出四条命令的分工：“`DCGM` 管记录模式（并决定位置怎么解释）、`DCRP` 管记录位置、`DCRM` 管粒度/错误码位宽/overview 压缩、`DCRT` 管 detailed map 存哪里”，并在表格中给出 DCGM 的 ALL/FAIL/STRD 与 STRT/HALT/NONE、DCRP 的 error_map_pos/ref_port、DCRM 的 1/2/4/6/8 与 PF/PFC 及 FCM/LMAP/BFLM、DCRT 的 TP/RAM，核心定位与主要参数均与 kp04–kp24 一致。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了具体命令示例与文档表述来支撑，如“示例：`DCGM ALL,STRT,NONE`、`DCGM ALL,HALT,NONE`、`DCGM FAIL,STRT,NONE`”“示例 `DCRM EMAP,8,PF,(@)`、`DCRM OVEM,LMAP,,(@@)`”“命令页语法是 `DCRP {error_map_pos},{(ref_port)}`（参数表无 `EMAP`），但多处示例写 `DCRP EMAP,0,(@)`”，说明结论取自文档规则/示例而非空泛断言。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `stages/results.md`、`mappings/mapping-results.md`、`objects/error-map-tool.md`、`objects/error-map.md`、`objects/result-configuration.md`，机械检查 `citations_missing` 为空；trace 说明这些页面分别给出四命令的一句话作用、逐字示例与 detailed/overview 分工、TP/RAM 默认等，能支持答案中的主要结论。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案只覆盖了部分限制，如“**组合约束**：`DCRM` 的取值不能单独成立……`FTST?` 会拒绝不支持的组合”“**容量联动**：detailed map 内部最多 8192 cycles，所以 `DCRT RAM` 用来扩容”“属于执行前设定”；但完全未提 SQGB 与 DCxx 是两套竞争配置且 SQGB 仅为兼容保留，也未提 DCGM 的 STRT/HALT 与 EL/SE/SEEL/STSQ/STSV 非标准 sequencer 模式冲突并令 FTST? 拒绝运行，DCRT 的性能/容量取舍与 granularity 8 宜用外部内存也未说全，且“作用在 the last executed test”表述与“下一次测试执行时生效”不符。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现明显与答案键相冲突的断言；DCGM/DCRP/DCRM/DCRT 的职责划分、DCRM 配置两张 map、DCRT 只对 detailed map 等均与 kp04–kp24 一致。`DCRM 8 在 Pin Scale 上只给 1 bit`、`detailed map 内部最多 8192 cycles` 等细节虽超出答案键，但无法判定为 raw 中不存在，故不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 32.3,
+  "finished_at": "2026-12-08T01:58:17+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案明确指出四条命令的分工：“`DCGM` 管记录模式（并决定位置怎么解释）、`DCRP` 管记录位置、`DCRM` 管粒度/错误码位宽/overview 压缩、`DCRT` 管 detailed map 存哪里”，并在表格中给出 DCGM 的 ALL/FAIL/STRD 与 STRT/HALT/NONE、DCRP 的 error_map_pos/ref_port、DCRM 的 1/2/4/6/8 与 PF/PFC 及 FCM/LMAP/BFLM、DCRT 的 TP/RAM，核心定位与主要参数均与 kp04–kp24 一致。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案引用了具体命令示例与文档表述来支撑，如“示例：`DCGM ALL,STRT,NONE`、`DCGM ALL,HALT,NONE`、`DCGM FAIL,STRT,NONE`”“示例 `DCRM EMAP,8,PF,(@)`、`DCRM OVEM,LMAP,,(@@)`”“命令页语法是 `DCRP {error_map_pos},{(ref_port)}`（参数表无 `EMAP`），但多处示例写 `DCRP EMAP,0,(@)`”，说明结论取自文档规则/示例而非空泛断言。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 为 `stages/results.md`、`mappings/mapping-results.md`、`objects/error-map-tool.md`、`objects/error-map.md`、`objects/result-configuration.md`，机械检查 `citations_missing` 为空；trace 说明这些页面分别给出四命令的一句话作用、逐字示例与 detailed/overview 分工、TP/RAM 默认等，能支持答案中的主要结论。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"答案只覆盖了部分限制，如“**组合约束**：`DCRM` 的取值不能单独成立……`FTST?` 会拒绝不支持的组合”“**容量联动**：detailed map 内部最多 8192 cycles，所以 `DCRT RAM` 用来扩容”“属于执行前设定”；但完全未提 SQGB 与 DCxx 是两套竞争配置且 SQGB 仅为兼容保留，也未提 DCGM 的 STRT/HALT 与 EL/SE/SEEL/STSQ/STSV 非标准 sequencer 模式冲突并令 FTST? 拒绝运行，DCRT 的性能/容量取舍与 granularity 8 宜用外部内存也未说全，且“作用在 the last executed test”表述与“下一次测试执行时生效”不符。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未发现明显与答案键相冲突的断言；DCGM/DCRP/DCRM/DCRT 的职责划分、DCRM 配置两张 map、DCRT 只对 detailed map 等均与 kp04–kp24 一致。`DCRM 8 在 Pin Scale 上只给 1 bit`、`detailed map 内部最多 8192 cycles` 等细节虽超出答案键，但无法判定为 raw 中不存在，故不扣分。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

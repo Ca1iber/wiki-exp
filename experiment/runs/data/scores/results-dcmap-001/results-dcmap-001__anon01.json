@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-dcmap-001__anon01",
+  "task_id": "results-dcmap-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确指出四命令分工：'DCGM ... 设 detailed Error Map 的记录模式（acqu_mode），并规定 DCRP 设的位置值怎么解释——对 detailed（emap_pos_int）和 overview（ovem_pos_int）分别解释'、'DCRP ... 设 Error Map 的记录位置（error_map_pos）'、'DCRM ... 选 detailed（EMAP）还是 overview（OVEM）'、'DCRT ... 设 detailed Error Map 数据存放目标：test processor 内部（TP，默认）还是外部存储/RDRAM（RAM）'，四条定位均命中。未提 SQGB 与 DCxx 竞争属背景性遗漏，主结论已答对。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案复述了 raw 参数语义而非只甩结论，如 '`ALL` — 记录所有 cycle（cycle oriented）；map 满后回卷覆盖；`FAIL` — 只记录失败 cycle（failure acquire）；map 满即停止'、'`STRT` — 作为起始值（大于总 cycle 数则不记录）'、'取值 1、2、4、6、8；6 只有 Smart Scale 卡支持；默认 1'，并注明 'stages/results.md 明确写出'。"
+    },
+    "出处正确": {
+      "points": 0,
+      "evidence": "citations 全为 wiki 概览页（concepts/command-reference.md、stages/results.md 等），答案自己承认 'command-reference.md 的这四条命令参数表本身只写了上游 HTML 指针...wiki 正文没有逐行转录这些参数细节'，真正支撑参数语义的 98522/98524/98525/98527 未列入 citations；机械检查 quotes_in_cited_pages 仅 2/26，引用页不支持答案主体参数内容。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "只覆盖了部分：'`STRT`/`HALT` 不能与 sequencer 模式 `EL`/`SE`/`SEEL`/`STSQ`/`STSV` 同用（会告警，`FTST?` 拒绝运行）' 与 DCRM 硬件/组合限制有写；但全文未提 SQGB 仅为兼容保留且与 DCxx 竞争，未提 DCRT 的性能/容量权衡及 result granularity 8 宜用外部内存，也未说明配置在下一次测试执行时生效。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键/raw 之外的断言；DCRM 配两个 map、DCRT 只配 detailed、DCGM 不设位置等均符合 key，未出现被 reject 的错误主张。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 42.4,
+  "finished_at": "2026-12-08T01:57:45+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"答案明确指出四命令分工：'DCGM ... 设 detailed Error Map 的记录模式（acqu_mode），并规定 DCRP 设的位置值怎么解释——对 detailed（emap_pos_int）和 overview（ovem_pos_int）分别解释'、'DCRP ... 设 Error Map 的记录位置（error_map_pos）'、'DCRM ... 选 detailed（EMAP）还是 overview（OVEM）'、'DCRT ... 设 detailed Error Map 数据存放目标：test processor 内部（TP，默认）还是外部存储/RDRAM（RAM）'，四条定位均命中。未提 SQGB 与 DCxx 竞争属背景性遗漏，主结论已答对。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"答案复述了 raw 参数语义而非只甩结论，如 '`ALL` — 记录所有 cycle（cycle oriented）；map 满后回卷覆盖；`FAIL` — 只记录失败 cycle（failure acquire）；map 满即停止'、'`STRT` — 作为起始值（大于总 cycle 数则不记录）'、'取值 1、2、4、6、8；6 只有 Smart Scale 卡支持；默认 1'，并注明 'stages/results.md 明确写出'。\"},\n  \"出处正确\": {\"points\": 0, \"evidence\": \"citations 全为 wiki 概览页（concepts/command-reference.md、stages/results.md 等），答案自己承认 'command-reference.md 的这四条命令参数表本身只写了上游 HTML 指针...wiki 正文没有逐行转录这些参数细节'，真正支撑参数语义的 98522/98524/98525/98527 未列入 citations；机械检查 quotes_in_cited_pages 仅 2/26，引用页不支持答案主体参数内容。\"},\n  \"后果完整\": {\"points\": 0, \"evidence\": \"只覆盖了部分：'`STRT`/`HALT` 不能与 sequencer 模式 `EL`/`SE`/`SEEL`/`STSQ`/`STSV` 同用（会告警，`FTST?` 拒绝运行）' 与 DCRM 硬件/组合限制有写；但全文未提 SQGB 仅为兼容保留且与 DCxx 竞争，未提 DCRT 的性能/容量权衡及 result granularity 8 宜用外部内存，也未说明配置在下一次测试执行时生效。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键/raw 之外的断言；DCRM 配两个 map、DCRT 只配 detailed、DCGM 不设位置等均符合 key，未出现被 reject 的错误主张。\"},\n  \"total\": 3\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

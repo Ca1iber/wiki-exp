@@ -1,0 +1,72 @@
+{
+  "run_id": "timing-wfds-001__B__r2",
+  "task_id": "timing-wfds-001",
+  "arm": "html",
+  "citations_total": 6,
+  "citations_missing": [],
+  "quotes_total": 12,
+  "quotes_in_cited_pages": 3,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "The WFDS command defines a logical waveform within a waveform set (fixed timing).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The WFDF command defines a logical waveform with at most 6 edges within a waveform set (fixed timing).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The WAVE command defines a physical waveform in fixed timing by specifying values for the data parameters of a logical waveform and assigning a physical waveform index to these values.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The ETDS (Edge Timing Definition String) command defines or modifies the edge delays for a timing set and selected pins within an already existing waveform set/specification.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The WAVE command generates physical waveforms out of logical waveforms by assigning concrete actions to the data parameters.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Only physical waveforms are downloaded to the hardware and executed by the sequencer. Therefore at least one WAVE command must be issued for every logical waveform, even those that do not contain any data parameter.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The logical waveform for which physical waveforms are to be created must have been defined with WFDS or WFDF",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "you must specify the physical waveforms that are based on it with the WAVE command. This is required even if the logical waveform contains no data parameters.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Thus, you can define logical waveforms with the WFDS command, physical waveforms with the WAVE command, edge delays with the ETDS command, and periods with the PCLK command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The physical states for drive actions are specified with the WAVE parameters DD1 and DD2 , the physical states for receive actions with the parameters ED1 and ED2 .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Timing Set Number. Enter PRM for the Primary Timing Set, ALL for all timing sets, or an integer in the range 1 to the maximum number of allowed timing sets.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

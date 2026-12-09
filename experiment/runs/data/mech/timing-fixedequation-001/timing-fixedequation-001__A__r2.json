@@ -1,0 +1,122 @@
+{
+  "run_id": "timing-fixedequation-001__A__r2",
+  "task_id": "timing-fixedequation-001",
+  "arm": "md",
+  "citations_total": 11,
+  "citations_missing": [],
+  "quotes_total": 22,
+  "quotes_in_cited_pages": 9,
+  "quotes_in_answer": 3,
+  "quote_checks": [
+    {
+      "quote": "The standard timing setup of SmarTest is equation based",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "With equation based timing, you can use variables in the definitions of edge positions and period lengths.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "In fixed timing, periods and edge delays must be specified as constants.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "There exists another type of timing, called fixed timing, where each single setup element, such as a waveform or the edge positions for one pin and timing set, is defined separately by calling a firmware command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "There exist three major types of data collections in equation based timing: equations sets, wavetables, and specification sets.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Timing sets and variable definitions are contained in an equation set",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Waveforms are defined in a wavetable",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The values for the variables are defined in a specification set within a timing specification",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Spec sets are defined within a so-called timing specification , which in addition contains pointers to an equation set and a wavetable, thus defining a complete timing.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In equation based timing, waveform shapes, as defined in a wavetable, are combined with a period length and edge delays, as defined in an equation set, in a timing specification which provides a complete timing for a test.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Timing sets are the only mandatory part of an equation set.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "They define edge delays and periods by assigning expressions, which can contain base variables and derived variables, to keywords identifying edges.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The data collections are downloaded with the EQFS and EQSP commands. The collections themselves cannot be edited with firmware commands.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "With fixed timing, timing data is organized in one or more waveform sets",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "you can define logical waveforms with the WFDS command, physical waveforms with the WAVE command, edge delays with the ETDS command, and periods with the PCLK command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In fixed timing, the only waveform format is pairs of logical and physical waveforms.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Also, the organization of the data differs from that of equation based timing",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A waveform set is a logical entity stored in system memory",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

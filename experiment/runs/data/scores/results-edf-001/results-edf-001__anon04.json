@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-edf-001__anon04",
+  "task_id": "results-edf-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "表格完整列出 9 种类型及宽度：`char` 1 字节、`short` 2 字节、`int` 4 字节、`long long` 8 字节、`unsigned char` 1 字节、`unsigned short` 2 字节、`unsigned int` 4 字节、`real` 8 字节（IEEE 754 格式）、`string`（`null-terminated string`，变长）；并明确「字节序：little-endian」。命中 kp1-kp6 的核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "引用原文原句作为依据：「原文总述是 `Little-endian byte order is used; the least significant byte is stored first.`（最低有效字节在前，即原生 Intel x86 顺序）」，以及「`string` | **原文未给字节数**（`null-terminated string`，变长）」、`Functional changes` 写「SmarTest 7.2.0 `Changed byte order to little-endian`」，不是只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 包含 `concepts/edf-data-types.md`（类型表与小端原句所在页）与 `concepts/edf-data-organization.md`、`stages/results.md`（字节序与 7.2.0 版本记录），均与所述结论一致；机械检查 citations_missing 为空。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "仅说明了 `string` 无固定宽度（「原文未给字节数（`null-terminated string`，变长）」）与 7.2.0 才改为小端（「7.2.0 之前不是小端」），但全文未提及事件记录/属性记录头的 Record Length、Event Type、Attribute Type 是记录头字段而非数据类型（kp8-kp10 缺失），故后果未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现清单外类型（无 bool/float/指针/DRL 结构体）、无大端或错误宽度断言；「原生 Intel x86 顺序」属答案键 accept 范围，无答案键与 raw 之外的杜撰。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 10.1,
+  "finished_at": "2026-12-04T03:23:20+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"表格完整列出 9 种类型及宽度：`char` 1 字节、`short` 2 字节、`int` 4 字节、`long long` 8 字节、`unsigned char` 1 字节、`unsigned short` 2 字节、`unsigned int` 4 字节、`real` 8 字节（IEEE 754 格式）、`string`（`null-terminated string`，变长）；并明确「字节序：little-endian」。命中 kp1-kp6 的核心结论。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"引用原文原句作为依据：「原文总述是 `Little-endian byte order is used; the least significant byte is stored first.`（最低有效字节在前，即原生 Intel x86 顺序）」，以及「`string` | **原文未给字节数**（`null-terminated string`，变长）」、`Functional changes` 写「SmarTest 7.2.0 `Changed byte order to little-endian`」，不是只甩结论。\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 包含 `concepts/edf-data-types.md`（类型表与小端原句所在页）与 `concepts/edf-data-organization.md`、`stages/results.md`（字节序与 7.2.0 版本记录），均与所述结论一致；机械检查 citations_missing 为空。\"},\n  \"后果完整\": {\"points\": 0, \"evidence\": \"仅说明了 `string` 无固定宽度（「原文未给字节数（`null-terminated string`，变长）」）与 7.2.0 才改为小端（「7.2.0 之前不是小端」），但全文未提及事件记录/属性记录头的 Record Length、Event Type、Attribute Type 是记录头字段而非数据类型（kp8-kp10 缺失），故后果未说全。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现清单外类型（无 bool/float/指针/DRL 结构体）、无大端或错误宽度断言；「原生 Intel x86 顺序」属答案键 accept 范围，无答案键与 raw 之外的杜撰。\"},\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

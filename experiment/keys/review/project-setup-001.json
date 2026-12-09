@@ -1,0 +1,156 @@
+{
+  "task_id": "project-setup-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "quote 在 91859_3.htm 逐字存在（“On the menu, click 93000 > Device > New Device”），同页 next 句 “The New Device wizard opens.” 支持“打开向导”。同页另给出备选入口 File > New > Project > 93000 > New Device，与“第一步”不矛盾。出处正确。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "On the menu, click 93000 > Device > New Device"
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "quote 与 91859_3.htm 首段逐字一致；该段把创建 device directory 与 workspace 链接描述为本任务的结果，用“作为新 device 的创建方式”概括属实。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "With this task you create a new device directory and a link to your workspace."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "quote 由 Before-you-begin 段与两个 <li>（Save the setup data. / Stop or finish any active test.）去标签连引，机械可匹配但属跨列表项拼接；条件 “If you have worked on another device before” 在 point 中保留，未删去前提。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "If you have worked on another device before, perform the following actions before creating a new device: Save the setup data. Stop or finish any active test."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "quote 由 Procedure 第 2 步的 a/b/c 三个子项去标签连引，属跨列表项拼接；三项内容逐字可核。同页该向导还有第 4 个子项（Preinitialize vector memory to value）以及 extra options 中的 Utility block size / Fast Transfer Buffer Size，point 未声称穷尽，故不判过度外推。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "Select Change to new device after creation if you want this new device to be activated after creation. In the Device Path text box, specify the path and the name of the new device. In the Device technology list, choose the semiconductor process of your device. Normally cmos is entered here."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "核心句逐字存在（步骤 3 引导句 + 子项 a 两句，属跨项连引）。但括号补语“即 DSCP 所控制的参数集上限的 GUI 入口”是作者推断，本页未把 extra options 与 DSCP parameter sets 等同；同页 extra options 还含 Utility block size、Fast Transfer Buffer Size 等 .technology 参数，并非都属于 DSCP 的参数集上限。建议把该补语标为推断/术语注，或删除，不影响主句通过。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "Expand the extra options and edit the device settings. Enter the maximum values for certain system parameters. These values determine the amount of memory reserved for the respective data structures."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "quote 与 Results 段逐字一致。需注意同页 Procedure 第 2 步 a 项写 “Select Change to new device after creation if you want this new device to be activated after creation”，把“激活”绑定在该选项上；Results 段写 activates 未带条件。point 照引 Results 原文故 pass，建议在 point 中补上该条件，以免被读成无条件激活。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "SmarTest creates a set of data for your new device and activates the device. The values you entered during this task are written to the Technology file for a device ."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "quote 与 132841.htm 的 “SmarTest specific projects” 列表逐字一致，含限定语 “that have been created with Eclipse or changed to from Eclipse”。同页前文还有 “custom types such as SmarTest Device projects”，可直接支持“project 可对应 device project”，但该句不在本 quote 内，属 quote 覆盖不全，建议补引或写入 notes。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.05_SmarTest_project_configuration.htm",
+      "quote": "SmarTest device directories that have been created with Eclipse or changed to from Eclipse (using change device ) are also Eclipse projects."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "quote 与 10410.htm 首段逐字一致；“must define some control parameters” 与 “DSCP ... is provided for this purpose” 都在同段。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "quote": "Before you create a new test configuration, you must define some control parameters. The command DSCP, DSCP? - (Define System Control Parameter) is provided for this purpose."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "quote 与 98578.htm 首段逐字一致，定义句与 Sequencer Memory 预留空间的表述完整。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "dispute",
+      "reason": "quote 由 10410.htm 引导句 + 9 个 <li> + 收束句去标签连引，9 类逐项核对齐全，机械匹配通过（跨列表项连引）。但该清单与同手册 DSCP 命令页冲突：98578.htm 的语法与 Parameters 表第 9 个参数是 period_res_prec，没有 analog set；116532.htm 的系统参数表也列 period resolution 而无 analog sets。point 把该 9 类清单当作 DSCP 参数的通说，与命令页口径不一致；draft 只在 uncovered/notes 记录“清单不一致、对应关系未说明”，未按 common-rules 的“文档矛盾并列两条 doc-fact”处理，故在 disputes 另记。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "quote": "Its parameters let you set the maximum numbers you can use to identify: device cycles waveform sets timing sets level sets dps sets pmu sets device cycle sets routing sets analog sets These are collectively referred to as parameter sets ."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "quote 与 10410.htm 逐字一致（“The configuration represented by these values is adequate for most applications.”）。后半句“最小可用配置可以沿用默认值而不必改参数”是由此推出的结论，属轻度外推；同页紧接着还有 “You must consider each of these parameters and the consequential effect it has on your test.”，建议把该结论标为 inference 或在 reason/notes 注明“需逐项评估”，不影响主句通过。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "quote": "The configuration represented by these values is adequate for most applications."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "quote 与 98578.htm 逐字一致（含 “technology file ( .technology )” 的标签边界空格）。“文件中未定义的参数使用命令默认值”所对应的原句 “For parameters not defined in the technology file, DSCP uses the defaults specified below.” 就在同段紧随其后，属 quote 只覆盖前半，建议延长 quote 或写入 notes。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "DSCP is called every time you switch to another device. You can specify the parameter values of this call in the technology file ( .technology ), which is located in the main directory of every device."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "quote 与 98578.htm 的 Note 逐字一致，删除 Sequencer Memory 数据与“改参数后须 reload device setup”两个后果齐全。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "Every call of DSCP deletes all data that were previously contained in the Sequencer Memory. Therefore, you have to reload the device setup after changing parameters using the DSCP command."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "quote 与 112750.htm 首段逐字一致（“This command serves to control certain system control parameters. It supplements the DSCP command.”）。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "This command serves to control certain system control parameters. It supplements the DSCP command."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "quote 与 112750.htm 参数表 key 行逐字一致；“两个”与原文 only ... are 的两项相符。括号补语所称“在 Technology file for a device 中有说明”也有据：49363_3.htm 的 Available parameters 表含 testpoints 与 extended_dram_factor，且各带独立说明行（_49363__row_testpoints / _row_extended_dram_factor）。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "Currently, the only supported control parameters are testpoints and extended_dram_factor ."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "quote 与 112750.htm 首段逐字一致；“must be activated with the *RST command” 为原文。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "The values that are defined with DTCP must be activated with the *RST command."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "quote 与 98882.htm 首段逐字一致。该页 Parameters 表在 HTML 中列结构确有缺失（type / not used / 项目符号混排），draft 只引首段效果、不引该表，处理稳妥。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.345_RST_-__ReSeT.htm",
+      "quote": "The *RST (ReSeT) command resets the firmware and all calibration data. This causes power-up default values to be loaded in the hardware."
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "pass",
+      "reason": "quote 与 49363_3.htm “Changing the .technology file” 节逐字一致；“this window” 的先行词是 Change Device dialog，point 的“Change Device 对话框”转写正确。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.03_Technology_file_for_a_device.htm",
+      "quote": "Changes made in this window are saved in the .technology file and communicated immediately to the firmware using the DSCP (Define System Control Parameter) and other firmware commands."
+    },
+    {
+      "key_point_id": "kp19",
+      "verdict": "pass",
+      "reason": "quote 与 49363_3.htm 同节逐字一致（DSCP&nbsp;command 归一化为 “DSCP command”）。“只能直接编辑 .technology / 手动发 DSCP 或重选 device” 三个要点齐全。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.03_Technology_file_for_a_device.htm",
+      "quote": "The parameters that are not present in the Change Device window can be changed permanently only by editing the .technology file directly. In this case, the DSCP command must be issued manually to define the new values to the firmware, or the device must be re-selected (which will reissue the DSCP command)."
+    },
+    {
+      "key_point_id": "kp20",
+      "verdict": "pass",
+      "reason": "标为 inference 妥当：raw 没有单页编号化流程。quote 只覆盖推理链第一环（10410 的 must define control parameters）；其余环节分别在 kp6（Finish 后写 .technology）、kp12（切换 device 调用 DSCP）、kp16（DTCP 值须 *RST 激活）有逐字原文，notes 已列，建议在 notes 明确写出这三处出处。DSCP→DTCP 的先后确无文档规定，uncovered 已记录。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "quote": "Before you create a new test configuration, you must define some control parameters."
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp10",
+      "issue": "kp10 把 10410.htm 的 9 类 parameter sets 清单（第 9 类为 analog sets）作为 DSCP 参数的通说；但 DSCP 命令页 98578.htm 的语法与参数表第 9 个参数是 period_res_prec，没有 analog set，116532.htm 的系统参数表也只列 period resolution 而无 analog sets。draft 仅在 uncovered/notes 写“清单不一致、对应关系未说明”，未按 common-rules 的“文档矛盾时并列两条 doc-fact”处理。",
+      "author_source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "reviewer_source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm"
+    }
+  ],
+  "overall": "20 条 key point 的 source 与 quote 均能在 raw 逐字核对，结论基本由原文支持；唯一实质性问题是 kp10 所列 9 类 parameter sets（含 analog sets）与 DSCP 命令页/系统参数页的参数表不一致，draft 未按“矛盾并列两条 doc-fact”处理。另有轻度建议：kp5 括号内的“DSCP GUI 入口”属推断、kp11 的“不必改参数”属外推、kp6 的“激活”同页 a 项带条件、kp12/kp7 quote 覆盖不全，均已在 reason 说明，不构成 fail。",
+  "recommended_action": "revise"
+}

@@ -1,0 +1,205 @@
+{
+  "run_id": "pattern-vector-001__A__r1",
+  "task_id": "pattern-vector-001",
+  "trace": "步骤 1：我先读 `index.md`，定位到 pattern 这一段的主页是 `stages/pattern.md`，相关对象在 `objects/` 子索引（`objects/index-objects.md`）里列着 `sequencer`、`sequencer-status`、`vector-setup-file`、`pattern-master-file`、`pattern-object` 等；对照页是 `mappings/mapping-pattern.md`。\n\n步骤 2：我读了这些页面，得到三层信息：\n- `stages/pattern.md` 说 **label 是一段可执行指令流**，由三个互相链接的部件组成：label definition、vectors、sequencer program；并说明「tester channel module that interprets and executes the program is called sequencer」。\n- `mappings/mapping-pattern.md` 引用原文 `02.08.04.16.04.01`：**「A label is the name of a pattern.」** 即 GUI/日常说的 pattern 就是 L1 的 label。\n- `objects/sequencer.md` 说 **每个 label 一个 sequencer program，一行一条指令**，指令用 `SQPG` 建；并给出 vector 与 cycle 的区别：vector 是 index array 里的一行波形，cycle 是同一个 vector 的一次施加。\n- `objects/vector-setup-file.md` 的「语法 / 参数」节逐字抄了 raw `02.06.07.01.04` 关于 `120207.png` 的一段：**「The first label contains two sequencer constructs: the first construct consists of the RPTV instruction and the single words starting at address 408 in the vector areas… The second construct consists of the GENV instruction and the two words starting at addresses 416 and 424…」**，还写了「The second label contains one sequencer construct… which comprises two words.」\n- `concepts/command-reference.md` 的 `APDV` 例子里：`SQPG 2,GENV,9` → `APDV 2,25` → `SQPG 2,GENV,34`，正文说这是「appends 25 vectors to the end of **the sequencer construct with the command number 2**」——说明 construct 用**命令号**标识，且它包含的 vector 数量会随追加变化。\n\n步骤 3：页面之间没有实质冲突，只有两点需要裁决：\n- **「sequencer construct」在 wiki 里没有独立定义页**，只在 `objects/vector-setup-file.md` 和 `concepts/command-reference.md` 的语法节里以**逐字 raw 引文**的形式出现；因此我把它标成「raw 引文层的事实」，不冒充 wiki 正文的定义。\n- **「pattern」在 wiki 里有两义**：`[[pattern]]` 是阶段页/GUI 的 pattern（= L1 label），`[[pattern-object]]` 是 L2 的 `PATTERN` 类（subpattern 元素容器）。我按问题语境采信前者（pattern = label），并在「不确定」里点明后者不是同一个东西。",
+  "final_answer": "**结论：三者不是并列关系，而是「整体 → 指令程序 → 指令＋数据段」的包含/绑定关系。**\n\n1. **pattern（= label）是最大的单位。** `mappings/mapping-pattern.md` 引用原文说「A label is the name of a pattern」；`log.md` 引用 `02.08.04.16.04.01` 的原文定义更直接：**「A pattern is a sequence of vectors and sequencer instructions.」** 即一个 pattern 由**向量**和**定序器指令**两部分组成。`stages/pattern.md` 把它拆得更细：一个 label 由三个互相链接的部件组成——label definition（名字、类型、base wavetable、端口）、**vectors**（一片按索引寻址的波形数据）、**sequencer program**（一段指令序列）。\n\n2. **sequencer program 是 pattern 里的「指令」那一侧。** 每个 label 一个 program，一行一条指令，指令用 `SQPG` 建立（`objects/sequencer.md`）。它决定这些向量**按什么顺序、重复几次、何时跳转/换 timing** 被逐周期送给 DUT。\n\n3. **sequencer construct 是 pattern 内部更小的「指令＋它所生成/占用的那段向量区」的绑定单元。** 原文的例子最清楚：label `test_1` 里有**两个** sequencer construct——第一个 = `RPTV` 指令 **加上** vector area 中从地址 408 开始的那串 memory words；第二个 = `GENV` 指令 **加上** 416、424 两个 words。`APDV` 的例子则从另一面印证：`APDV 2,25` 把 25 个 vector 追加到「命令号为 2 的那个 sequencer construct」的末尾，于是 `SQPG 2,GENV,9` 变成 `GENV,34`——**construct 用其指令的命令号识别，它同时拥有一段向量数据**。\n\n4. **vector 是数据侧、被 construct 引用的东西。** `objects/sequencer.md` 给的定义是「a sequence of waveforms whose DC/DC power units are stored as a row in the index array」——**一个 vector 对应 index array 的一行**；`STVA` 指向这片物理波形数据的位置。该页还特别提醒 **vector ≠ cycle**：`RPTV` 的 length 是 vector 数，重复次数才是 cycle 的倍数（原文只写了第一个 vector 的 5 个 cycle 号 0/7/14/21/28；「7 个 vector × 5 次 = 35 cycles」是页面标明的推断）。\n\n**一句话记法：**\n\n```\npattern (= label)\n ├─ label definition\n ├─ vector 数据（一行一行，按索引寻址）\n └─ sequencer program（若干条指令）\n        └─ sequencer construct = 一条指令 + 它在 vector area 里对应的那段数据\n```\n\n即：**pattern 包含 sequencer program，sequencer program 由 sequencer construct 组成，而每个 construct 把一条指令和一段 vector 数据绑在一起。** vector 是反复被引用的底层数据单位，不是与 pattern 并列的另一个“对象”。",
+  "citations": [
+    "stages/pattern.md",
+    "objects/sequencer.md",
+    "objects/vector-setup-file.md",
+    "mappings/mapping-pattern.md",
+    "concepts/command-reference.md",
+    "objects/pattern-object.md",
+    "log.md"
+  ],
+  "uncertainty": "- **wiki 没有「sequencer construct」的独立定义页**，也没有 sequencer instruction 的独立对象页。上面第 3 点的定义是从 `objects/vector-setup-file.md` 与 `concepts/command-reference.md` 语法节里**逐字抄录的 raw 段落**（`02.06.07.01.04`、`APDV` 例子）读出来的，不是 wiki 正文给出的正式定义。若要严格核实「construct 的官方定义句」，需查 raw（wiki 未单独收录）。\n- **`stages/pattern.md` 的「label 三部件」来自 `02.06.07.01.01` 的转述**；那篇 raw 本身未在本页引用节中逐字收录，只有转述结论。\n- **「pattern」两义**：本答案按「pattern = label」理解。若你问的是 L2 的 `PATTERN` 类，`[[objects/pattern-object.md]]` 明确说它是「一个 subpattern 的元素容器」、只能由 `PATTERN_CONTROLLER::label()` 取得，与本文的 pattern/label 不是同一个东西。\n- `objects/vector-setup-file.md` 同时收窄了 `.binl` / `.binl.gz` 的证据：它们只是 pattern master file 例子里列出的文件名，不能当作「大 vector setup 文件扩展名」的证明。",
+  "tool_calls": [
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "sequencer|sequence|vector|pattern",
+        "output_mode": "files_with_matches",
+        "-i": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\pattern.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\sequencer.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pattern-object.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/{sqpg,sqlb,sequencer-instruction,vector-setup-file,sequencing-group,label,apdv,apts}.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\vector-setup-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "sequencer|vector|label|sequencing",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "output_mode": "content",
+        "-i": true,
+        "-n": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "output_mode": "content",
+        "pattern": "construct",
+        "glob": "**/*.md",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\command-reference.md",
+        "offset": 17760,
+        "limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "-n": true,
+        "output_mode": "content",
+        "pattern": "sequencer construct|定序构造|构造",
+        "glob": "**/*.md",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-pattern.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "pattern": "A label is the name of a pattern|Definitions.*Vector.*Pattern|vector is |A pattern is|A vector is",
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*definition*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\log.md",
+        "offset": 4600,
+        "limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*sequen*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-n": true,
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "pattern": "sequence of vectors|sequencer instructions|sequencer instruction",
+        "head_limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pattern-editor.md",
+        "limit": 30,
+        "offset": 25
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\command-reference.md",
+        "limit": 40,
+        "offset": 40
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me read index.md first.",
+    "The question: relationship among pattern, vector, and sequencer construct. Let's read stage/pattern.md, objects/pattern-object.md, objects/sequencer.md, and mapping-pattern.md.",
+    "Now read pattern-object.md, sequencer-instruction (does it exist?), vector-setup-file, and maybe the object index. Let me check objects/pattern-object.md, objects/vector-setup-file.md, objects/sqpg.md (if exists), objects/sequencer-status.md, objects/sqlb.md.\n\nAlso is there an object page \"sequencer-instruction\"? Let me glob.",
+    "There is no sqpg/sqlb/sequencer-instruction object page. Let me check the object index for sequencer-related entries and vector-setup-file page, plus objects/sequencing-group? not found. Let me read vector-setup-file.md and check index-objects for \"sequencer\".",
+    "The question mentions \"sequencer construct\" — this is a term from the raw docs (\"sequencer construct\"). The wiki page vector-setup-file syntax section includes \"The first label contains two sequencer constructs: ... The second label contains one sequencer construct\". So \"sequencer construct\" is a term. Let me search the wiki for \"construct\" to find where it's defined.",
+    "Key hits: concepts/command-reference.md line 17811 etc., and the term \"sequencer construct\" appears in raw text. But is \"sequencer construct\" defined anywhere in the wiki? Let me search for \"sequencer construct\" specifically plus Chinese text about construct. Also maybe objects/pattern-master-file.md, mappings/mapping-pattern.md. Also the stage/pattern.md didn't mention \"sequencer construct\" except maybe not. Let's grep \"sequencer construct\" in .md excluding command-reference?\n\nAlso check \"The sequencer program\" page - it says one label = one program, each line = instruction. \"sequencer construct\" might be defined implicitly in the command-reference chapter. Let me look at concepts/command-reference.md around lines 900, 2132, 8933, 9505, and 17811, to see if there's a definition. But command-reference.md is a huge L1 command dictionary page. Let's read relevant lines.",
+    "The key definitional raw passage is in vector-setup-file.md syntax section (figure 120207.png explanation) - \"The first label contains two sequencer constructs: the first construct consists of the RPTV instruction and the single words starting at address 408 in the vector areas...\" So a sequencer construct = an instruction + the vector area words it generates. That's the raw text in wiki.\n\nBut the wiki may not explicitly define \"sequencer construct\". The question: \"pattern、vector 和 sequencer construct 三者是什么关系？\" The user likely expects: label (= pattern) consists of three parts: label definition, vectors, sequencer program; a sequencer program consists of instructions (SQPG lines), and each instruction + the vector data block it generates is a \"sequencer construct\". So: pattern (label) ⊃ sequencer program ⊃ sequencer construct; vector is the data side addressed by STVA/consumed by instructions; one construct binds an instruction to a segment of vector area.\n\nLet me check objects/pattern-master-file.md? Not needed. Maybe mappings/mapping-pattern.md gives the relationship among label/pattern/vector. Also maybe objects/sqst.md, objects/sqlb? Let me check mapping-pattern and maybe \"pattern.md\" already states label = three parts. Also check if there's a page for \"label\" object — glob showed label not exist? The Glob pattern included label.md but result only vector-setup-file. So no label page.\n\nLet me grep \"label\" title pages maybe. Not necessary.\n\nLet me look at mapping-pattern.md to see whether it describes pattern vs vector relationship (e.g., pattern = label + vectors; \"PATTERN\" L2 class). Also \"objects/pattern-master-file.md\" could discuss. And check \"stages/pattern.md\" already says label consists of three linked parts: label definition, vectors, sequencer program.\n\nLet me read mapping-pattern relevant sections, and objects/sqst maybe. Also grep \"sequencer construct\" only appears in raw-quoted snippets; no wiki prose definition. So I should flag that \"sequencer construct\" is not defined in wiki as a standalone concept; only examples in the quoted raw fragments (via command-reference and vector-setup-file syntax sections) show it.\n\nLet me search for \"construct\" in objects/pattern-controller? Not needed.\n\nLet me read mapping-pattern.md quickly.",
+    "mapping-pattern has a source `02.08.04.16.04.01_Definitions__Vector__Pattern__Burst__etc.md` — this is the definitions page! Does the wiki have an object page for it? Maybe \"concepts\" page? Let me search for \"Definitions_Vector_Pattern_Burst\" in wiki and for \"A label is the name of a pattern\" plus definitions of vector/pattern/burst. Perhaps there's a concepts page on pattern definitions? Let's grep \"Definitions\" or \"vector is\" etc.",
+    "log.md line 4635 has the crucial raw quote: \"A pattern is a sequence of vectors and sequencer instructions.\" Let's read that section of log.md.",
+    "So key doc fact from raw (Definitions, Vector, Pattern, Burst, etc., 02.08.04.16.04.01): \"A pattern is a sequence of vectors and sequencer instructions.\" This is from log.md citation. That directly relates pattern, vector, sequencer instruction. But the question asks about \"sequencer construct\" (not \"instruction\"). The wiki's only material on \"sequencer construct\" is the raw example passages included in vector-setup-file.md syntax and command-reference.md: a construct = an instruction + the vector area words it generates (e.g., RPTV construct = instruction + single words starting at address 408; GENV construct = instruction + two words at 416 and 424). Hmm, note the raw says \"The first construct consists of the RPTV instruction and the single words starting at address 408\". So yes: construct = instruction + the vector words it generates. Also \"The second label contains one sequencer construct ... which comprises two words\" — so a construct comprises vector area words.\n\nBut is there a wiki page defining \"sequencer construct\"? Let's check the objects indexes for \"sequencer\" entries. There is [[sequencer]] page (The sequencer program) — but that's about the program, not construct. \"sequencer construct\" may not have its own page. Let me check whether stages/pattern.md mentions \"construct\" — grep earlier did not show stage/pattern.md. So it's not there.\n\nLet me check the objects/index-objects.md around line 358 for sequencer entry, maybe \"sequencer-instruction\" absent. And maybe there is a page \"objects/sequencer-instruction.md\"? Glob for sequencer*: let's check.",
+    "Good. Now I have enough. Let me be careful: The question \"pattern、vector 和 sequencer construct 三者是什么关系？\" I need to answer with wiki-based facts.\n\nFacts available:\n\n1. pattern = label (GUI term vs L1 term): mapping-pattern: \"A label is the name of a pattern.\" and pattern/label is a sequence of vectors and sequencer instructions (raw quote cited in log.md from 02.08.04.16.04.01). Note this raw quote is in log.md, not a content page; but log.md is part of wiki. Acceptable as wiki content? It's a citation of raw doc. I can cite log.md.\n\n2. stage/pattern: \"label 不是'一块数据'，而是一段可执行的指令流。它由三个互相链接的部件组成（02.06.07.01.01）: label definition, vectors, sequencer program.\" So pattern (label) = label definition + vectors + sequencer program.\n\n3. sequencer program = one per label, lines of instructions made with SQPG (objects/sequencer.md). Each line = instruction.\n\n4. sequencer construct: appears only in raw-quoted passages in wiki:\n   - vector-setup-file.md syntax: \"The first label contains two sequencer constructs: the first construct consists of the RPTV instruction and the single words starting at address 408 in the vector areas of both pins. Only the first 7 data cells of this block contain waveform DC/DC power units. The second construct consists of the GENV instruction and the two words starting at addresses 416 and 424. ... The second label contains one sequencer construct ... which comprises two words.\"\n   - command-reference.md line 70, 2157, 8959, 9505: constructs are appended/deleted/split via APDV/DELV/SPGV etc., and relate to command numbers and logical vector numbers; inserting GENV into a label with SQPG disturbs the sequencer constructs.\n   - constraints/label-edit-requires-tstl-selection.md line 41: \"CPYV can only be issued after the label to which the sequencer construct belongs...\" — so constructs belong to labels.\n\nSo relation: sequencer construct is a sub-unit of a label: one instruction of the sequencer program plus the block of vector area memory words that the instruction generates/consumes. Many constructs make up a sequencer program; the sequencer program plus the vectors plus the label definition make up the label (= pattern). So hierarchy:\n\npattern (label) = label definition + [sequencer program = sequence of sequencer instructions] + [vector area data]\nsequencer construct = (one instruction in the sequencer program) + (the vector-area words it generates) — a binding of the two sides.\n\nBut is this \"definition\" in wiki or an inference? The raw fragment says \"The first construct consists of the RPTV instruction and the single words starting at address 408 in the vector areas\". That's a direct statement. So synthesis is fairly direct, but the word \"construct\" itself has no dedicated wiki page — need to flag.\n\nAlso distinguish vector vs cycle (objects/sequencer.md): vector = a sequence of waveforms whose DC/DC power units are stored as a row in the index array; cycle = one application of the same vector. And RPTV length 7 repeats 5 times → 7 vectors, 35 cycles (inference from page).\n\nAlso vector = \"a sequence of waveforms ... stored as a row in the index array\" — one vector corresponds to a row in the index array; vector area is memory holding physical waveform indices.\n\nAlso note terminology problem: \"pattern\" has two referents: the stage / GUI pattern = L1 label; and L2 PATTERN class (pattern-object) is a subsidiary data container holding elements of individual subpatterns. The user asks about pattern likely the general. Should mention that wiki has a warning: [[pattern]] stage page vs [[pattern-object]] L2 class. But probably briefly note.\n\nAlso note \"vector\" vs \"vector setup file\": vector is data row; the vector-setup-file's .binl evidence caveat.\n\nAlso there is a potential conflict: stage/pattern says label consists of three parts including \"vectors\"; objects/sequencer.md says \"每一个 label 一个 program, 一行一条指令\"; raw definition says \"A pattern is a sequence of vectors and sequencer instructions.\" No conflict; consistent: pattern = vectors + sequencer instructions. The three-part decomposition is a finer breakdown.\n\nAnother nuance: the raw says \"The first label contains two sequencer constructs: the first construct consists of the RPTV instruction and the single words starting at address 408... Only the first 7 data cells of this block contain waveform DC/DC power units.\" So a construct maps one instruction to vector area segment. Also \"The second label contains one sequencer construct... comprises two words.\" So constructs have sizes in memory words.\n\nAlso: command-reference \"This example appends 25 vectors to the end of the sequencer construct with the command number 2\" — construct identified by command number, and vector operations act on constructs (APDV append, DELV delete, SPGV split). So a construct is referenced by the command number of its instruction.\n\nImportant caveat: \"sequencer construct\" is not formally defined anywhere in the wiki content pages; only examples in raw quotes. Should state \"wiki 未给独立定义页；下列关系是从 raw 引文（收在 vector-setup-file / command-reference 的语法节）读出的\". Also maybe terminology: wiki's [[sequencer]] page is \"sequencer program\", not \"sequencer construct\"; the wiki does not have a page for sequencer construct or instruction.\n\nLet me double check the \"pattern\" definition quote in log.md is raw and whether wiki elsewhere says it. Only log.md. Also check pattern-tool.md or pattern-editor.md for \"The pattern contains the sequencer instruction RPTV 3 2, which means the next three vectors are performed twice.\" This is useful: one instruction RPTV 3 2 = next three vectors performed twice. That illustrates instruction ↔ vectors relation. Let me read pattern-editor lines 30-45 maybe.",
+    "Excellent. The APDV example is strong: SQPG 2,GENV,9 → APDV 2,25 → SQPG 2,GENV,34. So \"appends 25 vectors to the end of the sequencer construct with command number 2\" and the GENV instruction's vector count grows 9→34. This shows construct = instruction + its associated vectors, identified by command number. Very good.\n\nNow formulate the answer. Structure:\n\n## Trace\nStep 1: read index.md. Located stages/pattern.md, objects/sequencer.md, objects/vector-setup-file.md, mapping-pattern.md, objects/index-objects.md.\nStep 2: read those; found:\n- pattern = label (mapping-pattern, \"A label is the name of a pattern\"); label is executable instruction stream with three linked parts (label definition, vectors, sequencer program) (stages/pattern).\n- pattern definition raw: \"A pattern is a sequence of vectors and sequencer instructions.\" (log.md 2026-09-24 citing 02.08.04.16.04.01).\n- sequencer program: one per label, each line an instruction created by SQPG (objects/sequencer).\n- vector: sequence of waveforms stored as a row in the index array; distinguish from cycle (objects/sequencer).\n- sequencer construct: raw fragments in vector-setup-file syntax (120207.png explanation): construct = instruction + the vector-area words it generates/occupies; label contains N constructs; APDV example in command-reference shows construct identified by command number and its vector count grows.\nStep 3: conflicts/nuances:\n- \"sequencer construct\" has no dedicated wiki page; only raw-quoted examples. So the relation \"construct = instruction + vector segment\" is read from raw quotes, not a wiki definition.\n- \"pattern\" has two meanings: stage/GUI pattern (= L1 label) and L2 PATTERN class (pattern-object) — not the same.\n- vector-setup-file .binl extension caveat.\n\nFinal answer:\n\n结论先行: 三者不是并列，而是三层包含/绑定关系:\n- pattern (= label) 是最大的单位；一个 pattern 由 label definition + vectors + sequencer program 三部分组成（stage/pattern），raw 定义句是 \"A pattern is a sequence of vectors and sequencer instructions\"。\n- sequencer construct 是 pattern 内部的最小\"指令+数据\"绑定单元: 一条定序器指令（SQPG 写的一行）加上它在 vector area 里生成/占用的一段 memory words。原文例子：label test_1 有两个 construct，第一个 = RPTV 指令 + 地址 408 起的那串 words；第二个 = GENV + 416/424 两个 words。construct 用命令号识别；APDV 2,25 把 25 个 vector 追加到命令号 2 的 construct 末尾，GENV 9→34。\n- vector 是那条指令所消费/生成的数据侧：一个 vector = 一行 physical waveform index（\"a sequence of waveforms whose DC/DC power units are stored as a row in the index array\"），由 STVA 指向；vector ≠ cycle（RPTV length 7 × 5 repetitions = 7 vectors, 35 cycles — 35 是 page 的推论）。\n\nSo relationship in one line: pattern(label) ⊃ sequencer program ⊃ sequencer construct = instruction + vector segment; vector 是被 construct 引用的数据。\n\nCaveats: \n- wiki 没有 \"sequencer construct\" 的定义页，也没有 sequencer instruction 的独立对象页；上述定义来自 vector-setup-file 语法节与 command-reference 语法节里逐字抄录的 raw 段落（02.06.07.01.04），不是 wiki 正文的断言。\n- \"pattern\" 在 wiki 有两义: stage/GUI pattern = label；L2 PATTERN class = subpattern 元素容器（pattern-object），不要混。\n- vector-setup-file 页面收窄了 .binl 证据。\n- stage/pattern 的 label 三部件来自 02.06.07.01.01（wiki 转述）；raw 原文没读。\n\n引用列表: stages/pattern.md, objects/sequencer.md, objects/vector-setup-file.md, mappings/mapping-pattern.md, concepts/command-reference.md, objects/pattern-object.md, log.md.\n\nAlso note \"sequencer construct\" might be a term the user expects from a different source (raw). We should explicitly say \"wiki 未覆盖：sequencer construct 无独立定义页\".\n\nLet me write in Chinese. Ensure output format exactly as required.\n\nOne issue: the question may be asking about \"pattern、vector 和 sequencer construct\" relationship perhaps from the raw doc \"Definitions, Vector, Pattern, Burst, etc.\" But wiki content only has the quote in log. I'll be careful to mark that.\n\nAlso note: \"sequencer construct\" appears in command-reference.md which is a concept page for L1 command dictionary; it's a wiki page with raw-quoted examples. Cite line-level? Just page link.\n\nLet me draft."
+  ],
+  "tool_result_chars": 199655
+}

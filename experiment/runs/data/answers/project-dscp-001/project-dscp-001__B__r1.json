@@ -1,0 +1,138 @@
+{
+  "run_id": "project-dscp-001__B__r1",
+  "task_id": "project-dscp-001",
+  "trace": "步骤 1：先读 `index.md`，在「映射」一节看到 `mapping-project` 明确写着「`.technology` 参数表逐行给出『Change Device wizard 字段 ↔ DSCP 参数』」，同时索引的「对象」子索引不在根页里。于是用 Grep 搜 `DSCP`，定位到对象页 `objects/dscp.md`。\n\n步骤 2：读了 `objects/dscp.md`（语法、九个参数的默认/上限、`Errors`、调用时机）和 `mappings/mapping-project.md`（GUI ↔ `.technology` ↔ DSCP 的逐行对照，以及「L1 列 ≠ DSCP 列」的例外）。再读 `objects/technology-file-for-a-device.md`（`.technology` 参数表有 `DSCP command` 列、文件侧参数名与 DSCP 参数名的差异、手改文件不同步固件）。最后读 `stages/project.md` 的 L1 节（参数↔`.technology` 的九行对照表、DTCP 补充关系）。\n\n步骤 3：DSCP 对象页的 `## Parameters` 只给了指向 `tdc-html/raw/98578.htm` 的表指针，按规则只读了这个被点名的文件里那张 9 行 × 2 列参数表和 `Errors`/`Example` 段，用于核对逐字原文。\n\n步骤 4：发现一处页面间冲突——`objects/technology-file-for-a-device.md` 的对照表把 DSCP 列写成 `device_cycles`（复数），而 `objects/dscp.md`、`stages/project.md`、`mappings/mapping-project.md` 以及 raw 98578 的语法行都是单数 `device_cycle`。我采信 raw + DSCP 页 + 两页对照表，即 **`device_cycle`**；`technology-file` 页那一格应视为笔误（该页自己的正文在别处也用单数）。",
+  "final_answer": "**`DSCP`（Define System Control Parameter）是一条 L1 固件命令：它规定各类 parameter set「最多能有几个实例」，并据此在 Sequencer Memory 里为它们预留空间。** 同类实例大小相同，所以「数量 × 单实例大小 = 预留空间」；没写进 `.technology` 的参数用命令自带默认值。它取代旧版的 `CNTR` / `CNTR?`，`DSCP?` 是查询当前设置。\n\n**两个必须一起记住的行为**：① `DSCP is called every time you switch to another device.`——每次切 device 都会自动调一次；② **每调一次就清空 Sequencer Memory 里原有的全部数据**，所以改完参数必须重载 device setup（`02.06.01.04` 用另一种说法讲同一件事：所有 sequencer 指令和已有 set 复位到 power-on 默认值）。\n\n### 语法：九个位置参数 + 一个不带参的查询\n\n```\nDSCP [device_cycle], [waveform_set], [timing_set], [level_set], [dps_set], [pmu_set],\n     [devicecycle_set], [routing_set], [period_res_prec],\n```\n\n**九个都是位置参数、逗号分隔、顺序固定**（顺序只写在原文 `## DSCP` 正文里，wiki 的自动语法节没有抽到这一段）。查询形式 `DSCP?` 不收参数，返回十个值：\n\n```\nDSCP {device_cycle}, {waveform_set}, {timing_set}, {level_set}, {dps_set},\n     {pmu_set}, {devicecycle_set}, {routing_set}, [period_res_prec],\n     [period_res_compatibility_model]\n```\n\n要留意的三处原文瑕疵（wiki 照实并列，没有替原文裁决）：返回串比参数表多一个 **`period_res_compatibility_model`**，原文对它没有任何说明；返回串前八个用 `{}`、后两个用 `[]`，**原文没说括号差别是什么意思**，所以不要把 `[]` 自行解读成「可选」；`## Example` 是 `DSCP 256,16,256,32,32,1024,16,1,256,`，按九参数顺序对回去，第九个 `period_res_prec = 256`，**超出原文自己写的上限 9**，且末尾多一个逗号、第十个值没给。\n\n### 九个参数分别数什么（原文值）\n\n| # | 参数 | 数的是什么 | 默认 | 上限 |\n|---|---|---|---|---|\n| 1 | `device_cycle` | 一个 pin 能创建的 device cycle 的**绝对最大数** | 256 | 16384 |\n| 2 | `waveform_set` | waveform set（fixed timing）**与** wavetable（equation based timing）**合计** | 32 | 128 |\n| 3 | `timing_set` | timing set 的 fixed 与 equation based **合计** | 256 | 999 |\n| 4 | `level_set` | level set 的 fixed 与 equation based **合计** | 32 | 256 |\n| 5 | `dps_set` | 可创建的 DPS set 数 | 32 | 256 |\n| 6 | `pmu_set` | **所有 PPMU DC set 的所有 measurement set 里动作的总数**（不是 set 个数） | 1024 | 12800 |\n| 7 | `devicecycle_set` | 可创建的 device cycle set 数（**选择性数字捕获要用它**） | 1 | 128 |\n| 8 | `routing_set` | 固件管理的 routing set 数，**由 MCD 提供** | 256 | 512 |\n| 9 | `period_res_prec` | **系统**算 period resolution 的精度；对用户自定义的 period resolution（如 equation set 里的 `period_res` 关键字）无效 | `.technology` 没写→4；写了→用文件值；建 device 时被置为 9 | 9（原文：`the greatest possible value`） |\n\n**参数之间有三条硬关系**：\n\n- `device_cycle` 按 `waveform_set + wavetable` 的总数**均分**，除不尽就**向上取整到 `waveform_set` 的倍数**（默认 256 / 32 = 8）。\n- `timing_set` **必须 ≥ `waveform_set`**（每个 waveform set 至少一个 timing set），违反报错。\n- `pmu_set` 与 `dps_set` / `level_set` 不同量纲：前者数「动作总数」，后两者数「set 个数」。\n\n### 参数与 `.technology` 文件的对应\n\n**对应关系不是 wiki 归纳的，是语料自己钉的**：`.technology` 的参数表有一列**就叫 `DSCP command`**（另一列叫 `Change Device wizard`），逐行给出每个文件参数对应 DSCP 的哪个参数。机制有三层：\n\n1. **值可以从文件来**：`DSCP is called every time you switch to another device. You can specify the parameter values of this call in the technology file (.technology), which is located in the main directory of every device.` 文件里没定义的参数，用 DSCP 的默认值。\n2. **名字不是一一照抄的**，按 DSCP 参数名去文件里搜会搜不到：\n\n| DSCP 参数 | `.technology` 参数 |\n|---|---|\n| `device_cycle` | `device_cycles` |\n| `waveform_set` | `waveform_sets` |\n| `timing_set` | `timing_sets` |\n| `level_set` | `level_sets` |\n| `dps_set` | `dps_sets` |\n| `devicecycle_set` | `pdc_sets` |\n| `pmu_set` | `m_sets` |\n| `period_res_prec` | `period_res_precision` |\n| `routing_set` | 无对应参数（表中 `n/a`） |\n\n3. **有明确例外，`.technology` 的参数并不全走 DSCP**：`testpoints` 与 `extended_dram_factor` 走的是 **`DTCP` + `*RST`**（DTCP 文档自述 `supplements the DSCP command`），所以「L1 列 = DSCP 列」不成立；另有 `fast_transfer_buffer_size`、`utility_lines_per_pogoblock`、`licensing_file`、`init_vectors_with_value`、`/dev_tech/cmos 或 /dev_tech/ecl` 以及十个 device 级开关，在 `DSCP command` 列都写 `n/a`（即 DSCP 没有这些参数）。\n\n**两条改值路径，代价不同**：从 Change Device / Edit Device 页改——存进 `.technology`，**并立刻用 DSCP 等固件命令通知固件**；向导里没有的字段只能直接编辑 `.technology`，**此时固件不会自动知道**，必须手工补发 DSCP，或重新选一次该 device（会重发 DSCP）。这也是 DSCP 与 `.technology` 最实用的一处耦合。\n\n### 什么情况会报错\n\n`Errors` 共七条：device cycles / waveform sets / timing sets / level sets / DPS sets 各自「out of range」五条，加两条不同维度的——`The specified set size is too large for the memory configuration.`（九个参数都在各自上限内，**总量仍可能装不进 Sequencer Memory**）和 `The specified number of timing sets is smaller than the number of waveform sets.`。注意 **`pmu_set` / `devicecycle_set` / `routing_set` / `period_res_prec` 超范围时是否报错，原文没说**（wiki 未覆盖）。",
+  "citations": [
+    "objects/dscp.md",
+    "objects/technology-file-for-a-device.md",
+    "mappings/mapping-project.md",
+    "stages/project.md"
+  ],
+  "uncertainty": "- **`device_cycle` 的单复数**：`objects/technology-file-for-a-device.md` 的对应表把 DSCP 列写成 `device_cycles`，与 `objects/dscp.md`、`stages/project.md`、`mappings/mapping-project.md` 及 raw 98578 语法行（均为 `device_cycle`）冲突。我按后者采信，前者疑为笔误，但 wiki 未裁决。\n- **`device_cycle` 的均分公式有两套说法**：DSCP 原文说「总量在 waveform set + wavetable 间均分，默认 256/32 = 8」；`objects/technology-file-for-a-device.md` 引的 `.technology` 原文却是 `Maximum number of device cycles per waveform set or wavetable = (device_cycles - 1) / waveform_sets`（带 `-1`）。两处都没有互相解释，我未替它们统一。\n- **`DSCP` 页 ⑤ 的措辞与 raw 不完全对得上**：该页说「其余八条一律以 `The xxx parameter is an integer that defines …` 开头」，但 raw 里 `waveform_set`（`defines the maximum combined total…`）与 `period_res_prec`（`This parameter defines the precision…`）并不用这个句式。不影响参数含义，但该页这一句概括过宽。\n- **`period_res_compatibility_model` 是什么、`{}` 与 `[]` 的差别、Sequencer Memory 的总量阈值**：语料未写，wiki 未覆盖，需查 raw 也无从查（raw 同样没有）。\n- **`DSCP` 的版本**：`## Functional changes` 只有 `Introduced before SmarTest 6.3.2` 一条哨兵值，只能确认「6.3.2 之前就有」；7.10.3 下的行为与该句之前是否一致，语料没有依据。\n- **`.technology` 参数表到底多少行**：`objects/technology-file-for-a-device.md` 说「25 个参数」，`mappings/mapping-project.md` 说 27 行（用 26 行），`index.md` 说「30 行 / 150 格」。三处数目不一致，wiki 未对账；本答案只用了其中被逐行钉住的那些行。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "DSCP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches",
+        "head_limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*dscp*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\dscp.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-project.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\technology-file-for-a-device.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "The (device_cycle|waveform_set|timing_set|level_set|dps_set|pmu_set|devicecycle_set|routing_set|period_res_prec) parameter",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\tdc-html\\raw\\98578.htm",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\tdc-html\\raw\\98578.htm",
+        "limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\tdc-html\\raw\\98578.htm",
+        "offset": 120,
+        "limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "DSCP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\project.md",
+        "output_mode": "content",
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "DSCP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\command-reference.md",
+        "output_mode": "content",
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\project.md",
+        "offset": 130,
+        "limit": 55
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "I need to find the DSCP command page. Search for DSCP.",
+    "There's an object page `objects/dscp.md`. Let me read it, plus mapping-project.md, and technology-file-for-a-device.md.",
+    "Great. Now I should also read the technology-file page for the terminology mismatch details (e.g., `device_cycles` vs `device_cycle`, and the 27-row table). Let me read objects/technology-file-for-a-device.md — specifically look for the parameter table and the relation to DSCP.\n\nAlso read objects/dtcp.md maybe briefly for contrast, but question asks specifically about DSCP. Let's read technology-file page.",
+    "Notice a conflict: mapping-project.md says `device_cycles` → DSCP `device_cycle`, while technology-file page's table row says `device_cycles` | `device_cycles` — hmm. Let me re-read: technology-file page line 74: `device_cycles` | `device_cycles`. mapping-project line 113: `device_cycles` | `[[dscp]] 的 device_cycle`. DSCP page says parameter is `device_cycle` (singular). So there's an internal wiki discrepancy — technology-file page writes DSCP column as `device_cycles` (plural), which conflicts with the DSCP page's `device_cycle`. I should note this.\n\nAlso note technology-file page says \"25 个参数\" but index/mapping says 27 rows / 30 rows / 26 rows used. mapping-project says the table has 27 rows total (tester_model one excluded), and index says \"30 行 / 150 格\". Hmm index line 189: \"30 行 / 150 格，52 个 `—`\". That conflicts with mapping's \"27 行\". I could note but not central.\n\nQuestion: \"`DSCP` 命令的作用是什么？它的语法和参数如何组织，参数如何与 `.technology` 文件对应？\"\n\nAnswer structure:\n1. 作用: define max number of instances of parameter sets, reserve space in Sequencer Memory; DSCP? query; replaces CNTR/CNTR?. Called every time you switch to another device. Every call deletes all data in Sequencer Memory → must reload device setup.\n2. 语法: `DSCP [device_cycle], [waveform_set], [timing_set], [level_set], [dps_set], [pmu_set], [devicecycle_set], [routing_set], [period_res_prec],` — 9 positional params comma-separated, order fixed. `DSCP?` no args, returns ten values including period_res_compatibility_model.\n3. 参数表: 9 params with defaults/limits and what each counts. Highlight 5 key rules: device_cycle evenly divided across waveform sets+wavetables, rounded up; timing_set ≥ waveform_set; period_res_prec default 4 or .technology value, set to 9 at device creation, doesn't affect user-defined period resolution; pmu_set counts actions not sets; routing_set wording.\n4. 与 `.technology` 对应: values can be written in `.technology` in device main dir; unspecified use defaults. The `.technology` parameter table has a column literally named `DSCP command` giving corresponding DSCP parameter per parameter — mapping-project says 17 rows pinned. The name mapping table: device_cycles→device_cycle, waveform_sets→waveform_set, timing_sets→timing_set, level_sets→level_set, dps_sets→dps_set, pdc_sets→devicecycle_set, m_sets→pmu_set, period_res_precision→period_res_prec. Others n/a. testpoints and extended_dram_factor go via DTCP, not DSCP. Names differ (e.g., pmu_set vs m_sets) so can't search file by DSCP name.\n5. Changing .technology file by hand doesn't sync to firmware; must issue DSCP manually or reselect device (which reissues DSCP).\n6. Errors: 7 conditions, only 5 params have out-of-range.\n7. Caveats: example's 9th value 256 exceeds period_res_prec max 9; period_res_compatibility_model unexplained; brackets mixed; wiki discrepancy device_cycle vs device_cycles.\n\nShould I read the raw pointer 98578.htm? The dscp page points at `tdc-html/raw/98578.htm` for the Parameters table. The question asks about syntax and params — the parameters table detail would be useful. The page says the real table is in raw 98578.htm, 9 rows × 2 cols. Rules allow reading the file named by the pointer, only relevant sections. Let me read it to get exact parameter descriptions. That would strengthen the answer. But the page already contains a summary of each param. The pointer gives full text. Reading the raw might be large. Let me read a portion or grep it. Hmm, constraints: \"只允许读取该指针点名的那个文件...只取与当前问题相关的小节/表格。不得用 Grep/Glob 扫描 raw 目录\". I can Read the file, or Grep within that specific file? Grep on a raw file — the rule says don't scan raw directory, but reading the named file is allowed. I'll read the named file with limit, or grep it for parameter text. Safer: Read the file (it might be a single HTML). Let's check its size by reading first lines? Read tool limits 2000 lines. Let me just read it.\n\nActually the page already summarizes defaults/limits. The table in dscp page gives \"数的是什么（原文）\" and default/limit. That's sufficient. But the exact 9-row × 2-col table has verbatim descriptions per param including defaults and maximums. Could add value. Let me read the raw file to verify and extract per-parameter text.\n\nLet me read 98578.htm.",
+    "Maybe HTML with tags inside. Let me read the file head.",
+    "Good. Continue reading a bit to see waveform_set and the Errors.",
+    "Good — raw confirms everything on the dscp page. Note also `DTCP` description from its title attribute: \"This command serves to control certain system control parameters. It supplements the DSCP command.\"\n\nNow the question about how parameters correspond to `.technology`: mapping-project and technology-file pages give the table. Note discrepancy: technology-file page writes `device_cycles` → `device_cycles` for DSCP param (likely typo), while mapping-project writes `device_cycles` → `device_cycle`, and the DSCP page/raw use `device_cycle`. I'll flag it.\n\nAlso the mapping-project table claims `.technology` parameter table has columns `Change Device wizard` and `DSCP command`. Note technology-file page says \"25 个参数\" while mapping says 27 rows and index says 30 rows. I don't need to dive.\n\nAlso note `testpoints` and `extended_dram_factor` go through DTCP not DSCP — important nuance. And `.technology` parameters with `n/a` in DSCP column: fast_transfer_buffer_size, utility_lines_per_pogoblock, licensing_file, init_vectors_with_value, dev_tech, the 10 device-level switches.\n\nAlso: hand-editing `.technology` doesn't sync to firmware — must issue DSCP manually or re-select device (reissues DSCP).\n\nAlso: DSCP? returns existing settings; called every time you switch to another device; parameters not in technology file use defaults.\n\nLet me check whether there's a `concepts/command-reference.md` mention that might add something about syntax conventions (e.g., `[]` optional). The DSCP page says 9 positional params with `[]`. The bracket meaning: probably optional but raw doesn't explain. The page notes `{}`/`[]` mixing unexplained. I could mention brackets are as原文, no explanation of meaning.\n\nDo I need to check `objects/dtcp.md` for the \"supplements the DSCP command\" statement? mapping-project already says testpoints/extended_dram_factor are DTCP. Fine.\n\nI think I have enough. Let me also check `stages/project.md` maybe has a line about DSCP? Grep results included stages/project.md. Quick grep for DSCP context in stages/project.md maybe adds \"DSCP sets memory budgets\". Not necessary but cheap. Also concepts/command-reference.md may add how commands are documented. Let me check both quickly with grep content.",
+    "The stage/project.md has a useful table of parameter ↔ .technology mapping. Let me read that section of stages/project.md lines 137-180 to get the full table including device_cycle row, since grep output truncated lines 163-174 partially. Read lines 135-180.",
+    "Now I have a comprehensive picture. Note discrepancies:\n\n1. `technology-file-for-a-device.md` line 74 writes `device_cycles | device_cycles` for the DSCP param — that's inconsistent with dscp page, stages/project.md, mapping-project.md, and raw (`device_cycle`). I'll flag as likely typo in that page's table, and state I trust raw + dscp page (singular `device_cycle`).\n\n2. `technology-file-for-a-device.md` table has 8 pairs, missing `routing_set` (correct, n/a), but also includes `device_cycles`→`device_cycles`. It lists 8 pairs; stages/project lists 8 pairs too with routing_set as no-correspondence.\n\n3. Parameters count: technology-file page says \"25 个参数\"; mapping-project says 27 rows; index says 30 rows / 150 cells. Not central; maybe mention briefly under 不确定? The question isn't about the table row count. I could note it as a wiki-internal inconsistency in 不确定. Probably worth one bullet.\n\n4. Example's 9th value `256` exceeds `period_res_prec` max 9 — dscp page flags this. Since question asks how params organized, this is a useful caveat: the Example doesn't parse cleanly under the stated order/limits.\n\n5. `period_res_compatibility_model` returned but unexplained; 10th value.\n\n6. Bracket notation: DSCP uses `[]`; DSCP? returns `{}` for first 8 and `[]` for last two. Page says original doesn't explain. We shouldn't claim optional/required semantics.\n\n7. `DSCP?` syntax: no args.\n\n8. Errors: 7 bullets, only 5 params have \"out of range\" errors; #6 memory config; #7 timing_set < waveform_set.\n\n9. `.technology` correspondence mechanism: \n   - Structural: the `.technology` parameter table has a column literally named `DSCP command` (and `Change Device wizard`), so per-row mapping is given by the corpus. mapping-project calls this \"the ground\" — 17 rows / 51 cells.\n   - DSCP is called every time you switch to another device; values can be specified in `.technology` in device main directory; params not defined there use defaults from DSCP doc.\n   - Hand-edit path: firmware doesn't know; must issue DSCP manually or reselect device.\n   - GUI path: Change Device dialog writes to `.technology` and communicates immediately to firmware using DSCP and other firmware commands.\n   - Exception: `testpoints` and `extended_dram_factor` are not DSCP, they're DTCP + `*RST`. Also `fast_transfer_buffer_size`, `utility_lines_per_pogoblock`, `licensing_file`, `init_vectors_with_value`, `/dev_tech/...`, 10 device-level switches → DSCP column `n/a`.\n   - Name mismatch: DSCP param names are singular, file names plural; `pmu_set` ↔ `m_sets`, `devicecycle_set` ↔ `pdc_sets`, `period_res_prec` ↔ `period_res_precision`. Searching by DSCP name fails.\n\n10. Meaning of each parameter and defaults/limits table.\n\n11. device_cycle coupling with waveform_set: evenly divided, rounded up; also technology page mentions formula `(device_cycles - 1) / waveform_sets` for \"Maximum number of device cycles per waveform set or wavetable\" — note the wiki has two formulas: DSCP raw says 256/32 = 8, technology file page says `(device_cycles - 1) / waveform_sets`. These differ. The DSCP page doesn't mention the `-1` formula. Should I include? It's relevant to parameter organization but not requested. Could mention as cross-page discrepancy in 不确定. Actually this is a real conflict: 256/32=8 vs (256-1)/32 = 7.97. technology-file page quotes raw verbatim. Hmm, it quotes `Maximum number of device cycles per waveform set or wavetable = (device_cycles - 1) / waveform_sets`. DSCP raw says evenly divided. These are two different statements in different docs. Worth mentioning as a caveat since question is about DSCP params. But perhaps keep it short in 不确定.\n\nNow write the answer in required format. Conclusion first. Should be detailed but structured. Use Chinese.\n\nLet me structure 最终答案:\n\n1. 作用（一句话 + 四件事 + 两处时机/破坏性）\n2. 语法\n   - DSCP 用法行（9 个位置参数，逗号分隔）\n   - DSCP? 查询，返回 10 值\n   - 括号/例子瑕疵\n3. 参数组织：表格 9 参数\n4. 与 `.technology` 对应\n   - 机制（逐行列 + 调用时机 + 默认）\n   - 名字映射表\n   - 例外（DTCP；n/a 组）\n   - 落地路径（GUI vs 手改）\n5. 报错条件\n\nCitations: [[objects/dscp.md]], [[objects/technology-file-for-a-device.md]], [[mappings/mapping-project.md]], [[stages/project.md]], and raw 98578.htm maybe cite as pointer file? Citation list should be wiki pages. I can mention raw pointer in text. In 引用 list include the four wiki pages.\n\nNeed to be careful about \"wiki 未覆盖\" statements: e.g., bracket semantics unexplained; period_res_compatibility_model unexplained; total memory upper bound not in wiki.\n\nAlso mention DSCP layer L1, stage project.\n\nLet me write. Keep natural language but organized. Required format with Trace, 最终答案, 引用, 不确定.\n\nIn Trace, list steps: index → dscp page + mapping-project; then technology page; then stages/project; then raw 98578 pointer. Conflict resolution: device_cycle singular vs technology page's plural in DSCP column → trust raw + dscp page; mention.\n\nLet me draft the parameter table carefully:\n\n| # | DSCP 参数 | 数什么 | 默认 | 上限 |\n1 device_cycle: integer, absolute maximum number of device cycles per one pin; 256 / 16384\n2 waveform_set: max combined total of waveform sets (fixed timing) + wavetables (equation based timing); 32 / 128\n3 timing_set: max combined total of timing sets fixed + equation based; 256 / 999\n4 level_set: combined total level sets fixed + equation based; 32 / 256\n5 dps_set: max number of DPS sets; 32 / 256\n6 pmu_set: max number of actions contained in all measurement sets of all PPMU DC sets; 1024 / 12800\n7 devicecycle_set: max number of device cycle sets; needed for selective digital capture; 1 / 128\n8 routing_set: number of routing sets managed by firmware, provided by MCD; 256 / 512\n9 period_res_prec: precision with which period resolution is calculated by the system; no effect on user-defined (e.g. period_res keyword); default 4 if not in .technology, else file value; set to 9 at device creation; 9 max.\n\nAlso note: all are integers except routing_set and period_res_prec lack \"integer\" wording (routing_set wording anomaly; period_res_prec doesn't say integer either, actually raw says \"This parameter defines the precision...\" not integer). The dscp page says \"其余八条一律以...\" — hmm, it says other eight start with \"The xxx parameter is an integer\" but period_res_prec actually starts \"This parameter defines the precision...\" That's a discrepancy in the wiki page itself (it claims 8 others follow the pattern, but period_res_prec's raw text doesn't). Hmm, the dscp page's ⑤ says \"其余八条一律以 `The xxx parameter is an integer that defines …` 开头，只有它是 ...\" — but raw shows period_res_prec starts \"This parameter defines the precision...\" So the dscp page's claim is inaccurate about period_res_prec. Should I flag? It's a fine detail; I read the raw and can note that the raw text for period_res_prec does not use that pattern. But maybe overkill. I could mention in 不确定 that the dscp page's ⑤ wording doesn't match raw for period_res_prec (raw begins \"This parameter defines the precision\"), noting the wiki page may have overstated. That's a legitimate conflict discovered. But the rules say only wiki + pointers; raw pointer allowed. I'll mention briefly.\n\nActually careful: page says \"其余八条一律以 `The xxx parameter is an integer that defines …` 开头\". Raw: device_cycle ✓, devicecycle_set ✓, dps_set ✓, level_set ✓, timing_set ✓, waveform_set (\"defines the maximum combined total\" — no \"is an integer\"), pmu_set ✓, routing_set ✗, period_res_prec ✗. So actually 2 anomalies, and waveform_set also lacks \"is an integer\" (it says \"The waveform_set parameter defines the maximum combined total\"). So the page's claim is wrong in multiple places. This is a detail; I might not need to litigate. But \"参数如何组织\" — I can just present what each counts, and note defaults/limits. I'll put a short line in 不确定: dscp 页 ⑤ 说「其余八条」都是 integer 句式，但 raw 里 waveform_set / period_res_prec 不用该句式 — 结论不受影响.\n\nHmm, is that too much? The output should be useful. I'll include it as a small caveat under 不确定.\n\nAlso the `example` 9th param 256 vs max 9 — mention in caveat.\n\nNow about `.technology` correspondence specifics: `period_res_precision` in file, DSCP `period_res_prec`. Also note the raw `.technology` table's DSCP column includes `device_cycles`? We didn't read the .technology raw (49363.htm) — not allowed unless pointed. technology-file page states its table. stages/project says `device_cycle` ↔ `device_cycles`. mapping-project says GUI `Device cycles` / file `device_cycles` / DSCP `device_cycle`. Two of three pages say singular; technology-file page's table says plural (likely typo). Trust majority + DSCP raw.\n\nAlso should mention \"DSCP command\" column's parameter names for rows that are `n/a` — i.e., not all .technology parameters map to DSCP.\n\nAlso mention mapping-project says \"L1 列 = DSCP 列不成立\" because extended_dram_factor/testpoints go DTCP.\n\nAlso mention DTCP \"supplements the DSCP command\" per raw Related information title — but is that in wiki? dscp page's related info says DTCP is \"(推断) 同族的另一个定义命令\" — actually the raw title attribute says \"This command serves to control certain system control parameters. It supplements the DSCP command.\" The dscp page did not quote that. stages/project says \"DTCP 补充 DSCP\". So wiki covers it. Good.\n\nAlso `.technology` params with n/a for DSCP: fast_transfer_buffer_size, utility_lines_per_pogoblock, licensing_file, init_vectors_with_value, dev_tech cmos/ecl, 10 device-level switches. This is from mapping-project. Include a short list.\n\nNow write final. Keep citations relative paths: objects/dscp.md, objects/technology-file-for-a-device.md, mappings/mapping-project.md, stages/project.md.\n\nLength: moderately detailed. Use headings under 最终答案."
+  ],
+  "tool_result_chars": 128503
+}

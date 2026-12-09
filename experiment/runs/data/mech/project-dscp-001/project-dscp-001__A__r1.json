@@ -1,0 +1,97 @@
+{
+  "run_id": "project-dscp-001__A__r1",
+  "task_id": "project-dscp-001",
+  "arm": "html",
+  "citations_total": 4,
+  "citations_missing": [],
+  "quotes_total": 17,
+  "quotes_in_cited_pages": 7,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The DSCP? query returns the existing settings.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "DSCP [ device_cycle ], [ waveform_set ], [ timing_set ], [ level_set ], [ dps_set ], [ pmu_set ], [ devicecycle_set ], [ routing_set ], [ period_res_prec ],",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The timing_set parameter is an integer that defines the maximum combined total of timing sets for fixed and equation based timing you can create.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "DSCP is called every time you switch to another device.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "You can specify the parameter values of this call in the technology file ( .technology ), which is located in the main directory of every device.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For parameters not defined in the technology file, DSCP uses the defaults specified below.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Every call of DSCP deletes all data that were previously contained in the Sequencer Memory. Therefore, you have to reload the device setup after changing parameters using the DSCP command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Changes made in this window are saved in the .technology file and communicated immediately to the firmware using the DSCP (Define System Control Parameter) and other firmware commands.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The parameters that are not present in the Change Device window can be changed permanently only by editing the .technology file directly.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "In this case, the DSCP command must be issued manually to define the new values to the firmware, or the device must be re-selected (which will reissue the DSCP command).",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "DSCP command: The corresponding parameter of command DSCP in the Command Reference manual",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "pdc_sets Short description: Maximum number of physical device cycle sets. Values: Default: 1 Maximum: 128 Change Device wizard: PDC sets DSCP command: devicecycle_set",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "testpoints Short description: Number of testpoints per pin Values: Default: 10 000 Maximum: 1 048 576 3) Change Device wizard: Testpoints DSCP command: n/a",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "It supplements the DSCP command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Currently, the only supported control parameters are testpoints and extended_dram_factor",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "routing_sets: 256",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

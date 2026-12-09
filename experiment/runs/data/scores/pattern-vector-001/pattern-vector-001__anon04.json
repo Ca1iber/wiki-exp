@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-vector-001__anon04",
+  "task_id": "pattern-vector-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确给出核心层级「**pattern(label) ⊃ sequencer construct ⊃ vector**」，并正确说明 construct 是「一条 vector generating instruction」与「它在该 port 各 pin 的 vector area 中对应的那块 vector 数据」绑定成的单元，pattern 是「vector 与 sequencer instruction 的序列」，label 是 pattern 的名字。核心关系命中。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出文档依据：construct 部分称「文档原句是：第一个 label 包含 **两个** sequencer construct」，pattern/label 部分称「（`stages/pattern.md`，源自 `02.06.07.01.01`、`02.08.04.16.04.01`）」，并引 label 三组件与 GENV/RPTV 例子，说明结论来自文档定义。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用 `objects/vector-setup-file.md` 的「`Addressing the vector areas` 摘录」并称其「逐字摘录」02.06.07.01 系列，`stages/pattern.md` 描述整体层次；机械检查 `citations_missing` 为空，且 construct 定义/示例（两个 construct、地址 408/416/424）与 raw 示例一致，引用页支持对应结论。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案覆盖了「一个 label 可含多个 construct」（「第一个 label 包含 **两个** sequencer construct」「第二个 label 只有一个 construct」）和「vector 数据在 vector area」，但未提及 RPTV 的 repetition 参数（只笼统说「一个 `GENV`/`RPTV` construct 可覆盖多个 word、多个 vector」），也完全未涉及 burst label 顺序执行多条 MAIN label，故关键细节未补齐。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现明显无据断言；对 vector 存储（word/cell/index、最大 255）与 SPGV/CNGV/CPYV 等命令的描述可能出自 raw，属答案键未列但未见与 raw 冲突，不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 36.5,
+  "finished_at": "2026-12-07T03:26:26+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确给出核心层级「**pattern(label) ⊃ sequencer construct ⊃ vector**」，并正确说明 construct 是「一条 vector generating instruction」与「它在该 port 各 pin 的 vector area 中对应的那块 vector 数据」绑定成的单元，pattern 是「vector 与 sequencer instruction 的序列」，label 是 pattern 的名字。核心关系命中。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案给出文档依据：construct 部分称「文档原句是：第一个 label 包含 **两个** sequencer construct」，pattern/label 部分称「（`stages/pattern.md`，源自 `02.06.07.01.01`、`02.08.04.16.04.01`）」，并引 label 三组件与 GENV/RPTV 例子，说明结论来自文档定义。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用 `objects/vector-setup-file.md` 的「`Addressing the vector areas` 摘录」并称其「逐字摘录」02.06.07.01 系列，`stages/pattern.md` 描述整体层次；机械检查 `citations_missing` 为空，且 construct 定义/示例（两个 construct、地址 408/416/424）与 raw 示例一致，引用页支持对应结论。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案覆盖了「一个 label 可含多个 construct」（「第一个 label 包含 **两个** sequencer construct」「第二个 label 只有一个 construct」）和「vector 数据在 vector area」，但未提及 RPTV 的 repetition 参数（只笼统说「一个 `GENV`/`RPTV` construct 可覆盖多个 word、多个 vector」），也完全未涉及 burst label 顺序执行多条 MAIN label，故关键细节未补齐。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现明显无据断言；对 vector 存储（word/cell/index、最大 255）与 SPGV/CNGV/CPYV 等命令的描述可能出自 raw，属答案键未列但未见与 raw 冲突，不扣分。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

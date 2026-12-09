@@ -1,0 +1,166 @@
+{
+  "task_id": "project-technology-001",
+  "question": "technology file（.technology）是什么？它在什么时候被读取或写入，和 DSCP 命令是什么关系？",
+  "scope": "仅依据 raw 文档回答：.technology 文件的定义与内容、所在位置、读取/写入时机，以及它与 DSCP 命令、Change Device 向导的关系。不涉及具体机台的实现状态，也不推测文档未写明的工具行为。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": ".technology 文件定义 technology 相关设置的源目录、部分 device 专有的系统参数，以及某些系统参数的最大值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "The .technology file defines the source directory for technology-related settings, some device specific system parameters and some maximum values for certain system parameters."
+    },
+    {
+      "id": "kp2",
+      "point": ".technology 是隐藏文件，位于 device 的根目录（root folder）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.02_Editing_technology_data.htm",
+      "quote": "The hidden .technology file in the root folder of the device defines three basic types of information:"
+    },
+    {
+      "id": "kp3",
+      "point": "切换到另一个 device 时 DSCP 会被调用，这次调用的参数值在 .technology 文件中指定（文件位于每个 device 的主目录）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "DSCP is called every time you switch to another device. You can specify the parameter values of this call in the technology file ( .technology ), which is located in the main directory of every device."
+    },
+    {
+      "id": "kp4",
+      "point": "没有在 .technology 文件中定义的参数，DSCP 使用其文档给出的默认值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "For parameters not defined in the technology file, DSCP uses the defaults specified below."
+    },
+    {
+      "id": "kp5",
+      "point": "DSCP 命令的作用是定义各类所谓 parameter set 的最大实例数，并在 Sequencer Memory 中为它们预留所需空间。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory."
+    },
+    {
+      "id": "kp6",
+      "point": "在 Change Device 向导的 Edit Device 页面输入的所有值都会写入所选 device 的 .technology 文件。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.02_Editing_technology_data.htm",
+      "quote": "All values entered in the Edit Device page are written to the .technology file of the selected device."
+    },
+    {
+      "id": "kp7",
+      "point": "在 Change Device 窗口中所做的修改会保存到 .technology 文件，并通过 DSCP（以及其他固件命令）立即下发给固件。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "Changes made in this window are saved in the .technology file and communicated immediately to the firmware using the DSCP (Define System Control Parameter) and other firmware commands."
+    },
+    {
+      "id": "kp8",
+      "point": "经 Change Device 窗口所做的修改是永久的，此后每次选中该 device 时都生效。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "These changes are permanent and apply each time the device is selected thereafter."
+    },
+    {
+      "id": "kp9",
+      "point": "不在 Change Device 窗口中出现的参数，只能通过直接编辑 .technology 文件来永久修改。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "The parameters that are not present in the Change Device window can be changed permanently only by editing the .technology file directly."
+    },
+    {
+      "id": "kp10",
+      "point": "直接编辑文件改完参数后，必须手动发出 DSCP 命令把新值告知固件，或者重新选择 device（重新选 device 会重新发出 DSCP）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "In this case, the DSCP command must be issued manually to define the new values to the firmware, or the device must be re-selected (which will reissue the DSCP command)."
+    },
+    {
+      "id": "kp11",
+      "point": "每次调用 DSCP 都会删除 Sequencer Memory 中原有的全部数据，因此用 DSCP 改参数后必须重新加载 device setup。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "Every call of DSCP deletes all data that were previously contained in the Sequencer Memory. Therefore, you have to reload the device setup after changing parameters using the DSCP command."
+    },
+    {
+      "id": "kp12",
+      "point": "修改 .technology 有风险：可能导致加载 setup 数据或执行测试时出问题；因为 technology 数据规定测试机资源的分配，若与 device 需求不符，之后可能无法编辑或测试该 device。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.02_Editing_technology_data.htm",
+      "quote": "Changing the .technology file may lead to problems when loading setup data or executing tests. Technology data specifies allocation of tester resources. If such specification does not match the device's needs, the device cannot be edited or tested later on."
+    },
+    {
+      "id": "kp13",
+      "point": "同一个 Change Device 向导既用于激活 device，也用于编辑该 device 的 technology data。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03_Change_Device_wizard.htm",
+      "quote": "With the Change Device wizard, you can activate a device and edit the technology data of the device."
+    },
+    {
+      "id": "kp14",
+      "point": "参数表用 \"DSCP command\" 列给出每个 .technology 参数所对应的 DSCP 参数名，用于在文件参数与 DSCP 参数之间对照。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+      "quote": "DSCP command: The corresponding parameter of command DSCP in the Command Reference manual"
+    },
+    {
+      "id": "kp15",
+      "point": "优化 technology file 的流程：按 Testflow Analyzer 给出的已用 set 数改文件后，要 Change the device、Load all setup data，再运行 TAT 确认新的 sequencer memory 大小。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.05.07.02_Optimizing_the_technology_file.htm",
+      "quote": "Change the device, see Changing the device with the Change Device button Load all setup data Execute TAT to determine the new sequencer memory sizes, see The Testflow Analyzer Tool"
+    }
+  ],
+  "accept": [
+    ".technology 是 device 级配置文件/隐藏文件，位于 device 根目录",
+    "每个 device 目录各有一个 .technology",
+    "内容为 technology 源目录、device 专有系统参数、系统参数最大值",
+    "切换 device（重新选择 device）时 DSCP 被调用，参数值来自 .technology",
+    "未在文件中定义的参数使用 DSCP 默认值",
+    "Change Device 向导/Edit Device 页面把值写回 .technology，并立即通过 DSCP 下发固件",
+    "窗口里没有的参数只能直接改文件；改完要手动 DSCP 或重选 device",
+    "DSCP 调用会清空 Sequencer Memory，需重新加载 device setup"
+  ],
+  "reject": [
+    ".technology 位于 workspace 或项目根目录，而不是每个 device 目录",
+    ".technology 只是只读文件，任何修改都必须重装软件",
+    "直接编辑 .technology 后不需要任何操作就立即在固件生效（不需要 DSCP 或重选 device）",
+    "Change Device 窗口可以修改 .technology 中的所有参数",
+    "DSCP 是 GUI 工具而不是固件命令",
+    "每次执行测试向量（每个测试周期）都会重新读取 .technology",
+    "DSCP 会把 .technology 文件本身内容上传到固件（DSCP 传的是参数值，不是文件）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中核心事实：.technology 的定义与 device 根目录位置（kp1/kp2）、切换 device 时由 DSCP 以其值调用固件（kp3）、Change Device 窗口写文件并立即下发（kp6/kp7）、直接编辑后需手动 DSCP 或重选 device（kp9/kp10）。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "说明结论来自哪条文档规则/原文，例如引用“DSCP is called every time you switch to another device”或“the DSCP command must be issued manually ... or the device must be re-selected”。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面（Technology file for a device / Editing technology data / DSCP 命令页）确实支持所述结论，不张冠李戴。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说全前置与后果：未定义参数取默认值（kp4）、DSCP 调用清空 Sequencer Memory 需重载 setup（kp11）、错误改文件会导致加载/测试问题（kp12），以及窗口与直接编辑在生效方式上的差别。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 .technology 是 workspace 级、每次测试周期都读取、DSCP 传文件内容）扣 1 分。"
+    }
+  ],
+  "uncovered": [
+    "除“切换 device 时调用 DSCP”外，SmarTest 启动或加载 setup data 时是否也会读取 .technology，文档未明确。",
+    "直接编辑 .technology 时使用什么编辑器、文件何时落盘，文档只写“editing the .technology file directly”，未展开。",
+    "参数表中 “DSCP command” 标为 n/a 的参数由哪条固件命令下发，文档未说明。",
+    "DTCP（Define Technology Control Parameters）与 .technology 的关系：DTCP 文档只说它补充 DSCP 且仅支持 testpoints 和 extended_dram_factor，未说明这些值是否/如何从 .technology 读取或同步。",
+    "Device Technology Directory 页把 .technology 也列为 device technology 目录（/opt/hp93000/soc/dev_tech）下的条目，但未解释该处同名文件的作用；它与每个 device 目录中的 .technology 的关系文档未覆盖。"
+  ],
+  "notes": "引用统一取 02_System_reference 下的版本：49363_2（Technology file for a device）、16269_2（Editing technology data）、98578（DSCP）。raw 中还有 49363/_3、16269/_3 等重复副本，内容一致。98578 用“( .technology )”因为 span 标签去标签后括号内留有空格，按校验器归一化文本原样引用。49363_2 的标题在 raw 中写作 \"Changing the .technolog file\"（少一个 y），属源文档笔误，不影响结论。16167 的 .technology 列表项与“每个 device 目录有一个 .technology”不矛盾（模板目录也可含一份），未做成 key point。参数表存在大量 “DSCP command: n/a” 行，说明并非所有参数都经 DSCP 下发，但文档未解释这些参数的固件路径，故只写进 uncovered，不推断。kp8 的“these changes”指 kp7 中 Change Device 窗口所做的修改。"
+}

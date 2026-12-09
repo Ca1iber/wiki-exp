@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-fixedflow-001__anon04",
+  "task_id": "timing-fixedflow-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出的核心链路与命令映射完整：「核心链路是：WSUS / TSUS（定容量与编号）→ WFDS（或 WFDF，定义 logical waveform）→ WAVE（定义 physical waveform，必做）→ [BWDS（break waveform，可选）]→ PCLK（period）→ ... → ETDS（edge delay）」；并说明「WFDF 只支持 ≤6 个 edge」「只有 physical waveform 会下载到硬件并由 sequencer 执行」「timing set 编号在 waveform set 内分配」。覆盖 kp6/kp7/kp8/kp9/kp10/kp13/kp16 等核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确给出规则来源与原文依据：「硬前置：`WAVE` 之前必须已用 `WFDS` 或 `WFDF` 定义同一 `wfIndex` 的 logical waveform，否则报「no logical waveform exists」」；「依据：`WSUS`/`TSUS` 的上限由 `DSCP` 决定」；并逐条核对 `objects/wfds`、`objects/wave`、`objects/pclk`、`objects/etds` 等命令页及 `constraints/wave-requires-logical-waveform`。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用页面均为 fixed timing 相关命令页与概念页，「逐条核对命令页：`objects/wfds.md`、`objects/wave.md`、`objects/pclk.md`、`objects/etds.md`、`objects/bwds.md`...」；且明确区分 equation-based 与 fixed：「wiki 没有收录 fixed timing 的逐步骤 GUI 操作流程；GUI 步骤只详细覆盖了 equation-based 的 wavetable / equation set / spec set 三条路径」，未拿 equation-based 页充当 fixed 依据。机械检查 citations_missing 为空。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "四项后果均覆盖：「period 与 edge delay 必须是常量，不能用表达式或 spec 变量」（kp2）；「每个 logical waveform 至少要发一条 `WAVE`，即使它不含任何 data parameter」（kp10）；「覆盖已用的 `wfIndex` 会清掉该 logical waveform 之前定义的所有 physical waveform，必须重新发 `WAVE`」（kp12）；「命令执行后，primary set 会在下一次 functional test 开始时以新值重新激活」（kp17）。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键与 raw 均无据的错误断言；PCLK 新建/报错的矛盾、timing set 上限数字冲突等均以「并列记录、未裁决」方式呈现于不确定项，未当作确定事实强断。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 14.4,
+  "finished_at": "2026-12-08T02:35:27+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案给出的核心链路与命令映射完整：「核心链路是：WSUS / TSUS（定容量与编号）→ WFDS（或 WFDF，定义 logical waveform）→ WAVE（定义 physical waveform，必做）→ [BWDS（break waveform，可选）]→ PCLK（period）→ ... → ETDS（edge delay）」；并说明「WFDF 只支持 ≤6 个 edge」「只有 physical waveform 会下载到硬件并由 sequencer 执行」「timing set 编号在 waveform set 内分配」。覆盖 kp6/kp7/kp8/kp9/kp10/kp13/kp16 等核心结论。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案明确给出规则来源与原文依据：「硬前置：`WAVE` 之前必须已用 `WFDS` 或 `WFDF` 定义同一 `wfIndex` 的 logical waveform，否则报「no logical waveform exists」」；「依据：`WSUS`/`TSUS` 的上限由 `DSCP` 决定」；并逐条核对 `objects/wfds`、`objects/wave`、`objects/pclk`、`objects/etds` 等命令页及 `constraints/wave-requires-logical-waveform`。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"引用页面均为 fixed timing 相关命令页与概念页，「逐条核对命令页：`objects/wfds.md`、`objects/wave.md`、`objects/pclk.md`、`objects/etds.md`、`objects/bwds.md`...」；且明确区分 equation-based 与 fixed：「wiki 没有收录 fixed timing 的逐步骤 GUI 操作流程；GUI 步骤只详细覆盖了 equation-based 的 wavetable / equation set / spec set 三条路径」，未拿 equation-based 页充当 fixed 依据。机械检查 citations_missing 为空。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"四项后果均覆盖：「period 与 edge delay 必须是常量，不能用表达式或 spec 变量」（kp2）；「每个 logical waveform 至少要发一条 `WAVE`，即使它不含任何 data parameter」（kp10）；「覆盖已用的 `wfIndex` 会清掉该 logical waveform 之前定义的所有 physical waveform，必须重新发 `WAVE`」（kp12）；「命令执行后，primary set 会在下一次 functional test 开始时以新值重新激活」（kp17）。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未发现答案键与 raw 均无据的错误断言；PCLK 新建/报错的矛盾、timing set 上限数字冲突等均以「并列记录、未裁决」方式呈现于不确定项，未当作确定事实强断。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

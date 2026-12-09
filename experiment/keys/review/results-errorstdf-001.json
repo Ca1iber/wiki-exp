@@ -1,0 +1,135 @@
+{
+  "task_id": "results-errorstdf-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "quote 在 topic 55750 中逐字存在，source 正确；'basis for analyzing the test results' 与 'record information about failing test cycles' 两句连续，结论未超出原文。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "The error map is the basis for analyzing the test results. SmarTest uses the error map to record information about failing test cycles."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "quote 逐字存在；两张 error map 的名称与数量均与原文一致。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "In fact, SmarTest provides two error maps, a detailed and an overview error map."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "quote 逐字存在；'cycle or even the edge level' 与 point 的 cycle/edge 粒度一致。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "The Detailed error map provides information on the cycle or even the edge level."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "quote 逐字存在；'every 2000 or more cycles into one result depending on the number of cycles of the test setup' 与 point 的表述一致，未把 2000 写成固定值。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "The overview error map combines every 2000 or more cycles into one result depending on the number of cycles of the test setup."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "quote 逐字存在；'within the test processor'、'external RDRAM'、'by default, the internal error map is used' 三点齐全。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "Both of these error maps are located within the test processor. The detailed error map can also be located in the external RDRAM. But by default, the internal error map is used."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "quote 在 topic 15020 中逐字存在；工具定义、低层检查主要工具、'It uses the Error Map to generate its output' 均与 point 对应。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08_Error_Map_Tool.htm",
+      "quote": "The Error Map Tool is an application for the evaluation of errors. It is the major tool for low level examination of the test results you obtain when performing functional tests. It uses the Error Map to generate its output."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "核心句逐字存在。括号内『error map 数据驻留在测试机存储、需上传后使用』不是该句字面内容，属轻度推断；另见 02_System_reference/02.06_Command_Reference/02.06.02.02.104_EMBS__Error_Map_Block_Size.htm（topic 140727）的 'The error map results are uploaded in multiple chunks'，以及本页（120005）的 dual port memory 与 'error map data has to be uploaded'，均可作旁证。建议把括号内容标为推断，point 主体可保留 doc-fact。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.05_Hidden_Error_Map_Upload.htm",
+      "quote": "Utilizing this feature enables you to upload error map data during a digital test execution."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "quote 在 topic 64873 中逐字存在；STDF 的展开与『不是 SmarTest Data Formatter 的缩写』的否定句都来自同一段。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.02.01_Starting_the_formatter.htm",
+      "quote": "STDF is the Standard Test Data Format, an industry-standard data log format. It is not the abbreviation for \"SmarTest Data Formatter\"."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "quote 在 topic 85250 中逐字存在；转换目标 STDF version 4、实时与后处理 event data log files 两种路径均与 point 对应。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.01.01_SmarTest_Data_Formatter_Quick_Start_Guide.htm",
+      "quote": "The SmarTest Data Formatter converts SmarTest test results to Standard Test Data Format (STDF) version 4. The SmarTest Data Formatter can generate STDF in real-time, while SmarTest is generating test results, or it can post-process files that contain test results (also known as event data log files)."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "quote 在 topic 64873 中逐字存在（从 'allows' 起截取句中子句，主语是 -d 选项）。EDL 文件作为后处理输入成立；但该句只覆盖命令行后处理路径，实时模式走数据流（kp9/85250），point 的『EDL 是 STDF 生成的输入』宜限定为后处理路径。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.02.01_Starting_the_formatter.htm",
+      "quote": "allows you to specify the name of the EDL file to be processed into STDF."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "quote 是 topic 34647 的页面标题，逐字存在。该页只有标题与子页链接，没有正文定义句，因此 quote 只能证明 EDF 的展开名与章名，不能证明更多；point 的表述与这一点相符。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06_Event_Data_Logging_Format__EDF.htm",
+      "quote": "Event Data Logging Format (EDF)"
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "quote 在 topic 34650 中逐字存在；event record 即时写入、流由 event records 组成、每条含一组 attribute records 三点均与 point 对应。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.01_EDF_data_organization.htm",
+      "quote": "Whenever a new event occurs during the execution of a production test, a new event record (which holds the complete data for that event) is written to the data log stream. The data log stream thus consists of a series of event records. As every event is characterized by a number of attributes, every event record contains a set of attribute records."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "quote 在 topic 34650 中逐字存在；'For performance reasons'、'binary format'、'fast and compact' 与 point 对应。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.01_EDF_data_organization.htm",
+      "quote": "For performance reasons, the data log information is written to the data log stream in a binary format. This allows fast and compact data logging."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "quote 在 topic 34635 中逐字存在；'three initial records' 与 'two terminating records' 与 point 一致。该页 initial 列表另含可选项（如 ATR），point 未展开，不影响本条结论。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.05.32_Sequence_of_STDF_records.htm",
+      "quote": "Every STDF file contains a number of mandatory records. These mandatory records include the three initial records in the sequence as well as the two terminating records."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "quote 在 topic 85250 中逐字存在；8-byte vs 4-byte、rounding、3.0e38/inf 以及 'In rare cases ... may therefore deviate' 均保留。point 用『可能』，未丢掉原文的 rare cases 限定。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.01.01_SmarTest_Data_Formatter_Quick_Start_Guide.htm",
+      "quote": "SmarTest logs floating-point values with 8-byte precision in the native EDL format, while STDF is limited to 4-byte precision. This may lead to rounding in STDF logs. Also, numbers bigger than about 3.0e38 can be represented in EDL (to a limit of about 1.7e308) but are logged as \"inf\" in STDF. In rare cases, STDF logs may therefore deviate from EDL logs, and evaluating them may give different results."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "页面 104899 确在 EDF Attribute types 子树下（父页 topic 34671 的 Attribute types 列出 ErrorMapAttrType），数据类型为 DRLErrorMapAttr，标 inference 合适。quote 只覆盖 ErrorMapAttrType；point 另提 ErrorOverviewAttrType，同子树 02.10.01.06.05.11_ErrorOverviewAttrType.htm（topic 104897）有 'Contains overview information on the errors that occurred during running a test pattern, in particular during the execution of a scan test.' 可补证。另：104899 的 Related information 实际含 'EDF data types'、'EDF data organization' 链接，draft notes 称该页未出现 EDF 字样不准确，建议更正 notes 并把 104897 的原文补进证据。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.05.10_ErrorMapAttrType.htm",
+      "quote": "Contains detailed information about the errors occurred during running a scan pattern."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "55750 的 quote 逐字存在，直接支持『所有结果分析工具用 error map 生成视图』。『error map 不是日志格式、EDF/STDF 是日志格式』由 55750 的 test processor 定位、120005 的 upload 描述与 02.10 Data Logging 章节的 EDF/STDF 定义共同支撑，标 inference 合适；但原文没有『只有 EDF/STDF 是数据日志格式』的 only 类穷尽句，'才是'属对比性归纳，建议弱化措辞。另 draft 的 uncovered 称无 Error Map→STDF 链路，与 120374 冲突，见 disputes。",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "All result analysis tools (Error Map Tool, Timing Diagram etc.) use the error map to generate different views to the results you obtain when performing tests."
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp17",
+      "issue": "draft 的 uncovered 称『文档未说明 Error Map 数据是否、以及如何直接进入 STDF…没有页面给出 Error Map→STDF 的明确链路』，并称三者关系必须由分散页面综合。但 raw 的 02.07.05.05_ScanTest__scan_tml.htm（topic 120374）原文为：'Performs a functional test using the specified primaries, retrieves the fail cycles on the scanPins from the error map and sends them to the EDL stream for logging in STDF-V4/2007 format.' 这一句同时给出 error map→EDL→STDF 的链路；02.07.04.01.244.15_TESTSET__.judgeAndLog_ScanTest.htm 的示例也以 ERROR_MAP_TEST 取失败后 judgeAndLog_ScanTest 写 STDF（该页说明需设置 STDF V4/2007 且发生错误才会创建 data log 条目）。故 absence 结论不成立。kp17 的层次区分（error map 是机内数据源，EDL/STDF 是日志格式）仍与该页一致，不必推翻；建议修订 uncovered，并考虑补一条链路 key point。",
+      "author_source": "draft uncovered[0]/[1]（未给 source；kp17 依据 02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm）",
+      "reviewer_source": "02_System_reference/02.07.05.05_ScanTest__scan_tml.htm"
+    }
+  ],
+  "overall": "17 条 key point 逐条核对：quote 全部能在 raw 对应 topic 逐字匹配，结论均有原文支撑（kp16/kp17 的推断也已标注）。唯一实质分歧：draft 的 uncovered 关于『文档没有 Error Map→STDF 明确链路』的 absence 结论被 02.07.05.05_ScanTest__scan_tml.htm 证伪，该页一句话给出 error map→EDL stream→STDF-V4/2007 的链路；因此『三者关系必须由分散页面综合』也偏强。建议修订 uncovered（并考虑补一条链路 key point）后再定稿。",
+  "recommended_action": "revise"
+}

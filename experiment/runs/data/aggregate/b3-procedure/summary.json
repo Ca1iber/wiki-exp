@@ -1,0 +1,158 @@
+{
+  "runs_scored": 36,
+  "tasks": 9,
+  "by_arm": {
+    "html": {
+      "n": 18,
+      "total_mean": 4.444,
+      "total_sd": 0.705,
+      "结论正确_mean": 1.833,
+      "给出依据_mean": 1,
+      "出处正确_mean": 0.944,
+      "后果完整_mean": 0.667,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 68421,
+      "cache_read_tokens_mean": 356856.889,
+      "output_tokens_mean": 5689.778,
+      "total_tokens_mean": 430967.667,
+      "thinking_tokens_mean": 2500,
+      "cost_usd_mean": 0.662778,
+      "cost_usd_total": 11.930002,
+      "num_turns_mean": 19.222,
+      "tool_calls_mean": 18.222,
+      "reads_mean": 11.111,
+      "greps_mean": 3.5,
+      "unique_read_files_mean": 9.111,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0.667,
+      "wiki_reads_mean": 9.778,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 2.778,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 161924.167,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1.444,
+      "failed_reads_mean": 1.333,
+      "read_dirs_mean": {
+        "(root)": 1.06,
+        "concepts": 0.56,
+        "constraints": 0.28,
+        "mappings": 0.78,
+        "objects": 5.22,
+        "stages": 1.22
+      },
+      "grep_modes_mean": {
+        "content": 2.33,
+        "count": 0.06,
+        "files_with_matches": 1.11
+      }
+    },
+    "md": {
+      "n": 18,
+      "total_mean": 4,
+      "total_sd": 0.686,
+      "结论正确_mean": 1.556,
+      "给出依据_mean": 1,
+      "出处正确_mean": 0.944,
+      "后果完整_mean": 0.5,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 91120.778,
+      "cache_read_tokens_mean": 650652.444,
+      "output_tokens_mean": 8975.389,
+      "total_tokens_mean": 750748.611,
+      "thinking_tokens_mean": 4629.944,
+      "cost_usd_mean": 1.005315,
+      "cost_usd_total": 18.095667,
+      "num_turns_mean": 23.278,
+      "tool_calls_mean": 22.278,
+      "reads_mean": 11.333,
+      "greps_mean": 6.389,
+      "unique_read_files_mean": 9.556,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0.556,
+      "wiki_reads_mean": 10.111,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 5.222,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 214595.556,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1.389,
+      "failed_reads_mean": 1.222,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 0.39,
+        "constraints": 0.5,
+        "mappings": 0.78,
+        "objects": 5.5,
+        "stages": 1.39
+      },
+      "grep_modes_mean": {
+        "content": 4.5,
+        "files_with_matches": 1.89
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "level-fixedflow-001",
+      "html": 5,
+      "md": 4,
+      "diff_md_minus_html": -1
+    },
+    {
+      "task_id": "pattern-sequencer-001",
+      "html": 3.5,
+      "md": 4.5,
+      "diff_md_minus_html": 1.0
+    },
+    {
+      "task_id": "pin-multisite-001",
+      "html": 5,
+      "md": 5,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "project-setup-001",
+      "html": 4.5,
+      "md": 4,
+      "diff_md_minus_html": -0.5
+    },
+    {
+      "task_id": "results-read-001",
+      "html": 4,
+      "md": 4,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "run-startdebug-001",
+      "html": 4.5,
+      "md": 4.5,
+      "diff_md_minus_html": 0.0
+    },
+    {
+      "task_id": "testflow-editrun-001",
+      "html": 3.5,
+      "md": 3.5,
+      "diff_md_minus_html": 0.0
+    },
+    {
+      "task_id": "testmethod-dctest-001",
+      "html": 5,
+      "md": 3,
+      "diff_md_minus_html": -2
+    },
+    {
+      "task_id": "timing-fixedflow-001",
+      "html": 5,
+      "md": 3.5,
+      "diff_md_minus_html": -1.5
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 9,
+    "mean_diff_md_minus_html": -0.444,
+    "md": 1,
+    "html": 4,
+    "tie": 4
+  }
+}

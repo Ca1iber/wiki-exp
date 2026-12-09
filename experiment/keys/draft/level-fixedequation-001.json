@@ -1,0 +1,181 @@
+{
+  "task_id": "level-fixedequation-001",
+  "question": "fixed level setup 和 equation-based level setup 有什么区别？各自适合什么场景？",
+  "scope": "SmarTest 7 的 level setup：fixed level setup 与 equation based level setup 的定义、数据组织方式、运行/选择方式与适用场景。仅依据 raw 文档；超出该范围的内容不计。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "两种 level setup 的目标相同：都是给 level 资源（drive levels、compare levels、load currents、power supply voltage）赋值，区别不在目标而在实现方式。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "The goal of a level setup is to assign values to the level resources like drive levels, compare levels, load currents, power supply voltage."
+    },
+    {
+      "id": "kp2",
+      "point": "fixed level setup 使用固件命令，把 level 值作为常量写在每一个 level set 内（是固定常数，不是表达式）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "For a fixed level setup, you use firmware commands to specify the level values as constants within every level set."
+    },
+    {
+      "id": "kp3",
+      "point": "fixed level setup 的命令覆盖 driver amplifier 与 receiver comparator 电压、termination mode、load current、clamp 电压，并定义 device power supply (DPS) 的电压等级。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "The fixed level setup commands specify the required driver amplifier and receiver comparator voltage levels, set termination modes, load currents, or the clamp voltage. They also define the device power supply (DPS) voltage levels."
+    },
+    {
+      "id": "kp4",
+      "point": "自 SmarTest 7.4.1T 起 fixed level setup 的支持已停止（discontinued）；文档推荐 SmarTest 7.2 及以上所有版本改用 equation based level setup。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions."
+    },
+    {
+      "id": "kp5",
+      "point": "equation based level setup 中，level 由表达式决定；表达式由变量（和常量）通过算术与逻辑运算符构成。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "With equation based level setup, the levels are determined by expressions that are built up from variables (and constants) by arithmetic and logical operators."
+    },
+    {
+      "id": "kp6",
+      "point": "equation based 允许以通用形式定义不同参数之间的依赖关系，因此比 fixed 更灵活。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "This allows you to define dependencies between different parameters in a general form and provides more flexibility."
+    },
+    {
+      "id": "kp7",
+      "point": "文档给出的动机是：fixed level setup 不能满足许多应用的需求，因此 SmarTest 另外提供功能更强的 equation based level setup。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "Because a fixed level setup does not satisfy the requirements of many applications, SmarTest also provides the more powerful equation-based approach to level setup."
+    },
+    {
+      "id": "kp8",
+      "point": "equation based level setup 中，setup 元素属于更大的数据块，作为整体下载到测试系统（而不是逐条固件命令设置）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04_Data_Organization_of_Equation_Based_Levels.htm",
+      "quote": "In equation based level setup, the setup elements are part of larger data blocks which are downloaded to the test system as a whole."
+    },
+    {
+      "id": "kp9",
+      "point": "equation based level setup 的构成要素是 Expressions、equation variables、spec variables。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.01_Elements_of_Equation_Based_Level_Setup.htm",
+      "quote": "to set up voltage levels based on equations you use the following elements: Expressions, equation variables, spec variables."
+    },
+    {
+      "id": "kp10",
+      "point": "使用 equation variables 时，必须建立 equation system（在 equation editor 中）来确定这些变量的值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.01_Elements_of_Equation_Based_Level_Setup.htm",
+      "quote": "If you use equation variables you have to set up an equation system (in the equation editor) which determines the values of the equation variables."
+    },
+    {
+      "id": "kp11",
+      "point": "使用 spec variables（specs）时，必须在 Spec Tool 中给这些变量赋值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.01_Elements_of_Equation_Based_Level_Setup.htm",
+      "quote": "If you use spec variables (specs) you have to assign values to these variables in the Spec Tool."
+    },
+    {
+      "id": "kp12",
+      "point": "equation based 的 level equation set 采用模块化组织，必需模块为：equation set number、Specs module、Equations module、DPS module、Level sets module，外加在 Spec Tool 中定义的 Spec Sets。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02_Structure_of_an_equation_based_level_setup.htm",
+      "quote": "The required modules of a level equation set are: Equation set number Specs module Equations module DPS module Level sets module plus Spec Sets (defined in Spec Tool)"
+    },
+    {
+      "id": "kp13",
+      "point": "运行使用 equation based level sets 的测试时，必须选择三项：一个 level equation set、该 equation set 中的一个 level set、一个 spec set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.03_Testing_with_equation_based_level_sets.htm",
+      "quote": "When you run a test with equation based level sets you must select the following items: one level equation set (remember, you can define more than one equation set) one level set of the selected equation set (an equation set can contain several level sets) one spec set (an equation set can be associated with several spec sets)"
+    },
+    {
+      "id": "kp14",
+      "point": "equation based 中的表达式可以退化为一个固定值（例如 vol = 0.2），所以 equation based 同样能表达常量，并非只能用变量或公式。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.04.02.06_Level_sets.htm",
+      "quote": "An expression can be reduced to a fixed value."
+    },
+    {
+      "id": "kp15",
+      "point": "把多套 level/DPS sets 存在同一个 level setup file 中时，加载会把文件内所有 setup 一起装入硬件；运行时切换 level setup 只需换用已在硬件中的 set，无需重新编程或重载。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.14.02.01_The_advantage_of_using_level_setup_file_to_store_all_the_level_sets.htm",
+      "quote": "The big advantage of having several alternative setups in a single file is that when you load the file, all the setups within that file are loaded into hardware together. So to change the level setup, or DPS setup, you just have to switch one set in the hardware for another set which is already resident in the hardware."
+    },
+    {
+      "id": "kp16",
+      "point": "推断出的选择建议：SmarTest 7.2 及以上的新设置应使用 equation based；fixed 只应出现在维护既有 legacy 设置、且版本不高于 7.4.1T 的场合。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions."
+    },
+    {
+      "id": "kp17",
+      "point": "推断出的 fixed 适用边界：fixed 只适合每个 level set 内所有 level 值都是固定常量、且不需要参数间依赖的简单设置。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05_Data_Organization_of_Fixed_Levels.htm",
+      "quote": "For a fixed level setup, you use firmware commands to specify the level values as constants within every level set."
+    }
+  ],
+  "accept": [
+    "fixed level setup 用固件命令把 level 值以常量形式写进每个 level set",
+    "equation based level setup 用由变量/常量经算术和逻辑运算符构成的表达式来定义 level",
+    "equation based 能表达 Vcc - 0.5 这类参数间依赖，fixed 只能给常数",
+    "SmarTest 7.4.1T 起停止支持 fixed，7.2 及以上所有版本推荐 equation based",
+    "equation based 按模块组织（equation set、Specs、Equations、DPS、Level sets，加 Spec Sets），并作为数据块整体下载",
+    "运行 equation based 测试需选一个 equation set、一个 level set、一个 spec set",
+    "equation based 的表达式可以退化为固定值，因此也能表达常量"
+  ],
+  "reject": [
+    "声称 fixed level setup 使用表达式或变量来定义 level",
+    "声称 equation based level setup 不能使用常量、只能使用变量",
+    "声称 fixed level setup 在 SmarTest 7.4.1T 之后仍被支持或仍被推荐",
+    "声称 fixed level setup 只支持到 SmarTest 7.2（文档只说 7.4.1T 停止支持）",
+    "声称两种 setup 能设置的 level 资源类型不同（如 fixed 只能设 drive、equation based 只能设 compare）",
+    "声称 equation based 测试不需要 spec set",
+    "声称 fixed level set 的数量没有上限",
+    "编造 raw 无据的具体行业、器件或应用作为 fixed 的适用场景"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1、kp2、kp5：说清 fixed 是每套 level set 内的常量、equation based 是由变量/常量经运算符构成的表达式；若只说“一个简单一个复杂”而没说出常量与表达式的差别，不给满分。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "引用文档的规则或原句作为依据，例如 “constants within every level set”、“expressions … built up from variables (and constants) by arithmetic and logical operators”、“part of larger data blocks which are downloaded … as a whole”，而不是仅凭印象概括。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持对应结论：fixed 侧为 Data Organization of Fixed Levels（或 Create a fixed level set），equation 侧为 Data Organization of Equation Based Levels、Elements/Structure of an equation based level setup、Testing with equation based level sets。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "覆盖 kp4、kp13、kp15 等后果：7.4.1T 起 fixed 停止支持、7.2+ 推荐 equation based；equation based 需选 equation set + level set + spec set，并以数据块整体下载/模块化组织；能提到 level setup file 多套 set 的运行期切换更好。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（例如编造 fixed 的具体适用行业、声称两者可设置的资源类型不同、声称 fixed level set 无数量上限、声称 7.4.1T 后仍推荐 fixed）扣 1 分，总分下限 0。"
+    }
+  ],
+  "uncovered": [
+    "文档没有正面列出 fixed level setup 的适用场景或优点清单；只能从“常量”与“不能满足许多应用需求”间接推断。",
+    "文档未说明同一个测试程序中能否混用 fixed 与 equation based level setup。",
+    "文档未给出从 fixed 迁移到 equation based 的具体迁移步骤。",
+    "文档未比较两者在运行速度、硬件资源占用、编译/下载时间上的优劣；仅说把多个 set 放在同一类文件组织方式可优化测试吞吐。",
+    "文档未说明 equation based level setup 最早从哪个 SmarTest 版本可用（相关页 Functional changes 仅标 Introduced before SmarTest 6.3.2）。",
+    "文档未说明 7.4.1T 之后使用 fixed level setup 的具体行为（是报错、忽略还是仅不再支持）。"
+  ],
+  "notes": "核心对比取自 02_System_reference/02.06_Command_Reference 下两页：Data Organization of Fixed Levels（56936）与 Data Organization of Equation Based Levels（56938）。02_System_reference/02.08 下有同内容的 GUI 版副本（如 Equation based level setup，topic 16859；Structure of an equation based level setup，topic 16878），引用统一取 02.06 版本，避免重造重复 key point。56936 与 Create a fixed level set（10639）都有同一条 discontinued note，措辞一致，不是矛盾。kp14 与 fixed 的“常量”说法不矛盾：56950 明说表达式可退化为固定值，说明 equation based 涵盖常量表达。kp15 所在页（57301）在 16859（Equation based level setup）的 Subtopics 之下，故按 equation based 语境记录；其“切换 set”由 sequencer 控制，10639 对 fixed 也说 sequencer controls the use of level sets，因此没有把“运行期切换”写成 equation based 独有的差异。kp16 的推理链：文档说 7.4.1T 起 discontinued 且 7.2+ 推荐 equation based → 7.2+ 新设置选 equation based，fixed 只用于维护既有 legacy 设置。kp17 的推理链：fixed 的值是每套 level set 内的常量（56936）+ fixed 不能满足许多应用需求（56938）→ fixed 仅适合无参数依赖的常量型简单设置；该条明确标 inference。文档没有为 fixed 给出正面使用建议，故未把任何具体行业/器件写成适用场景。"
+}

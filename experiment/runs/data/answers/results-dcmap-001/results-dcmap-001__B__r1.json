@@ -1,0 +1,247 @@
+{
+  "run_id": "results-dcmap-001__B__r1",
+  "task_id": "results-dcmap-001",
+  "trace": "步骤 1：先读 `index.md`，在「阶段」里定位到 `results`（Results / 数据与判定），在「映射」里定位到 `mapping-results`；因为 Error Map 的记录配置命令都在 Test Result Commands 章。\n\n步骤 2：读了以下页面：\n- `stages/results.md`：`02.06.11.02` L1 命令表逐条给出 `DCGM`/`DCRP`/`DCRM`/`DCRT` 的一句话作用与出处；「最小可用示例」给出逐字命令例（`DCGM ALL,STRT,NONE`、`DCRP EMAP,0,(@)`、`DCRM EMAP,8,PF,(@)`、`DCRT RAM,(@)` 等）；「概念与走查文档覆盖」表把记录参数拆成六个概念页（记录模式 / 记录位置 / 粒度 / 错误码分辨率 / detailed map 位置 / overview 压缩因子）。\n- `objects/error-map-tool.md`、`objects/error-map.md`：确认 detailed/overview 两种 map 的分工、默认内部 TP、detailed 可放外部 RDRAM。\n- `mappings/mapping-results.md`：给出 GUI / L1 / L2 的对齐关系，并明确 `DCRM` 的 `EMAP` 子式与 `OVEM` 子式分别对应什么（含 `DCRM OVEM,LMAP` / `DCRM OVEM,FCM` 实际用例）。\n- `objects/result-configuration.md`：L2 的 `RESULT_CONFIGURATION` 参数取值（RPC1/2/4/6/8、1/2 bit、TP/RAM 等），用于印证 L1 参数语义。\n\n步骤 3：页面之间有一处明确冲突——`DCRP` 的语法 `DCRP {error_map_pos},{(ref_port)}`（无 `EMAP` 参数）与示例 `DCRP EMAP,0,(@)` 不一致，`stages/results.md` 自己已把这条列为「文档差异，两说并列，不自行选一个」。我按同样口径并列呈现，不替文档裁决。另外 overview 压缩口径（每 2000 cycle / 16 的倍数 / 默认 4096）三处说法不同，也照原样记差异。",
+  "final_answer": "结论先行：这四条都是 **`FTST?` 执行前**的 Error Map 记录配置命令，合起来覆盖「六个记录参数」——`DCGM` 管记录模式（并决定位置怎么解释）、`DCRP` 管记录位置、`DCRM` 管粒度/错误码位宽/overview 压缩、`DCRT` 管 detailed map 存哪里。\n\n| 命令 | 配置 Error Map 的什么 | 主要参数（wiki 所载） |\n|---|---|---|\n| `DCGM` | **detailed map 的记录模式**，以及 **`DCRP` 位置的解释方式**（detailed 与 overview 各一个解释开关） | 参数 1：记录模式 `ALL`／`FAIL`／`STRD`；参数 2：detailed 位置解释 `STRT`／`HALT`／`NONE`；参数 3：overview 位置解释 `HALT`／`NONE`。示例：`DCGM ALL,STRT,NONE`、`DCGM ALL,HALT,NONE`、`DCGM FAIL,STRT,NONE` |\n| `DCRP` | **Error Map 的记录位置**（start 或 stop），cycle 计数用参考 port；位置的最终含义由 `DCGM` 决定 | 参数 1：`error_map_pos`（cycle 位置）；参数 2：`ref_port`（参考 port，多 port 时决定按哪个 port 计 cycle；单 port start label 必须用默认 `@`）。示例 `DCRP 3360,(P1)`、`DCRP 102400,(@)` |\n| `DCRM` | **两张 map 的记录细节**：`EMAP` 子式配 detailed 的每 cycle 结果数、错误码位宽、sub-cycle 映射；`OVEM` 子式配 overview 的压缩模式与压缩因子 | `EMAP`：结果数/cycle = 1／2／4／6／8；code 位宽 1 bit（`PF`）或 2 bit（`PFC`）；可选 sub-cycle 映射串（如 `\"c1:2 c2:4 c3:6 c4:8\"`）。`OVEM`：压缩模式 `FCM`／`LMAP`／`BFLM`，加压缩因子（`FCM` 因子必须能被 16 整除，默认 4096）。示例 `DCRM EMAP,8,PF,(@)`、`DCRM 1,PFC`、`DCRM EMAP,4,PF,\"c1:2 c2:4 c3:6 c4:8\",(@)`、`DCRM OVEM,LMAP,,(@@)` |\n| `DCRT` | **detailed Error Map 的存放位置**：test processor（TP）还是外部存储器（RDRAM / vector memory） | 参数 1：位置 `TP`／`RAM`；参数 2：pin/port 列表（如 `(@)`、`(P1)`）。按 port 生效，`DCRT?` 可回读。示例 `DCRT RAM,(@)`、`DCRT TP,(P1)` |\n\n补充几条 wiki 明确写出的边界：\n\n- **作用对象不同**：`DCGM` 同时涉及 detailed 与 overview（位置解释）；`DCRP` 的 start/stop/ignore 解释对 detailed 与 overview 都适用，但 overview 只能解释成 stop 或 ignore；`DCRM` 的 `EMAP` 只对 detailed、`OVEM` 只对 overview；`DCRT` 只对 detailed map。\n- **时机**：参数作用在「the last executed test」或「the current configuration」上，属于执行前设定；配错后事后查 `EMAP?`/`ERMP?` 只是在读错的记录，不能补。\n- **容量联动**：detailed map 内部最多 8192 cycles，所以 `DCRT RAM` 用来扩容；能存多少 cycle 用 `DCRS?` 查（返回形如 `DCRS EMAP,8,PF,2048,(P1)`）。\n- **组合约束**：`DCRM` 的取值不能单独成立，必须落在 `CYRM`/`CYRP`/`DCRM` 的受支持组合表内；`FTST?` 会拒绝不支持的组合。`DCRM 8` 在 Pin Scale 上只给 1 bit，要 2 bit edge 信息得 `DCRM 1,PFC` + `CYRM EDGE` + `CYRP MULT` 靠重复执行。\n- **`DCRP` 语法有文档差异**：命令页语法是 `DCRP {error_map_pos},{(ref_port)}`（参数表无 `EMAP`），但多处示例写 `DCRP EMAP,0,(@)`。wiki 明示「两说并列，不自行选一个」，实机用法需验证。",
+  "citations": [
+    "stages/results.md",
+    "mappings/mapping-results.md",
+    "objects/error-map-tool.md",
+    "objects/error-map.md",
+    "objects/result-configuration.md"
+  ],
+  "uncertainty": "- **wiki 未收录这四条命令的独立命令页**：没有 `DCGM`/`DCRP`/`DCRM`/`DCRT` 的对象页，也没有逐字语法/参数表；每条只有 `stages/results.md` 的一句汇总 + 若干示例。完整参数位置、全部可选值、pin list 的写法（`DCGM` 示例里没出现 pin list）在 wiki 中未覆盖，需查 raw（`02.06.11.02.09`／`.10`／`.11`／`.13`）。\n- **`DCRP` 语法与示例冲突**，wiki 未裁决；无法从当前 wiki 判断 `EMAP` 是否为合法首参。\n- **`DCGM` 的第一个参数 `STRD` 的含义** wiki 未解释（只列在取值表里）；`FAIL`/`ALL` 与 acquire failure / cycle oriented 的对应属推断。\n- **`DCRM` 的 `PF` / `PFC` 完整取值与含义** wiki 未给定义表，只能从「1 bit 用 `PF`、2 bit edge 用 `PFC`」的示例反推。\n- **overview 压缩口径三处不一致**（每 2000 cycle / 16 的倍数 / 默认 4096），wiki 明确记为文档差异，未合并。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "DCGM|DCRM|DCRT|DCRP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mapping-results.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\error-map-tool.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\result-configuration.md",
+        "pattern": "DCGM|DCRM|DCRT|DCRP",
+        "-C": 20
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\results.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "pattern": "DCGM|DCRP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "-C": 15
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*dc*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index-objects.md",
+        "pattern": "DCGM|DCRM|DCRP|DCRT|Error Map",
+        "-C": 2
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\results.md",
+        "offset": 545,
+        "limit": 213
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*error*map*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "files_with_matches",
+        "pattern": "Digital Compare Global Mode|Digital Compare Result Mode|Digital Compare Result Positioning|Digital Compare Result Target",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-C": 4,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-results.md",
+        "pattern": "DCGM|DCRP|DCRM|DCRT"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\error-map.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-C": 6,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects",
+        "pattern": "DCGM|DCRP|DCRM|DCRT"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*record*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-C": 3,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "pattern": "recording mode for detailed|Recording parameters|Result granularity|Location of the detailed"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-C": 3,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "pattern": "PFC|4096|BFLM|STRD",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\results.md",
+        "pattern": "raw/|tdc-html/raw"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-results.md",
+        "pattern": "raw/|tdc-html/raw"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\result-configuration.md",
+        "limit": 70
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-C": 8,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\dps-aux-task.md",
+        "pattern": "DCGM"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-C": 8,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\dps-aux-pin-task.md",
+        "pattern": "DCGM"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-C": 2,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\constraints",
+        "pattern": "DCRM|DCRT|DCGM|DCRP|Error Map",
+        "head_limit": 40
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "DCGM, DCRP, DCRM, DCRT — these look like Error Map commands. Let's search.",
+    "The question asks about DCGM, DCRP, DCRM, DCRT — \"分别配置 Error Map 的什么？主要参数有哪些？\" These are likely result commands. Let's look at stages/results.md and mapping-results.md.",
+    "Let me read the rest of stages/results.md, particularly the sections about DCGM/DCRP/DCRM/DCRT details. But maybe there are dedicated object pages for these commands. Let me check index-objects.md and objects for dc*.md.\n\nLet me look at the L1 section for details already in the part I read: lines 344-348 give brief. I need \"主要参数有哪些\" — details of parameters. Let me look for object pages.",
+    "No object pages for DCGM etc. Let me read the rest of stages/results.md, especially L1 detail sections. Also check the mapping page for DCGM/DCRP etc rows.\n\nLet me read stages/results.md offset 545.",
+    "The stage page gives brief summaries but not detailed parameters. I need to answer \"分别配置 Error Map 的什么？主要参数有哪些？\" — likely there are dedicated pages elsewhere. Let me check if there's a page dedicated to Error Map recording config, maybe concepts/error-map... Let me glob.",
+    "No dedicated command pages. So the stage page + mapping page is the main source. But maybe there are more detailed entries in the mapping page (mapping-results.md). Let me grep DCGM in mapping-results with context.",
+    "Now I need actual parameter details for DCGM, DCRM, DCRP, DCRT. The stage page gives brief summaries:\n\n- DCGM: detailed map 记录模式（ALL/FAIL/STRD）和 DCRP 位置的解释方式（detailed STRT/HALT/NONE, overview HALT/NONE）\n- DCRM: EMAP 设每 cycle 结果数（1/2/4/6/8）、1/2 bit code、sub-cycle；OVEM 设压缩模式（FCM/LMAP/BFLM）与因子\n- DCRP: 记录位置（start 或 stop），用 ref_port 计 cycle; actual interpretation by DCGM\n- DCRT: detailed Error Map 存 TP 还是外部 RAM（RDRAM/vector memory）；按 port\n\nBut \"主要参数有哪些\" — need more detail. Maybe there is a concept page like \"configuring-error-map-recording\" or section in mapping page with parameter-level mapping. Let me grep for DCGM in the whole repo with context but only on non-raw pages, e.g., objects/alphabetical-list-of-flags.md, execution-context.md, dps-aux-task.md. Those probably mention DCGM in a different context. Let me check other files: objects/result-configuration.md, objects/get-functional-result.md, objects/execution-context.md.\n\nLet me grep DCGM in those files.",
+    "The wiki doesn't seem to have detailed syntax for DCGM/DCRM/DCRP/DCRT beyond the stage page's one-line summaries plus examples. But the question asks \"主要参数有哪些\" — I should use what's in the wiki. Let me check the stage page L1 section more carefully — it already had one-line summaries. Maybe there's a page for the concepts \"Configuring the Error Map recording\" that lists parameters. Search for \"记录参数\" or \"recording parameter\" pages. Let me check index-constraints or concepts.\n\nGlob for files with \"error-map-recording\" or \"recording\".",
+    "No dedicated page. So the answer must come from the stage page's L1 one-liners and examples, plus maybe objects/result-configuration.md which has the L2 parameter model. The question asks \"DCGM、DCRP、DCRM、DCRT 分别配置 Error Map 的什么？主要参数有哪些？\" This maps to the \"Recording parameters 六个记录参数\" — likely the six recording parameters are: recording mode, recording position, result granularity, error code resolution, location of detailed Error Map, compression factor. Those six are covered by the commands:\n- DCGM → recording mode (detailed) + interpretation of position (for both detailed/overview)\n- DCRP → recording position\n- DCRM → result granularity, error code resolution, compression factor (ovem)\n- DCRT → location (TP/RAM)\n\nThis exactly matches the six recording parameters concept. So the answer can be structured.\n\nNow the parameter details:\n- DCGM syntax: DCGM {record_mode},{detailed_pos},{overview_pos},{(pinlist)}? We only know \"DCGM ALL,STRT,NONE\", \"DCGM FAIL,STRT,NONE\", \"DCGM ALL,HALT,NONE\". So first param: ALL/FAIL/STRD; second: STRT/HALT/NONE (detailed position interpretation); third: HALT/NONE (overview position interpretation). Note stage page says \"（`ALL`/`FAIL`/`STRD`）\". Interesting — ALL, FAIL, STRD. Possibly \"STRD\" = standard? Actually DCGM with ALL/FAIL/STRD: ALL=cycle-oriented all; FAIL=acquire failure; STRD=standard? Hmm, but \"STRD\" may be \"standard\" default. I'll report as documented.\n\n- DCRP: {error_map_pos},{(ref_port)}; position start or stop, ref_port; syntax discrepancy — example `DCRP EMAP,0,(@)` has EMAP. Stage page records discrepancy. Note DCRP uses `ref_port` for cycle counting. The position interpretation by DCGM.\n\n- DCRM: two subforms: `DCRM EMAP,{number_of_results},{code},[{sub_cycles}],{(pinlist)}` and `DCRM OVEM,{compression_mode},[{factor}],{(pinlist)}`. Parameters: number of results per cycle 1/2/4/6/8; 1 or 2 bit code (PF = 1 bit pass/fail? \"PF\" likely 1 bit; \"PFC\" 2-bit with 3 codes); sub_cycles string like \"c1:2 c2:4 c3:6 c4:8\"; OVEM modes FCM/LMAP/BFLM with factor; FCM factor must be multiple of 16, default 4096.\n\n- DCRT: {location},{(pinlist)}; TP or RAM.\n\nLet me verify some specifics from the wiki. Search for \"PFC\" and \"FCM\" and \"4096\" in wiki pages (non-raw). Also check objects/result-configuration.md for parameter names. Let me grep for \"PF\" / \"PFC\" / \"4096\" / \"FCM\".",
+    "Not much. The wiki hasn't detailed parameter syntax for these commands beyond stage page. Let me check whether \"raw\" pointers exist and whether I should read raw. The rules: pages may contain raw pointers - only allowed to read the pointed file. The stage page cites source paths but those are `sources:` metadata, not raw pointers within text. The `mapping-results.md` had raw pointers? Let me check if any page points to raw files relevant to DCGM/DCRM. Search for \"raw:\" patterns with 130xxx numbers related. In mapping-results.md, line 424 references command syntax \"见 02.06.11.02.10\". No raw pointer.\n\nWait — the wiki directory may have `tdc-html/raw/`? Let me check structure briefly. Actually the rule says raw pointers appear as `raw/...` or `tdc-html/raw/...`. If no page points to raw files for these commands, I can't read them.\n\nLet me check if there are any raw pointers in relevant pages. Grep \"raw:\" in stages/results.md and mappings/mapping-results.md.",
+    "No raw pointers. So answer only from wiki.\n\nLet me double check whether there are other pages with detailed parameter descriptions, e.g. objects/result-configuration.md contains L2 parameter model with names. Let me read the top of that page to see if it lists parameter semantics (result width, number per cycle, granularity, storage). That could help \"主要参数\" for the corresponding L1 commands.\n\nAlso maybe check concepts/error-map-recording? No such file. Glob objects/result-configuration exists. Let me read its \"是什么\" section.",
+    "This L2 page confirms parameter semantics: numberOfResultsPerCycle RPC1/2/4/6/8 default RPC1; resultWidth 1/2 bit; storage TP/RAM; edgeToResultMapping; resultGranularity cycle/edge; exception pin lists; etc.\n\nBut the user specifically asks about L1 commands DCGM, DCRP, DCRM, DCRT and their main parameters. The wiki's stage page provides the mapping. I should answer with what's documented, flagging that dedicated command syntax pages are absent from the wiki (only command-level one-liners + examples).\n\nLet me double-check if there are constraint pages like index-constraints that mention DCGM param constraints. Grep DCGM in index-constraints? Already searched all files: files_with_matches earlier: mappings/mapping-results.md, objects/error-map-tool.md, objects/get-functional-result.md, objects/execution-context.md, objects/dps-aux-task.md, objects/dps-aux-pin-task.md, objects/alphabetical-list-of-flags.md, objects/result-configuration.md, stages/results.md. We've covered those relevant. Let me check the DCGM mention in objects/result-configuration.md? grep found only DCRM. DCGM in dps-aux-task was FW_TASK examples. Let me check \"DCGM\" in dps-aux-task context.",
+    "DCGM only appeared in execution-context reference and stage page? Earlier grep files_with_matches listed dps-aux-task (DCRM only). Fine.\n\nCheck whether index-constraints has relevant constraints (e.g., DCRM combination table). Let me quickly grep in index-constraints for Error Map.",
+    "No constraints. Now compose answer.\n\nI need to be precise about what wiki says:\n\nDCGM:\n- 作用：设 detailed map 的记录模式（ALL / FAIL / STRD）和 DCRP 位置的解释方式（detailed: STRT / HALT / NONE；overview: HALT / NONE）。\n- 示例：`DCGM ALL,STRT,NONE`、`DCGM ALL,HALT,NONE`、`DCGM FAIL,STRT,NONE`。\n- 参数：param1 record mode; param2 detailed position interpretation; param3 overview position interpretation. Pin list optional (examples use no pinlist; `(@)` default).\n\nNote: wiki doesn't explicitly give full syntax. It says \"参数都作用在 last executed test 或 current configuration\".\n\nDCRP:\n- 设 Error Map 记录位置（start 或 stop），用 ref_port 计 cycle。实际解释由 DCGM 决定。\n- 语法 per wiki's L1 note: `DCRP {error_map_pos},{(ref_port)}`; no EMAP parameter, but examples use `DCRP EMAP,0,(@)` — inconsistency recorded.\n- 主要参数：error_map_pos (起始/终止 cycle 位置，具体 start/stop 由 DCGM 解释)；ref_port（参考 port，多 port 时决定计数参照；单 port start label 必须用默认 `@`）。\n- 注意 DCGM 决定 position 解释；非标准 sequencer mode 下位置被忽略并 warning。\n\nDCRM:\n- 配置 Error Map 的两套内容：detailed（EMAP）与 overview（OVEM）。\n- EMAP 参数：每 cycle 结果数（1/2/4/6/8）、1/2 bit code（示例 PF；PFC 用于 2-bit edge 检索）、sub-cycle 映射字符串（如 \"c1:2 c2:4 c3:6 c4:8\"）。\n- OVEM 参数：压缩模式 FCM / LMAP / BFLM，加压缩因子；FCM 因子必须被 16 整除，默认 4096。\n- 示例 `DCRM EMAP,4,PF,\"c1:2 c2:4 c3:6 c4:8\",(@)`; `DCRM 1,PFC`; `DCRM OVEM,LMAP,,(@@)`; `DCRM OVEM,FCM,,(@@)`.\n- 约束：组合受 CYRM/CYRP/DCRM 表限制；DCRM 8 在 Pin Scale 只 1 bit。\n\nDCRT:\n- 设 detailed Error Map 存 TP 还是外部 RAM（RDRAM/vector memory）；按 port 生效；DCRT? 回读。\n- 参数：location（TP / RAM）；pinlist/port list（`(@)`）。\n- 示例 `DCRT RAM,(@)`, `DCRT TP,(P1)`.\n- 相关容量：DCRS? 查能存多少 cycle；外部可用量受其他数据占用。\n\nAlso should explain the 6 recording parameters grouping: DCGM covers recording mode + position interpretation; DCRP position; DCRM granularity, code resolution, overview compression; DCRT location. Might mention the wiki's concept table maps six recording parameters: recording mode (detailed), recording position, result granularity, resolution of error code, location of detailed Error Map, compression factor for overview.\n\nAlso note the commands are pre-run configuration (before FTST?).\n\nAlso DCGM syntax examples show no pinlist, and pinlist param? Stage page line 224 says parameters act on \"last executed test\" or \"current configuration\". I shouldn't invent pinlist for DCGM. Actually examples `DCGM ALL,STRT,NONE` have 3 params and no pinlist. In the mapping example `DCGM FAIL,STRT,NONE`. So I'll say wiki only shows 3 positional params, may accept pin list per general convention — but that's not documented, so avoid.\n\nSimilarly DCRP `DCRP 0,(@)`? Example `DCRP EMAP,0,(@)`, `DCRP 3360,(P1)`, `DCRP 102400,(@)`. So `DCRP 3360,(P1)` is {pos},(pins) — consistent with error_map_pos, ref_port? Hmm: `DCRP 3360,(P1)` — second field `(P1)` pinlist. `DCRP EMAP,0,(@)` — EMAP, 0, (@). So the discrepancy is real. I'll describe both.\n\nDCRT examples: `DCRT RAM,(@)`, `DCRT TP,(P1)`, plus `DCRT?`.\n\nNow what \"main parameters\" to present. Given wiki limitation, present as documented plus flag no full syntax table in wiki.\n\nAlso mention L2 equivalent RESULT_CONFIGURATION as related (optional). The question is about L1 commands; maybe briefly mention L2 correspondence is in mapping page. But keep focused.\n\nAlso \"Error Map\" — DCGM/DCRP/DCRM/DCRT configure detailed vs overview:\n- DCGM: both (detailed mode + position interpretation for both detailed/overview)\n- DCRP: position — primarily detailed; overview can only be interpreted as stop/ignore (per Recording position concept: \"detailed 可把位置解释为 start/stop/ignore；overview 只能当 stop 或 ignore\")\n- DCRM: both (EMAP detailed; OVEM overview)\n- DCRT: detailed only.\n\nThat's a key nuance. Good.\n\nLet me draft Trace:\n1. index.md → results stage, mapping-results.\n2. Read stages/results.md (L1 table + config examples), objects/error-map-tool.md, objects/error-map.md, mappings/mapping-results.md, objects/result-configuration.md.\n3. Conflicts: DCRP syntax discrepancy in stage page — record both, don't pick. Also overview compression descriptions differ (2000 cycles vs 16 multiples) — note.\n\nReferences:\n- [[stages/results.md]]\n- [[mappings/mapping-results.md]]\n- [[objects/error-map-tool.md]]\n- [[objects/error-map.md]]\n- [[objects/result-configuration.md]]\n\nUncertain:\n- wiki 没有收录 DCGM/DCRP/DCRM/DCRT 的独立命令页或完整语法/参数表（每条只在 stages/results.md 有一句汇总）；具体参数位置、可选值全貌、pin list 语法未覆盖，需查 raw 命令文档 02.06.11.02.09/.10/.11/.13。\n- DCRP 语法冲突。\n- DCGM 的 STRD 值含义未说明（可能 standard，wiki 未写）。\n- DCRM 的 code 参数 PF/PFC 的完整取值未说明。\n- overview 压缩口径不一致。\n\nLet me write final answer in Chinese, structured.\n\nFor each command, \"配置什么\" + \"主要参数\".\n\nAlso mention ordering: must configure before FTST?; writes apply to last executed test/current configuration.\n\nOne more check: Does the wiki document DCRM 6 results? \"每 cycle 结果数（1/2/4/6/8）\". Yes.\n\nAlso \"1/2 bit code\" — DCRM params: `EMAP,<n>,<code>,[sub_cycles],(pins)`. The code PF probably means pass/fail 1-bit; PFC 2-bit. Stage page line 226: \"用 `DCRM 1,PFC` + `CYRM EDGE` 靠重复执行（shots）取 2 bit edge code\". So PF vs PFC. I can state PF=1 bit, PFC=2 bit? Wiki says DCRM 1,PFC gives 2 bit edge code. And example DCRM 8,PF for 1 bit results (\"Record 1 bit results on edge level: DCRM EMAP,8,PF\"). So PF → 1 bit; PFC → 2 bit / three codes. That's supported well enough. But \"PF\" literal meaning (pass/fail) is inference; I can say wiki 示例里 1 bit 用 PF，2 bit edge 用 PFC.\n\nAlso DCGM \"STRD\" — appears where? stage line 344 says (ALL/FAIL/STRD). And \"改回 STRD\" in common errors line 717. So STRD is a sequencer mode standard? Actually line 717: \"当前是非标准 sequencer mode（EL/SE/SEEL/STSQ/STSV）| 改回 STRD\". Hmm, that's SQGB terminology. But DCGM first param list includes STRD. I'll report literally.\n\nNow, the answer \"主要参数\" could also mention the six recording parameters table (line 308) which is the conceptual frame. Good.\n\nWrite it."
+  ],
+  "tool_result_chars": 125071
+}

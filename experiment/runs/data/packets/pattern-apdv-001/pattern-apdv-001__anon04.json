@@ -1,0 +1,13 @@
+{
+  "anon_id": "pattern-apdv-001__anon04",
+  "task_id": "pattern-apdv-001",
+  "question": "`APDV` 命令的语法是什么？`cmd_No` 和 `vect_length` 参数分别表示什么？",
+  "trace": "步骤 1：先读 `index.md`，在「概念」节看到 [[command-reference]] 被定义为 `02.06` 整章 L1 固件命令字典的入口；对象索引里没有 APDV 独立页。\n步骤 2：用 Grep 在整库搜 `APDV`，命中 `concepts/command-reference.md`、`stages/pattern.md`、`constraints/label-edit-requires-tstl-selection.md` 三页（另有 raw 文件）。读 `command-reference.md` 的「语法 / 参数」节，得到 `APDV {cmd_No}, {vect_length}`，但参数表在页面里只是**表格指针**，指向 `tdc-html/raw/98313.htm` 的第一个有格子 `<table>`。按指针只读了该 raw 文件里的这段表（以及同一文档的 Syntax 段），补全两行参数释义。\n步骤 3：`command-reference.md` 里 APDV 因「跨章重复投放」出现两次（分别取自 `02.06.02.02.02` 与 `02.06.07.02.01` 两个子主题，raw 为 `98313.htm` / `98313_2.htm`），两处 Syntax 与参数首行**逐字一致**，无冲突，采信任一即可；`pattern.md` 只是把 APDV 列为 `02.06.07.02` 的 40 条 vector setup 命令之一，未给语法。",
+  "final_answer": "**`APDV`（APpenD Vectors）的语法是：**\n\n```\nAPDV {cmd_No}, {vect_length}\n```\n\n它的作用是**在 sequencer construct 的末尾追加向量**（raw 定义句：*The APDV (APpenD Vectors) command appends vectors at the end of a sequencer construct.*）。\n\n两个参数按 wiki 所引原文的参数表：\n\n- **`cmd_No`**：一个编号，用来标识该 label 所属端口 sequencer area 内的那条命令。要填**所选 label 内某条 `GENV` 或 `RPTV` 指令的命令号**（原文：*A number that identifies the command within the sequencer area of the port to which the label belongs. Enter the command number of a GENV or RPTV instruction within the selected label.*）\n- **`vect_length`**：要追加的向量条数，填 **0 到最大向量长度之间的整数**（原文：*The number of vectors you wish to append. Enter an integer in the range 0 to the maximum vector length.*）\n\nwiki 里的示例：`APDV 2,25` —— 表示向命令号为 2 的 sequencer construct 末尾追加 25 条向量，示例还特别提示「注意第 4 行 start address 的变化」。\n\n另外两处相关事实（wiki 有写）：APDV 属于 `02.06.07.02_List_of_vector_setup_commands` 那 40 条命令之一；并且**必须先 `TSTL` 把 label 选为编辑态，才能发 APDV**（约束页明确把 APDV 列为「规矩段与报错段两边都写」的 10 条命令之一）。",
+  "citations": [
+    "concepts/command-reference.md",
+    "stages/pattern.md",
+    "constraints/label-edit-requires-tstl-selection.md"
+  ],
+  "uncertainty": "- wiki 的参数表不是正文，而是**表格指针**（指向 `tdc-html/raw/98313.htm`）；我已按指针读取该文件中的那张 2×2 表。若需要「错误/报错」等其他段落，wiki 未转录，需回查 raw。\n- wik"
+}

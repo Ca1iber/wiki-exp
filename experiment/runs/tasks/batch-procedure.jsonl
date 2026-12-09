@@ -1,0 +1,9 @@
+{"task_id":"project-setup-001","question":"文档给出的最小可用 project 配置步骤是什么？需要哪些命令？"}
+{"task_id":"pin-multisite-001","question":"配置多 site 的 pin 分配，文档要求的步骤和顺序是什么？"}
+{"task_id":"level-fixedflow-001","question":"创建一个 fixed level set 的流程是什么？各步骤用什么命令？"}
+{"task_id":"timing-fixedflow-001","question":"创建一个 fixed timing setup 的完整步骤是什么？各步骤用什么命令？"}
+{"task_id":"pattern-sequencer-001","question":"从定义 label 到启动 sequencer 执行 pattern，需要哪些步骤和命令？"}
+{"task_id":"testmethod-dctest-001","question":"用 PPMU 执行一次 DC 测试的编程步骤是什么？"}
+{"task_id":"testflow-editrun-001","question":"创建、编辑并运行一个 testflow 的步骤是什么？"}
+{"task_id":"run-startdebug-001","question":"在 SmarTest 中启动一次 testflow 运行并进入调试的步骤是什么？"}
+{"task_id":"results-read-001","question":"测试结束后读取结果、Error Map 和日志的步骤是什么？"}

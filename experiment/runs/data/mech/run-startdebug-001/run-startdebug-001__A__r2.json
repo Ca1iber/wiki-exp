@@ -1,0 +1,92 @@
+{
+  "run_id": "run-startdebug-001__A__r2",
+  "task_id": "run-startdebug-001",
+  "arm": "md",
+  "citations_total": 7,
+  "citations_missing": [],
+  "quotes_total": 16,
+  "quotes_in_cited_pages": 6,
+  "quotes_in_answer": 4,
+  "quote_checks": [
+    {
+      "quote": "Your workspace can contain one or more devices but only one device can be the active device at a time. Changing the device means that another device will be activated.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "On the V93000 menu icon bar, click the Change Device button . The Change Device wizard opens. In the Device text box, enter the name and the full path of the device project. You can also use the Browse button to find your desired device project. Then click Finish .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Make sure the testflow has been loaded.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "In the Test Program Explorer View highlight the Test Flow item, right-click and select Load... . In the next window select the testflow and click OK . In the Test Program Explorer highlight the Test Flow item, right-click and select Load All Setups . All setup data are loaded.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To output the result to the report window, set the debug_mode testflow flag to any value except off on the Flags page",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "The configuration is set in the Run dialog. To open this dialog, in the SmarTest Work Center, choose Run > Run configurations .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In the Run configurations dialog, select Testflow (Full) from the left list. Then you can set the configuration of the whole testflow execution on the right side.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Select Enable 'single step' execution mode for testflow debugging",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "After you have set the configuration in the Run dialog, keep the dialog open, click Run",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "To run the entire current testflow, right-click the Flow Sequence Editor and select Run Testflow . To run the selected test suites, right-click the Flow Sequence Editor and select Run Selected .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For testflow execution, SmarTest automatically displays the Debug view.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "On the Debug view, you can control the debugging process by pausing ( Suspend ) the execution at any test suite, continue debugging by executing the next test suite(s) one by one ( Step Over ) or by executing the entire testflow with no interruption ( Resume ).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "You cannot start a full testflow execution",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "Solution: Select the first test suite and click Run and Hold after here . After a hold flag stops the testflow execution, you can continue with the single step mode.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Before starting a debug session, set the Debug Mode flag to choose the level of debug information in the Report window",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The results of the testflow are displayed in the report window.",
+      "in_cited_pages": true,
+      "in_answer": false
+    }
+  ]
+}

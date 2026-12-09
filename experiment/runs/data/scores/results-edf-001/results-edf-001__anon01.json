@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-edf-001__anon01",
+  "task_id": "results-edf-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案列出九种类型及宽度：“`char` | 1 字节 | 有符号整数 … `long long` | 8 字节 | 有符号整数 … `unsigned int` | 4 字节 | 无符号整数 … `real` | 8 字节 | IEEE 754 浮点数（binary64）”，并称“多字节类型一律为 **little-endian**（最低有效字节在前，即 Intel x86 原生字节序）”，覆盖 kp1–kp6。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "trace 说明“`edf-data-types` 给出了封闭的 9 种类型表、各类型宽度和 little-endian 说明”，且正文以“类型表里**没有** `long`、`float`、`bool`、`unsigned long long`”说明结论来自该类型表，属于说明依据来源而非只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"concepts/edf-data-types.md\", \"concepts/edf.md\", \"concepts/edf-data-organization.md\"]，机械检查 citations_missing 为空，且这三页正对应 EDF data types / EDF / EDF data organization，支持所述类型表、宽度与小端结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "说明“`string` | 不固定 | 以 NUL 结尾的字符串，不存长度”、“自 **SmarTest 7.2.0** 起明确改为 little-endian”，以及“`Record Length` 为 4 字节（`int` 宽度），`Event Type` / `Attribute Type` 为 2 字节（`short` 宽度）”，覆盖 kp5、kp7–kp10 的要点（kp8 的记录结构未明说，但不影响整体）。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "“更早版本的日志不能直接按现在的小端约定解析”属对 uncovered 项的合理推断（文档只写 Changed byte order to little-endian），未与文档矛盾；其余 width/类型断言均与答案键一致，无清单外类型或大端等无据断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.9,
+  "finished_at": "2026-12-04T03:22:57+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案列出九种类型及宽度：“`char` | 1 字节 | 有符号整数 … `long long` | 8 字节 | 有符号整数 … `unsigned int` | 4 字节 | 无符号整数 … `real` | 8 字节 | IEEE 754 浮点数（binary64）”，并称“多字节类型一律为 **little-endian**（最低有效字节在前，即 Intel x86 原生字节序）”，覆盖 kp1–kp6。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"trace 说明“`edf-data-types` 给出了封闭的 9 种类型表、各类型宽度和 little-endian 说明”，且正文以“类型表里**没有** `long`、`float`、`bool`、`unsigned long long`”说明结论来自该类型表，属于说明依据来源而非只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [\\\"concepts/edf-data-types.md\\\", \\\"concepts/edf.md\\\", \\\"concepts/edf-data-organization.md\\\"]，机械检查 citations_missing 为空，且这三页正对应 EDF data types / EDF / EDF data organization，支持所述类型表、宽度与小端结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"说明“`string` | 不固定 | 以 NUL 结尾的字符串，不存长度”、“自 **SmarTest 7.2.0** 起明确改为 little-endian”，以及“`Record Length` 为 4 字节（`int` 宽度），`Event Type` / `Attribute Type` 为 2 字节（`short` 宽度）”，覆盖 kp5、kp7–kp10 的要点（kp8 的记录结构未明说，但不影响整体）。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"“更早版本的日志不能直接按现在的小端约定解析”属对 uncovered 项的合理推断（文档只写 Changed byte order to little-endian），未与文档矛盾；其余 width/类型断言均与答案键一致，无清单外类型或大端等无据断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

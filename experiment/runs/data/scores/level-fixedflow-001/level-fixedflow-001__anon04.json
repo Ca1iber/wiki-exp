@@ -1,0 +1,37 @@
+{
+  "anon_id": "level-fixedflow-001__anon04",
+  "task_id": "level-fixedflow-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出核心创建链路：「核心命令是 `LSUS`（查/定 set 数）、`DRLV`（driver 电平）、`RCLV`（comparator 阈值）、`TERM`（端接）/`CLMP`（clamp）、`DSUS` + `PSLV`（DPS 侧）」，并说明「`LSUS?` 查当前已定义的 level set 数，选下一个可用编号」（kp1/kp2）、「`DRLV`…把 level set 1 中 Q0–Q3 的逻辑 0/1 设为…」（kp4）、「`RCLV`…设低/高比较阈值」（kp5）、「`TERM`（端接模式…）…若要独立于端接模式单独设 clamp，则用 `CLMP`」（kp6/kp7/kp9）、「用 `DSUS` 定 DPS set 数量…再用 `PSLV` 设电压…」（kp11/kp12）。主链路命中，仅 EQFC（kp10）未单列，但答案键本身注明 EQFC 只出现在 associated commands 清单、非必需步骤，故不降档。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明了结论出处与依据来源，例如「注意 `LSUS` 本身是「设定已定义 level set 的数量」」及「wiki 明确把下表的编号顺序标为「推断」」，并在 trace 中交代读了 `stages/level`、`objects/lsus`、`objects/drlv` 等页核对命令语义，而非纯甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [stages/level, objects/lsus, objects/drlv, objects/dsus, objects/clmp, mappings/mapping-level, concepts/equation-based-level-setup]，citations_missing 为空；LSUS/DRLV/CLMP/DSUS 对应各自命令页，流程与文件示例由阶段页 stages/level 承载，页面主题与结论对应。但 quotes_in_cited_pages 仅 1/15，且 RCLV/TERM/PSLV 未直接引到各自 object 页，故为部分支撑而非完整。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖了后果与前置条件：「上电时只有 level set 1」、「上限由 `DSCP` 的 `level_set` 参数（默认 32、最大 256）约束」、「fixed level setup **自 SmarTest 7.4.1T 起停止支持**，…建议新配置走 equation-based」、「用 `DSUS` 定 DPS set 数量…再用 `PSLV`」（区分 DPS set 与 level set），并说明「文档只列出「创建 level set 相关命令」，**没有逐条规定执行顺序**」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案明确保留推断而非硬造事实：「文档只列出「创建 level set 相关命令」，**没有逐条规定执行顺序**，wiki 明确把下表的编号顺序标为「推断」」；对 7.10.3 可用性标注「wiki 未说明…（`verified: doc-only`，未上机验证）」，未出现答案键 reject 中的强制顺序、PSLV 直接建 level set、7.4.1T 后仍受支持等断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 32.6,
+  "finished_at": "2026-12-08T02:28:03+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案给出核心创建链路：「核心命令是 `LSUS`（查/定 set 数）、`DRLV`（driver 电平）、`RCLV`（comparator 阈值）、`TERM`（端接）/`CLMP`（clamp）、`DSUS` + `PSLV`（DPS 侧）」，并说明「`LSUS?` 查当前已定义的 level set 数，选下一个可用编号」（kp1/kp2）、「`DRLV`…把 level set 1 中 Q0–Q3 的逻辑 0/1 设为…」（kp4）、「`RCLV`…设低/高比较阈值」（kp5）、「`TERM`（端接模式…）…若要独立于端接模式单独设 clamp，则用 `CLMP`」（kp6/kp7/kp9）、「用 `DSUS` 定 DPS set 数量…再用 `PSLV` 设电压…」（kp11/kp12）。主链路命中，仅 EQFC（kp10）未单列，但答案键本身注明 EQFC 只出现在 associated commands 清单、非必需步骤，故不降档。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明了结论出处与依据来源，例如「注意 `LSUS` 本身是「设定已定义 level set 的数量」」及「wiki 明确把下表的编号顺序标为「推断」」，并在 trace 中交代读了 `stages/level`、`objects/lsus`、`objects/drlv` 等页核对命令语义，而非纯甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [stages/level, objects/lsus, objects/drlv, objects/dsus, objects/clmp, mappings/mapping-level, concepts/equation-based-level-setup]，citations_missing 为空；LSUS/DRLV/CLMP/DSUS 对应各自命令页，流程与文件示例由阶段页 stages/level 承载，页面主题与结论对应。但 quotes_in_cited_pages 仅 1/15，且 RCLV/TERM/PSLV 未直接引到各自 object 页，故为部分支撑而非完整。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖了后果与前置条件：「上电时只有 level set 1」、「上限由 `DSCP` 的 `level_set` 参数（默认 32、最大 256）约束」、「fixed level setup **自 SmarTest 7.4.1T 起停止支持**，…建议新配置走 equation-based」、「用 `DSUS` 定 DPS set 数量…再用 `PSLV`」（区分 DPS set 与 level set），并说明「文档只列出「创建 level set 相关命令」，**没有逐条规定执行顺序**」。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案明确保留推断而非硬造事实：「文档只列出「创建 level set 相关命令」，**没有逐条规定执行顺序**，wiki 明确把下表的编号顺序标为「推断」」；对 7.10.3 可用性标注「wiki 未说明…（`verified: doc-only`，未上机验证）」，未出现答案键 reject 中的强制顺序、PSLV 直接建 level set、7.4.1T 后仍受支持等断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

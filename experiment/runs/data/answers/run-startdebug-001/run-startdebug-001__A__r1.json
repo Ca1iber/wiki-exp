@@ -1,0 +1,191 @@
+{
+  "run_id": "run-startdebug-001__A__r1",
+  "task_id": "run-startdebug-001",
+  "trace": "步骤 1：我先读了 `index.md`，在「阶段（脊椎）」一节定位到两页相关：`[[run]]`（Run / Debug）与 `[[testflow]]`（组装）；「映射」一节另有 `[[mapping-run]]`。\n\n步骤 2：我读了 `stages/run.md` 与 `stages/testflow.md`。`run.md` 给了前置条件、涉及对象、验证与常见错误，但**没有一条完整的「启动运行」Procedure**；它只提到「单步调试需先启用，见 Running a testflow 的 Step 2」，并在「常见错误 D」里给出 Full 不能单步的限制。于是我按关键词 `single step|Run and Hold|Open Run Dialog` 继续检索。\n\n步骤 3：检索命中 `objects/testflow-tool.md`（内含四份单步调试的完整 Procedure：Run and Hold / Testflow (Selection) / Selection+Loop / User Defined）、`objects/run-dialog.md`（Run dialog 的三步操作与三种配置）、`objects/debug-view.md`（Debug view 的 6 个按钮语义与「自动弹出」）。另读了 `mappings/mapping-run.md`（图证：Run dialog 的 `Main` 页上确有 `Single Step Execution` 区）与 `objects/alphabetical-list-of-flags.md`（`global_hold` 行推荐用 single step 调试）。\n\n步骤 4：冲突处理——`run-dialog.md` 记原文菜单是 `Run > Run configurations`，而 `testflow-tool.md` 的单步 Procedure 写 `Run > Open Run Dialog`；两页各自都标了这是原文原话，我**并列保留、不裁决**（`run-dialog.md`「出处」还专门记了这处口径差异）。",
+  "final_answer": "结论先行：**「跑一次 testflow」是 Run dialog 里的三步（设 debug_mode → 配 Run 配置 → 点 Run）；「进入调试」的关键不是另开一个调试器，而是在同一个 Run dialog 里勾 `Enable 'single step' execution mode` 再 Run —— 执行会在第一个 test suite 之后停住，Debug view 自动弹出，然后用 `Step Over` 一步步走。** 另有两条替代起法：`Run Testflow and Hold after Here`（Run and Hold），或关掉对话框后在 Flow Sequence Editor 右键 `Run Testflow` / `Run Selected`。**`Testflow (Full)` 不能用单步模式启动**，这是主要限制。\n\n### 一、共同前置\n\n- **testflow 已装载**：原文 `Before you begin` 只有一句 `Make sure the testflow has been loaded.`（`[[objects/run-dialog.md]]`）。\n- **test method 已成功 build**（`[[stages/run.md]]` 前置条件第 3 条）。\n- **单步调试要先启用**：`Single step testflow debugging` 的 `Prerequisites` 是「Enable single step testflow execution, see Step 2 in Running a testflow.」（`[[stages/run.md]]`）。\n- 若要调试 test method（C++），build configuration 必须选 `Debug [Active]`（`[[stages/run.md]]` 常见错误 B）。\n\n### 二、启动一次普通 testflow 运行（Run dialog 三步）\n\n1. **Step 1 — 设 flag（只为看结果）**：到 `[[objects/flags-page.md]]`（Flags page）把 testflow flag `debug_mode` 设成 **`off` 以外的任何值**。原文：`To output the result to the report window, set the debug_mode testflow flag to any value except off on the Flags page.`（`[[objects/run-dialog.md]]`）。注意原文没规定设成几。\n2. **Step 2 — 打开并配置 Run dialog**：Work Center 里 `Run > Run configurations`（原文；单步那几篇写的是 `Run > Open Run Dialog`）。左栏选一档：\n   - `Testflow (Full)` — 跑整条 testflow；\n   - `Testflow (Selection)` — 只跑选中的 test suite；\n   - `Testflow (User Defined)` — 需先右键 `New` 生成一个 `Testflow` 节点，可换 testflow、选 `Scope`（`Whole Flow` / `Testsuite(s)` / `Group(s)`）并自定义执行顺序。\n   右栏配 `Loop` 区（`Enable` / `Count` / `Loop Indefinitely` / `Stop On Pass` / `Stop On Fail` / `Log Loop Number` / `Pause between loops`）与 `Response Emulator` 区；`Testflow (Selection)` / `User Defined` 另有 `Site in Focus` 复选框与 `Enable 'single step' execution mode`（`[[objects/run-dialog.md]]`；`Single Step Execution` 区在 Run dialog `Main` 页，有图证，见 `[[mappings/mapping-run.md]]`）。\n3. **Step 3 — 跑**：配好后**保持对话框开着**，点 `Run`（原文：`After you have set the configuration in the Run dialog, keep the dialog open, click Run.`）。结果输出在 `[[objects/report-window.md]]`；Flow Sequence Editor 节点绿=pass / 红=fail / 黄=bypass，Test Suites page 的 `Result > Pass/Fail` 单元格则分「背景色=实际结果 / 边框色=被设成什么」两套语义（`[[objects/run-dialog.md]]`）。\n\n关掉对话框后仍可跑：Flow Sequence Editor 右键 `Run Testflow`（整条）或 `Run Selected`（选中项）——这是 Full / Selection 的快捷方式（`[[objects/run-dialog.md]]`）。\n\n### 三、进入单步调试\n\n**起法 A：Run dialog 勾 single step（原文 `Run selected` Procedure）**\n\n1. 在 testflow 编辑器里选中要跑的 test suite（原文例子选 `Testsuite_1` 与 `Testsuite_3`）。\n2. 右键 `Testsuite_1` → `Run > Open Run Dialog`。\n3. 选默认的 `Testflow (Selection)` run configuration。\n4. 勾 **`Enable 'single step' execution mode`**。\n5. 点 `Apply`，再点 `Run`。\n6. **执行启动，并在跑完 `Testsuite_1` 之后暂停**；**Debug view 自动打开**，显示执行节点 `Testflow (Selection)`，子项 `Ftest (Testsuite_1)`；`Resume` / `Terminate` / `Step Over` 变为可用。\n7. 点 `Step Over` → 执行下一个 test suite，然后再次等待；子项会从 `Ftest (Testsuite_1)` 变成下一个（例子中是 `Ftest (Testsuite_3)`）。\n8. 之后用 `Resume` 一路继续 / `Step Over` 再走一个 test suite / `Terminate` 中止；若同时配了 `Loop + Loop Indefinitely`，还多一个 `Suspend` 可一轮轮手动走（`[[objects/testflow-tool.md]]`）。\n   - 选 `Testflow (User Defined)` 时，必须先选 `Testsuite(s)` 或 `Group(s)`，`Single Step Execution` 区才会从灰变可用（`[[objects/testflow-tool.md]]`）。\n\n**起法 B：Run and Hold after Here**\n\n1. 在 testflow 编辑器里选中第一个 test suite（例子 `Testsuite_1`）。\n2. 右键 → `Run > Run Testflow and Hold after Here`。\n3. 执行到该 test suite 后暂停，弹 WARNING。\n4. Debug view 打开（原文这个例子写的是显示 `Testflow (Full)` 节点，子项 `Ftest (Testsuite_1)`），`Resume` / `Terminate` / `Step Over` 可用，可无缝接单步调试（`[[objects/testflow-tool.md]]`）。\n\n**Debug view 的按钮语义（`[[objects/debug-view.md]]`）**：`Step over` = 执行**恰好一个（下一个）test suite**（一步不是一行）；`Resume` = 继续且不停，**除非 test method 里有启用的断点**；`Terminate` = 中止；`Restart` = 重跑；`Suspend` = 停下（可再继续）。Debug view 在 testflow 执行时由 SmarTest **自动显示**，不需要手动打开。\n\n### 四、硬限制与注意事项\n\n- **`Testflow (Full)` 不能在单步模式下启动**。原文 `Limitation: You cannot start a full testflow execution (default name: Testflow (Full)) in the single step mode.` 给的 `Solution` 是：选中第一个 test suite 点 `Run and Hold after here`，等 hold flag 把执行停住后，再继续单步（`[[stages/run.md]]`）。\n- **不推荐用 hold flag 做调试**：原文列了四条缺点（会改 testflow 内容且可能被误保存、弹窗可能被主窗口挡住、恢复要取消所有剩余 hold flag、**循环执行无法逐步走**）（`[[stages/run.md]]` 常见错误 D）。\n- **`Single step` 是 SmarTest 7.1.0 引入的**；`Stop On Pass` / `Stop On Fail` 的判据在 7.1.2 收紧了（`[[objects/run-dialog.md]]`）；SmarTest 6.5.2 起 loop 配置在执行期间不可更改（`[[stages/run.md]]`）。\n- **别把 flag 调试设置固化进 testflow**：改 flag 只改内存 working copy，但保存 testflow 就会把当前值写成新的初始值（`[[stages/run.md]]` 产物、`[[stages/testflow.md]]`）。\n- 如果你说的「调试」是 **test method（C++）调试**，那是另一条线：Debug perspective（12 个视图）、Debug view 的 C++ 一半交给 Eclipse（`[[objects/debug-perspective.md]]`、`[[objects/debug-view.md]]`），前置与排错见 `[[stages/run.md]]` 常见错误 B/C（build 配置、.so 不一致、断点未 enable、单步卡死等）。",
+  "citations": [
+    "index.md",
+    "stages/run.md",
+    "stages/testflow.md",
+    "objects/run-dialog.md",
+    "objects/testflow-tool.md",
+    "objects/debug-view.md",
+    "objects/debug-perspective.md",
+    "objects/alphabetical-list-of-flags.md",
+    "mappings/mapping-run.md"
+  ],
+  "uncertainty": "- **「进入调试」的确切所指**：wiki 里存在三条不同口径——①只是把 testflow 跑起来看结果（`[[objects/run-dialog.md]]` 三步）；②testflow 单步调试（`[[objects/testflow-tool.md]]` 四份 Specification）；③test method（C++）调试（`[[objects/debug-perspective.md]]`）。我按最可能的 ①② 作答，③ 只作补充。\n- **菜单路径两说并列**：`Run > Run configurations`（`[[objects/run-dialog.md]]`，称原文如此）与 `Run > Open Run Dialog`（`[[objects/testflow-tool.md]]` 的单步 Procedure）。wiki 未裁决，我两处都保留。\n- **`Testflow (Full)` 到底有没有 `single step` 复选框**：`[[objects/run-dialog.md]]` 明说原文「没提」，并推断只在 Selection / User Defined 两节出现；而 `[[stages/run.md]]` 又明确引用「Full 不能以单步启动」。两句不矛盾但也不互相印证，实际界面需核。\n- **`debug_mode` 是不是运行的必要条件**：wiki 只写它是「把结果输出到 report window」的条件，没写不设就跑不了。\n- **单步例子里的节点名前后不完全一致**：`Run custom testflow` 那一例说 Debug view 显示 `Testflow (Selection)`，但跑的是 `Testflow (User Defined)`（`[[objects/testflow-tool.md]]` 照原文抄录，未解释）。\n- **完整的独立「Debugging a testflow」过程**：`02.08.04.32.02.04` 在 `[[stages/run.md]]` 的 `sources:` 里，但 wiki 没有为它单建对象页，单步细节只有 `Single step testflow debugging` 子主题被 `[[objects/testflow-tool.md]]` 收录；「wiki 未覆盖，需查 raw」的部分是断点设置、Debug perspective 的完整走查。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\run.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\testflow.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/run*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/testflow*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\run.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testflow.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-run.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\run-dialog.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "single step|Single Step|single_step|single-step",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "glob": "*.md",
+        "output_mode": "content",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/{debug*,*debug*,flow-sequence*,testflow-tool*,flags-page*}.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-tool.md",
+        "offset": 250,
+        "limit": 170
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\debug-view.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-tool.md",
+        "limit": 150,
+        "offset": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-tool.md",
+        "limit": 60,
+        "offset": 418
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-tool.md",
+        "limit": 130,
+        "offset": 690
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\alphabetical-list-of-flags.md",
+        "limit": 40,
+        "offset": 115
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\debug-perspective.md",
+        "limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*debug*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "head_limit": 40,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Run Testflow and Hold|Run Testflow\\)|Run Testflow\\b|Open Run Dialog"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Relevant pages: stage pages [[run]], [[testflow]], and mapping-run, mapping-testflow. Let me read them.",
+    "The run.md stage page has a lot of details but surprisingly does not contain the explicit procedural steps to \"run a testflow and enter debugging\". The question asks: \"在 SmarTest 中启动一次 testflow 运行并进入调试的步骤是什么？\" — steps for running a testflow and entering debugging mode.\n\nThe run page mentions prerequisites, single step debugging enable \"see Step 2 in Running a testflow\", but doesn't give the actual steps. Let me check mapping-run.md, and possibly the object pages: run-dialog, testflow-tool, debug-view, flow-sequence-editor. Also maybe objects/run-dialog.md has the Run Configurations details. Let's read mapping-run.md and objects/run-dialog.md.\n\nAlso check whether there's an object page for \"running a testflow\" or a version page. Let's search for \"Single step testflow execution\" and \"Run Testflow\".",
+    "Now I need the \"进入调试\" steps. The run-dialog page covers Step 1-3 for running a testflow, and single-step is mentioned. But the user asks \"启动一次 testflow 运行并进入调试的步骤\" — steps for starting a testflow run and entering debugging. Likely this is the flow: Step 1 set debug_mode flag, Step 2 configure Run dialog (e.g., select Testflow (Selection), enable single step execution mode), Step 3 click Run. Then debugging: Debug view opens showing Testflow (Full) etc., single step enable, limitation about not being able to start full testflow in single-step mode, solution: select first test suite and click \"Run and Hold after here\".\n\nLet me check the object pages for debug-view, single step debugging. Is there an object page \"single-step-testflow-debugging\"? Let me grep for \"single step\" in the wiki.\n\nAlso check objects/testflow-tool.md maybe includes \"Run Testflow\" and debug steps. And debug-view.md. Let me grep.",
+    "testflow-tool.md has the step-by-step procedure for Run Testflow (Selection), (User Defined), (Full) and single step. Let me read relevant parts of testflow-tool.md — around lines 280-420 and 740-790. Also read debug-view.md and run-dialog object page already read. Let me read testflow-tool.md sections.",
+    "Now I have good detail. The question: \"在 SmarTest 中启动一次 testflow 运行并进入调试的步骤是什么？\" — steps to start a testflow run and enter debugging. I should answer with the general running steps (Run dialog: Step 1 debug_mode flag, Step 2 configure, Step 3 Run), plus the debugging variants: single-step mode via \"Enable 'single step' execution mode\", limitations (can't start Testflow (Full) in single-step mode; solution: select first test suite and \"Run and Hold after here\"), plus Debug view auto-opens, Step Over semantics.\n\nLet me also read the remainder of testflow-tool.md (lines 400-440) for Run custom and possibly the \"Run and Hold\" part, which I've got. Also maybe need the default/standard \"run a testflow\" three steps summary. Already got from run-dialog page.\n\nAlso check the part of testflow-tool.md before line 250 for the \"how to run\" section perhaps. Let's look at lines 150-250 to see the object page structure (maybe includes \"Run Testflow (Full)\" steps). Also lines 420-440 finish.\n\nAlso possibly flags object page / alphabetical-list-of-flags has the debug_mode recommendation. Let me read testflow-tool.md lines 100-250 and 420-450.",
+    "Let me see the testflow-tool.md structure around \"What\" / \"典型用法\" — maybe lines 700-790 contain a summary table of single-step scenarios. Read lines 700-800.",
+    "Great. Also maybe the \"step 1\" of run page mentions \"single step\"? Also \"Run > Open Run Dialog\" vs \"Run > Run configurations\" discrepancy noted. The testflow-tool page says right-click test suite → Run > Open Run Dialog, while run-dialog page says Run > Run configurations (原文). I should note the naming discrepancy.\n\nAlso for \"进入调试\" there may be the initial Debug view / \"Debug perspective\"? Debug view page says automatically displays. The question likely expects:\n1. Prerequisites: testflow loaded, test method built, single step enabled.\n2. Step 1: Set debug_mode flag (not off) on Flags page to output results to report window.\n3. Step 2: Open Run dialog (Run > Run configurations), choose Testflow (Full)/(Selection)/(User Defined); for debugging, select Selection or User Defined (Full can't be single-stepped); enable 'single step' execution mode; configure Loop, Response Emulator as needed; Apply.\n4. Step 3: keep the dialog open, click Run.\n5. Execution starts and pauses after the first test suite; Debug view opens automatically showing execution node Testflow (...) with child Ftest (Testsuite_1); Resume/Terminate/Step Over enabled.\n6. Step Over executes next test suite; warnings; child entry changes.\n7. Alternatively, use Run > Run Testflow and Hold after Here (Run and Hold) to start and hold at a selected test suite, then continue with Step Over.\n8. Limitation: cannot start full testflow execution (Testflow (Full)) in single-step mode; solution: select first test suite and Run and Hold after here, then continue with single step mode.\n9. Control buttons semantics: Resume (unless breakpoints), Step over (one test suite), Terminate, Restart, Suspend (loop config).\n\nAlso note flags: for testflow debugging, \"We recommend using the single step procedure for testflow debugging\" from alphabetical-list-of-flags. Let me check that context to potentially cite. Read objects/alphabetical-list-of-flags.md around line 130-145.\n\nAlso, should check \"debug_mode\" flag details. But not necessary.\n\nAlso there's the \"Debug perspective\" object page maybe mentions how to enter debug perspective. But the question \"进入调试\" likely means entering debug/single-step. Let me quickly check alphabetical-list-of-flags lines 120-150 and maybe debug-perspective.md for \"open perspective\".",
+    "I have enough. But let me also verify if there's a page about \"Single step testflow debugging\" as object? Not present (it was a subtopic). The run stage page has the limitation quotes.\n\nAlso, I should check the \"Debugging a testflow\" object page? Glob didn't show; maybe under objects there's \"debugging-a-testflow\"? Let me check quickly. Also check if there is a page for hardware-response-emulator not needed.\n\nGlob for debugging*.",
+    "I now can compose the answer. Important: distinguish \"普通跑一次 testflow\" (3 steps in run-dialog) from \"进入调试\" (single-step debug: enable single step execution mode in Run dialog; Full can't be single-stepped; use Selection/User Defined, or Run and Hold).\n\nThe question wording: \"在 SmarTest 中启动一次 testflow 运行并进入调试的步骤是什么？\" Could be asking for the whole procedure. I'll answer:\n\n结论先行: 分两条路：普通跑一次（Run dialog 三步），以及进入单步调试（必须用 Testflow (Selection)/(User Defined) 的 single step，或 Run and Hold after Here；Testflow (Full) 不能单步）。\n\nThen detailed steps:\n\nA. 共同前置：testflow 已装载；test method 已 build；单步调试要先启用（Prerequisite）；想看到 report window 结果，debug_mode 设为 off 以外任何值（Step 1）。\n\nB. 普通跑：\n1. Flags page 设 debug_mode ≠ off。\n2. Work Center 菜单 Run > Run configurations 打开 Run dialog。\n3. 左栏选 Testflow (Full) / (Selection) / (User Defined)（User Defined 需右键 New 建）。\n4. 右栏配 Loop 区、Response Emulator 区；Selection/User Defined 还有 Site in Focus 复选框与 single step；User Defined 另有 Name、Use current testflow/Select、Scope。\n5. Apply → keep dialog open → click Run。\n6. 结果看 report window，Flow Sequence Editor 节点绿/红/黄；Test Suites page 背景/边框。\n7. 关掉对话框后也有快捷方式：Flow Sequence Editor 右键 Run Testflow / Run Selected。\n\nC. 进入调试（单步）：\n1. 启用：在 Run dialog 选 Testflow (Selection)（或 User Defined）→ 勾 Enable 'single step' execution mode → Apply → Run（原文 example 的步骤）。\n2. 运行时暂停在第一个 test suite 后；Debug view 自动打开（\"SmarTest automatically displays the Debug view\"），显示执行节点 Testflow (Selection) 与子项 Ftest (Testsuite_1)；Resume/Terminate/Step Over 可用。\n3. 用 Step Over 走下一个 test suite（一步一个 test suite，不是一行）；Resume 继续（除非 test method 里有启用的断点）；Terminate 中止；循环配置下还有 Suspend。\n4. 另一条起法：右键第一个 test suite → Run > Run Testflow and Hold after Here，执行到该 test suite 后暂停，再继续 Step Over。\n5. 限制：Testflow (Full) 不能以单步模式启动；Solution: 选中第一个 test suite 点 Run and Hold after here，等 hold flag 停下后继续单步。\n6. 注意: hold flag 调试不推荐（原文四条缺点）；loop 不能逐步调试。\n7. 若要调试 test method（C++），需 build 成功 + build configuration Debug [Active]；Debug perspective；断点在 Breakpoints view 启用等。\n\nAlso note naming discrepancy: Run > Run configurations (Running a testflow 原文) vs Run > Open Run Dialog (single step subtopic / testflow-tool page). Both appear; I should flag it.\n\nAlso note single step introduced 7.1.0; Stop On Pass/Fail semantics changed 7.1.2.\n\nCitations: pages: stages/run.md, objects/run-dialog.md, objects/testflow-tool.md, objects/debug-view.md, objects/alphabetical-list-of-flags.md, mappings/mapping-run.md, stages/testflow.md maybe. Also objects/debug-perspective.md for test method debug.\n\nUncertain: version page conflicts; the step ordering; whether debug_mode required for run or only to output results; \"进入调试\" ambiguous between testflow single-step and test method debug. Also \"Open Run Dialog\" vs \"Run configurations\" naming; the Full mode whether single step option exists (原文没说 Full 有没有). Debug view auto-open claim. Also the exact run stage page's \"Step 2\" reference.\n\nWrite in Chinese, structured. Must follow exact output format: ## Trace, ## 最终答案, ## 引用, ## 不确定.\n\nTrace steps: index → stages/run.md and stages/testflow.md; grep single step → testflow-tool.md, debug-view.md; read mapping-run.md and run-dialog.md.\n\nLet me ensure claims are grounded. The run-dialog page's \"三步\" from 典型用法. Good.\n\nFor \"进入调试\" specifically the single-step procedure from testflow-tool.md Specification \"Run selected\": select Testsuite_1 and Testsuite_3; right-click → Run > Open Run Dialog; select default Testflow (Selection); select Enable 'single step' execution mode; Apply; Run → execution starts and pauses after Testsuite_1; Debug view opens... Then Step Over.\n\nFor \"Run and Hold\": right-click test suite → Run > Run Testflow and Hold after Here; precondition at least 2 test suites in same branch; execution starts and pauses after selected test suite; WARNING window; Debug view opens showing Testflow (Full) with Ftest (Testsuite_1); Resume/Terminate/Step Over enabled.\n\nAlso Debug view opened automatically for testflow execution.\n\nAlso run stage prerequisites: testflow loaded, test method built, single step enabled. Good.\n\nI should maybe mention that \"进入调试\" could also involve Debug perspective for test method debugging: The Debug perspective is for debugging test method (C++), and build config must be Debug [Active]; issues list. Include as a separate section \"如果你说的调试是 test method（C++）\".\n\nLet's write with citations like [[stages/run]]? The format says [[页面相对路径 1]]. The wiki index uses [[run]] style. I'll use [[stages/run.md]] maybe. The requirement: \"[[页面相对路径 1]]\". I'll use paths relative to workdir: [[stages/run.md]], [[objects/run-dialog.md]], etc.\n\nNeed to be careful: The run-dialog page says the menu is Run > Run configurations (原文), and batch prompt says Run > Open Run Dialog; testflow-tool page says Run > Open Run Dialog. I'll note both.\n\nOne more thing: the \"单步\" prerequisite in run.md: \"单步调试需先启用。02.08.04.32.02.04.01 Prerequisites: Enable single step testflow execution, see Step 2 in Running a testflow.\" That aligns.\n\nAlso version constraint: single step introduced in 7.1.0; loop config cannot be changed during testflow/test suite execution since 6.5.2 (run.md). Maybe mention.\n\nLet me compose moderately detailed but not overly long.\n\nAlso mention that the run dialog \"keep the dialog open\" when clicking Run.\n\nAlso note that in the Run dialog figure, the config tree has Testflow (Full) two items etc. Not necessary.\n\nCitations list ~6 pages.\n\nUncertainties:\n- \"进入调试\" 的确切所指（testflow 单步 vs test method C++ 调试 vs 只是跑起来看结果）——wiki 三处口径不同。\n- 菜单路径: Run > Run configurations vs Run > Open Run Dialog 原文混用，未裁决。\n- Testflow (Full) 有没有 single step 复选框：原文没提，run-dialog 页推断不能单步；run.md 明确说不能以单步启动 Full。\n- Step 1 (debug_mode) 只在 \"To output the result to the report window\" 需要，不设也能跑；wiki 没写它是否是运行的必要条件。\n- 单步示例中的 \"Testflow (Selection)\" / Debug view 节点名在不同 example 里有时写 Testflow (Selection) 有时写 Testflow (Full) （User Defined example says node Testflow (Selection)，可能是原文瑕疵）——could mention.\n- wiki 未覆盖：完整 \"Debugging a testflow\" 独立 procedure（`02.08.04.32.02.04`）没有单独页面，只通过 run 页/对象页间接。\n\nActually check: run.md sources include Debugging_a_testflow but no procedural steps from it. The wiki page for \"debugging a testflow\" doesn't exist. So note.\n\nNow write."
+  ],
+  "tool_result_chars": 197735
+}

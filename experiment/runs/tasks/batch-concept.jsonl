@@ -1,0 +1,18 @@
+{"task_id":"testflow-flag-001","question":"Testflow Tool 里的 flag 分成哪几类？每一类用来做什么、在什么时候生效？"}
+{"task_id":"timing-waveform-001","question":"waveform set、timing set 和 wavetable 有什么区别？各自保存什么内容？"}
+{"task_id":"results-edf-001","question":"EDF 的数据类型有哪些？各自的宽度和字节序是什么？"}
+{"task_id":"pin-utilitylines-001","question":"utility line 的静态访问和动态访问有什么区别？由 sequencer 控制的 utility line 如何访问？"}
+{"task_id":"testmethod-dc-001","question":"DC 测试编程里，DC set 和 measurement set 分别是什么？PPMU、DPS、DMM 分别适合什么场景？"}
+{"task_id":"project-deviceobjects-001","question":"workspace 里 device project、device folder 和 device file 是什么关系？各自存放什么？"}
+{"task_id":"project-technology-001","question":"technology file（`.technology`）是什么？它在什么时候被读取或写入，和 DSCP 命令是什么关系？"}
+{"task_id":"level-equation-001","question":"equation-based level setup 里 equation set、spec 和 level set 分别是什么？它们如何组合出电平？"}
+{"task_id":"level-fixedequation-001","question":"fixed level setup 和 equation-based level setup 有什么区别？各自适合什么场景？"}
+{"task_id":"pattern-vector-001","question":"pattern、vector 和 sequencer construct 三者是什么关系？"}
+{"task_id":"pattern-smartrdi-001","question":"SmartRDI 的 vector programming 和 protocol programming 分别是什么？有什么区别？"}
+{"task_id":"run-parallelconcurrent-001","question":"parallel test、concurrent test 和 multi-site 测试分别是什么意思？有什么区别？"}
+{"task_id":"run-ore-001","question":"离线结果仿真（ORE）是什么？它注入的是哪一层数据、怎样判定？"}
+{"task_id":"pin-ganging-001","question":"ganging 是什么？跨卡 ganging 需要先做什么？"}
+{"task_id":"timing-fixedequation-001","question":"fixed timing 和 equation-based timing 有什么区别？各自的数据怎么组织？"}
+{"task_id":"testmethod-utm-001","question":"Universal Test Method（UTM）类的结构和生命周期是什么？"}
+{"task_id":"testflow-relation-001","question":"testflow、test suite 和 test method 三者是什么关系？"}
+{"task_id":"results-errorstdf-001","question":"Error Map、STDF 和 EDF 分别是什么？三者是什么关系？"}

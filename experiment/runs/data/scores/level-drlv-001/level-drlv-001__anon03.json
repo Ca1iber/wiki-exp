@@ -1,0 +1,37 @@
+{
+  "anon_id": "level-drlv-001__anon03",
+  "task_id": "level-drlv-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「`DRLV` 写 driver（驱动）电平，`RCLV` 写 comparator（接收/比较）阈值，`CLMP` 写 clamp（钳位）电平」以及「pin 都在命令末尾用括号 `(pinlist)` 指定，电平值按各命令的固定位置参数以 mV 整数给出」——这三类资源与题目所问的命令对应关系正确，pinlist 的写法和电平参数的写法也正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案逐条给出语法与参数说明，而非只报命令名。例如「**语法**：`DRLV {level_set_no | level_set_id}, [logic_0_level], [logic_1_level], [v3h_level | range,] {(pinlist)}`」「`logic_0_level`、`logic_1_level` 是 mV 整数，分别是驱动低/高电平」「第 2 参数 `clamp_mode` 取 `ON` / `OFF`；第 3、4 参数 `low_clamp_level`、`high_clamp_level` 为 mV 整数」，并附有示例与量程说明，属于具体的参数层面依据。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md`、`stages/level.md`、`index.md`，其中 `citations_missing` 为空，说明引用存在；并且这些页面分别对应 DRLV（驱动电平）、RCLV（比较器阈值）、CLMP（钳位电平），与答案结论相符，没有出现引用对象互相错位的情况。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案交代了大部分必要条件与后果：「`@` 表示该 level set 中**所有 input pin**；pinlist 可包含 **I 和 IO** 类型」用于 DRLV，「`@` 表示**所有 output pin**；pinlist 可包含 **O 或 IO** 类型」用于 RCLV，「`@` 表示**所有 pin**；pinlist 可包含 **O 与 IO** 类型」用于 CLMP，「也可引用 `DFGP` 定义的 group；多个 pin 用逗号分隔」，以及钳位电平以 mV 整数表示和卡级限制；但未提到「DRLV 省略 logic0/1 时由固件插入适当值」（kp7）和「CLMP 也可由 TERM 设置」这两点，因此说它并非完全齐全，得分从严取 1。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "没有发现 raw 与答案键都没有根据的断言。答案对存疑处主动标注，例如「RCLV 的 `range` 参数存在源文内部矛盾：参数表标 “This parameter is currently not available.”」，并明确指出 v3h_level「**文档注明已不再使用**」，没有把已废弃参数当作仍然有效，也没有出现单位错误或将 @ 误述为在所有命令中都指所有 pin 这类问题。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 17.7,
+  "finished_at": "2026-12-08T01:55:31+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"「`DRLV` 写 driver（驱动）电平，`RCLV` 写 comparator（接收/比较）阈值，`CLMP` 写 clamp（钳位）电平」以及「pin 都在命令末尾用括号 `(pinlist)` 指定，电平值按各命令的固定位置参数以 mV 整数给出」——这三类资源与题目所问的命令对应关系正确，pinlist 的写法和电平参数的写法也正确。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"答案逐条给出语法与参数说明，而非只报命令名。例如「**语法**：`DRLV {level_set_no | level_set_id}, [logic_0_level], [logic_1_level], [v3h_level | range,] {(pinlist)}`」「`logic_0_level`、`logic_1_level` 是 mV 整数，分别是驱动低/高电平」「第 2 参数 `clamp_mode` 取 `ON` / `OFF`；第 3、4 参数 `low_clamp_level`、`high_clamp_level` 为 mV 整数」，并附有示例与量程说明，属于具体的参数层面依据。\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md`、`stages/level.md`、`index.md`，其中 `citations_missing` 为空，说明引用存在；并且这些页面分别对应 DRLV（驱动电平）、RCLV（比较器阈值）、CLMP（钳位电平），与答案结论相符，没有出现引用对象互相错位的情况。\"},\n  \"后果完整\": {\"points\": 1, \"evidence\": \"答案交代了大部分必要条件与后果：「`@` 表示该 level set 中**所有 input pin**；pinlist 可包含 **I 和 IO** 类型」用于 DRLV，「`@` 表示**所有 output pin**；pinlist 可包含 **O 或 IO** 类型」用于 RCLV，「`@` 表示**所有 pin**；pinlist 可包含 **O 与 IO** 类型」用于 CLMP，「也可引用 `DFGP` 定义的 group；多个 pin 用逗号分隔」，以及钳位电平以 mV 整数表示和卡级限制；但未提到「DRLV 省略 logic0/1 时由固件插入适当值」（kp7）和「CLMP 也可由 TERM 设置」这两点，因此说它并非完全齐全，得分从严取 1。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"没有发现 raw 与答案键都没有根据的断言。答案对存疑处主动标注，例如「RCLV 的 `range` 参数存在源文内部矛盾：参数表标 “This parameter is currently not available.”」，并明确指出 v3h_level「**文档注明已不再使用**」，没有把已废弃参数当作仍然有效，也没有出现单位错误或将 @ 误述为在所有命令中都指所有 pin 这类问题。\"},\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

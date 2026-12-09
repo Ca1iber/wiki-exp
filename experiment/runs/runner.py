@@ -313,7 +313,14 @@ def main() -> None:
         tasks = tasks[: args.limit]
 
     mapping = {t["task_id"]: labels_for(t["task_id"]) for t in tasks}
-    ARM_KEY.write_text(json.dumps(mapping, ensure_ascii=False, indent=2), encoding="utf-8")
+    existing = {}
+    if ARM_KEY.exists():
+        try:
+            existing = json.loads(ARM_KEY.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            existing = {}
+    existing.update(mapping)
+    ARM_KEY.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
 
     runs = []
     for t in tasks:

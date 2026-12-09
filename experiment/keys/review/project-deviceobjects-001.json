@@ -1,0 +1,156 @@
+{
+  "task_id": "project-deviceobjects-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "原文首句逐字存在；该页即 SmarTest workspaces 主题页，source 正确。107990 的 SmarTest introduction 另以 virtual container 表述同一概念，与此不矛盾。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "A workspace is an Eclipse environment, which contains the configuration settings and your projects you are currently working on."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "连续两句逐字存在；collection of device projects, device folders, and device files 与 container for organizing ... a specific area 均在本页。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "The workspace contains a collection of device projects, device folders, and device files. It is a container for organizing your device projects that relate to a specific area."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "逐字存在；树形层级（device projects at the top, device folders and device files underneath）与本条一致。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "The workspace resources are organized into a tree structure, with device projects at the top, and device folders and device files underneath."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "逐字存在；contains references to your projects 与 should not be physically located in the workspace directory 支撑“引用而非物理副本”的转述，未过度外推。",
+      "source": "01_Getting_started/01.02_SmarTest_workstation_administration/01.02.02.01_SmarTest_introduction.htm",
+      "quote": "The workspace contains references to your projects, like device projects or universal test method projects. The workspace itself is also a directory on the file system. For compatibility reasons and data safety reasons when workspaces are removed, device projects and other projects should not be physically located in the workspace directory on the file system."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "逐字存在；该页标题即 About projects, file system, and references，project files 与 workspace related data 的分置描述完整。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.06_About_projects__file_system__and_references.htm",
+      "quote": "Project files, created within SmarTest, reside in project related directories of the file system. Workspace related data, like configuration files, reside in the workspace directory."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "逐字存在；Importing a device 页明确写 create a link 与 does not copy，结论无外推。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.08.02.01.01_Importing_a_device_into_your_workspace.htm",
+      "quote": "Importing a device means that you create a link to your device directory. It does not copy the contents of your device directory to your workspace."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "逐字存在；本页为 SmarTest introduction，device directory 在设备激活时成为 device project、位置不变均有原文。",
+      "source": "01_Getting_started/01.02_SmarTest_workstation_administration/01.02.02.01_SmarTest_introduction.htm",
+      "quote": "A SmarTest device directory becomes a device project in Eclipse as soon as the device is activated (for example, on SmarTest startup or on change device operation). This does not change the file system location of the device."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "逐字存在；紧接 kp7 的 However 句，指激活转换会新增 .project 等 Eclipse dot-files，归属正确。",
+      "source": "01_Getting_started/01.02_SmarTest_workstation_administration/01.02.02.01_SmarTest_introduction.htm",
+      "quote": "However, it does add some additional Eclipse specific dot-files (like .project) to the device directory."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "逐字存在，device project contains all the device setup information。",
+      "source": "01_Getting_started/01.02_SmarTest_workstation_administration/01.02.02.01_SmarTest_introduction.htm",
+      "quote": "A device project contains all the device setup information."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "逐字存在；Device Directories 页给出 device-specific setup data 的存放位置与每 device 一个目录，结论一致。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.08.02.03_Device_Directories.htm",
+      "quote": "The system stores device-specific setup data in device directories. Each device that you configure on the V93000 has its own device directory."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "逐字匹配；quote 是表格 .project 行的键与 Contains 单元格连引（.project | Configuration of the device project），属分格连引，语义正确。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.01_Device_Technology_Directory.htm",
+      "quote": ".project Configuration of the device project"
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "逐字存在；该页为 Editing technology data。注：49363 Technology file for a device 把 .technology 内容表述为 source directory、some device specific system parameters 和 maximum values，未提 tester_model，属两页详略差异，不构成矛盾。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.10.03.03_Editing_technology_data.htm",
+      "quote": "The hidden .technology file in the root folder of the device defines three basic types of information: The source directory for technology-related settings. Maximum values for certain system parameters. Target test system model for pay-per-use applications."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "逐字匹配，但整段是 Device Technology Directory 表格多行“子目录 | 内容”单元格串接：其中 used for calibration 后紧接下一行的键 profiles，故清理后出现的 calibration profiles 并非原文短语。本条所依赖的 configuration→Pin file、levels→Level file、testflow→Testflow file 三行映射正确，属形式瑕疵，不影响结论。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.01_Device_Technology_Directory.htm",
+      "quote": "configuration Pin file data_set (Reserved) di_report (Reserved) error_map Exported error maps in ASCII format format Pin display information for GUI tools levels Level file license License file lock_file Lock file for the device pin_attributes Edge delays for each pin, used for calibration profiles Date logging configuration report Log file routing Analog and relay routing information scan_res (Reserved) shmoo Shmoo setup and result files testflow Testflow file"
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "逐字存在；Within each of the sub-directories ... firmware commands ... default values 与每次新建 setup file 使用且可修改，均与原文一致。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.01_Device_Technology_Directory.htm",
+      "quote": "Within each of the sub-directories are files (containing firmware commands) which specify the default values. Every time you create a new setup file, the defaults are used and, of course, can be changed."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "kind=inference 标注恰当。quote 只逐字支持“device directory 有多个子目录”这一半；device folder→子目录、device file→子目录内文件的映射是本条之外的推断，作者已在 notes 说明推断链。全文检索未发现 device folder/device file 的独立定义句，absence 结论成立。另 98834 用 device file 指 setup/result/command set，31040 用 device file directory 指设备目录，确属未定义的术语边界（已在 uncovered 记录），不据此判错。",
+      "source": "01_Getting_started/01.07_Testing_a_Basic_Digital_Device/01.07.01.01.01_Device_directory_structure.htm",
+      "quote": "The device directory includes a number of subdirectories."
+    },
+    {
+      "key_point_id": "kp16",
+      "verdict": "pass",
+      "reason": "逐字存在；同一时刻只有一个 active device 的限定完整保留。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.08.02.01.02_Changing_the_device_in_the_Project_Explorer_view.htm",
+      "quote": "Your workspace can contain one or more devices but only one device can be the active device at a time."
+    },
+    {
+      "key_point_id": "kp17",
+      "verdict": "pass",
+      "reason": "逐字存在（130434 的 General recommendations）；同一句也出现在 91571 的 Rules，source 二选一均可。原文为 Make sure 的规则/建议口吻，译为“不能”可接受。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.06_About_projects__file_system__and_references.htm",
+      "quote": "Make sure that the workspace directory is not located inside a project directory and vice versa."
+    },
+    {
+      "key_point_id": "kp18",
+      "verdict": "pass",
+      "reason": "逐字存在；kind=inference 正确。补充旁证：71598 BFM Viewer-specific device folder structure 把 device folder 结构与 <device directory>/mts/bitmap/ 并置，19965 说 subfolder timing of your device folder，343528 说 under the current device folder，均支持此处 device folder≈device directory 的读法；“文档未澄清”宜理解为无明确定义句，而非无旁证。",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.01.01_SmarTest_Data_Formatter_Quick_Start_Guide.htm",
+      "quote": "If there is a folder datalog in the device folder, any configuration file in this folder is used"
+    },
+    {
+      "key_point_id": "kp19",
+      "verdict": "pass",
+      "reason": "逐字存在；GetDevPath 页把 device path 解释为 path where your device files are stored，转述准确。",
+      "source": "02_System_reference/02.09_Test_Program_Management/02.09.01.09.07_GetDevPath.htm",
+      "quote": "This procedure lets you determine the currently used device path (that is the path where your device files are stored)."
+    },
+    {
+      "key_point_id": "kp20",
+      "verdict": "pass",
+      "reason": "逐字存在，Each device directory contains a .technology file。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "Each device directory contains a .technology file."
+    },
+    {
+      "key_point_id": "kp21",
+      "verdict": "pass",
+      "reason": "逐字存在，A workspace can have any number of device projects；与 91649 同一时刻仅一个 active device 的数量/激活区分不矛盾。",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.04_SmarTest_workspaces.htm",
+      "quote": "A workspace can have any number of device projects."
+    }
+  ],
+  "disputes": [],
+  "overall": "21 条 key point 的 source 与 quote 均回 raw 逐字核实，结论未超出原文；kp13 为跨行表格连引、kp15/kp18 为已标注的推断，属形式或证据范围说明，不构成事实错误。",
+  "recommended_action": "accept"
+}

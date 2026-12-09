@@ -1,0 +1,161 @@
+{
+  "run_id": "timing-waveform-001__A__r2",
+  "task_id": "timing-waveform-001",
+  "trace": "步骤 1：先读 `index.md`，在「概念」区找到 [[concepts/waveform-set]]（标题就是「waveform set / timing set / wavetable / equation set 的区分」），在「阶段」区找到 [[stages/timing]]，在「映射」区找到 [[mappings/mapping-timing]]。\n\n步骤 2：重点读了 `concepts/waveform-set.md`，拿到 waveform set / timing set / wavetable 的逐字定义与内容清单；再读 `stages/timing.md`（概念覆盖表也列出 wavetable、timing set、device cycle 的分工）和 `concepts/timing-setup-commands.md`（「四层数据模型」把形状层/位置层分开）；用 `mappings/mapping-timing.md` 确认 wavetable 在 GUI/文件/L1 上的落点；用 `objects/timing-equation-set.md` 确认 `TIMINGSET` 块里到底写什么。\n\n步骤 3：几个页面说法一致，无冲突。唯一的「数字冲突」是容量上限（`DSCP` 与 `WSUS/TSUS` 数字不一致），与本问题无关，未采信任何一组数字。`objects/wavetable.md` 是未补完的骨架，只用它确认没有额外的语法结论，内容以概念页为准。",
+  "final_answer": "结论先行：三者不是并列的「三种 timing」，而是**形状层 / 位置层 / 运行时容器**三个层次。**wavetable 只装波形形状**；**timing set 只装 period 与 edge delay**；**waveform set 是运行时容器，把形状表、device cycle 和一组 timing set 装在一起**。在 equation-based 模式下，wavetable 是独立源集合；在 fixed 模式下没有独立 wavetable，形状直接定义在 waveform set 里。\n\n**1. wavetable —— 形状层，只装「波形长什么样」**\n\n- 保存内容：按 pin / pin list 定义的**波形形状（physical / logical waveform）与 device cycle**，不含 edge delay、也不含 period。\n- 文档原话：`Physical waveform shapes are defined in a wavetable, edge delays are defined in a timing set.` 阶段页也概括为「按 pin/pin list 定义 shape 与 device cycle，不含 edge delay」。\n- 在 equation-based 里用 `WAVETBL \"<wavetable_name>\"`（名字最多 40 字符）声明，只定义波形 / device cycle；wavetable 靠 timing specification 与 equation set、spec set 绑在一起，选 timing 时**不直接传 wavetable 名**，而由 specification 的指针决定。\n- fixed timing 下**没有独立的 wavetable、equation set、spec set**：shape 直接用 `WFDS` / `WAVE` 等定义在 waveform set 内。\n\n**2. timing set —— 位置层，只装「周期多长、边沿在哪」**\n\n- 保存内容：`The test system period / Edge placement delays for the configured pins`，即**一个 test system period 加一组 edge delay**，不覆盖波形形状。\n- 它是 waveform set 的**组成部分**，不是并列的另一种集合：`A timing set forms a part of a waveform set`。每个 waveform set 至少有一个 timing set，叫 TS 1。\n- 归属关系：`A timing set always belongs to one waveform set. You cannot use the same timing set in several waveform sets.` 不同 waveform set 里编号相同的 timing set 可以装不同内容，所以单说「timing set 5」有歧义，必须带上是哪个 waveform set / specset。\n- 一个 waveform set 内**所有 timing set 共享同一套波形形状和 edge 顺序**，只能改 period 与 edge delay；改形状或换边沿顺序会波及该 waveform set 的所有 timing set。\n- 在 equation-based 里 timing set 写在 `TIMINGSET <n>` 块内（`period = ...`、`PINS ...`、`d<n>=` / `r<n>=` / `f<n>` / `s<n>` 等）。`TIMINGSET` 的号在所属 equation set 内计数，和固件按 waveform set 计数的 timing set 号作用域不同。\n\n**3. waveform set —— 运行时容器，装「整套 timing 的运行时快照」**\n\n- 文档逐字定义（`A waveform set is a logical entity stored in system memory that holds:`）：\n  - 对所有 pin：**system clock period**、**default device cycle name**；\n  - 每个 pin：**device cycle 定义（device cycle table）**、**physical waveform 定义（physical waveform table）**、**一个或多个 timing set**。\n- 总原则：`System timing is always stored in a waveform set.` 即 equation-based 最终也落成 waveform set；fixed 与 equation-based 的区别是「这个 waveform set 由哪套源集合填写」，而不是一个用、一个不用。\n- fixed 模式下 waveform set 既是源集合又是运行时容器：一套 shape + 1..n 个 timing set，period / edge delay 必须是常量。\n- 一次测试只用**一个 waveform set + 一个 timing set**；测试中可在同一 waveform set 内用 `CTIM` 切 timing set，切 waveform set 要重新编程 VCO、只能在测试之间做。周期精度锚在 waveform set 的 Timing Set 1 上，其他 timing set 的 period 取 master clock 的最近倍数、偏差可达 ±6 ns。\n\n**一张对照表**\n\n| | wavetable | timing set | waveform set |\n|---|---|---|---|\n| 层次 | 形状层 | 位置层 | 运行时容器 |\n| 保存 | 波形形状、device cycle | period + edge delay | system clock period、默认 device cycle、每 pin 的 device cycle 表、physical waveform 表、1..n 个 timing set |\n| 不保存 | edge delay、period | 波形形状 | ——（它是容器） |\n| 归属 | equation-based 的独立源集合（fixed 下没有） | 属于唯一一个 waveform set | 系统内存中的逻辑实体 |\n| 标识 | 名字（≤40 字符） | 编号（在所属 waveform set / equation set 内计数） | 编号（fixed）或由 specset 分配（equation-based） |\n\n一句话记法：**wavetable 管「形状」，timing set 管「时间和边沿」，waveform set 把两者连同 device cycle 打包成运行时可用的一整套 timing。**",
+  "citations": [
+    "concepts/waveform-set.md",
+    "stages/timing.md",
+    "concepts/timing-setup-commands.md",
+    "mappings/mapping-timing.md",
+    "objects/timing-equation-set.md"
+  ],
+  "uncertainty": "- `objects/wavetable.md` 与 `objects/wavetable-file.md` 都是未补完的骨架页（「是什么 / 典型用法」为「待补」），所以 wavetable 的内容细节只能来自概念页与阶段页的转述，wiki 没有单独的 wavetable 对象详解。\n- 容量上限在不同命令页互相冲突（`DSCP` 与 `WSUS`/`TSUS` 的数字不一致），概念页明确「本页不裁决哪组数字对」；本回答未涉及具体上限数字。\n- 本 wiki 标注为 `doc-only`，未在机台上验证。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\waveform-set.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\timing.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\wavetable.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\wavetable-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mapping-timing.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\vwfs.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/mapping-timing*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*timing*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-timing.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\timing-set-selector.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\timing-setup-commands.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\timing-equation-set.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/wavetable*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/timing-equation-set*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/timing-specification*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/waveform*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\timing-equation-set.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading index.md to locate relevant pages.",
+    "Let me read the key pages: concepts/waveform-set.md, stages/timing.md, objects/wavetable.md, objects/wavetable-file.md, objects/vwfs.md, objects/vtim.md, mapping-timing.md.",
+    "I have the core concept page. The question: \"waveform set、timing set 和 wavetable 有什么区别？各自保存什么内容？\" The concept page answers this thoroughly. Let me also check mapping-timing.md and possibly objects/vwfs.md, vtim.md, wavetable references for completeness. But the concept page is authoritative. Let me also check objects/vector-setup-file maybe not needed. Let me check mapping-timing for what each saves, and maybe the index-objects entries. Let me grep for \"waveform set\" definitions in mapping-timing.",
+    "mapping-timing.md doesn't exist at root? Index links [[mapping-timing]]. Let me find it.",
+    "I have enough. Let me also check objects/timing-equation-set.md for what a timing set saves, and maybe wavetable page is skeleton. The concept page covers it. Let me also check \"device cycle\" definition page? Not necessary. But \"wavetable 保存什么内容\" - the wavetable stores waveform shapes and device cycles, not edge delay. The concept page says \"WAVETBL ... 只定义波形 / device cycle\", plus \"Physical waveform shapes are defined in a wavetable, edge delays are defined in a timing set\". Also \"wavetable 只装波形形状\".\n\nLet me read timing-equation-set for more detail on what TIMINGSET stores (period + edge delays per pin), and perhaps wavetable reference page objects/wavetable.md is skeleton. Let me check the concept pages related. Also potentially concepts/waveform-set.md is comprehensive. Let me read concepts/timing-equation-set.md quickly for confirmation.",
+    "concepts/timing-equation-set.md doesn't exist? The related link might be broken. Let me glob.",
+    "I have the concept page. Let me quickly read objects/timing-equation-set.md and objects/timing-specification.md for extra detail, and maybe objects/waveform-set? no. Also check the \"device cycle\" object. But the answer can be composed. Let me read timing-equation-set to see the TIMINGSET content details.",
+    "I have enough to answer. Let me verify the wavetable content detail: wavetable defines waveform shapes/device cycles per pin, no edge delays. The concept page gives the exact quote. Good.\n\nThe answer should be structured: \n- waveform set: runtime container in system memory, holds for all pins system clock period + default device cycle name; per pin device cycle definitions (device cycle table), physical waveform definitions (physical waveform table), and one or more timing sets. In fixed timing, it's both source collection and runtime container; shape defined directly inside (WFDS/WAVE).\n- timing set: a part of a waveform set, holds test system period + edge placement delays for configured pins only; does not hold shapes. Always belongs to exactly one waveform set, not shareable; same number in different waveform sets can differ. Each waveform set ≥1 timing set, TS1. Period resolution anchored to TS1.\n- wavetable: in equation-based, stores waveform shapes and device cycles, no edge delay/period. Defined via WAVETBL name (≤40 chars). Bound with equation set and spec set by timing specification. In fixed timing there is no independent wavetable; shapes go directly into waveform set.\n\nAlso mention distinction: shape shared across all timing sets in a waveform set; changing shape affects all timing sets. Wavetable shared across specs? Actually wavetable referenced by spec. And fixed vs equation-based.\n\nAlso mention what \"wavetable\" saves exactly: physical waveforms, logical waveforms, device cycles, break waveform, STATEMAP maybe. But careful - the concept page says wavetable only defines waveforms/device cycle. The stage timing page says wavetable defines shape per pin/pin list, doesn't include edge delay. Good.\n\nLet me also mention \"timing set 只覆盖 period 与 edge delay，不覆盖形状\".\n\nAlso mention that in equation-based, timing sets live in equation set (TIMINGSET), and waveform set is the runtime carrier; fixed waveform set holds shape directly.\n\nAlso the user asks \"各自保存什么内容\". Good.\n\nAlso note a common pitfall: \"单独说 timing set 5 有歧义\".\n\nReferences: concepts/waveform-set.md, stages/timing.md, mappings/mapping-timing.md, concepts/timing-setup-commands.md, objects/timing-equation-set.md.\n\nNow let me be careful: the wiki says \"wavetable stores waveform shapes and device cycles\" — but does it store break waveform? Stage says wavetable \"按 pin/pin list 定义 shape 与 device cycle，不含 edge delay\". Good enough.\n\nUncertainties: page notes conflicting docs about limits; the wiki doesn't give a separate \"wavetable file content\" page (objects/wavetable is a skeleton). Also note waveform set in equation-based is ultimately where system timing stored, hardware side. I should mention it.\n\nLet me write the answer in Chinese, following required format exactly."
+  ],
+  "tool_result_chars": 152682
+}

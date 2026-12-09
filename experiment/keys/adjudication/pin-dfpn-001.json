@@ -1,0 +1,22 @@
+{
+  "task_id": "pin-dfpn-001",
+  "decisions": [
+    {
+      "key_point_id": "kp9",
+      "issue": "同一页 connectionSet 单元格首句写 'This parameter is currently not used.'，随后又详述其 ganging 功能，页内自相矛盾。",
+      "decision": "parallel_record",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+          "quote": "This parameter is currently not used."
+        },
+        {
+          "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+          "quote": "This extra string parameter adds the ability to define several pins containing the same DC Scale channel in PMU mode."
+        }
+      ],
+      "rationale": "kp9 采用功能描述，首句在 uncovered 并列记录，不选边；final notes 明确写出该取舍。",
+      "applied": "keys/final/pin-dfpn-001.json"
+    }
+  ]
+}

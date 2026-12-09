@@ -1,0 +1,120 @@
+{
+  "run_id": "level-drlv-001__A__r1",
+  "task_id": "level-drlv-001",
+  "trace": "步骤 1：先读 `index.md`，在「阶段 / 概念 / 对象」里定位。`index.md` 没有逐个点出这三条命令，但指明了 `stages/level.md` 是 Level 阶段总页、`objects/` 是对象页目录；又用 Grep 在 wiki（排除 raw）里搜 `DRLV|RCLV|CLMP`，命中 `objects\\drlv.md`、`objects\\rclv.md`、`objects\\clmp.md`、`stages\\level.md`、`mappings\\mapping-level.md` 等。\n\n步骤 2：读了 `objects/drlv.md`、`objects/rclv.md`、`objects/clmp.md` 三页全文（各自含脚本逐字抽出的语法节与参数表指针）；再读 `stages/level.md` 的「目的」「L1 命令」「六类资源 ↔ I/O pin 资源名」「level set 0」等节，以及 `mappings/mapping-level.md` 里 DRLV/RCLV/CLMP 那一行。\n\n步骤 3：三页都是 `verified: doc-only`、各只有一篇 `sources:`，内容互不覆盖（DRLV=驱动、RCLV=比较、CLMP=钳位），没有正面冲突。唯一冲突在 `stages/level.md` 说 `clamp_mode ∈ auto / on`，而 `objects/clmp.md`（直接由 CLMP 参数表生成）说只有 `ON`/`OFF`——我采信对象页，因为它的语法/参数节是脚本从原文逐字抽的，阶段页是二手汇总；同时把冲突列进「不确定」。",
+  "final_answer": "三者在 Level 阶段分别管「六类 level 资源」里的三类，都是 **fixed 路线的 L1 固件命令**（equation based 路线下它们只改运行时值，不改 level set 里的 setup 值）：\n\n| 命令 | 设置的 level 资源 | I/O pin 上的资源名（阶段页对照） |\n|---|---|---|\n| `DRLV` | **drive levels**——驱动放大器的低电平、高电平 | `vil` / `vih`（i 与 i/o pin） |\n| `RCLV` | **compare levels**——比较器的低阈值、高阈值（或 FAST 比较器的单阈值 `vth`） | `vol` / `voh`（o 与 i/o pin） |\n| `CLMP` | **clamp levels**——钳位低/高电压，外加钳位开/关（`clamp_mode`） | `vcl` / `vch` |\n\n### 参数怎样指定 pin\n\n三条命令的 pin 都写在**末尾花括号的 `pinlist`** 里，可写多个 pin（逗号分隔），也可写 `DFGP` 建过的组名。差别在**能收哪类 pin、`@` 指什么**：\n\n- `DRLV`：`pinlist` 只收 **`I` 与 `IO`**；`@` = **该 level set 里全部 input pin**。\n- `RCLV`：`pinlist` 只收 **`O` 与 `IO`**；`@` = **全部 output pin**（与 DRLV 正好互补）。\n- `CLMP`：`pinlist` 只收 **`O` 与 `IO`**；`@` = **全部 pin**（原文 `The symbol @ refers to all pins.`，注意与 DRLV/RCLV 的 `@` 语义不同）。\n\n### 参数怎样指定电平值\n\n三条命令的第 1 位都是 level set：`{level_set_no | level_set_id}`（CLMP 写作 `{level_set|level_set_id}`），可写编号、`ALL`（`CLMP`/`RCLV` 明确 `ALL` 不含 level set 0）或 `PRM`（primary level set）。`level_set_id` 是 equation 路线专用，算法为 `100000 * equation_set_no + 1000 * specset_no + level_set_no`。上限由 `DSCP` 定。\n\n**`DRLV`**：`DRLV {level_set_no|level_set_id}, [logic_0_level], [logic_1_level], [v3h_level|range,] {(pinlist)}`\n- `logic_0_level` / `logic_1_level`：**整数，单位 mV**，低/高驱动电平，如 `DRLV 1,-1750,-850,(Q0,Q1,Q2,Q3)`。\n- 第 4 位是二选一：`v3h_level`（原文说 `no longer used`）或 `range`（按 mV 值选量程：`-8000…8000`→8 V 档、`-30000…30000`→30 V 档、其余→-40…+80 V 档；不给则按两个 logic 电平自动挑最合适的档）。原文同时说 `range` `currently not available`，但 Example 2 又用了它——wiki 照录未裁决。\n\n**`RCLV`**：`RCLV {level_set_no|level_set_id}, [vth | logic_0_level], [logic_1_level], [range,] {(pinlist)}`\n- 第 2 位是二选一：**FAST 比较器**写单个 `vth`（mV）；**常规双阈值比较器**写 `logic_0_level` + `logic_1_level`（mV）。例：`RCLV 1,-1300,-750,(Q0)`。\n- `range`（mV）按比较器种类分三张表：高速电压比较器 8 V / -40…+80 V；高分辨率电压比较器 3 V / 10 V / 30 V / -40…+80 V；高分辨率电流比较器固定 200 mA（写 `range` 会被忽略并给 warning）。不给时，电压比较器按两个 logic 电平自动挑档。\n\n**`CLMP`**：`CLMP {level_set|level_set_id}, [clamp_mode], [low_clamp_level], [high_clamp_level], {(pinlist)}`\n- `clamp_mode`：开/关钳位（对象页说只有 `ON` / `OFF`）。\n- `low_clamp_level` / `high_clamp_level`：**整数，单位 mV**；例 `CLMP 1,ON,-10,5100,(Q0,Q1,Q2,Q3)`。\n- 硬件边界（原文只给了 Pin Scale 800）：范围 `-1800…6800`，上电默认低钳 `-250`，且 `high_clamp_level - low_clamp_level` 必须在 `0…8.6 V` 内。Pin Scale 9G **没有钳位**，写钳位值会被忽略、不报错；Pin Scale 3600 开钳位要求 std/fast 模式为 `std`、终结模式为 `OFF` 或 `A`。\n\n### 两条使用上的关键差异\n\n- `DRLV` **每调用一次都需要一次 level set 激活**，高 site 数并行时会拖慢测试，文档指定改用 `SVLR`；`CLMP`/`RCLV` 也走 setup 焦点（`PSFC`），`RCLV` 无此「每次激活」的 Note。\n- `RCLV` 的「写越界编号」会**新建 level set**，而 `RCLV?` 读越界会**报错**（判据是 `LSUS`）。",
+  "citations": [
+    "objects/drlv.md",
+    "objects/rclv.md",
+    "objects/clmp.md",
+    "stages/level.md",
+    "mappings/mapping-level.md"
+  ],
+  "uncertainty": "- **`clamp_mode` 的取值冲突**：`objects/clmp.md` 说只有 `ON`/`OFF`（来自其语法/参数节），而 `stages/level.md` 的命令表写 `clamp_mode ∈ auto / on`。本答案采信对象页，但两者不一致，需查 raw `98505.htm` 参数表核实。\n- `CLMP` 的 `@`：对象页原文写 `The symbol @ refers to all pins`，但同段又说只能收 `O`/`IO`；status 页未澄清 `@` 是否实际只覆盖 O/IO，**wiki 未收**。\n- `DRLV` 与 `RCLV` 的第 4 位 `range`：原文既写 `currently not available`，又在例子里使用（`8000` / `3000`），**7.10.3 上能否用，wiki 明确说答不了**。\n- `DRLV` 的 `v3h_level` 已被判 `no longer used`，但仍在语法行里；7.4.0 之后第 4 位实际行为，wiki 未覆盖。\n- `CLMP` 的 `swing` 上限、`high_clamp_level - low_clamp_level ≤ 8.6 V` 的推算性质、`DSCP` 具体上限值：wiki 均未给出，需查卡规格 / `DSCP` 原文。\n- 三条命令均 `verified: doc-only`，未在真机验证；「每次 DRLV 调用都要激活」的开销大到什么程度、多少 site 该换 `SVLR`，wiki 未给数。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "DRLV|RCLV|CLMP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\drlv.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\rclv.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\clmp.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "DRLV|RCLV|CLMP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\level.md",
+        "output_mode": "content",
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "DRLV|RCLV|CLMP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-level.md",
+        "output_mode": "content",
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\level.md",
+        "offset": 150,
+        "limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "六类|clamp levels|compare levels|drive levels|资源",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\level.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\level.md",
+        "offset": 112,
+        "limit": 25
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\level.md",
+        "offset": 346,
+        "limit": 18
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "The user asks about DRLV, RCLV, CLMP. Let me read index.md first.",
+    "Let's read objects/drlv.md, rclv.md, clmp.md, and also stages/level.md perhaps.",
+    "I have all three pages. The question: \"DRLV、RCLV、CLMP 分别设置哪类 level 资源？它们的参数如何指定 pin 和电平值？\"\n\nAnswer: DRLV drives levels for driver amplifiers (driver high/low levels); RCLV sets comparator threshold levels (logic 1/logic 0 thresholds, vth for FAST comparator); CLMP sets clamp voltage levels + clamp mode on/off.\n\nParameters: DRLV {level_set_no|level_set_id}, [logic_0_level], [logic_1_level], [v3h_level|range,] {(pinlist)} — mV integers; pinlist = I and IO pins, @ = all input pins, DFGP groups.\n\nRCLV: {level_set_no|level_set_id}, [vth|logic_0_level], [logic_1_level], [range,] {(pinlist)} — vth single threshold for FAST comparator; logic_0/1 dual; mV; pinlist O and IO, @ = all output pins.\n\nCLMP: {level_set|level_set_id}, [clamp_mode], [low_clamp_level], [high_clamp_level], {(pinlist)} — clamp_mode ON|OFF; integer mV each; range -1800 to 6800 (Pin Scale 800); difference ≤ 8.6 V; pinlist O and IO, @ = all pins, DFGP groups.\n\nMaybe also check stages/level.md for context about level resources, and mapping-level.md for equation-based route. The question says \"分别设置哪类 level 资源\" — could also mean which level resource categories (drive levels / compare levels / clamp levels). The three pages cover it.\n\nMaybe check stages/level.md briefly to see if it groups these. Also maybe DRLV/RCLV/CLMP appear in stages/level. Let me read relevant section of level.md grep.",
+    "Good. Note a possible conflict: stages/level.md line 342 says clamp_mode ∈ `auto` / `on`, whereas objects/clmp.md says `ON | OFF` only (from raw param table). The object page is generated from that document; the stage page says `auto`/`on`. Which to trust? Need to report conflict. Also stage page says CLMP high clamp − low clamp ≤ 8.6 V, matching.\n\nThe question asks \"分别设置哪类 level 资源？\" — level resources: drive levels (driver amplifier high/low), compare levels (comparator thresholds), clamp levels. mapping-level mentions six classes of resources perhaps. Let me check stages/level.md around lines 180-230 and the \"六类资源\" section to see resource taxonomy. Also the L1 table around 190-205. Let me read some of stage page.",
+    "Read lines 115-135 and 348-358 to get six-resource context.",
+    "Now compose answer. Mention conflict: stage page says clamp_mode ∈ auto/on while object page says ON|OFF only. We should report it. Which trust? Object page derives from raw parameter table; stage page says `clamp_mode ∈ auto / on` (probably from another source or error). Per instructions, when pages conflict, choose and explain. We can note both, prefer object page (directly from CLMP raw) but flag.\n\nAlso note: DRLV and RCLV are \"fixed 路线\" commands; equation-based route differs (only runtime values, ID scheme). For CLMP also equation-based ID.\n\nPin specification:\n- DRLV: pinlist in braces; I and IO; @ = all input pins in level set; DFGP group names.\n- RCLV: O and IO; @ = all output pins.\n- CLMP: O and IO; @ = all pins (原文 \"The symbol @ refers to all pins\"). That's different from DRLV/RCLV. Good point.\n\nLevel value specification:\n- DRLV: logic_0_level, logic_1_level in mV integers; optional 4th v3h_level|range (but v3h no longer used, range currently not available yet Example 2 uses it).\n- RCLV: vth (single threshold FAST comparator) OR logic_0_level + logic_1_level (dual); mV; optional range (3 comparator tables).\n- CLMP: clamp_mode ON/OFF, low_clamp_level, high_clamp_level integers mV; PS800 range -1800..6800, power-on default -250; diff high-low 0..8.6V; PS9G no clamps (ignored); PS3600 conditions.\n\nLevel set specification:\n- DRLV/RCLV: {level_set_no | level_set_id}; ALL/PRM; level_set_id formula 100000*eq+1000*spec+level_set_no; DRLV level_set_no per doc; RCLV writes out-of-LSUS range creates new set, query errors.\n- CLMP: {level_set|level_set_id}, ALL (except set 0)/PRM.\n\nAlso note DRLV each call requires level set activation -> SVLR.\n\nTrace format required. Keep concise but complete. Cite pages.\n\nUncertain: stage page clamp_mode auto/on vs object ON/OFF; CLMP @ semantics \"all pins\" vs O/IO only; range availability conflict; DRLV pinlist says I and IO but @ all input.\n\nLet me write."
+  ],
+  "tool_result_chars": 82090
+}

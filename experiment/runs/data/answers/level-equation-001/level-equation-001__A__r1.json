@@ -1,0 +1,120 @@
+{
+  "run_id": "level-equation-001__A__r1",
+  "task_id": "level-equation-001",
+  "trace": "步骤 1：先读 `index.md`，在「概念」节定位到 `equation-based-level-setup`，在「阶段」节定位到 `level`，在「映射」节定位到 `mapping-level`；对象页则顺着 `level` 页的对象表找到 `level-file`、`spec-set`、`level-equation-file`、`level-spec`。\n\n步骤 2：读了这些页面。`stages/level.md` 给出 equation set、spec set、level set 三者的定义、选择规则（三个同时选）和编号公式；`objects/spec-set.md` 给出 spec set 是「给 spec 变量赋的一组值」；`objects/level-file.md` 给出 equation set 的模块结构，以及那张 `56944.png` 图证（`LEVEL EQN SET` 容器 + `Level Spec Tool` + `Select a Spec Set` 箭头）；`objects/level-equation-file.md` 给出一个把 `EQNSET`、`SPECS`、`LEVELSET`、`PINS` 排在一起的例子；`mappings/mapping-level.md` 说明 equation based 路线在文件里是 `EQSP` 的整块字符串参数，而不是逐行固件命令。\n\n步骤 3：页面之间没有实质冲突。`concepts/equation-based-level-setup.md` 自己声明「五篇子主题一篇没读」，所以它只给定位、不给组合细节；组合细节采信 `objects/level-file.md`（尤其图证）与 `stages/level.md`（选择规则、编号公式）。`spec-set` 页提醒「SPECS 模块名」与「SPECSET 头关键字」的关系原文没说清，这一点保留为不确定。",
+  "final_answer": "**结论：equation set 是「容器/模板」，spec set 是「填进模板的一组值」，level set 是「这个模板里的一套具体资源分配」；三者不是同一层的东西。选测试时同时选「一个 equation set + 该 equation set 下的一个 level set + 一个 spec set」，求值后得到每个 pin 的实际电平。**\n\n### 三样分别是什么\n\n| 东西 | 是什么 | 在 wiki 里的依据 |\n|---|---|---|\n| **equation set（level equation set）** | 一个**模块化的容器**，用 `EQNSET <n> \"<description>\"` 开头。它包含：`Specs module`（`SPECS`，声明 spec 变量）、`Equations module`（`EQUATIONS`，派生/依赖表达式）、`DPS module`（`DPSPINS`，DPS 电源）、`Level sets module`（`LEVELSET` + `PINS`）。图证显示：`LEVEL EQN SET` 是最外层容器，里面 `SPECS` / `EQUATIONS` / `DPSPINS` / `LEVELSET 1 … LEVELSET k` **平级排列、互不嵌套**；一个 equation set 下可以有多个 level set。 | `stages/level.md`、`objects/level-file.md`、`concepts/equation-based-level-setup.md` |\n| **spec / spec set** | 「给 spec 变量赋的**一组值**」——不是单个值，而是**一整套值**。原文：`Spec sets assign values to the spec variables declared in the SPECS module.` 在 level file 里写 `SPECSET <1–99> \"<description>\"`；**创建/改值用 Spec Tool**，且 **spec set 在方程编辑器里看不见**。一个 spec 模块可以挂多套 spec set，建测试时选一套。图证底部那句：`A spec set assigns values to the specs declared in the LEVEL EQN SET`。 | `objects/spec-set.md`、`objects/level-file.md`、`stages/level.md` |\n| **level set** | 一套**具名资源赋值**，写 `LEVELSET <n> \"<desc>\"`，下面用 `PINS <pinlist>` 给每个 pin 写 `资源 = 值或表达式`。资源包括 `vil`/`vih`（驱动）、`vol`/`voh`（比较）、`term`、`iol`/`ioh`、`vcl`/`vch` 等；DPS 侧另有 `DPSPINS` 的 `vout` 等。**每个 level set 必须包含 pin configuration 里定义的全部 pin 的信息**。每个 equation set 内最多 99 个 level set，全库最多 256 个。 | `stages/level.md`、`objects/level-file.md` |\n\n> 注意命名：wiki 里**声明变量**的段叫 `SPECS`，**装值的模块头关键字**叫 `SPECSET`，而「spec set」是后者那整套值。`objects/spec-set.md` 明确记了一条语料瑕疵：原文在同一篇里既说 `SPECS module` 又说 `SPECSET` 模块头，**两者是不是同一个东西，原文没说、wiki 不判**。\n\n### 它们如何组合出电平\n\n1. **equation set 只做声明和公式。** `SPECS` 里声明 spec 变量（例：`v_il_ctl [V]`），`EQUATIONS` 里写依赖表达式，`DPSPINS` 写 DPS，`LEVELSET` + `PINS` 写电平资源。equation set 自身**不携带具体数值**。\n\n2. **spec set 给 spec 变量填值。** 一个 equation set 可以有多个 spec set（图证：`LEVEL EQN SET 1` 对应 `LEVEL SPEC SET 11`、`12` … `1n`）。换 spec set，同一套 equation / level set 就得到不同的电平结果——`objects/spec-set.md` 引原文：`Changing the spec set from one test to the other allows you to execute tests with different level settings.`\n\n3. **level set 把资源绑到 spec 变量或常量上。** 例如 `objects/level-equation-file.md` 里的例子：\n   ```\n   EQNSET 1 \"levels equation set\"\n   SPECS\n   v_il_ctl [V]\n   EQUATIONS\n   ...\n   LEVELSET 1 \"normal\"\n   PINS std_ins reset_b wse_gen\n   vil = v_il_ctl\n   ```\n   这里 `vil` 的值不是硬编码，而是引用 `v_il_ctl`；`v_il_ctl` 的实际数值由**选中的 spec set** 给出。`stages/level.md` 也给了 `vih = Vcc - 0.5` 这类 spec 变量参与表达式的例子。\n\n4. **选择是三个坐标同时发生的。** `stages/level.md` 引原文：`you must select: one level equation set, one level set of the selected equation set, one spec set`——**一个 equation set、该 equation set 下的一个 level set、一个 spec set，同时选**。GUI 上对应 `Eqn#` / `Sps#` / `Lset#` 三个框；验证时用 `Select > Show I/O Eqn. & Specs Results` 等窗口按这三个号逐个核对。\n\n5. **编号上三者被编进一个 id。** `stages/level.md` 给的公式：\n   - level set id = `100000 * equation_set_no + 1000 * specset_no + level_set_no`\n   - DPS set id = `100000 * equation_set_no + 1000 * specset_no + 1`\n   \n   即「equation set 号 + spec set 号 + level set 号」三段拼成一个可寻址的 level set。另外 `SPRM` 把「equation set + spec set + level set」指成 primary，`APRM` 再激活到硬件；L2 的 `LEVEL_SPEC(eqnset, specset)`、L3 的 `setEquationBasedLevel(levelEquation, levelSpec, levelSet)` 也是这套三坐标。\n\n6. **数据整块下发。** equation based 路线里，level 文件不是一行一条固件命令，而是 `EQSP` 命令的**一个字符串参数**，整块下载到 tester。因此这三样组合出来的是一整个数据块，而不是逐条命令的执行序列。\n\n一句话概括：**equation set 定义「有哪些变量、怎么算、有哪些 level set」；spec set 给这些变量赋值；level set 决定「哪个 pin 的哪个资源用哪个变量/常量」；三者选定后一起求值，得到每个 pin 的实际电平并整块下发。**",
+  "citations": [
+    "index.md",
+    "stages/level.md",
+    "concepts/equation-based-level-setup.md",
+    "objects/level-file.md",
+    "objects/spec-set.md",
+    "objects/level-equation-file.md",
+    "objects/level-spec.md",
+    "mappings/mapping-level.md"
+  ],
+  "uncertainty": "- 你问的「spec」我按 **spec set（规格集）** 理解，而不是 `SPECS` 段里声明的单个 spec 变量。若是问后者，wiki 只给出「spec 变量在 `SPECS` 模块里声明、值由 spec set 给」这一层，**单个 spec 变量的类型与完整声明语法 wiki 未覆盖**（`objects/spec-set.md` 明说 `spec variables` / `SPECS module` 没有专页、也没读相关文档）。\n- **`SPECS` 模块名与 `SPECSET` 头关键字是不是同一件事，wiki 不判**（`objects/spec-set.md` 语料瑕疵③）。\n- **求值的具体机制**（表达式按什么顺序求、错误报告里 spec 分别按 setup 值/min/max 求值之后如何变成硬件电平）wiki 只记了「有这三种求值」和「错误报告按三类资源列违例」，**完整求值语义未覆盖**，需查 raw 的 `02.06.05.01.04.02.*` 子主题。\n- `objects/level-file.md` 的结构结论有一部分来自图 `56944.png`（④ 图证），该页已读图并写明；但图没有解释「模块名 ↔ 关键字名」的对应，那一层是该页推断。equation set 的九个子主题 `objects/level-file.md` **一篇没读**，所以各模块的完整写法 wiki 未覆盖。\n- `concepts/equation-based-level-setup.md` 自己声明「五篇子主题一篇没读」，因此它只能给定位；组合细节我是从 `stages/level.md`、`objects/level-file.md`、`objects/spec-set.md` 交叉得到的，不是该概念页单独给出的。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\concepts\\equation-based-level-setup.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\level.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*equation*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/level*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\equation-based-level-setup.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\level-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\level-spec.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-level.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/spec-set*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\spec-set.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\level-equation-file.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading index.md.",
+    "The question asks about equation-based level setup: equation set, spec, level set — what are they and how do they combine to produce levels. Read the concept page and the level stage page, plus mapping-level.",
+    "Find files.",
+    "The question: \"equation-based level setup 里 equation set、spec 和 level set 分别是什么？它们如何组合出电平？\"\n\nNeed definitions of equation set, spec set, level set and how they combine. The level.md has:\n- equation set: EQNSET block containing SPECS/EQUATIONS/DPSPINS, defines spec variables, expressions, DPS module, contains level sets.\n- spec set: a group of named spec variable values with units, generated by Spec Tool, numbered 1-99, must be associated with an equation set.\n- level set: LEVELSET n \"desc\" with PINS blocks assigning resource values/expressions. Each level set must contain info for all pins.\nCombination: level set id formula 100000*equation_set_no + 1000*specset_no + level_set_no; selection simultaneously: \"you must select: one level equation set, one level set of the selected equation set, one spec set\". Also spec variables get values from Spec Tool; equation expressions reference spec variables and constants; DPSPINS for DPS.\n\nAlso check object pages: level-spec, level-file, level-equation-file, level-spec-set maybe. Let me look at level-spec.md and maybe level-file.md. The question specifically asks equation set, spec, level set. Let's check object pages to add precise definitions. Search for level-spec-set page? Glob earlier showed level-spec.md, level-set-selector, level-file. There's no level-spec-set. Let's check level-file.md and level-spec.md and maybe level-equation-file.md.",
+    "We have good info. Maybe check mapping-level for the combination detail (equation set = EQSP string parameter; spec set etc.). The question likely expects an explanation of what each is and how they combine to produce levels. Let me read mapping-level.md, and possibly the spec-set object page. Glob for spec-set.",
+    "Let's read spec-set.md for spec set definition, and maybe level-equation-file.md (equation set file).",
+    "We have plenty. Now compose answer. Must strictly output Trace, Final answer, Citations, Uncertain.\n\nNeed to explain:\n- Equation set (level equation set): modular container defined in level file; `EQNSET <n> \"<desc>\"` header; required modules: equation set number, Specs module (SPECS, declares spec variables), Equations module (EQUATIONS, derived spec/expressions), DPS module (DPSPINS for DPS pins), Level sets module (LEVELSET + PINS). It is the outer container; can have multiple LEVELSETs on same level. Data is more like a data block.\n- Spec (spec set): a set of values assigned to spec variables declared in SPECS module. SPECSET n \"desc\" in level file, number 1-99; one spec module can have multiple spec sets; choose one at test setup; changing spec set changes level settings. Created/edited in Spec Tool; not shown in equation editor. So \"spec\" here = spec set (a whole set of values). Note potential naming confusion: SPECS module declares, SPECSET is keyword for a set.\n- Level set: named set of actual resource assignments for pins: LEVELSET n \"desc\", followed by PINS blocks with resource = value/expression; each level set must contain info for all pins defined in pin config. Multiple level sets per equation set (up to 99 per equation set; 256 total across all equation sets); descriptions optional <=60 chars.\n- How they combine:\n  - At setup/selection, you must select simultaneously one level equation set, one level set of that equation set, one spec set (level.md quotes \"you must select: one level equation set, one level set of the selected equation set, one spec set\").\n  - Evaluation: spec set assigns values to spec variables declared in equation set's SPECS; equation set's EQUATIONS define dependent expressions; level set's PINS resource assignments are values or expressions referencing spec variables (e.g., vih = Vcc - 0.5; vil = v_il_ctl); the combination produces concrete level values for each pin. DPSPINS gives power supply values; LEVELSET/PINS gives IO pin resources.\n  - Identity formula: level set id = 100000*equation_set_no + 1000*specset_no + level_set_no; DPS set id ends with 1. So the three coordinates are encoded in an id. (Note: this is for level set id, equation set number 1-99; spec set 1-99; level set within equation set up to 99.)\n  - GUI shows Eqn#, Sps#, Lset#; three Show ... Results windows let you inspect evaluated results for chosen Eqn#/Sps#/Lset#. Spec set values are assigned from Spec Tool; spec values evaluated per setup/min/max in error reporting.\n  - Also primary selection: SPRM points equation set + spec set + level set as primary; APRM activates to hardware.\n  - L2 LEVEL_SPEC(eqnset, specset) — level set? Actually LEVEL_SPEC accesses equation and spec set, and can change spec values. L3 setEquationBasedLevel(levelEquation, levelSpec, levelSet).\n  - Data download: equation based data blocks downloaded as a whole via EQSP; structure figure shows LEVEL EQN SET container with SPECS/EQUATIONS/DPSPINS/LEVELSET, Level Spec Tool on the other side with Level Spec Sets, arrow \"Select a Spec Set\". This is the cleanest description of combination: equation set declares specs; spec set assigns values; level set uses them.\n\nNeed mention uncertainties: wiki doesn't detail EQUATIONS module syntax; exact evaluation mechanics (how expression evaluation combines), no read of subtopics; concept page says it hasn't read the subtopics, level page has some. Also spec-set page says \"SPECS module\" vs \"SPECSET\" is ambiguous (module name vs header keyword not stated). Also \"spec\" could mean spec variable vs spec set; clarify.\n\nQuestion phrasing \"equation set、spec 和 level set\" likely \"spec\" = spec set. I'll note that.\n\nCitation format [[pages]]. Let's cite:\n- [[stages/level.md]]\n- [[concepts/equation-based-level-setup.md]]\n- [[objects/level-file.md]] (title Structure...)\n- [[objects/spec-set.md]]\n- [[objects/level-equation-file.md]]\n- [[mappings/mapping-level.md]]\n- [[objects/level-spec.md]]\n\nNeed be careful: index links use [[level]] etc but actual path stages/level.md. Citation should be relative path. Use \"stages/level.md\".\n\nTrace: step 1 index located equation-based-level-setup, level, mapping-level, objects. Step 2 read pages. Step 3 conflict: concept page explicitly says its subtopic content not verified; level-file page uses figure 56944 and gives structure; level page gives selection sentence and id formula. The concept page says \"spec 的落点本页没说\" etc. Where conflict? level-file page says Spec Sets belongs to Level Spec Tool and one EQN SET → multiple spec sets; level page says spec set must be associated with an equation set. Consistent. There's a minor discrepancy: concept page says spec sets are on the \"Level Spec Tool\" side per figure, level page calls it Spec Tool. Not really conflict. Also concept page \"level-set spec\" not defined. We can mention we rely on level-file/page + spec-set.\n\nOne point: level-file figure says \"A spec set assigns values to the specs declared in the LEVEL EQN SET\". Great for combination.\n\nAlso note \"选三个同时\" quote.\n\nAlso \"Level set id formula\" uses equation_set_no, specset_no, level_set_no. Note the wiki reports \"100000 * equation_set_no + 1000 * specset_no + level_set_no\". This is the combination identity.\n\nAlso DPS set id fixed 1.\n\nAlso capacity: equation set no 1-99; up to 99 level sets per equation set; 256 total.\n\nCould mention DPSPINS is a separate branch: level set + DPS set separate numbering.\n\nFinal answer structure: conclusion first. Maybe a table of three. Then combination flow numbered.\n\nUncertainties:\n- Whether \"spec\" in question means spec variable or spec set; wiki distinguishes SPECS (declaration) and spec set (values). We assume spec set.\n- Exact evaluation order/whether spec values are per setup/min/max; error report says spec evaluated separately by setup value/min/max, but how that becomes hardware level not detailed.\n- The concept page explicitly notes it hadn't read the five subtopics, and level-file page hadn't read nine; wiki may not fully cover complete equation syntax.\n- SPECS vs SPECSET relationship ambiguous per spec-set page.\n- \"Level EQN SET\" structure only from figure ④ (the figure in raw 56944.png), which the level-file page read and recorded; that's still wiki evidence.\n\nShould I read raw? No need; question answerable. The rules say only read raw if page points and needed. Not needed.\n\nLet's formulate Chinese.\n\nCite exact pages. Ensure citations list.\n\nAlso mention level set definition: LEVELSET + PINS block; each level set must contain all pins from pin config. Values can be constants or expressions. Resource names: vil/vih, vol/voh, term, iol/ioh, vcl/vch, DPS vout. Maybe fitting.\n\nExplain how combine concretely with minimal example:\n```\nEQNSET 1 \"NonSpecs\"\nDPSPINS Vcc\n vout = 4.5\n...\nLEVELSET 1 \"nominal\"\nPINS ctrl ser_in\n vil = 0\n vih = 4.3\n```\nBut that example has no SPECS. Better from level-equation-file example:\n```\nEQNSET 1 \"levels equation set\"\nSPECS\nv_il_ctl [V]\nEQUATIONS\n...\nLEVELSET 1 \"normal\"\nPINS std_ins reset_b wse_gen\nvil = v_il_ctl\n```\nThis shows dependency: level set resource vil = spec variable v_il_ctl, whose value comes from chosen spec set. Note that example would need a SPECSET elsewhere; spec-set page says spec sets assign values. Good.\n\nMention \"equation set 是一个容器，level set 在它内部；spec set 在它外面（Spec Tool），通过选择接入\"—from figure.\n\nOne nuance: is equation set the whole file or a block? Equation set number 1-99; level file contains EQNSET blocks. Level master file maps EQNSET n to subfile. Could mention level-equation-file = single equation set on disk.\n\nAlso maybe mention fixed vs equation based: only equation based has this three-part structure; fixed uses constants per level set and firmware commands. But question is equation-based so fine; maybe brief note.\n\nWrite with headers required. Trace shouldn't be too long. Final answer thorough.\n\nLet me make sure about \"spec 和 level set\" wording. I'll say \"你问的 'spec' 在 wiki 里对应的是 spec set（规格集），不是 SPECS 段里声明的单个 spec 变量\".\n\nNeed mention selection is simultaneous and identity formula. Good.\n\nCitations:\n- [[stages/level.md]]\n- [[concepts/equation-based-level-setup.md]]\n- [[objects/level-file.md]]\n- [[objects/spec-set.md]]\n- [[objects/level-equation-file.md]]\n- [[mappings/mapping-level.md]]\n- [[objects/level-spec.md]]\n\nMaybe also index. Include.\n\nLet's write."
+  ],
+  "tool_result_chars": 163985
+}

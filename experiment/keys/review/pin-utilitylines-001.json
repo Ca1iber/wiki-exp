@@ -1,0 +1,114 @@
+{
+  "task_id": "pin-utilitylines-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 128848-1.htm 正文中连续出现，出处正确。注意同页 Note 说明本节适用于运行 SmarTest 7 的 Pin Scale/Smart Scale，定义本身是原文直述，未越界。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.07_SmarTest_7_dependencies_between_static_and_dynamic_access.htm",
+      "quote": "Static access to utility lines is defined as parallel read/write using test method APIs or firmware commands."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "逐字核对：两句在 raw 中紧邻连续出现，串行接口定义与“必须先用 API/firmware 使能”均有原文支持；未发现外推。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.07_SmarTest_7_dependencies_between_static_and_dynamic_access.htm",
+      "quote": "Dynamic access to utility lines is defined as serial read/write using the serial interface of utility pogo blocks which has to be set up and stimulated by a user‑defined pattern. Dynamic access must be enabled using test method APIs or firmware commands."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "逐字核对：两句在 149630-1.htm 中连续出现，静态=工作站控制、动态=sequencer 控制的表述与原文一致。该页 Note 限定适用于 Pin Scale/Smart Scale，但结论本身为原文直述。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.07.03_Utility_line_capabilities_in_relation_to_the_system_hardware.htm",
+      "quote": "Utility lines can be controlled statically (workstation‑controlled) or dynamically (sequencer‑controlled). Dynamic (sequencer‑controlled) utility lines can be controlled by the pattern sequencer."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "逐字核对：两句连续出现在 149630-1.htm，SmarTest 软件控制、Clock board 提供、经无源 Wiring board 到 DUT 接口，均与原文一致。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.07.03_Utility_line_capabilities_in_relation_to_the_system_hardware.htm",
+      "quote": "Static only utility lines can be controlled only by the SmarTest software. They are made available by the Clock board and passed through a passive Wiring board to the DUT interface."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 128329-1.htm 中连续出现，出处正确，结论未过度外推。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05_Sequencer-controlled_utility_lines.htm",
+      "quote": "The advantage over the standard static access is that the utility lines can be controlled synchronously to the pattern sequencer."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "逐字核对：三句在 128329-1.htm 中连续出现，EXA Scale+SmarTest 8 走内部 data path、Pin/Smart Scale 走 pogo block 串行接口且由 DUT board 数字 pin 驱动，均与原文一致。同页下一句还说明 EXA Scale+SmarTest 7 也走串行接口；本 key point 虽未列该情形，但 kp7 已覆盖其使能方式，不构成错误。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05_Sequencer-controlled_utility_lines.htm",
+      "quote": "On V93000 EXA Scale systems equipped with the Utility Card and running SmarTest 8, the pattern sequencer controls utility lines via an internal data path. On V93000 Smart Scale and Pin Scale systems running SmarTest 7 or SmarTest 8, sequencer control of utility lines uses a dedicated serial interface of the utility pogo blocks. The serial interface is driven by digital pins that are connected on the DUT board."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "逐字核对：该句出现在 124758-1.htm 的 Results 段，属于“Pin Scale/Smart Scale/EXA Scale running SmarTest 7”流程，故 kp 中“SmarTest 7 下”的限定与页面上下文一致；UTILITY_SEQ_MODE 使能 sequencer 控制并称 dynamic access，为原文直述。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "quote": "Use API UTILITY_SEQ_MODE in your test methods to enable sequencer control. This is referred to as dynamic access to utility lines."
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 124758-1.htm 中连续出现，UTILITY_SEQ_STATIC_MASK 定义 static mask 的表述与原文一致，上下文同样属于 SmarTest 7 流程。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "quote": "Use API UTILITY_SEQ_STATIC_MASK in your test methods to define static masks for sequencer‑controlled utility lines."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "pass",
+      "reason": "quote 逐字覆盖 EXA Scale（SmarTest 8）用 Utility Card 的 utility actions 一句，出处正确。kp 同时提到 Smart Scale 的 Wiring board；该说法在同页 124758-1.htm 另有逐字原文“Use \"utility actions\" of the Wiring board to control utility lines during a measurement within an operating sequence.”，只是未纳入本条 quote。结论成立，但 quote 只覆盖复合句的一半，建议修订时补引或拆分。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "quote": "Use \"utility actions\" of the Utility Card to control utility lines during a measurement within an operating sequence."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 124758-1.htm 的 Note 中连续出现，sequencer 控制激活时静态访问被阻断，为原文直述。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "quote": "Static utility line access is blocked while sequencer control of utility lines is active."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "逐字核对：两句在 128848-1.htm 中连续出现，RW 模式下不能经静态访问设 line 状态、须先在 test method 内关闭动态访问，均与原文一致。raw 原文写作“test method AP”，quote 照录，非校对错误。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.07_SmarTest_7_dependencies_between_static_and_dynamic_access.htm",
+      "quote": "For the utility blocks that have been configured with the UTILITY_SEQ_POGO_MODE test method API in RW mode it is not possible to set the utility line state via static access (see FLEX_UTILITY_RELAY test method AP). You must disable dynamic access inside the test method first."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "逐字核对：三句在 10657.htm 中连续出现，三位数字、首位 1-8 为 block、第二三位 01-16 为 channel，均与原文一致。同页 Note 另述 Utility Line view 以 [01…32] 显示、line 自身按 -1 偏移为 [00…31]，属另一套显示/编号口径，未直接否定本条；key point 只取正文定义是可接受的简化。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.05_Defining_a_utility_line.htm",
+      "quote": "Utility line channels are identified by a three-digit number. The first digit (1-8) specifies the utility line block. The second and third digits (01-16) specify the channel number of the utility line."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "逐字核对：raw 中为列表项“2-row utility pogo blocks: 128 utility lines”与“4-row utility pogo blocks: 256 utility lines”，去标签归一化后与 quote 一致；出处 149630-1.htm 正确。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.07.03_Utility_line_capabilities_in_relation_to_the_system_hardware.htm",
+      "quote": "2-row utility pogo blocks: 128 utility lines 4-row utility pogo blocks: 256 utility lines"
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 128329-1.htm 中连续出现，EXA Scale 基本配置仅支持静态控制 utility line，与 kp 的“不支持 sequencer 控制”等价。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05_Sequencer-controlled_utility_lines.htm",
+      "quote": "V93000 EXA Scale systems in basic configuration, which are equipped only with internal resources, support only statically controlled utility lines."
+    },
+    {
+      "key_point_id": "kp15",
+      "verdict": "pass",
+      "reason": "逐字核对：该句在 124758-1.htm 的 SmarTest 7 示例段中连续出现，默认 128 条 line、每 pogo block 16 条，与原文一致。",
+      "source": "02_System_reference/02.03_DUT_board_design_reference/02.03.04.05.06_Setting_up_sequencer_control_of_utility_lines.htm",
+      "quote": "The default for the model file is 128 utility lines and 16 utility lines per pogo block."
+    }
+  ],
+  "disputes": [],
+  "overall": "15 条 key point 均能在 raw 原文中找到逐字依据，source 与结论一致，未发现过度外推；唯一可改进处是 kp9 的 quote 只覆盖 EXA Scale/Utility Card 一半，Smart Scale/Wiring board 的同页原文未纳入引用。",
+  "recommended_action": "accept"
+}

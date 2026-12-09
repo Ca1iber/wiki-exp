@@ -1,0 +1,18 @@
+{
+  "task_id": "project-technology-001",
+  "decisions": [
+    {
+      "key_point_id": "kp14",
+      "issue": "draft 称参数表用 DSCP command 列给出“每个”参数的 DSCP 参数名；同页 27 个条目仅 8 个给出参数名，其余 19 个为 n/a，且该字段是 Value 列内的行标签。",
+      "decision": "narrow_wording",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.03.03_Technology_file_for_a_device.htm",
+          "quote": "DSCP command: The corresponding parameter of command DSCP in the Command Reference manual"
+        }
+      ],
+      "rationale": "保留字段含义，但把“每个参数”改为“部分参数、其余 n/a”，避免与同页表格矛盾。",
+      "applied": "keys/final/project-technology-001.json"
+    }
+  ]
+}

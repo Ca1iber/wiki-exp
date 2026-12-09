@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-sequencer-001__anon03",
+  "task_id": "pattern-sequencer-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "一句话最小链条：`DMAS`（扩区）→ `SQLB`（定义 label）→ `SQPG`（写指令）→ `VECD`（下 vector）→ `SQSL`（设 start label）→ `SQST RUN`（启动；要 PASS/FAIL 则用 `FTST?`）——主线覆盖 SQLB/APTS 定义→TSTL 编辑→INSI/SQPG/INGV 构建→VECD/VECC 下载→SQSL→SQST RUN / SPRM+FTST?，顺序正确。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案多处说明结论依据文档规则，如“文档明确 `SQLB` 不能扩大 region，所以必须在 `SQLB` 之前做”“很多编辑命令都要求先 `TSTL`”“若从 `OFF`/`BRK` 进入 RUN，使用此前 `SQGB` 定义的全局设置”，并给出低层三步流程页号 `02.06.07.01.07.01.01`。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列有 `objects/sqst.md`（支持 SQST RUN 启动）、`objects/sequencer-status.md`（Sequencer.run 启动/abort）、`constraints/test-requires-primary-sets.md`、`constraints/cdcp-requires-sqsl.md`、`stages/pattern.md` 等，citations_missing 为空，页面与所述结论方向对应，无张冠李戴。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "仅写“`SQSL \"<label>\"`：把已定义的 `MAIN` / `BRST` / `MPBU` label 设为 start label”，未提 MAIN 必须关联 default port @、无 start label 时 FTST? 报错、未发 SPRM 时 FTST? 默认用 waveform/timing/level/dps set 1、以及 FTST? 测试完成后会停止 sequencers 等关键后果与前置。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键与 raw 均无据的核心断言；对 SQSL 只指定 start label、SQST 才启动、TSTL 仅供编辑的表述均正确，未触犯 reject 条目。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 15.5,
+  "finished_at": "2026-12-08T02:28:34+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"一句话最小链条：`DMAS`（扩区）→ `SQLB`（定义 label）→ `SQPG`（写指令）→ `VECD`（下 vector）→ `SQSL`（设 start label）→ `SQST RUN`（启动；要 PASS/FAIL 则用 `FTST?`）——主线覆盖 SQLB/APTS 定义→TSTL 编辑→INSI/SQPG/INGV 构建→VECD/VECC 下载→SQSL→SQST RUN / SPRM+FTST?，顺序正确。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"答案多处说明结论依据文档规则，如“文档明确 `SQLB` 不能扩大 region，所以必须在 `SQLB` 之前做”“很多编辑命令都要求先 `TSTL`”“若从 `OFF`/`BRK` 进入 RUN，使用此前 `SQGB` 定义的全局设置”，并给出低层三步流程页号 `02.06.07.01.07.01.01`。\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列有 `objects/sqst.md`（支持 SQST RUN 启动）、`objects/sequencer-status.md`（Sequencer.run 启动/abort）、`constraints/test-requires-primary-sets.md`、`constraints/cdcp-requires-sqsl.md`、`stages/pattern.md` 等，citations_missing 为空，页面与所述结论方向对应，无张冠李戴。\"},\n  \"后果完整\": {\"points\": 0, \"evidence\": \"仅写“`SQSL \\\"<label>\\\"`：把已定义的 `MAIN` / `BRST` / `MPBU` label 设为 start label”，未提 MAIN 必须关联 default port @、无 start label 时 FTST? 报错、未发 SPRM 时 FTST? 默认用 waveform/timing/level/dps set 1、以及 FTST? 测试完成后会停止 sequencers 等关键后果与前置。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键与 raw 均无据的核心断言；对 SQSL 只指定 start label、SQST 才启动、TSTL 仅供编辑的表述均正确，未触犯 reject 条目。\"},\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

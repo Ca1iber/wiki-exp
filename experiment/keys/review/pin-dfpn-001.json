@@ -1,0 +1,114 @@
+{
+  "task_id": "pin-dfpn-001",
+  "reviewer_verdict": "dispute",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "逐字核对通过：98550 首段原文即此两句。10651 另有 'DFPN can also be used to assign a pin name to a DC Scale channel in PMU mode'，110716 也说 PMU 模式用 DFPN，结论一致。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "The DFPN command allocates a pin name to a digital or DC Scale channel. The DC Scale channel will be in PMU mode by this allocation."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "逐字通过。注意并行页 10651 的措辞是 'The DFPN? query returns the channel numbers of the specified pins'，与 98550 的 'list of channels and their assigned pin names' 概括不同但不矛盾；98550 示例 DFPN? (@) 的输出也含通道号与 pin 名。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "The DFPN? query returns a list of channels and their assigned pin names."
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "逐字通过：quote 就是页面 <pre> 语法行本身；去标签后前面连着的 'DFPN DFPN' 是 h2 标题加语法行，并非原文重复。同页 Functional changes 记 'SmarTest 7.5.0: ... new extra parameters channelNo_2 and channelNo_3 added'，语法行未列出，建议在 uncovered 注明，不影响本条。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "DFPN [\"connectionSet\",] {channelNo_1|(list_of_DC_scale_channels)}, [\"pinNo\"], {(pinName)}"
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "逐字通过。但 channelNo_1 在原文里并不限于数字通道：同节还有 'For the utility DC pins, this is a three digit number, specifying the utility block of the card cage.'，110716 也说 DC Scale 通道用相同的五位编号；本条限定为 digital，不算错误，但建议补一条 utility/DC Scale 形态的参数说明。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "For a digital channel this is a five digit number. The first three digits specify the pogo block number, and the fourth and fifth digits specify the pin number in the pogo block."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "逐字通过，位于 DC_channel_list 参数说明。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "You can define ganging for a set of DC Scale channels in PMU mode by specifying a list of DC Scale channels, separated by commas and enclosed by parentheses."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "逐字通过；原句紧接 kp5 的 ganging 列表说明（'The channels must be physically adjacent on the same board.'），语境是 DC Scale ganging。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "The channels must be physically adjacent on the same board."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "逐字通过，位于 DC_channel_list 节末。DFPS 页（98551）有同一句，可互证。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "Before cross-card ganging can be used, the connection must be enabled by command DDIC"
+    },
+    {
+      "key_point_id": "kp8",
+      "verdict": "pass",
+      "reason": "逐字通过，位于 connectionSet 单元格。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "All traces that are needed for a cross-card ganging group and are defined by the DDIC command and the DFPN command must have the same connectionSet defined."
+    },
+    {
+      "key_point_id": "kp9",
+      "verdict": "dispute",
+      "reason": "quote 逐字通过，且与紧随其后的 'Ganging on the fly' 说明一致；但同一单元格首句为 'This parameter is currently not used.'，与本条结论直接冲突，draft 只在 uncovered/notes 记录，未按并列两条 doc-fact 处理，已写入 disputes。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "This extra string parameter adds the ability to define several pins containing the same DC Scale channel in PMU mode. A multiple defined DC Scale channel can be sequentially reused as single pin or in ganging groups."
+    },
+    {
+      "key_point_id": "kp10",
+      "verdict": "pass",
+      "reason": "逐字通过。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "This is the device pin number which is allocated to the specified channel. The number must be enclosed in double quotes."
+    },
+    {
+      "key_point_id": "kp11",
+      "verdict": "pass",
+      "reason": "逐字通过；同页 Functional changes 亦记 'SmarTest 7.1.2: For 64-bit systems: Number of of characters for pinName extended'（原文 'of of' 为笔误，未引用）。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "The name to be allocated to the pin. Maximum number of characters is 16 for 32-bit SmarTest and 64 for 64-bit SmarTest."
+    },
+    {
+      "key_point_id": "kp12",
+      "verdict": "pass",
+      "reason": "逐字通过。10651 与 110716 有同义句 'you can use the DFPN command only if the sequencer state is OFF'，互证。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "Note that before you can use the DFPN command the sequencer state must be OFF (see the SQST command)."
+    },
+    {
+      "key_point_id": "kp13",
+      "verdict": "pass",
+      "reason": "逐字通过。quote 是 'An error is generated if:' 错误清单里的一个条目，脱离引导句单独看语境不足；结论本身由引导句支持，但建议人工修订时延长 quote 或注明它是清单项。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "quote": "The sequencer is in RUN or BREAK state."
+    },
+    {
+      "key_point_id": "kp14",
+      "verdict": "pass",
+      "reason": "逐字通过。draft 的 quote 只截到 PMU 分句；同一句原文紧接着还有 DPS 分句，本 review 的 quote 已取完整句。原文 'with with' 为笔误，本条未引用该处。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.04_Assigning_a_pin_name_to_a_digital_or_DC_scale_channel.htm",
+      "quote": "If the channel is to be operated in PMU mode, the name must be assigned with DFPN ; if it is to be operated in DPS mode, the assignment must be made with DFPS ."
+    }
+  ],
+  "disputes": [
+    {
+      "key_point_id": "kp9",
+      "issue": "同一页的 connectionSet 单元格先写 'This parameter is currently not used.'，紧接着又详细描述该参数用于定义多个 pin 共用同一 DC Scale 通道（Ganging on the fly）的功能，同页自相矛盾。draft kp9 只采信后者的功能描述，把前者放进 uncovered 与 notes；common-rules 要求文档矛盾时并列两条 doc-fact。请人工决定是否拆成两条 key point，或保留现有处理并在 final 中声明取舍。",
+      "author_source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm",
+      "reviewer_source": "02_System_reference/02.06_Command_Reference/02.06.02.02.63_DFPN__DFPN__-__DeFine_Pin_Name.htm"
+    }
+  ],
+  "overall": "14 条 key point 的 quote 全部在 raw 中逐字命中，出处均正确，结论未见过度外推；唯一需要人工裁定的是 connectionSet 同格内 'currently not used' 与功能描述的自相矛盾（kp9）。draft 对 110716 'both operation modes' 的解释经 DFPS 页（98551：'Ganged configurations for DC Scale channels in DPS mode are defined with the DFPS command'）证实成立，不构成矛盾。",
+  "recommended_action": "revise"
+}

@@ -1,0 +1,77 @@
+{
+  "run_id": "pin-multisite-001__A__r2",
+  "task_id": "pin-multisite-001",
+  "arm": "md",
+  "citations_total": 7,
+  "citations_missing": [],
+  "quotes_total": 13,
+  "quotes_in_cited_pages": 5,
+  "quotes_in_answer": 3,
+  "quote_checks": [
+    {
+      "quote": "A test is configured for multi-site testing in three steps: Define the pin configuration for site 1 (which always exists). Use the PSTE command to define the required number of sites. Use the PALS command to assign channels to the pins of the new sites.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "All the other configuration data will be shared with site 1.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "The pin configuration is taken from the single site, but with a modified assignment of test system channels for the additional sites.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The PALS command defines the channel numbers for pins on sites other than site 1. Channels for site 1 are defined with DFPN .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The integer must be greater than 1",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The PSTE command defines how many sites are to be configured in the pin configuration.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Note that PALS must be used before any other setup command (including CONF ).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Ensure that you have completed the pin configuration for one site (site 1).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In the Test Program Explorer view, right-click Pin Settings and select Define Site... . The Define Site Number dialog opens. Type the total number of sites (for example, 2 ) in the Select number of sites (1-1024) field. Click OK . In every Pin Setting editors, the tester channel column for all the sites appears. The following figure shows the example of Digital Pin editor. Allocate the test system channels for the additional sites. Apply the data and save the pin configuration file.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The firmware does not accept any configuration changes while a test is running.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "The sequencer is in RUN or BREAK mode.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "Note that the number of sites that are actually available for testing can be smaller than the number of sites defined with PSTE .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Channels for site 1 are defined with DFPN .",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

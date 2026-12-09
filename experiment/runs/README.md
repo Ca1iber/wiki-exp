@@ -43,7 +43,7 @@ python runner.py --tasks tasks/pilot.jsonl --repeats 2 --dry-run
 # pilot：1 题 × 2 臂 × 2 轮，每臂 2 并发
 python runner.py --tasks tasks/pilot.jsonl --repeats 2 --jobs-per-arm 2
 
-# 全量：180 题 × 2 臂 × 2 轮，每臂 4 并发（总 8）
+# 全量：126 题 × 2 臂 × 2 轮，每臂 4 并发（总 8）
 python runner.py --tasks tasks/all.jsonl --repeats 2 --jobs-per-arm 4 --model deepseek-flash
 ```
 

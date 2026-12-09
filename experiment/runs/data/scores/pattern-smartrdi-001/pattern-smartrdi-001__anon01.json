@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-smartrdi-001__anon01",
+  "task_id": "pattern-smartrdi-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案对 vector programming 的定义基本命中：「“vector programming”指用 `smartVec()` 这一矢量生成类，按 bit / device cycle / data 三种粒度直接生成、编辑、回读 pattern 内容」；也描述了 protocol() 类的地址/寄存器语义：「SmartRDI 另有一套独立的 `protocol()` 类（d2s-like protocol test setup），以地址/寄存器为单位做 read/write/burst」。但它把 protocol programming 说成“两个层面”的含义，并将其中一层解释为“用 smartVec 的 data/bit/vector 层 API 拼出…协议波形”，与答案键“protocol programming 由 protocol() 类完成”不符；且关键差异（模板 pattern 每条命令复制导致首跑更慢、protocol 读数仅 emap、不支持 hidden upload）一条都未命中，故给 1 分。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明了依据来源而非只甩结论：「概念页是“原理 + 区分”的主线；对象页给出 `protocol()` 的逐字 API 与模板实例」，trace 也写明读取 concept 页与 objects/smartrdi.md 的 protocol() 章节；但未直接引用答案键所列 149036/141815 的原文规则或比较表，依据为二手转述，勉强给 1 分。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 concepts/smartrdi-vector-and-protocol-programming.md、objects/smartrdi.md、index.md，机械检查 citations_missing 为空；前两个页面能支撑 smartVec 分层与 protocol() API 的描述。但 index.md 仅为索引，不支撑结论内容，且 quotes_in_cited_pages 仅 1/14，支撑度有限，仍给 1 分而非 0。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "只覆盖了“需模板”与 pname 部分：「必须先定义并注册 `protocolBase` 子类模板」「按协议名（`pname()`）」，但未说明答案键要求的模板 pattern 会在每条 rdi.protocol() 命令时被复制、protocol() 读数仅 emap()、protocol() 不支持 hidden upload 三条使用限制，不完备。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现答案键明确禁止的断言（未称 protocol() 支持 hidden upload、未称两者是同一套 API、未称 protocol() 可任意生成 bit stream），且对“两套 API”等表述标注了推断限定，故不扣分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 28.0,
+  "finished_at": "2026-12-07T03:25:24+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案对 vector programming 的定义基本命中：「“vector programming”指用 `smartVec()` 这一矢量生成类，按 bit / device cycle / data 三种粒度直接生成、编辑、回读 pattern 内容」；也描述了 protocol() 类的地址/寄存器语义：「SmartRDI 另有一套独立的 `protocol()` 类（d2s-like protocol test setup），以地址/寄存器为单位做 read/write/burst」。但它把 protocol programming 说成“两个层面”的含义，并将其中一层解释为“用 smartVec 的 data/bit/vector 层 API 拼出…协议波形”，与答案键“protocol programming 由 protocol() 类完成”不符；且关键差异（模板 pattern 每条命令复制导致首跑更慢、protocol 读数仅 emap、不支持 hidden upload）一条都未命中，故给 1 分。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明了依据来源而非只甩结论：「概念页是“原理 + 区分”的主线；对象页给出 `protocol()` 的逐字 API 与模板实例」，trace 也写明读取 concept 页与 objects/smartrdi.md 的 protocol() 章节；但未直接引用答案键所列 149036/141815 的原文规则或比较表，依据为二手转述，勉强给 1 分。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 concepts/smartrdi-vector-and-protocol-programming.md、objects/smartrdi.md、index.md，机械检查 citations_missing 为空；前两个页面能支撑 smartVec 分层与 protocol() API 的描述。但 index.md 仅为索引，不支撑结论内容，且 quotes_in_cited_pages 仅 1/14，支撑度有限，仍给 1 分而非 0。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"只覆盖了“需模板”与 pname 部分：「必须先定义并注册 `protocolBase` 子类模板」「按协议名（`pname()`）」，但未说明答案键要求的模板 pattern 会在每条 rdi.protocol() 命令时被复制、protocol() 读数仅 emap()、protocol() 不支持 hidden upload 三条使用限制，不完备。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现答案键明确禁止的断言（未称 protocol() 支持 hidden upload、未称两者是同一套 API、未称 protocol() 可任意生成 bit stream），且对“两套 API”等表述标注了推断限定，故不扣分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

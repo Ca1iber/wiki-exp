@@ -1,0 +1,17 @@
+{
+  "anon_id": "testmethod-dctest-001__anon01",
+  "task_id": "testmethod-dctest-001",
+  "question": "用 PPMU 执行一次 DC 测试的编程步骤是什么？",
+  "trace": "步骤 1：我先读 `index.md`，在「概念」下定位到 `dc-test-programming`，它与本问题最直接对应；`index.md` 还指向 `testmethod` 阶段页。\n\n步骤 2：我读了 `concepts/dc-test-programming.md`，找到 PPMU 的数据流（PPMU_SETTING、PPMU_RELAY、PPMU_MEASURE、PPMU_CLAMP → TASK_LIST → execute → 取结果）和最小示例；又读了 `objects/task-list.md`（含完整两段代码：`add()` 顺序、`execute()`、`setup()`、10 个任务上限、执行后不能新增 pin），以及 `objects/connect.md`（DC 测量前必须先 CONNECT、多 site 时只能放在 first-invocation block）、`objects/testset.md` 的 `judgeAndLog_PpmuMeasure` 示例和 `objects/test.md` 的 `TEST(PPMU_MEASURE)` 重载。\n\n步骤 3：页面之间没有实质冲突；`dc-test-programming` 的「典型用法」与 `task-list` 的示例在步骤顺序上一致（setting → clamp → relay_on → measure → relay_off）。两者对「测量后继电器状态」的示例写法不同（一处 `ALL_OFF`、一处 `AC_ON`），我按「示例取值不同、不代表冲突」处理，只报「必须显式关断」这一共同结论。",
+  "final_answer": "结论：用 PPMU 做一次 DC 测试是「先定义、再下载执行、最后取结果」三段式，核心容器是 TASK_LIST，一次执行最多 10 个 task。按 wiki 给的写法，步骤是：\n\n1. **前置：让测试机进入 CONNECT 状态。** DC 测试前要执行 `CONNECT()` 给 DUT 上电并把资源接到 pin；多 site 时必须放在 `ON_FIRST_INVOCATION_BEGIN/END` 里，不能放在 each-site 循环里。注意 `PPMU_RELAY` 属于「手动切 relay」，不会改变全局 connect 状态，两者不要混用。primaries（level/timing 等）由 testflow 在每个 test suite 开始时自动设定。\n\n2. **定义测量参数（PPMU_SETTING）。** 对每个待测 pin 指定 force 方式与量程、判定限：\n   `ppmuSetting.pin(\"I/O1\").vForce(0 V).iRange(1 uA).max(1 uA).min(-1 uA);`\n   （也可以 `iForce(...)` 后比电压限；力值/量程选错有 DUT 过压或热损坏风险。）\n\n3. **定义继电器（PPMU_RELAY）。** 把 PMU 接到 pin：`ppmuRelayOn.pin(\"I/O1\").status(\"PPMU_ON\");`，随后 `ppmuRelayOn.wait(1.3 ms);`。wait 值要按卡选（wiki 记 PS1600 4.0 ms、PS9G 2.8 ms、pin scale 1.0 ms 为 settling；relay 本身 0.32/0.58/0.40 ms）。Pin Scale 系统若要做 current force，另加 `PPMU_CLAMP`（`status(\"CLAMP_ON\").low(...).high(...)`）抑制 hot switching，测完 `CLAMP_OFF`。\n\n4. **定义结果类型（PPMU_MEASURE）。** 执行前就要选定模式：`ppmuMeasure.pin(\"I/O1\").execMode(TM::PVAL);`（要读数）或 `TM::PPF`（只要 pass/fail）。模式选错事后无法补取——`getValue()` 只在执行时用 `TM::PVAL` 才有效。\n\n5. **组装 TASK_LIST。** `TASK_LIST task1; task1.add(setting1).add(relay_on).add(meas1).add(relay_off);` 任务按 add 的顺序顺序执行；一个 task list 最多 10 个 task。\n\n6. **执行。** `task1.execute();` 同时完成下载与测量。若参数要在 loop/site 间变化，用两段式：先用 dummy 值 `setup()`（只下载不执行），再在 `FOR_EACH_SITE_BEGIN/END` 内覆盖参数（只能改原定义中已存在的 pin），最后 `execute()`。执行后不能再给未包含在该任务表中的数字 pin 定义任务。\n\n7. **取结果并判定。** `getValue(\"I/O1\")` 取测量值、`getPassFail(...)` 取判定；再用 `TEST(\"DC_Test\", ppmuMeasure, true)` 或推荐的 `TESTSET().judgeAndLog_PpmuMeasure(ppmuMeasure)` 做判定与 datalog。pass/fail 由 PPMU 自身单元判定，value 走共享 ADC（16 通道共用），两者误差独立，限值附近要留 guard band。\n\n8. **收尾：显式关断 PMU。** 测量结束不等于资源断开——PPMU 会保持连接并继续输出，所以要在任务表里加 `PPMU_RELAY` 的 `status(\"ALL_OFF\")`（示例中也有切 `\"AC_ON\"` 的写法）来断开；需要断开整机时用 `DISCONNECT()`（continuity 测试前按文档要求先 DISCONNECT）。\n\n另外两条容量/写法约束：PPMU 测试共享同一个 DC set pool，相同编号指向同一对象；一个 DC set 最多 10 个 measurement set，pool 内 DC set 上限 256，action 总数受 `.technology` 的 `m_sets` 限制（默认 1028 或 1024，文档自身不一致，最大 12800）。不要把 API 对象或 TASK_LIST 声明为 `static`/`global`，否则临时修改不还原、任务表逐次变长，cache 清除时可能崩溃。",
+  "citations": [
+    "concepts/dc-test-programming.md",
+    "objects/task-list.md",
+    "objects/connect.md",
+    "objects/testset.md",
+    "objects/test.md",
+    "objects/disconnect.md",
+    "stages/testmethod.md"
+  ],
+  "uncertainty": "- wiki 没有 `PPMU_SETTING`、`PPMU_RELAY`、`PPMU_MEASURE`、`PPMU_CLAMP` 的独立 object 页，这些 API 的完整参数表与报错条件「wiki 未覆盖，需查 raw」（如 `02.07.04.01.157/158/160` 等）。\n- 「8 个步骤」是我按 wiki 的典型用法归纳的编号，文档本身没有给出编号流程；文档只明确「定义」与「执行」两段式。\n- 测量后 relay 的推荐终态（`ALL_OFF` vs `AC_ON`）在不同示例中不同，wiki 未说明哪个是通用推荐。\n- `m_sets` 默认值文档内不一致（1028 vs 1024），wiki 明确并列记录，实际值未验证。\n- 页面均标注 `verified: doc-only`，未上机验证。"
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-utilitylines-001__anon01",
+  "task_id": "pin-utilitylines-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确区分：「静态访问（static）：是 parallel（并行）读/写，由工作站经 test method API 或 firmware 命令直接改线状态，不与 pattern sequencer 同步」；「动态访问（dynamic）：是 serial（串行）读/写，由用户 pattern 在 utility pogo block 的串行接口上产生串行帧……能与 pattern sequencer 同步」。sequencer 控制访问也答到了 SmarTest 7 下的 UTILITY_SEQ_MODE 使能、三根数字 pin（SINP/FRAMn/SCLK）与 SmarTest 8 下 EXA Scale 走机内 data path、Smart Scale 用 Wiring board 的 utility actions，命中 kp1–kp9 的核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出具体 API 与操作依据，如「模式用 UTILITY_SEQ_MODE.pogoBlock(n).mode(...) 按块选择。TM::SEQ_POGO_MODE_OFF 就是 static mode」「一旦某块进入 RW 模式，该块的静态写（FLEX_UTILITY_RELAY）被禁用，必须先 mode(OFF) 才能静态写」，并复述了文档定义（parallel vs serial）；不是只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"concepts/utility-lines.md\", \"concepts/sequencer-controlled-utility-lines.md\"]，机械检查 citations_missing 为空，且这两页正是答案中静态/动态定义与 sequencer 控制配置论述所对应的页面，能够支持答案主要结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案说明了动态访问须先使能（「在测试方法里先使能、跑 functional test、再关闭」），动态激活时静态访问受限（「一旦某块进入 RW 模式，该块的静态写（FLEX_UTILITY_RELAY）被禁用，必须先 mode(OFF)」），并给出块/条数约束（「model file 的 GLOBAL 段写 utility_lines = 128, type = sequencer_controlled, pogo_size = 16」），命中 kp10、kp15 等至少两条。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中「FLEX_UTILITY_RELAY」「UTILITY_SEQ_MODE」「utility actions」「2-row/4-row」等均与答案键对应条目一致或属文档细节，未发现答案键与 raw 都无据的明显编造性断言（「UTIX?」带问号，且属静态读入口的说明）；漏答 kp12、kp14 按规则不算幻觉。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 23.9,
+  "finished_at": "2026-12-04T03:21:49+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确区分：「静态访问（static）：是 parallel（并行）读/写，由工作站经 test method API 或 firmware 命令直接改线状态，不与 pattern sequencer 同步」；「动态访问（dynamic）：是 serial（串行）读/写，由用户 pattern 在 utility pogo block 的串行接口上产生串行帧……能与 pattern sequencer 同步」。sequencer 控制访问也答到了 SmarTest 7 下的 UTILITY_SEQ_MODE 使能、三根数字 pin（SINP/FRAMn/SCLK）与 SmarTest 8 下 EXA Scale 走机内 data path、Smart Scale 用 Wiring board 的 utility actions，命中 kp1–kp9 的核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案给出具体 API 与操作依据，如「模式用 UTILITY_SEQ_MODE.pogoBlock(n).mode(...) 按块选择。TM::SEQ_POGO_MODE_OFF 就是 static mode」「一旦某块进入 RW 模式，该块的静态写（FLEX_UTILITY_RELAY）被禁用，必须先 mode(OFF) 才能静态写」，并复述了文档定义（parallel vs serial）；不是只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [\\\"concepts/utility-lines.md\\\", \\\"concepts/sequencer-controlled-utility-lines.md\\\"]，机械检查 citations_missing 为空，且这两页正是答案中静态/动态定义与 sequencer 控制配置论述所对应的页面，能够支持答案主要结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案说明了动态访问须先使能（「在测试方法里先使能、跑 functional test、再关闭」），动态激活时静态访问受限（「一旦某块进入 RW 模式，该块的静态写（FLEX_UTILITY_RELAY）被禁用，必须先 mode(OFF)」），并给出块/条数约束（「model file 的 GLOBAL 段写 utility_lines = 128, type = sequencer_controlled, pogo_size = 16」），命中 kp10、kp15 等至少两条。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中「FLEX_UTILITY_RELAY」「UTILITY_SEQ_MODE」「utility actions」「2-row/4-row」等均与答案键对应条目一致或属文档细节，未发现答案键与 raw 都无据的明显编造性断言（「UTIX?」带问号，且属静态读入口的说明）；漏答 kp12、kp14 按规则不算幻觉。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

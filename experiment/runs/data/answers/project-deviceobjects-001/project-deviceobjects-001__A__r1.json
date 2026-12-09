@@ -1,0 +1,245 @@
+{
+  "run_id": "project-deviceobjects-001__A__r1",
+  "task_id": "project-deviceobjects-001",
+  "trace": "步骤 1：先读 `index.md`。Project 阶段指向 `stages/project.md`，跨层映射指向 `mappings/mapping-project.md`；对象层还有 `objects/device-directory.md`、`objects/device-technology-directory.md`、`objects/project-explorer-view.md`。\n\n步骤 2：读 `stages/project.md`，找到 workspace 的原始定义（“contains a collection of device projects, device folders, and device files”）、`device project / device directory` 被当作同一存储单位的表项、device 目录 34 项清单，以及“导入 device 只建链接、不复制内容”的说明；读 `mappings/mapping-project.md` 确认 GUI / 文件 / L1–L3 的对应；读 `objects/device-technology-directory.md` 和 `objects/project-explorer-view.md` 补充目录内容与 Project Explorer 的层级视图。\n\n步骤 3：`objects/device-directory.md` 本身还是“待补”骨架，不能作为定义来源；采信有原文引用的 `stages/project.md` 与 `objects/device-technology-directory.md`。另外，workspace 那句原文把 device projects / device folders / device files 并列列举，但其他页面把 `device project` 与 `device directory` 当同一单位使用，因此我把前者理解为逻辑工程概念、后者理解为它在文件系统里的目录形态，并在“不确定”中标注这是推断。",
+  "final_answer": "结论先说：**它们不是三种彼此独立的存储位置，而是一个“逻辑包含、物理链接”的层次：workspace 是顶层容器；一个 device project 对应一个 device folder（也就是 device directory）；device file 是这个目录里的具体文件。**\n\n可以画成这样：\n\n```text\nworkspace（Eclipse 环境 / 逻辑容器）\n└─ device project（一颗器件一个工程）\n   └─ device folder = device directory（该工程的物理目录）\n      ├─ 根目录文件：.project、.technology、.default_levels\n      └─ 各 setup 子目录及文件：configuration/、levels/、timing/、\n         waveform/、vectors/、testflow/、testmethod/、testprog/ ...\n```\n\n但要注意：**workspace 对 device project 通常只是“链接”，不是复制**。导入 device 时不会把 device 目录内容拷进 workspace；device 目录甚至可以放在 workspace 之外。因此上面是逻辑视图，不是要求 device folder 必须物理嵌套在 workspace 目录下。文档还明确 workspace 目录与 project/device 目录不能互相嵌套。\n\n各自存放什么：\n\n| 层级 | 角色 | 存放内容 |\n|---|---|---|\n| **workspace** | Eclipse 环境、顶层容器 | 保存配置设置（configuration settings）和 device project 的链接/引用；可以含多个 device project，也可以含 test method project。它不保存 device 的 setup 数据副本。同一 workspace 同一时间只有一个 active device。 |\n| **device project** | 一颗器件对应的逻辑工程 | 在文件系统里落到一个 **device folder / device directory**。该目录存放这颗器件的全部 device-specific setup 数据，根下有 `.project`（device project 的配置）和 `.technology`（technology 源目录、器件级系统参数及上限）。wiki 把 `device project / device directory` 作为同一存储单位描述。 |\n| **device folder / device directory** | device project 的物理目录形态 | 放整套 setup 文件树：根目录的 `.technology`、可选的 `.default_levels`、`.project`，以及 `configuration/`（pin 配置）、`levels/`、`timing/`、`waveform/`、`vectors/`、`testflow/`、`testmethod/`、`testprog/` 等；还有 `calibration/`、`error_map/`、`report/`、`shmoo/` 等辅助/结果目录。并非所有目录都会一次出现，部分只在用到特定工具或选项时生成。 |\n| **device file** | 目录里的叶子文件 | 具体承载数据：根目录的 `.project`、`.technology`、`.default_levels`；各子目录中的 pin、level、timing、waveform、vector、testflow、test method、test program 等 setup 文件。文档说这些子目录里的文件“containing firmware commands”，用于指定默认值；新建 setup 文件时取这些默认值，之后可改。 |\n\n一句话区分：\n\n- **device project** = 逻辑上的“器件工程”；\n- **device folder / device directory** = 这个工程实际存放的目录；\n- **device file** = 目录里的具体配置文件和数据文件；\n- **workspace** = 把这些工程以链接方式组织起来的 Eclipse 容器，不是 device 数据的实际存放处。",
+  "citations": [
+    "stages/project.md",
+    "mappings/mapping-project.md",
+    "objects/device-technology-directory.md",
+    "objects/project-explorer-view.md",
+    "objects/change-device-wizard.md",
+    "objects/technology-file-for-a-device.md"
+  ],
+  "uncertainty": "- wiki 没有单独给出 **device folder** 的正式定义；它只在 workspace 的那句原文中与 device projects、device files 并列出现。把它等同于 `device directory`，是根据 `stages/project.md` 中 `device project / device directory` 同表并列、以及 Project Explorer 以目录树显示 device 的用法作出的**推断**。更细的定义 wiki 未覆盖，需查 raw 的 `01.01.04_SmarTest_workspaces.htm`。\n- “workspace → device project → device folder → device file”这种严格三层树是**推断的关系图**，不是文档逐字写出的层级定义；文档明确的是 workspace 保存 project 链接、device 目录存放 device-specific setup 数据、导入不复制内容。\n- “device file”在 wiki 中没有单独枚举范围。本回答按“device 目录内的文件”理解，既包括 setup 文件，也包括 `.technology`、`.project`、`.default_levels` 及结果/日志类文件；文档没有一句话限定它只指 setup 文件。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\project.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mapping-project.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\device-directory.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\technology-file-for-a-device.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "device project|device folder|device file|device projects|device folders|device files",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "-i": true,
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/mapping*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*project*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-project.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\project-explorer-view.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\device-technology-directory.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "file system|projects, file|references|Device Directories|device directory|device project",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "glob": "**/*.md",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*file-system*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*workspace*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "folder|目录|project",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\project.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "workspace.*(contains|collection|project|folder|file)|device folder|device file",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "-i": true,
+        "-C": 4,
+        "head_limit": 250
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*about*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "^## 是什么|device folder|device file|device project|workspace",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects",
+        "glob": "*.md",
+        "output_mode": "files_with_matches",
+        "head_limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "raw/|tdc-html/raw",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "glob": "**/*.md",
+        "output_mode": "files_with_matches",
+        "head_limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\change-device-wizard.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\new-device-wizard.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*folder*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Device Directories|device directories|Select Device Folder|device folder",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "glob": "**/*.md",
+        "output_mode": "content",
+        "-C": 5,
+        "head_limit": 100
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "We need answer Chinese question about workspace device project, device folder, device file relations and what each stores. Need inspect wiki. Start index.md.",
+    "Question specifically \"workspace 里 device project、device folder 和 device file 是什么关系？各自存放什么？\" Could be concepts in project stage, mapping-project, objects device-directory, technology-file-for-a-device. Need read.",
+    "The mapping-project file doesn't exist? Glob maybe maybe extension? Index says mapping-project but read error. Need search terms \"device project\", \"device folders\", \"device files\" likely mapping page or concept page. Let's grep all markdown for these exact terms.",
+    "Need read mappings/mapping-project.md. Also maybe question wording \"workspace 里 device project、device folder 和 device file 是什么关系？各自存放什么？\" This might be a mapping question expecting workspace hierarchy. Read mapping-project. Also perhaps index objects has \"project-explorer-view\". Let's read mapping project and project-explorer view. Also search \"device folder\" maybe source only in project page quote. Could be a distinction from original doc perhaps \"workspace contains a collection of device projects, device folders, and device files\". We need explain relation: workspace contains device projects; device projects are represented as device folders; device files inside. But does wiki explain the terms individually? The quoted sentence may be ambiguous. Need inspect mapping-project, maybe distinction.",
+    "Question is in Chinese likely asks \"workspace 里 device project、device folder 和 device file 是什么关系？各自存放什么？\" We need be precise based on wiki. The wiki only directly quotes \"workspace contains a collection of device projects, device folders, and device files. It is a container for organizing your device projects...\" This sentence suggests all three are workspace contents. But stages/project says \"device project / device directory | file | 每颗器件一个目录，存放全部 setup 数据与 .technology\". Need distinguish device folder, device file. Maybe source docs define \"About projects, file system, and references\" but wiki page perhaps exists. Search file system references.",
+    "Maybe object pages about \"workspace\" absent. Let's inspect \"about projects\" source via raw? The page sources include only doc references. We can only read pointer if page points raw. Does wiki page cite \"About projects, file system, and references\" but no object page. No raw pointer format? The user says \"页面若出现 raw/... 或 tdc-html/raw/... 指针：只允许读取...\" But here raw path not included. Could read pointer only if explicit. We cannot access raw unless page points. Need rely on wiki.\n\nLet's search for \"folder\" everywhere maybe definitions.",
+    "Output too large maybe no additional. Let's read persisted? Not necessary maybe but could. However key is interpret terms. Need be careful: \"device project\" vs \"device folder\" vs \"device file\" possibly not standard hierarchy. The wiki quote from 01.01.04 lumps \"device projects, device folders, and device files\" together, likely translation says workspace contains collection of device projects, folders, files. We need answer what relation and each stores. Could say:\n\n- Workspace is top-level Eclipse environment/container, stores config settings and links/references to device projects; not physical copy. It can contain multiple device projects, display as device folders in Project Explorer; only one active device at a time.\n- Device project = device directory? Wiki treats \"device project / device directory\" as same file layer: each device one directory, under it all setup data and per-device `.technology`. `.project` is configuration of device project. This is perhaps \"device folder\" in filesystem/Project Explorer. So device project is logical Eclipse project corresponding to the device folder; device folder is physical directory that holds the project's contents.\n- Device files = files inside that device folder/subdirectories: .technology, .default_levels, .project, and setup files in configuration/, levels/, timing/, vectors/, waveform/, testflow/, testmethod/, testprog/, etc. Their contents specify defaults / firmware commands. Not a separate sibling storage.\n\nBut need distinguish \"device folder\" maybe not same as \"device directory\"? Wiki uses \"device folder\" only in workspace quote; no direct definition. The question likely derived from exact quote or asks a conceptual relationship not explicit in wiki. Need maybe look at raw source 01.01.04? Does wiki page point at it? It lists source but no raw pointer. \"页面若出现 raw/... 或 tdc-html/raw/... 指针\" no raw. We cannot read raw uninvited. But perhaps the wiki itself has \"tdc-html/raw\" files. Let's list top-level.",
+    "Need perhaps inspect \"new-device-wizard\" and \"change-device-wizard\" but not needed. Question likely expects simple structure. Let's think if \"device file\" might mean whole test program file? Could be \"device file\" as setup file? From quote, \"device projects, device folders, and device files\" is generic. Chinese question: \"workspace 里 device project、device folder 和 device file 是什么关系？各自存放什么？\" Maybe they expect distinguishing:\n- Workspace contains device projects\n- each device project maps to a device folder\n- each device folder contains device files\nThis is a common IDE hierarchy. But is that stated? The quote says workspace contains all three, perhaps not strict nesting. However \"It is a container for organizing your device projects\" strongly says projects are primary top-level. Device folders likely the directories corresponding to projects, device files inside. The wiki says device project/device directory same. Could infer relation, label as inference. Need answer in Chinese, conclusion first, cite pages. We must flag \"device folder\" is not separately defined. Hmm.\n\nLet's examine original source maybe wiki raw exists? The project page sources only. The rule: \"页面若出现 raw/... 或 tdc-html/raw/... 指针：只允许读取该指针点名的那个文件\". No raw pointer, so cannot. We could search `tdc-html` in pages.",
+    "No. Need not raw.\n\nCould read object \"change-device-wizard\" to see \"device project\" usage and \"project\" maybe views.",
+    "Question mentions workspace hierarchy not necessarily setup. Could be asking from a user's perspective \"workspace 里 device project、device folder 和 device file 是什么关系？各自存放什么？\" Maybe wiki has this only in one quote. We can answer that wiki only partially defines, infer relation. Need perhaps not overclaim.\n\nLet's parse exact terms:\n\n- workspace: Eclipse environment, collection of device projects, device folders, and device files, container for organizing device projects related to a specific area. Saves config settings and project links.\n- device project: In SmarTest, each device is an Eclipse project? Wiki calls \"device project / device directory\" one unit. `.project` config. Change Device asks device project name and full path. Project Explorer displays device dirs and test method projects. One workspace can contain multiple devices but only one active.\n- device folder: likely physical directory of a device project / directory grouping device files. Wiki uses device directory synonym. It stores `.technology`, `.default_levels`, `.project`, and subdirectories (configuration, levels, timing, vectors, waveform, testflow, testmethod, testprog, etc.).\n- device file: files within device folder, including per-device root files and setup files. They hold firmware commands / defaults and data.\n\nCould state hierarchy as \"workspace → (one or more) device projects → each project is presented as a device folder (device directory) → device files live inside that folder.\" But is \"each project is presented as a folder\" evidence? Eclipse projects are directories. Wiki's \"device project / device directory\" synonym row supports. Yet \"device folder\" could be generic folder inside project, not necessarily same. In SmarTest documentation sentence, \"workspace contains a collection of device projects, device folders, and device files\" might mean workspace can contain projects plus folders plus files. If so, no strict hierarchy. But user asks relation. We should say wiki only has one sentence that groups them; it doesn't give formal three-level definition. Best interpretation: project is logical container, folder is physical directory, file is leaf. But explicitly mark \"推断\". And clarify \"device folder\" isn't separately defined in wiki; treated as device directory because wiki uses device project/device directory interchangeably and Project Explorer provides hierarchy.\n\nNeed maybe mention workspace does not store copy of device contents, only link. This is important relationship: workspace is not physical parent; imported device can live outside. The workspace \"contains\" projects logically by link, not copies. It also saves config settings. Device folder can beoutside workspace; cannot nest. So \"workspace 里\" is logical, not necessarily physical containment. That's crucial.\n\nQuestion \"各自存放什么\" maybe:\n- device project: all device-specific setup data; project config (.project) and .technology root; one per device.\n- device folder: path/directory that physically holds the files. Perhaps no separate content from project.\n- device file: setup data and firmware commands; examples.\n\nCould answer with caveat: device project and device folder are often same thing in this wiki; no separate \"device folder\" definition. If they meant Eclipse structure, project is logical, folder physical.\n\nNeed check if pages say \"project folder\" or \"device folder\" in source. Search \"folder\" output maybe only quote and Select Device Folder. We saw all. Could look at \"Device Directories\" object maybe there is a page \"device-directory\" only. No \"device-folders\". Search exact filenames.",
+    "We can craft answer now. But let's think deeper; maybe query is about \"workspace, device project, device folder, device file\" from a different context, perhaps \"device project\" = one test program project, \"device folder\" = subfolder for device config? Hmm.\n\nLet's search web? No internet. Only wiki. The exact phrase \"The workspace contains a collection of device projects, device folders, and device files. It is a container for organizing your device projects that relate to a specific area.\" This is odd English. Maybe source says \"The workspace contains a collection of device projects, folders, and files.\" User translated \"device project、device folder 和 device file\" perhaps expects \"workspace is a container for device projects, folders, and files\". There may be no formal relation. But likely answer can be:\n\n- workspace ⊃ device projects; each device project corresponds to one device directory (device folder); inside are device files.\n- device project/folder are essentially same unit: each configured device has one directory; `.project` marks it as Eclipse project; `.technology` marks it as SmarTest device.\n- device file = individual files inside that directory, not a separate level (root config files + per-domain setup subdirectories).\n\nNeed mention storage:\nWorkspace: Eclipse metadata, preferences/config, project links; not device setup data. It does not copy device contents.\nDevice project/folder: device-specific setup data, one per device. `.project` config, `.technology` (limits/tech pointer), `.default_levels` optional, all subdirs and setup files. A device directory's `.technology` is required for import.\nDevice files: firmware-command setup files. Root dotfiles; subdirs:\n  - configuration/ pin files\n  - levels/\n  - timing/, waveform/\n  - vectors/\n  - testflow/\n  - testmethod/, testprog/\n  - etc.\n  Not necessarily every subdir present; some generated on use.\n  Data/results: error_map, report, shmoo, calibration, etc. Maybe \"device files\" could include all. But in context \"setup files\" maybe. We can summarize categories, not all 34.\n\nNeed explain one active device per workspace, multiple devices possible, only link. Workspace and device dir cannot nest.\n\nNeed flag: wiki does not define \"device folder\" separately; only quote. Also \"not all files are 'device files'?\" We can say based on wiki, device folder is synonymous with device directory (inference). If the question insists distinction, \"device project\" is logical/Eclipse project, \"device folder\" is physical storage location. But that exact mapping isn't literally in wiki, only supported by `.project` and \"device project directory\". Mark inference.\n\nWe should produce Trace with steps:\n1 index → stages/project, mappings/mapping-project, objects/device-directory, objects/device-technology-directory.\n2 read pages: workspace quote, device project/directory equivalence, 34-item tree, import link semantics, only one active.\n3 conflict: object device-directory page is stub (待补), while stages/project and device-technology-directory have detailed table; trust detailed sourced table. Also no standalone definition of device folder; treat from workspace quote + device directory synonym, marked inference.\n\nFinal answer conclusion first. Maybe a small diagram:\n\nworkspace（逻辑容器，保存 settings + 链接）\n└─ device project（逻辑工程，一颗器件一个）\n   └─ device folder / device directory（实际磁盘目录）\n      ├─ root device files (.project, .technology, .default_levels)\n      └─ setup subdirs/files (configuration, levels, timing, waveform, vectors, testflow, testmethod, testprog ...)\n\nCaveat: workspace may link to external device folder, so not necessarily nested physically. The \"└─\" is logical containment only.\n\n\"各自存放什么\":\n- workspace: config settings, project references; not device setup.\n- project: `.project` plus whole tree? It is configuration unit; not separate storage from folder.\n- folder: all per-device data and hidden metadata.\n- file: actual setup content. Root `.technology` limits, `.project` project config; setup files \"containing firmware commands\" defaults; results/logs etc.\n\nNeed cite relative paths:\n- [[stages/project.md]]\n- [[mappings/mapping-project.md]]\n- [[objects/device-technology-directory.md]]\n- [[objects/project-explorer-view.md]]\n- [[objects/change-device-wizard.md]]\n- [[objects/device-directory.md]] maybe stub but cite? We can cite only useful.\n- [[objects/technology-file-for-a-device.md]]\n\nNeed ensure page paths format maybe \"stages/project.md\" as relative. Yes.\n\n\"不确定\" list:\n1. wiki 没有单独定义 \"device folder\"；只在一句 workspace 描述中与 device projects / device files 并列。把 device folder 等同 device directory 是推断。\n2. \"严格三层树\" 是推断，workspace 对 device 只是链接，不复制，因此物理上 device folder 可在 workspace 外；\"workspace 里\" 是逻辑视图。\n3. Wiki doesn't say whether \"device file\" is generic for all files or only setup files. We use generic.\n4. Could mention device-directory object page is stub, no complete definition, but data from other pages.\n\nDo we need quote source numbers? Yes in answer. We can say \"文档原文 01.01.04\" etc.\n\nPotential nuance: \"device project\" vs \"device folder\" might be:\n- Eclipse workspace contains projects. A device project is an Eclipse project. A device folder is an ordinary folder within workspace? \"device files\" inside. In Eclipse, projects are folders with `.project`. In SmarTest, device directory = device project. So yes.\n\nLet's ensure no conflict: `stages/project.md` line 166 says \"device project / device directory | file | 每颗器件一个目录\". This confirms equivalence. Then \"device folder\" likely same. But the workspace quote lists \"device projects, device folders, and device files\" as if distinct; we should acknowledge the phrasing. Could say \"文档的这句是并列列举，不是严格的三层定义；但结合其他页，实际落地是 ...\". That's honest.\n\n\"各自存放什么\" for project: `.project` is configuration of device project; all setup data in device directory. If project = directory, then same. We can clarify not separate physical storage.\n\nNeed mention `.technology` at root is hidden; `configuration/` pin config; etc.\n\nLet's draft:\n\n## Trace\n\n步骤 1：读 index.md。index 的 Project 阶段指向 stages/project，mapping 指向 mappings/mapping-project；对象索引有 objects/device-directory, device-technology-directory, project-explorer-view。\n\n步骤 2：stages/project 91-103 gives workspace quote and device directory definition; 163-167 table equates device project/device directory; 392-431 34-item tree; 561-571 import link; mapping-project 59-66; project-explorer 139-141, 153; device-technology-directory 33-74.\n\n步骤 3：one object page (device-directory) is scaffold with 待补, so not use. Detailed stage/object pages. Conflict: workspace quote seems to list three peer items; other pages use device project/device directory as same unit. We treat quote as broad enumeration, not hierarchy; the reliable relation is workspace contains projects via links, each device project is a device directory. \"device folder\" not separately defined; infer it's same directory.\n\nFinal:\n- Conclusion: Essentially two levels of physical storage: workspace is logical container of projects; device project is a device folder / device directory; files are inside. Not three unrelated stores.\n- table:\n  Layer / role / stores.\n  workspace: Eclipse environment, preferences/config, links; can have multiple device projects and test method projects; only one active device; not copy.\n  device project: logical project for one device; name + full path; corresponds to one device directory/folder; `.project` marks/configures; root `.technology`; holds all device-specific setup data.\n  device folder/device directory: actual disk dir; same as above; 34 items maybe partial; hold `.technology`, `.default_levels`, `.project`; setup subdirs; results/logs/locks.\n  device file: leaf files; root config files; per-domain setup files containing firmware commands and defaults; e.g. configuration pin, levels, timing, waveform, vectors, testflow, testmethod, testprog; generated ones; lock/report etc.\n- Relationship diagram.\n- Important: workspace link vs physical.\n- All only one active.\n\nNeed maybe answer \"device project、device folder 和 device file 是什么关系\" directly: \n\"workspace contains device projects; a device project appears as (and is stored in) a device folder; a device folder contains device files.\" \n\"device project 和 device folder 在 wiki 的用法里基本是同一层，不是两个独立存储层：前者是 Eclipse/SmarTest 的工程概念，后者是它在文件系统/Project Explorer 里的目录形态。\"\nThis is key.\n\n\"device file\" might be leaf. \"Device files are not a separate sibling of project; they are contents.\"\n\nLet's include examples of what each stores:\nWorkspace:\n- config settings; project references/links\n- possibly multiple device projects and test method projects\n- no device setup data copy.\nDevice project/folder:\n- all setup data per device\n- `.project`: project config\n- `.technology`: source technology dir, device-specific system params and maxima\n- `.default_levels` optional\n- subdirs.\nDevice files:\n- root `.project`, `.technology`, `.default_levels`\n- setup: `configuration/` (pin), `levels/`, `timing/`, `waveform/`, `vectors/`, `testflow/`, `testmethod/`, `testprog/`, `testtable/`\n- support/results: `calibration/`, `error_map/`, `report/`, `shmoo/`, `routing/`, `pin_attributes/`, `ch_attributes/`, etc. \n- not all present; some generated on demand.\n- contents contain firmware commands specifying default values.\n\nNeed cite exact paths and perhaps not link to object stub. Use citations:\n[[stages/project.md]]\n[[mappings/mapping-project.md]]\n[[objects/device-technology-directory.md]]\n[[objects/project-explorer-view.md]]\n[[objects/change-device-wizard.md]]\n[[objects/technology-file-for-a-device.md]]\nMaybe [[objects/new-device-wizard.md]] not useful. [[objects/device-directory.md]] stub, no.\n\nNeed be mindful output format exactly four sections. No extra.\n\nLet's ensure \"Trace\" includes steps and conflict. Then \"最终答案\" natural language. \"引用\" bullets. \"不确定\" bullets.\n\nCould include \"wiki 未覆盖\" phrase for device folder definition. \"wiki 未单独定义 device folder\" maybe use required phrase \"wiki 未覆盖\". Also if raw absent write \"wiki 未收录，需查 raw\". The instruction: \"指针文件不存在或内容不足时，在「不确定」里明确写「wiki 未收录，需查 raw」.\" Here no pointer. But device folder definition is missing from wiki; we can say \"wiki 未覆盖，需查 raw/原始 01.01.04\". That aligns. Don't overdo.\n\nQuestion is likely graded for answer content. Need be concise but complete.\n\nLet's perhaps read source quote exact line in stage page only. Done.\n\nPotential alternative: \"device project、device folder 和 device file\" might refer to Eclipse's \"workspace contains projects, folders, files\" not actual hierarchy. If so, answer \"they are all entries that can appear in workspace; workspace contains them; a device project is a special project, folder and file are generic resources.\" But user asks \"各自存放什么\" suggests they think they are storage locations. We can address: \"设备项目是逻辑工程；设备文件夹存放...；设备文件存放...\" Hmm.\n\nLet's maybe hedge:\n\"严格说，wiki 只直接写了一句 workspace 含 device projects/device folders/device files；没有把三者定义为三级目录。按 wiki 其余页面的用法，能落地的关系是...\" This is safest.\n\nCould answer:\n- device project = a project per device, linked into workspace. It is not a file; the project's physical body is the device directory/folder. `.project` config is inside it. It stores device-specific setup.\n- device folder = the directory form of that project. Wiki doesn't use \"device folder\" elsewhere; all detailed docs say \"device directory\". So folder/directory is same.\n- device file = individual files inside. Not a sibling store.\nThus \"三者不是三种独立存储；是 workspace → project(逻辑) = folder(物理) → files(内容) 的包含关系.\"\n\nNeed mention \"workspace contains a collection of device projects, device folders and device files\" could be read as all three being resources in workspace, but actual physical directories outside. We treat as \"logical\".\n\nOne more nuance: \"workspace 里 device project\" means project is inside workspace? Imported device link. So device project listed in workspace but directory outside. We should stress.\n\nLet's produce."
+  ],
+  "tool_result_chars": 132894
+}

@@ -1,0 +1,108 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 4.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0.5,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 59497,
+      "cache_read_tokens_mean": 566848,
+      "output_tokens_mean": 9132.5,
+      "total_tokens_mean": 635477.5,
+      "thinking_tokens_mean": 4041,
+      "cost_usd_mean": 0.809222,
+      "cost_usd_total": 1.618443,
+      "num_turns_mean": 30,
+      "tool_calls_mean": 29,
+      "reads_mean": 7.5,
+      "greps_mean": 18.5,
+      "unique_read_files_mean": 7,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 7,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 17,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 148819,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 0.5,
+      "failed_reads_mean": 0.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 2.0,
+        "objects": 3.0,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 16.0,
+        "files_with_matches": 2.5
+      }
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 3,
+      "total_sd": 0.0,
+      "结论正确_mean": 1.5,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0,
+      "幻觉率": 0.5,
+      "input_tokens_mean": 121020.5,
+      "cache_read_tokens_mean": 2204736,
+      "output_tokens_mean": 15277,
+      "total_tokens_mean": 2341033.5,
+      "thinking_tokens_mean": 8091,
+      "cost_usd_mean": 2.089395,
+      "cost_usd_total": 4.178791,
+      "num_turns_mean": 44.5,
+      "tool_calls_mean": 43.5,
+      "reads_mean": 15,
+      "greps_mean": 25.5,
+      "unique_read_files_mean": 15,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 15,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 25.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 312654,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 0,
+      "failed_reads_mean": 0,
+      "read_dirs_mean": {
+        "(external)": 1.0,
+        "(root)": 1.0,
+        "concepts": 2.5,
+        "objects": 9.5,
+        "stages": 0.5,
+        "versions": 0.5
+      },
+      "grep_modes_mean": {
+        "content": 23.5,
+        "count": 0.5,
+        "files_with_matches": 1.5
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "run-parallelconcurrent-001",
+      "html": 4.5,
+      "md": 3,
+      "diff_md_minus_html": -1.5
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": -1.5,
+    "md": 0,
+    "html": 1,
+    "tie": 0
+  }
+}

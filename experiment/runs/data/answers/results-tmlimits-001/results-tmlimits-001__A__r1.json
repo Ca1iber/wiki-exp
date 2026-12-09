@@ -1,0 +1,245 @@
+{
+  "run_id": "results-tmlimits-001__A__r1",
+  "task_id": "results-tmlimits-001",
+  "trace": "步骤 1：先读 `index.md`，在「概念」节定位到 [[test-number-generator-and-tmlimits]]（`n/a/results`），在「对象」子索引提示里定位到 [[structure-of-a-tmlimits-csv-file]]，并看到 [[tmlimits]]、[[testset]] 等相关页。\n\n步骤 2：读了：\n- [[test-number-generator-and-tmlimits]] — 拿到 Test Number Generator 的定义、三个类、三条入口，以及「编号怎么算、怎么分配」在语料里未写；\n- [[structure-of-a-tmlimits-csv-file]] — 拿到 `Test number` 列的语义、缺省 `-1`、必需列、20 个支持列、四组 key；\n- [[tmlimits]] — 拿到 lookup key、`LimitInfo.TestNumber`、Example 7/8/9（`setLookupKey(\"Test number\")`、`testnumber(...)`）；\n- [[testset]] — 拿到 TESTSET 侧的编号机制（offset + increment、`test_number_enable` flag、`testnumber_none()` / `testnumber_default()`），以及「subtest Test Number 是临时编号」；\n- [[mapping-testmethod]] / [[mapping-results]] — 补充 `Test Number` 在 GUI/文件/API 的层次位置，以及 `writeCsvFile()` / `writeTestflow()` 那句语料；\n- 版本页 `smartest-6.5.0`、`7.0.3`、`7.1.4`、`7.2.0`、`7.3.3` — 拿到 `test number manager` 被移除、`test_number_inc` 适用于 test table numbering、7.3.3 才引入 per-pin test numbers。\n\n步骤 3：页面之间有一处表面冲突：[[test-number-generator-and-tmlimits]] 说「编号怎么算出来」语料未写，而 [[testset]] 给了 offset/increment 的编号规则。我采信两者各自的适用范围：前者讲 **Test Number Generator 这一模块**，后者讲 **TESTSET 的结果编号**；两页的源文档不同，wiki 也没有说这两套编号是同一个机制。因此我把它们分开陈述，不合并成「Test Number Generator 的算法」。",
+  "final_answer": "**结论先行：`Test number` 在 TMLimits CSV 里是一列，也是 `LimitInfo` 的一个字段；它默认不是 TMLimits 的判定键，但可以被显式指定为 lookup key。新增测试时编号怎么分配，wiki 只给了零散机制和约束，没有给操作步骤——「Test Number Generator 到底按什么规则给新测试发号」在语料里明确未写。**\n\n### 1. 编号与 TMLimits「列」的关系\n\n- TMLimits CSV 的文件形状是 **2 行表头 + 每个测试 1 行**；`Test number` 是其中一列。原文的列定义是：“The test number that has been assigned to this test. Test numbers can be assigned either manually or automatically.”\n- `Test number` 属于 TMLimits 「useful operation」的最低必需列之一（Identifying columns / `Test number` / `Lsl` / `Usl` / `Units`）。\n- 缺省行为是：**“If no test number is specified, -1 is assigned as the test number.”**\n- TMLimits API 侧，取到的 `LimitInfo` 结构里有一个 `int TestNumber` 字段；`TMLimits` 页说明 “Most of the elements of LimitInfo correspond to columns in TMLimits CSV files.” 所以 CSV 里的 `Test number` 列与 `LimitInfo.TestNumber` 字段是对应关系。\n- Test Number Generator 生成的「test table」就存放在 TMLimits 文件里；表里除编号和限值外还可以有任意自定义列，教程里的 `Status` 列就是例子。\n\n### 2. 编号与 TMLimits「键」的关系\n\nTMLimits 的默认 key 是四选一，按优先级从上往下：\n\n1. `Suite name, Test name, Pins`\n2. `Suite name, Test name`（推荐的组合）\n3. `Limit key, Pins`\n4. `Limit key`\n\n**`Test number` 不在默认四组 key 里。** 但它是可以被显式指定为 lookup key 的：\n\n- [[tmlimits]] Example 8 直接示范了：\n  ```cpp\n  tmLimits.setLookupKey(\"Test number\");\n  TESTSET().testnumber(555).judgeAndLog_ParametricTest(\"io1\",\"test12\",tmLimits,-12);\n  tmLimits.setDefaultLookupKeys();\n  ```\n  即：用 **测试编号 555** 去定位 TMLimits 表里的那一行限值。\n- 原文还给了限制：“To directly use the tmLimits as an input parameter of `TESTSET().judgeAndLog_ParametricTest()`, only the combinations of `Suite name`, `Test name`, `Pins` or `Test number` can be used as the lookup key.”\n- 反过来，从 TMLimits 取出的行也能把编号带出来：Example 7 里用 `limitInfoContactShort.TestNumber` 喂给 `TESTSET().testnumber(...)`。\n\n所以关系是双向的，但**不是默认的**：默认按 suite/test/pin 或 limit key 找行；要用编号找行，必须先把 lookup key 设成 `Test number`（或包含它的组合）。Example 9 还出现过 `setLookupKey(\"Test number:Limit_type\")`，但 `Limit_type` 不在 [[structure-of-a-tmlimits-csv-file]] 列的 20 个支持列里，wiki 没有解释这个用法。\n\n### 3. 新增测试时编号怎么处理\n\n**wiki 没有给出「新增一个测试 → 分配一个编号」的完整操作步骤。** 能确定的只有下面这些碎片：\n\n**(a) 在 TMLimits CSV 这一侧**\n- 新增测试就是新增一行；`Test number` 可以**手动给**，也可以**自动给**（原文只说了 `manually or automatically`）。\n- 不给编号时自动得到 `-1`——这是文档写明的缺省值，但文档没有说 `-1` 在实际数据记录里是否可用/是否会被当作“未编号”。\n- 「号是怎么算出来的（递增？按 test suite 分组？）」「两条入口发出来的号是不是同一套」——[[test-number-generator-and-tmlimits]] 明确写「语料未写」。\n\n**(b) 在 test method / TESTSET 这一侧**\n[[testset]] 记录的是另一套可编程编号机制：\n- `testnumber()` 可以按 **offset + increment** 编号，并随调用次数递增；例如默认 1000 / 20 得到 1000 → 1020 → 1040；`testnumber(4000, 100)` 得到 4000 → 4100 → 4200。\n- `testnumber(\"Func\")` 按 test name 查 offset/increment；`testnumber(3000)` 只给 offset、无 increment，则重复 3000；`testnumber_none()` 不编号；`testnumber_default()` 交还默认规则并继续累加（例子里是 1060 → 1080 → 1100）。\n- **编号前必须打开 `test_number_enable` testflow flag**：“In order for test numbering to proceed, the `test_number_enable` testflow flag in the Testflow Editor must be enabled.”\n- 这些号是 **“subtest Test Number”**：存在 EDL 里，会被默认参数和用户可选的编号参数修改，原文说 “In this sense these test numbers are temporary.”\n- 原文还说编号会受 Testflow Editor / Parameter Dialog 里的 loop iterations、global increment 等参数影响。\n\n**(c) 版本页上的相关线索（只说明机制存在，没有步骤）**\n- `SmarTest 7.0.3: Removed test number manager`——但在 [[test-number-generator-and-tmlimits]] 里，`test number manager` 只在版本条目出现一次，正文没有定义过它是什么，也没说移除后用什么替代。\n- `SmarTest 7.1.4: The test_number_inc flag now also applies to test table numbering.`——这是 wiki 里少见的、把「编号 flag」和「test table（TMLimits）编号」直接连起来的句子，但没有展开。\n- `SmarTest 7.2.0: Removed test_number_manager flag`。\n- `SmarTest 7.3.3: Introduced Generating per-pin test numbers`——per-pin 编号是 7.3.3 才出现的，但对应文档未建页。\n\n**(d) 关于改编号后写回 testflow**\n[[mapping-testmethod]] 引了 `02.10.01.08.01.02` 的一句（原文有漏字）：“You can also export the entire TestTable object to a CSV file for use in a different tool using the `writeCsvFile()` function write the modified test numbers back to the testflow using `writeTestflow()`.” 这暗示存在「导出表 → 改编号 → 写回 testflow」的路径，但 wiki 没有那篇文档的页面，也没有步骤。\n\n**因此，对「新增测试时编号怎么处理」的诚实回答是：**\n- 若只按 TMLimits 文件本身：新增一行并给出 `Test number`；不给则缺省 `-1`。\n- 若要用 Test Number Generator 自动发号：**wiki 未覆盖具体操作**——「Generating test numbers from the SmarTest GUI」「Generating test numbers from a test method」「Using TMLimits to manage test numbers」三条子主题在 wiki 里都没有建页，也没有被读过。\n- 若在 test method 里自己编号：可用 TESTSET 的 `testnumber()` offset/increment 机制，但必须先开 `test_number_enable`，且这套编号与 Test Number Generator/TMLimits 文件里的编号是否是同一套，wiki 没有说明。",
+  "citations": [
+    "concepts/test-number-generator-and-tmlimits.md",
+    "objects/structure-of-a-tmlimits-csv-file.md",
+    "objects/tmlimits.md",
+    "objects/testset.md",
+    "mappings/mapping-testmethod.md",
+    "mappings/mapping-results.md",
+    "versions/smartest-7.1.4.md",
+    "versions/smartest-7.0.3.md"
+  ],
+  "uncertainty": "- **Test Number Generator 的编号算法**：wiki 明确写「递增？按 test suite 分组？语料未写」；三条入口子主题也未建页、未读。要回答「新增测试时怎么发号」必须查 raw 或补建 `02.10.01.08.01.01` / `.02` / `.03` 三篇。\n- **Test Number Generator 的号与 TESTSET `testnumber()` 的号是不是同一套**：wiki 两处都讲了编号，但没有一句话把两者接起来；我按不同源文档分开陈述，不主张同一机制。\n- **新增测试应手动给号还是自动给号、插入中间测试是否会导致后续编号变化**：wiki 未写。TESTSET 的 offset/increment 是「按调用次数递增」，但「在序列中间插入测试会改变后面编号」只是从该规则推出的后果，原文没有直接说。\n- **`Test number:Limit_type` 这个 lookup key**：`Limit_type` 不在 [[structure-of-a-tmlimits-csv-file]] 列出的 20 个列里，wiki 未解释；\n- **`Test number` 列是否允许像 `Units` / `Lsl` 那样按 test mode 出现多列**：[[structure-of-a-tmlimits-csv-file]] 只对 `Units`、`Lsl`、`Lsl_typ`、`Usl_typ`、`Usl`、`Offset` 明确写了「可以有多个 × 列」，没有对 `Test number` 这么说；wiki 未明确。\n- **`writeCsvFile()` / `writeTestflow()` 那句**只出现在 [[mapping-testmethod]] 对 `02.10.01.08.01.02` 的引文里，原句本身漏字；对应文档在 wiki 中没有独立页面，操作细节不明。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*test-number*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*tmlimits*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\test-number-generator-and-tmlimits.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\structure-of-a-tmlimits-csv-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\tmlimits.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "test number|Test number|testnumber|TestNumber",
+        "glob": "*.md",
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "test-number|test_number",
+        "glob": "*.md",
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "test number|Test number|testnumber|TestNumber",
+        "-C": 3,
+        "head_limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects",
+        "pattern": "test number|Test number|testnumber|TestNumber|test-number",
+        "-C": 2,
+        "head_limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "versions/*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "test number|Test number|testnumber|TestNumber",
+        "-C": 2,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Test Numbering|test numbering|Managing Test Numbers|test number manager|test table editor|Test table editor"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "C:\\Users\\26986\\.claude\\projects\\F--master-dev-wiki-experiment-experiment-runs-data-arms-md\\d58da625-3b8a-4bf1-b34d-96167c91ffc1\\tool-results\\call_01_b8AdBYJh0WW2gL0rvuNF8262.txt"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "per-pin test numbers|Generating per-pin|test number_inc|testnumber_default|testnumber_none"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "objects/testset.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "testnumber|test number|Test number",
+        "-C": 4,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testset.md",
+        "offset": 1,
+        "limit": 160
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testset.md",
+        "offset": 355,
+        "limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-testmethod.md",
+        "limit": 50,
+        "offset": 280
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testmethod.md",
+        "pattern": "test number|Test number|test-number|TMLimits",
+        "-C": 3,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*test*number*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*numbering*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-results.md",
+        "pattern": "test number|Test number|TMLimits|test-number",
+        "-C": 3,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-results.md",
+        "limit": 70,
+        "offset": 70
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by exploring the wiki structure.",
+    "The relevant concept page is [[test-number-generator-and-tmlimits]] — at n/a/results. Let me find it. Also maybe [[structure-of-a-tmlimits-csv-file]] object page. Let me look.",
+    "The question: \"test number generator 生成的测试编号与 TMLimits 的键和列是什么关系？新增测试时编号怎么处理？\"\n\nWe have three pages. Need answer: relationship between generated test numbers and TMLimits keys/columns; how to handle numbering when adding new tests.\n\nThe wiki seems to cover: Test number is a column; Test numbers can be assigned manually or automatically; default -1 if not specified; lookup key \"Test number\" can be used (Example 8). But how new tests get numbers? The pages explicitly state \"编号是怎么算出来的（递增？按 test suite 分组？）——语料未写\" and \"「测试号怎么自动分配」...一个字都没有\". So the wiki does not cover the procedure of assigning numbers to new tests. Also the sub-topic \"Generating test numbers from the SmarTest GUI/test method\" is not read/not built.\n\nCould be other pages: index-objects; maybe \"test-name\" or \"testnumber\" pages. Let's search wiki for test number content, e.g. \"Test number\" in other pages, \"testnumber\", \"test number manager\", \"automatically\". Let me grep excluding raw. Note no raw directory scanning. Let me grep across wiki md.",
+    "Let's look at relevant parts: testset.md, testset-testname.md, test.md, mapping-testmethod, versions 7.0.3, 7.5.x maybe \"test number\" behavior. Also testflow-file maybe test table. Let's grep with context.",
+    "We should examine mapping-testmethod around line 96 and its evidence section, and testset.md/testset-testname.md for testnumber behavior. Also log.md maybe mentions \"test number\" specifics. But question is focused: relationship between generated test numbers and TMLimits keys and columns; and how to handle numbering when adding a new test.\n\nKey answer likely:\n- Test number is one of the columns in TMLimits CSV (\"Test number\"), and can be used as a lookup key (Example 8: setLookupKey(\"Test number\"); TESTSET().testnumber(555)...). Default lookup keys are four combos not including Test number though; Test number must be explicitly set as lookup key. \n- Test number column is in required minimum set for useful operation, and can be manual or automatic; if absent, -1 assigned.\n- Test number is not part of key columns by default; cannot have multiple versions of key column across test modes, but Test number... Wait, does Test number count as key? The page says key columns are those four combos; \"You must not specify a test mode for key columns. You cannot have multiple versions of a key column.\" So test number can possibly have multiple versions by mode? Not stated.\n- The relation: number is the value stored in Test number column; TMLimits API exposes it as LimitInfo.TestNumber; lookup key can be \"Test number\" or \"Test number:Limit_type\" etc.\n- New tests: wiki does not cover the numbering algorithm/procedure; explicitly \"编号是怎么算出来的（递增？按 test suite 分组？）——语料未写\" and \"测试号怎么自动分配...本页一个字都没有\". However there is partial: \"Test numbers can be assigned either manually or automatically\" (Structure page), default -1 if unspecified; TestNumGen class exists for numbering; writeTestflow() writes modified test numbers back to testflow (from mapping-testmethod quoting 02.10.01.08.01.02). Also Test Number Generator from GUI / test method (three classes: TestNumGen/TestTable/TMLimits). Version 7.0.3 removed test number manager. Maybe version pages describe new behavior in 7.1.2/7.2.0/7.5.x? Let's check version pages mentions. And testset.md for testnumber API. Let's grep those files.",
+    "Version pages may contain relevant \"Test Numbering preferences page\" and \"Managing Test Numbers\" docs references. But these are version transcriptions only. The question asks about relationship and new tests. Maybe there is a key page \"test-numbering-preferences-page\" in wiki objects? Let's search.",
+    "We should check testset.md for testnumber API and maybe testset-testname. And mapping-results mentions Test Number maybe. Also \"Generating per-pin test numbers\" version 7.3.3 — wiki page? Search.",
+    "This is highly relevant: TESTSET.testnumber() implements numbering procedures (offset/increment), test_number_enable flag, test_number_inc flag, test_number_manager flag removed. So the question \"新增测试时编号怎么处理\" could be answered partially: when adding tests, numbering via Test Number Generator or TESTSET's testnumber with offset/increment; must enable test_number_enable flag; numbers are temporary (EDL subtest Test Number). But the page doesn't give full \"how to add new test\" procedure; note \"test_number_inc flag now also applies to test table numbering\" in 7.1.4 for Generating test numbers from a test method.\n\nLet me read testset.md more fully around relevant sections, especially syntax section Example 2 and its table pointer. Raw pointer 58886.htm is named, allowed if needed; question relation to TMLimits keys and columns more directly covered by TMLimits pages. But for new tests, TESTSET numbering is key.\n\nLet's read testset.md lines 1-200 and 360-400.",
+    "Now the TMLimits key relation: the TMLimits page has Example 8: setLookupKey(\"Test number\"); TESTSET().testnumber(555).judgeAndLog_ParametricTest(\"io1\",\"test12\",tmLimits,-12); and setDefaultLookupKeys() then using pins/test name. Example 7 uses \"Limit key\" and \"Limit key:Pins\" and testnumber(limitInfo.TestNumber). This directly answers \"relationship between generated test numbers and TMLimits keys and columns\".\n\nAlso Structure page: Test number is a column; required minimum set; can be manual/automatically assigned; default -1. Key columns do not include Test number among defaults, but lookup key can use Test number (TMLimits page says \"only combinations of Suite name, Test name, Pins or Test number can be used\" for direct tmLimits with judgeAndLog_ParametricTest). Interesting: default lookup key four combos don't include Test number; but Test number is usable when explicitly set. Also `setLookupKey(\"Test number:Limit_type\")` in Example 9 — hmm, Limit_type not a documented column? Maybe unusual. But we can mention.\n\nWhat about \"新增测试时编号怎么处理\"? The wiki doesn't document a step-by-step for adding a new test and allocating a number. But there are pieces:\n- Test Number Generator can assign automatically or manually (Structure page on Test number column: \"Test numbers can be assigned either manually or automatically\"; no test number -> -1).\n- TESTSET side defines numbering procedures with offset + increment, default sequence, test_number_enable flag must be enabled; numbering continues by number of calls; testnumber_default returns to default and continues; testnumber_none disables; testnumber(offset, increment).\n- The number is temporary \"subtest Test Number\" stored in EDL, affected by default and user-selectable numbering parameters.\n- 7.1.4: test_number_inc flag now also applies to test table numbering (from version page, transcription of Generating test numbers from a test method).\n- 7.2.0: Removed test_number_manager flag.\n- 7.0.3: Removed test number manager.\n- per-pin test numbers introduced 7.3.3 (only version page mention).\n- But what exactly to do when adding a new test? Not documented in wiki. We should state the wiki does not cover \"insert a row and assign number\" procedure; the \"Generating test numbers from the SmarTest GUI\" and \"Generating test numbers from a test method\" pages are not built/read. So \"新增测试时编号怎么处理\" cannot be answered operationally; only the available mechanisms and constraints.\n\nMaybe there are pages \"test-numbering-preferences-page\" absent. Search for \"Offset\" \"Increment\" maybe in other page. Also check testset-testname.md maybe numbers. But probably not needed.\n\nLet's inspect mapping-testmethod evidence around 02.10.01.08.01.02 quote, maybe gives \"write modified test numbers back to the testflow using writeTestflow()\" which is relevant for new tests? Let's read mapping-testmethod lines 280-320.",
+    "Now we have enough. But let's also see if wiki has a page on \"test-numbering-preferences-page\" or \"test-number\" object? Search files.",
+    "Interesting mapping-results has an important line: \"TMLimits 行的 L1 格是 ?... 没有任何一篇把「测试编号 + limit」与某条固件命令连起来\". Not directly relevant.\n\nLet me look at mapping-results main table around TMLimits row maybe it says test number relationship to GUI/file. Let's read around 90-130.",
+    "Now, question asks \"test number generator 生成的测试编号与 TMLimits 的键和列是什么关系？新增测试时编号怎么处理？\" This might specifically be about the relation \"test number corresponds to the 'Test number' column\" and \"lookup key can be Test number\" etc. For new tests: when adding a new test, must assign a new number? Wiki says Test Number Generator consistently numbers tests; TMLimits CSV has a row per test; numbers can be manual/automatic; if no number, -1. But not procedure. We should state explicitly the wiki doesn't cover it. But maybe the question expects \"新增测试时编号怎么处理\" answer from testset.md: test numbering is offset+increment based on number of calls; so adding tests changes subsequent numbers? That's a real concern: numbers are assigned by call sequence, so inserting a test changes numbering of later tests. Is that stated? Not explicitly, but offset/increment \"iterate based on the number of calls\" implies new test in a suite shifts numbers. We can say \"文档事实: TESTSET 按 offset/increment 随调用次数递增\"; \"implication: 在序列中间新增测试会使后续编号改变, but wiki does not explicitly discuss this consequence.\" Need be careful: mark as inference.\n\nAlso test_number_inc flag now applies to test table numbering (7.1.4) indicates an incremental mode for TMLimits table numbering. Test Number Generator's \"consistently number\" maybe means renumbering to avoid duplicates.\n\nLet's check if version 6.5.0 mentions \"Test Numbering preferences page\"; no page. The wiki's concept page says subtopics unread. So the honest answer: relationship is documented; operational procedure for new tests is not.\n\nCould also check tmlimits.md Example 8 and 9 details. Already have. Let's formulate:\n1. Test number is a column in TMLimits CSV; one of minimum required columns for useful operation. \"Test numbers can be assigned either manually or automatically\"; if no number specified, -1 assigned.\n2. TMLimits API reads it into LimitInfo.TestNumber (int). \"Most of the elements of LimitInfo correspond to columns in TMLimits CSV files.\"\n3. As a key: default lookup keys do NOT include Test number (four combos: Suite name+Test name+Pins; Suite name+Test name; Limit key+Pins; Limit key). Test number can be used as lookup key when explicitly set: Example 8 `tmLimits.setLookupKey(\"Test number\"); TESTSET().testnumber(555).judgeAndLog_ParametricTest(...)`, then `setDefaultLookupKeys()`. Example 7 uses \"Limit key\" and \"Limit key:Pins\"; the syntax allows arbitrary column combinations for getLimitRef, but direct use as input to judgeAndLog_ParametricTest only permits Suite name, Test name, Pins or Test number (per TMLimits page). Example 9 uses \"Test number:Limit_type\" (note: Limit_type isn't among the 20 documented columns in Structure page; flag as inconsistency/unclear).\n4. Also test number is not one of key columns? The Structure page's four key combos don't include Test number, but key columns rule applies to key columns. Test number could have multiple columns by mode? Not stated. Test number column description doesn't mention multiple; only six columns (Units, Lsl, Lsl_typ, Usl_typ, Usl, Offset) explicitly allow multiple. So likely no multiple. But no need.\n\nNew tests:\n- The generator's purpose is to \"consistently number tests\"; it's used from GUI or test method, and resulting tables stored in TMLimits files. But how numbers are computed/allocation policy (increment? grouped by suite?) — wiki explicitly says corpus not written.\n- The three entry points (Generating from GUI, from test method, Using TMLimits to manage) were not read/built; so no step-by-step.\n- TESTSET side: can define numbering procedures: `testnumber` with offset/increment; default sequence (e.g. offset 1000/increment 20 gives 1000→1020→1040); `testnumber(\"Func\")` uses per-test-name offset/increment (table config location not documented); `testnumber(3000)` no increment repeats; `testnumber(4000,100)` → 4000→4100→4200; `testnumber_none()` no numbering; `testnumber_default()` returns to default and continues from current sequence (1060→1080→1100). Requires `test_number_enable` testflow flag enabled. Numbers are \"subtest Test Number\" stored in EDL, temporary, affected by default/user-selectable numbering parameters and global increment/loop params.\n- For TMLimits CSV/new test rows: just add a row (one row per test) with Test number; if absent -1. But the actual procedure of using Test Number Generator to allocate a number is not in wiki.\n- Version facts: test number manager removed at 7.0.3; 7.1.4 test_number_inc flag applies to test table numbering; 7.2.0 removed test_number_manager flag; 7.3.3 per-pin test numbers introduced. These are only version-page transcriptions; no procedural details.\n- Also from mapping-testmethod evidence: 02.10.01.08.01.02 mentions `writeCsvFile()` export entire TestTable to CSV and `writeTestflow()` write modified test numbers back to testflow. That's a relevant mechanism for managing new/changed numbers: modified test numbers can be written back to testflow. But the sentence is typo-ridden and the page didn't read the source; quoted from mapping page. We could mention cautiously, attributed to mapping-testmethod's quote of 02.10.01.08.01.02 (a version-page-linked document). Hmm, mapping-testmethod cites this as a corpus quote from the unread doc. We can use it, but note it's a quote recorded on that page.\n\nNeed decide how much to include. Desired oververbosity 5, but question is technical. Provide clear sections.\n\nLet's ensure no conflict. The concept page says \"编号是怎么算出来的（递增？按 test suite 分组？）——语料未写\". testset.md says offset/increment numbering. Is that a conflict? Not exactly: concept page's source is Test Number Generator definition doc, which doesn't cover testset's numbering. testset page's numbering is test-method-side result numbering, not necessarily \"Test Number Generator\". We should distinguish: Test Number Generator (results doc) vs TESTSET testnumber (test method reference). The relation between them is not stated in wiki. Indeed testset page says see \"Generating Test Numbers\" (unread). So don't conflate. State that the wiki has two separate bodies of documentation and does not state they're the same mechanism. Good.\n\nLet's maybe check version pages around 7.1.4 and 7.3.3 for exact quotes, already have. The version page is mechanical transcription; can cite.\n\nAlso \"test_number_inc flag now also applies to test table numbering\" suggests numbering for TMLimits table. Could quote in answer.\n\nDo we need to read raw pointer files? The question doesn't require. The page pointers in testset.md are tables not relevant. No need to read raw. The wiki has enough.\n\nNow output format with Trace, Final answer, References, Uncertainties.\n\nTrace steps:\n1. Read index.md, saw concept page test-number-generator-and-tmlimits under concepts (n/a/results), plus TMLimits-related object pages.\n2. Read concept page, structure-of-a-tmlimits-csv-file, tmlimits, testset, mapping-testmethod, mapping-results, version pages (6.5.0/7.0.3/7.1.4/7.2.0/7.3.3).\n3. Conflict: concept page says numbering algorithm not covered; testset page describes offset/increment numbering but that's the TESTSET path, not the generator; version page has hints. Decision: report separately, don't merge; any \"how to add a new test\" step-by-step is absent, state wiki未覆盖.\n\nFinal answer structure:\n- 结论先行: Test number is a column in TMLimits CSV and a possible lookup key, not a default key; new-test numbering procedure not documented.\n- 1. 列关系\n- 2. 键关系 (default keys vs explicit test number key; direct tmLimits usage restriction; LimitInfo.TestNumber; Example 8)\n- 3. 新增测试编号怎么处理: \n   a. TMLimits side: one row per test, Test number column manual/auto; absent -1. No documented procedure for generating a number on adding test.\n   b. Test method side: TESTSET numbering procedures with offset/increment, flag test_number_enable, examples; numbers temporary. But whether this is what Test Number Generator uses is not documented.\n   c. version hints: 7.1.4 test_number_inc applies to test table numbering; 7.0.3 removed test number manager; 7.2.0 removed test_number_manager flag; 7.3.3 per-pin test numbers.\n   d. Practical recommendation? The user asks \"怎么处理\". We should not give advice beyond wiki. We can say \"wiki 没有给出操作步骤; 要回答需要查 raw/未建子主题\". Maybe mention what is safe: add a row with a unique Test number, or leave blank → -1 (but -1 likely undesirable; wiki doesn't say). Don't infer too much.\n\n- 引用 list: concepts/test-number-generator-and-tmlimits.md, objects/structure-of-a-tmlimits-csv-file.md, objects/tmlimits.md, objects/testset.md, mappings/mapping-testmethod.md, versions/smartest-7.1.4.md, versions/smartest-7.0.3.md maybe.\n- Uncertain: \n  - How Test Number Generator computes/assigns numbers: wiki explicitly says corpus not written; sub-topic pages not built/read. Need raw.\n  - Whether Test Number Generator's numbers and TESTSET testnumber numbering are same mechanism: wiki doesn't connect them.\n  - Whether new tests should get manual or auto numbers, and what happens to existing numbers: not covered.\n  - `Test number:Limit_type` in TMLimits Example 9: `Limit_type` not in the 20 columns documented on Structure page; wiki doesn't explain.\n  - Key column rule: Test number isn't in four default key combos; whether it can have multiple mode-specific columns not stated.\n  - `writeCsvFile`/`writeTestflow` quote is from mapping-testmethod's quote, not from a page built on that doc; typo in original.\n\nLet's be precise about \"TMLimits 的键和列\":\n- Column: Test number, one of 20 supported columns; minimum set includes Test number, Lsl, Usl, Units, identifying columns. Table = 2 header rows + one row per test.\n- Key: four key combos; Test number not among them. But TMLimits lookup key API allows arbitrary column combos for getLimitRef; direct tmLimits as input to judgeAndLog_ParametricTest only Suite name, Test name, Pins, Test number. And Example 8 shows Test number as lookup key.\n- Note: CSV key columns can't have test-mode-specific multiple versions; Test number column description doesn't say multiple versions allowed. Maybe avoid.\n\nAlso \"TestNumber\" in LimitInfo: identity group (string SuiteName/TestName/PinName, int TestNumber). So when you fetch a limit row by any key, the row's test number comes with it; Example 7 feeds `limitInfo.TestNumber` into `TESTSET().testnumber(...)` and judgeAndLog. That's a nice relationship: TMLimits supplies the number via LimitInfo.TestNumber, and TESTSET uses it to log. Also Example 8 goes the other direction: TESTSET().testnumber(555) selects the TMLimits row via lookup key \"Test number\". Good—this is the core relationship and worth emphasizing. It shows bidirectional linkage.\n\nLet's write.\n\nShould we mention \"Test number can be assigned either manually or automatically\" exact quote. Yes.\n\n\"Test numbers can be assigned either manually or automatically\" is from Structure page's column table quote. Default -1. Also \"If no test number is specified, -1 is assigned as the test number.\"\n\nNow, \"新增测试时编号怎么处理?\" We can state:\n- If adding a row to TMLimits CSV: the doc only says add one row per test and supply Test number; manual or automatic; if omitted -1 (a sentinel; doc doesn't say it's good/bad). It doesn't say how to obtain next free number.\n- Test Number Generator is exactly the module intended for numbering tests consistently from GUI or API, but the wiki's concept page only has names of entry points. The \"Generating test numbers from the SmarTest GUI\" / \"from a test method\" sub-topic pages are not built and not read. So no operational answer.\n- If using test method TESTSET path, numbering can be offset/increment, requires flag. But not stated whether that writes to TMLimits CSV. Actually TMLimits \"test numbering\" is controlled by CSV per its intro. TESTSET's numbers are EDL subtest numbers. The relation is not spelled out. So be careful.\n\nCould mention that `test_number_inc` flag \"now also applies to test table numbering\" as the only explicit link between a numbering flag and TMLimits test table numbering; but no details.\n\nLet's produce concise but thorough. Chinese.\n\nCitation paths relative to wiki root: concepts/test-number-generator-and-tmlimits.md etc. The instructions [[页面相对路径 1]]. Use those.\n\nTrace step 3 conflict: concept page says numbering algorithm unwritten; testset page describes offset/increment. I trust both within their own domains; not a conflict because sources differ. Also concept page \"TMLimits no definition sentence\" vs structure/tmlimits pages have definitions; the concept page itself says it didn't read them. I use tmlimits/structure pages.\n\nLet's make final answer."
+  ],
+  "tool_result_chars": 169616
+}

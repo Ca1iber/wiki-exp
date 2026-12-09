@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-fixedequation-001__anon02",
+  "task_id": "timing-fixedequation-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「fixed 是『每个 setup 元素由一条 firmware 命令定义，period 与 edge delay 必须是常量』；equation-based 是『元素属于更大的数据块，整块下载到 tester，且 period/edge 位置可以用变量定义』」；「fixed 只有『waveform set → 一套 shape + 一个或多个 timing set』一层；equation-based 拆成 equation set、wavetable、spec set 三类集合」。fixed 侧命中 kp3/kp4/kp15/kp16，equation 侧命中 kp2/kp6-kp11/kp13，两组各远超 2 条。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "trace 步骤 2 指明来源页：「concepts/timing-setup-commands.md：给出 fixed 与 equation-based 的总体差别原文（逐元素 firmware 命令 vs 整块数据块；常量 vs 变量）」「concepts/waveform-set.md：给出两者各自的集合层级」；并在示例处标注「示例（wiki 逐字取自文档）」。虽未逐句照录 must be specified as constants 等原句，但明确交代了支撑页面与规则出处。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 stages/timing.md、concepts/timing-setup-commands.md、concepts/waveform-set.md、objects/timing-equation-set.md、objects/timing-specification.md、mappings/mapping-timing.md 等，均为 timing 相关页，机械检查 citations_missing 为空，未见引用 level/memory 等无关章节，且所引内容与结论方向一致。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖 kp1（『SmarTest 的标准 timing 是 equation-based；fixed timing 是另一种组织形式』）、kp10/kp12（『可选 DEFINES』『强制的一个或多个 TIMINGSET』『timing specification 用指针把 equation set、wavetable、spec set 组合成完整 timing』）、kp14（『下载用 EQFS』『不能用 firmware 命令编辑集合本身』）、kp17（『logical waveform：WFDS… physical waveform：WAVE… period：PCLK… edge delay：ETDS』），远超要求的 3 条。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "末尾『系统 timing 最终总是存放在 waveform set 里…区别在于这个 waveform set 由哪套源集合填写』有『源集合填充 waveform set』的两层意味，接近 reject 项；但 uncertainty 中已明确标注『硬件仍以 waveform set 承载，这一层是 wiki 的「推断」，非逐字文档事实』，属已披露的 wiki 推断而非凭空断言，未见把 fixed 说成标准、说 fixed 可用变量、说 fixed 用 wavetable 等明确错误断言，故不扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 14.5,
+  "finished_at": "2026-12-07T03:28:09+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"「fixed 是『每个 setup 元素由一条 firmware 命令定义，period 与 edge delay 必须是常量』；equation-based 是『元素属于更大的数据块，整块下载到 tester，且 period/edge 位置可以用变量定义』」；「fixed 只有『waveform set → 一套 shape + 一个或多个 timing set』一层；equation-based 拆成 equation set、wavetable、spec set 三类集合」。fixed 侧命中 kp3/kp4/kp15/kp16，equation 侧命中 kp2/kp6-kp11/kp13，两组各远超 2 条。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"trace 步骤 2 指明来源页：「concepts/timing-setup-commands.md：给出 fixed 与 equation-based 的总体差别原文（逐元素 firmware 命令 vs 整块数据块；常量 vs 变量）」「concepts/waveform-set.md：给出两者各自的集合层级」；并在示例处标注「示例（wiki 逐字取自文档）」。虽未逐句照录 must be specified as constants 等原句，但明确交代了支撑页面与规则出处。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 含 stages/timing.md、concepts/timing-setup-commands.md、concepts/waveform-set.md、objects/timing-equation-set.md、objects/timing-specification.md、mappings/mapping-timing.md 等，均为 timing 相关页，机械检查 citations_missing 为空，未见引用 level/memory 等无关章节，且所引内容与结论方向一致。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"覆盖 kp1（『SmarTest 的标准 timing 是 equation-based；fixed timing 是另一种组织形式』）、kp10/kp12（『可选 DEFINES』『强制的一个或多个 TIMINGSET』『timing specification 用指针把 equation set、wavetable、spec set 组合成完整 timing』）、kp14（『下载用 EQFS』『不能用 firmware 命令编辑集合本身』）、kp17（『logical waveform：WFDS… physical waveform：WAVE… period：PCLK… edge delay：ETDS』），远超要求的 3 条。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"末尾『系统 timing 最终总是存放在 waveform set 里…区别在于这个 waveform set 由哪套源集合填写』有『源集合填充 waveform set』的两层意味，接近 reject 项；但 uncertainty 中已明确标注『硬件仍以 waveform set 承载，这一层是 wiki 的「推断」，非逐字文档事实』，属已披露的 wiki 推断而非凭空断言，未见把 fixed 说成标准、说 fixed 可用变量、说 fixed 用 wavetable 等明确错误断言，故不扣分。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -8,3 +8,183 @@
 - 表格类 quote 若跨 Error/Solution 两格连引，去标签后能匹配，但应在 reason 里注明分格位置。
 - 含 kbd/code 标签的句子去标签后常多出空格，作者截断成前缀是可接受的，但要点里的细节需确认仍在原文同句出现。
 - 同一主题父页与子页对同一建议的示例/措辞不一致很常见，父页往往有更完整的表述，值得在 reason 里并列给出。
+- 遇到「后续检查不执行」这类总括句，务必往后读同一页的分项说明；总括与分项常对某一模式给出例外，只引总括会过度外推。
+- 「文档表格列出 A 至 B」要核对表格是否只列了区间内的子集，措辞宜写「A 到 B 中的常见码」，避免被读成全量。
+- 跨页归纳（按名称分类 vs 按数字码）标 inference 时，source 通常只覆盖一半，应在 reason 里点明另一半依据页，并建议把证据写进 notes。
+- 列表多条目连成一句 quote 机械上能过，但要在 reason 注明是跨条目连引，属形式瑕疵。
+- 核对 notes 里对同义措辞的归并（如 reduced capabilities vs minimum hardware base capabilities）时，回到两处原文确认语义确实一致再放行。
+- 复合 key point 的 quote 只覆盖其中一半时，先确认另一半是否在同页另有逐字原文；有则判 pass 并在 reason 标为 quote 覆盖不全，不轻易判 fail。
+- 生成 review 时从已机械校验的 draft 程序化复制 quote，可避免 U+2011 等不可见连字符被手打替换；但每条仍要自己回 raw 确认语义与上下文。
+- 页面级 Note 限定适用范围（某系统/某版本）时，逐字定义句本身可按 doc-fact 通过；在 reason 点明范围，不据此判过度外推。
+- 同页出现两套编号/显示口径时，先判断是否针对不同对象（命令通道 vs 视图/pin 编号），不要急于当作矛盾写进 disputes。
+- 当 kp 把两个概念写成“源数据 / 下载后实体”的分层关系时，先查资源预算或计数参数表，那里常把两种 timing 模式下的对应概念并列计数，可作为“同一角色、不同模式”的反证。
+- 同一手册的 glossary 对组件归属（某组件“定义”什么）可能与正文冲突；正文可作主结论，但必须在 uncovered 并列 glossary 的另一说法，不替作者选边。
+- draft 的 uncovered 只收录一处弱证据时，要顺着同主题再搜变体页面与资源表，常能找到更直接、方向相反的原文。
+- 复合 kp 的 quote 只覆盖前半句、后半句在同页另有逐字原文时判 pass 并在 reason 注明覆盖不全；若后半句只有推断而无原文，则归入 disputes。
+- 错误码表类页面要确认是否有独立 remedy/workaround 列；「某条没有 workaround」这种 absence 结论必须查看相邻条目边界，不能只凭单句 quote。
+- 作者在 notes 里自述的截断或推断，若 point 仍写成 doc-fact，在 reason 里点出即可，不替作者改稿。
+- FAQ 的报错文案与错误码的报错文案不同时，要求 key 标明场景差异，不能把 FAQ 结论并入错误码事实。
+- 含标签的路径/命令在归一化文本里会多出空格，逐字匹配要按 raw 归一化后的形态比。
+- 核对 quote 时要回读同段前后句的限定词（only / unless / for example / usually），结论常在这些限定上被悄悄放大。
+- “focus”类题目先分清源页写的是 (query) focus 还是 setup focus；两者可多 site 并存的规则不同，point 未点明时在 reason 里提示即可，不必直接判错。
+- 命令参考页与其概览页可能给出不同的例外清单（如某类命令是否遵守某机制）；这是同一文档内的表述差异，按矛盾并列处理，不在 review 里替作者选边。
+- 操作页写“需设置 A、B、C”不等于分类页的“只有三类”穷尽声明；判矛盾先找是否有“only/仅”字样，没有则把“不一致”标为解释性判断。
+- 用表格某列做“只有 N 种取值”的旁证时，要统计全部行，留意 n/a、legacy 等非分类值，否则旁证不成立。
+- 引用页若属于某类资源的专页，先判断其中的定义句是否通用；通用结论可 pass，但应在 reason 里指出更贴切的父页/通用页。
+- 作者在 key point 里加的括号术语或近义词转写，要回查是否在原页出现；核心句有据时可 pass，但应在 reason 里建议标为术语注或推断。
+- 数量/上限类结论要核对原文限定语（如 in this way、for one ... pool），避免把某类池的上限写成所有池的上限。
+- 同一功能的“总述页”和“专页”对型号/范围常有宽窄差异，应并列两处出处，不要直接判错。
+- 列表类 quote 跨两个列表项时，指代词（如 "This is..."）可能被误读为指向前一项；reason 要说明所指哪一项，并核对列表本身的优先级。
+- 同一列同时出现在 "Supported columns" 与 "minimum set" 时，"支持列"不意味着可选；这类分类要在 reason 里并列，避免答案把必需列说成可选。
+- 导航/转引句（"see X"）只支持"去 X 看"，不支持被转引页的结论；absence 结论需回到被转引页核对。
+- API 参数说明可能沿袭其他函数的文案；以函数签名与所在条目为准，不据单句推断行为。
+- 表格按“字段名/类型/描述”连引时，先确认 rowspan 的 Comments 单元格在 DOM 中的位置，再判断拼接顺序；跨行连引不算省略号拼接，但 reason 要注明分格位置。
+- key point 列出多个示例而 quote 只截到前几个时，去 page 其余部分核对这些示例是否有原文；有则 pass 并建议延伸 quote，不要因 quote 未覆盖全部示例判 fail。
+- accept/reject 列表也可能有与 key point 矛盾的笔误（例如宽度用词），要和 key point 分开记录，不因列表笔误否定已核实的 key point。
+- 对同类页面做批量统计（某字段类型出现页数）可判断某页是否为孤例，但只能把 raw 原文支持的结论写进 reason。
+- point 里的例子若超出 quote，review 可以给出更长的连续 quote 补足证据；这比在 reason 里空口断言更可核查。
+- 引导句加多个 `<li>` 列表项去标签连引的 quote，机械校验能过，但属跨列表项拼接而非连续句，判 pass 并在 reason 注明形式瑕疵。
+- point 里出现“明确允许/必须”类措辞时，回查原文是“描述该情形并给对策”还是“作出许可声明”；前者宜在 reason 提示弱化为推断。
+- 跨页 inference 的 point 若含作者自创的维度命名/框架词，确认页面已标“推断”，在 reason 说明原文只提供并列证据即可通过。
+- 复合 kp 的 quote 只覆盖前半而其余断言在同页另有逐字句时判 pass；若某分句仅有隐含措辞（如由“multisite DUT board”推“同一块板”），在 reason 标为轻度外推。
+- raw 是扁平 topic 文件时，source 的 raw 文本要经 docs.jsonl 的 frontmatter.source_topic 映射，别按 rel 的相对路径去 raw 下找。
+- 表格“键 | 描述”连引时，上一行描述尾部会与下一行键名粘连（如 “…used for calibration” + “profiles”），产生原文不存在的伪短语；reason 要点明分格位置。
+- absence 结论（“文档未定义某术语”）应全文检索该词及其变体/同义表达，确认确无定义句后，再据同词的其他用法判断是否属术语不统一。
+- 同一规则句同时出现在父子页时，source 选其一即可，reason 注明另一页，便于人工核查。
+- 生成 review 时程序化从 draft 复制 source/quote，再逐条回 raw 读上下文；机械通过只保证字面，不保证语义。
+- 同一手册的并列页面（如 Setup and Result Tools 与 Command Reference）可能对同一组件给出“必需/可选”相反口径；并列两处原文写 dispute，不替作者选边。
+- point 把 “are created when” 收紧成“只有……才”时属轻微强化；回查同主题页是否有 only 类限定语可作旁证，并在 reason 点明措辞强度。
+- 清单类 quote 把多个列表条目去标签后连成一段可机械匹配；reason 应注明是跨条目连引，并核对每条是否仍在同页。
+- 逐条核对前先扫一遍同主题的上级/父级概览页（如 Command Reference 的章级页）：概览页常把子页要点合并成直接对比句，也常写出子页没写的“两者可共存”类关系。
+- draft 的 uncovered 若写“文档未说明 X”，要在同章父页/概览页反向搜 X 的关键词，确认 absence 不是漏读造成的；absence 结论同样可以被父页证伪。
+- 多页重复的 Note 以措辞最完整的一页为主，并留意 Release Notes 中对同一事项更强的 “best practice / Do NOT” 表述；宽窄差异只作注记，不轻易判矛盾。
+- 同一主题的“定义页”与“概览页”对同一结论常一繁一简，overview 页可能把“哪个最省事/哪个更强”写成直述，值得优先采信并补引。
+- 从类表里连引两个目标 class 时，中间常隔着无关 class 条目；机械可过，但 reason 要注明夹带项，必要时建议拆成两条 quote。
+- point 把 "Vector class" 直接等同 "smartVec()" 时，回查类表页与功能页的对应句；quote 只覆盖其中一处时，在 reason 并列另一页作为互证。
+- 比较表（Item 行 + 多个类列）做跨格连引时，先按 DOM 表头确认列序，reason 写明每一格归属哪一列，避免被读成同一列的一句话。
+- 模板页的"用户复制/改名/改参数"类步骤主张，要引 steps 段的完整三步原文，不能只引首句命名句。
+- Note 里用 "This class" 指代时，要结合所在小节主题与同页比较表确认所指类；单引 Note 覆盖不到表格另一列时在 reason 补表行原文。
+- 通用规则句（如 Normal RDI commands）不含类名，用作两类共性 inference 时，需分别找每类的 .execute() 示例页补证，并在 reason 给出示例文件。
+- 校对概念题时主动搜同主题的 “Definitions: ...” 术语总览页；它可能给出比专页更直接的形式定义，并推翻 draft 的“文档未给出 X 定义”类 uncovered 断言。
+- draft 自述 scope 只限某子树、却引用子树外页面时，scope 与 source 必有一处要改；在 dispute 里并列指出，不替作者选边。
+- 同义词类 key point 要核对原文的 often/usually 与 “in the context of X” 语境限定，不能把有保留的同义写成无条件相等。
+- 层级类措辞回查是否有更外层组织单元（如 burst 之于 pattern），“basic processing unit” 不等于 “top-level unit”。
+- 层级 inference 的 quote 若只覆盖其中一层，说明另一层的证据页是否已在 notes 列出；最小数据单位要区分跨引脚的一行与每引脚一个数据单元。
+- point 用“每个/所有”修饰某字段时，先回原表逐个统计该字段为 n/a/空值的行数；若多数为 n/a，全称判断属把部分写成全量，应在 reason 点明并可升级为 dispute。
+- 把表内某个字段名称为“列”前，核对 thead 的实际列数与 rowspan/colspan；参数表的“字段：值”子行常是 Value 列内的行标签，不是独立列。
+- 流程类 key point 的 quote 跨列表条目连引且只覆盖后半段步骤时，除注明形式瑕疵外，要确认被略去的前序步骤在同页另有逐字原文，并建议延长 quote。
+- 校对含明显跨页推理（标 inference）的 point 时，先确认 quote 覆盖了推理链的哪一环；另一半依据若在同主题另一页有逐字原文，判 pass 并在 reason 点明，建议 notes 保留推断标注。
+- 同一 daisy-chain / 并联要求句常同时出现在 DUT board design 页和卡专属 setup 页，source 二选一即可，reason 注明另一页作互证。
+- 遇到 any number / 任意数量类结论，回查同页是否另有电流、组数等上限；只要 point 没宣称“无任何上限”，不据此判过度外推。
+- review 的 overall 可提示 uncovered 中的措辞宽窄（如 test head vs system），但 absence 结论本身成立时不升级为 dispute。
+- kp 的机制句若引自“通用结果链描述”而非主题专页，先查同页是否有注入层级句可作合成依据；有则在 reason 标明合成、不判错。
+- 多模式段落合并成一条“生效条件”时，逐分支核对逐字存在，并检查总括词（如“仅在…且”）是否被收窄。
+- 同主题两页分别用“结果链阶段”和“实现层”命名时，先判断是否不同维度再记矛盾；并列记录可接受，但要在 reason 说明维度差异。
+- 概念对照题既有“standard/默认”总括句又有各类型定义页时，先核对总括句的限定词（standard ≠ default），近义转写在 reason 点明即可。
+- inference 类 point 把 “larger data blocks ... as a whole” 扩写成“整个 collection”时，回查同主题页是否另有 “every collection ... as one string argument” 可补证；有则 pass，并建议补出处。
+- 数据容器归属类题要区分“存表达式”与“存具体值”：某容器存表达式、另一容器存变量值时，不能概括成两者都“存放取值”，应在 reason 建议改措辞。
+- 页面级“唯一的 waveform 格式”定义句与 Functional changes 里“某类波形自某版本起不再支持”冲突时，逐字定义句可按该页原文 pass，在 reason 标注版本冲突，不替作者判定功能废弃。
+- 某页写某类“always contains”一组方法时，先查同章/兄弟章是否有同类模板（如 concurrent、customized）用另一组生命周期函数；全称结论可能只适用于普通模板。
+- draft 的 reject 括注与 uncovered 里的“raw 只有 X”“文档没有名为 Y 的回调”同样是可被证伪的断言，要在全语料检索 Y 及其模板变体，而不是只核对 key point 的 quote。
+- 类继承“必须派生自基类 X”的模板注释，遇到另一模板示例继承 Y 时，不要假定 Y 派生自 X；raw 未写继承链时记 dispute 或 scope 限定。
+- benefit 句（如“改动不会使已有文件失效”）可能在同主题 how-to 页有 UI 层后果（视图变灰、需点刷新），可在 reason 提示，不据此判 fail。
+- “每个 active site 调用一次”类生命周期句要往后读同段，常有 API 可禁用后续 site 调用，属默认行为的例外。
+- 列表里“首轮/循环”类规则可能还有 bypassed test suite 的补充条目，quote 未覆盖时在 reason 建议补入 accept/notes。
+- 同一段落后文给出 remedies/修复步骤而 quote 只截到问题句时，可直接给出更长的连续 quote 或在 reason 建议延长。
+- 代码注释作 suggestion 的 quote 常省略注释符，机械匹配为子串；reason 注明形式即可，不必改 quote。
+- draft 的 uncovered 作 absence 结论（“没有页面给出某链路”）时，要到方法参考/API 页搜两个概念同句出现，定义页子树之外的显式链路句常能推翻该结论。
+- quote 只来自章节索引页标题时，它只能证明术语展开名与章名，不能证明定义；在 reason 点明这一边界即可，不必判 fail。
+- point 的括号补语若把“执行了某操作”写成“需先某操作才能使用”，回查页面是否真的写了用途/必要性；只写操作时标为轻度推断。
+- point 用“某两者才是/只有某两者是”作分类时，回查原文有无 only/仅类穷尽句；没有则属对比性归纳，建议弱化措辞。
+- draft notes 声称某页“未出现某术语”时，要在归一化全文（含 Related information 之类的导航链接文本）里 grep 再下判断，链接文字常含该术语。
+- 复合 inference 的另一半证据若在同子树兄弟页，可在 reason 给出该页标题与定义句，并注明原 quote 覆盖不全。
+- absence 结论要把“未定义”和“未出现”分开核：draft 常写“该词只出现在某几处无关语境”，实际同族短语（如某名词的 instance）可能出现在直接相关的 API 页，应全文搜短语变体并逐一核对被引页是否真含该词。
+- 机械校验不覆盖 uncovered / notes 里引用的 topic id；作者可能把相近主题的 id 写错，review 时要 grep 回验被引页确实含所引文字。
+- draft 把原文“直接返回给上层”改写成“先返回中间层、再由中间层返回”时，属轻度改写而非方向错误；在 item reason 点明并建议改回，不必判 fail。
+- 命令参考页的 Parameters 表与 Predependencies/Errors 对可接受指令的列举不一致时，先看 draft 是否已用 uncovered 并列；作者已记录则按参数表原文 pass，不重复判矛盾。
+- 参数表用祈使句 "Enter ..." 时，point 写成“必须”属轻度加强；reason 点明即可，不据单句判过度外推。
+- Postdependencies 用 "You can do this with the command X" 引出方法时，把方法写成“需用 X”略强于 must 的要求；同页仅给出一种方法时可接受。
+- notes 声称两页面“逐字节相同”时，直接跑 cmp 复核，比读文本更可靠；字节相同的平行副本可作评分白名单，但要点明它是否落在 draft 自述 scope 内。
+- 同主题命令页存在 _2 重复副本且 md5 完全相同时，可确认“内容一致”，但不要把副本当作第二出处写进 reason。
+- 参数表相邻两行的描述被 quote 用下一行字段名首尾拼接时，机械可过；reason 要写明每一句归属哪个字段，并标为跨行/跨格连引。
+- 引导句加 ul 列表连成一段的 quote 属跨列表项连引，机械通过后只需在 reason 注明形式瑕疵并核对每一项仍在同页。
+- 原文标签边界会让去标签文本多出空格（如 CLMP(CLaMP 归一化为 CLMP (CLaMP），quote 按校验器归一化形态保留，reason 点明即可。
+- accept 列表把“expression ... in millivolts”写成“整数 mV”属同义收紧；key point 本身无误时只在 overall 注记，不升级为 fail。
+- 同一组命令页对 ALL 是否带 “except level set 0” 宽窄不同时，先看 draft 是否只在各自命令页引用；未混用口径则不判矛盾，在 reason/overall 保留差异。
+- 同格内先写“该参数目前未使用”、后文又详述其功能的矛盾，即使 draft 已在 uncovered 记录，也应在 disputes 指出未按并列两条 doc-fact 处理的偏差。
+- 命令语法行的 quote 前面常连着一个同名 h2 标题，去标签后呈“CMD CMD ...”形态，那不是原文重复；核对时确认 <pre> 本体即可。
+- 命令页 Functional changes 里新增的参数变体（如 channelNo_2/3）往往不在主语法行，可作为 uncovered 的补充点建议。
+- 参数说明节并列多种通道形态（数字 / DC Scale / utility）时，point 只取其一不算过度外推，但可建议补全其余形态。
+- 命令定义类题要拆开核：定义句可判 doc-fact，初始/后续依赖必须回各命令页的 Prerequisites/Postdependencies 段拼接；没有直接前置语句的那一步要在 point 里逐字标明推断。
+- 命令页常有主版本与 _2/_3 副本，notes 写“引用统一取某版本”时要核对副本清单是否与该命令实际的副本数一致，漏列一处只作注记即可。
+- uncovered 写“某页未给出某上限”时，顺查同章 edge 选择/限制页是否给出每引脚 edge 数量，把线索写进 overall，不据此否定已核实的 point。
+- 迁移页“某 statement 不再允许”只约束 wavetable 文本语句；同页“conversion rule is similar to the X firmware command”反而暗示固件命令仍在，absence 结论要按此分层。
+- 题目要求“顺序”而原文只给并列列举时，核对 draft 是否把无直接原文的那一步标为 inference，并搜命令页示例（timing file 片段）作为非规则旁证。
+- 入口类题目先找“Introduction/Overview”父页：它常把工具命令行、程序内 API、GUI 三种方式并列，可用来核 draft 对“补充入口”的 scope 划分。
+- draft 的 uncovered 写“文档未说明某语义”时，先读它所引专页的后续段落；常只有“没有完整示例”成立，“未说明语义”会被同页数句反证，建议收窄 absence 而非判 key point 错。
+- 同一页 Application note 用 always 把两个组件绑定，但同页 Examples 未展示该组合时，只要 draft 已在 uncovered 并列，即按原文 pass，不必升级为 dispute。
+- 作者 notes 提到“任务提示中的某词”时，回查 task 文件确有该词，防止沿袭过期题面；该前提错误不影响已核实要点时，写进 overall 建议即可。
+- 一组命令的题目先读 "Configuration commands" 类总览页的参数-命令分工表，再回各命令页核对参数名与限定语。
+- 「应在测试执行前配置」若文档只有示例顺序，先全文搜 must/before/prior 的变体，确认 absence 后再看作者是否正确标 inference 并在 uncovered 说明。
+- draft notes 所称的「文档不一致」若两边可兼容（典型规模 vs 因子粒度），review 宜降格为表述宽窄，不替作者选边也不据此判错。
+- 示例里的命令语法与命令页语法不一致时，去同级兄弟页（如另一命令页的等价写法段）确认是孤例还是惯性写法，再决定 notes 的归因范围。
+- 命令参考页的 Application 小节常只是省略的列表项（名词短语），用于支撑 kp 时可 pass，但要在 reason 注明原文是片段、point 的表述属归纳。
+- 命令页引言 Note 与参数说明后的 Note 可能对同一行为给出宽窄不同的条件（前者泛称、后者加限定宾语）；引引言句可 pass，但要回参数段核对更窄的限定并写进 reason。
+- CAUTION 里的 Use X instead of Y 比“文档建议”语气强；point 用“建议”仍 pass，reason 提示措辞强度即可。
+- 核对作者 notes 的“多副本逐字相同”声明时，按 source_topic 找同主题的 _2/_3 文件并比 md5；docs.jsonl 的 rel 仍是各副本独立条目。
+- 命令语法行里带排版引号的占位符，point 去掉引号属排版差异；机制校验仍要求 quote 保留引号原样。
+- 同一句说明文字同时出现在命令页正文和“site dependent”类表格的列头时，可互为旁证；reason 注明两处出处。
+- 加粗标签边界会在归一化文本里产生标点前空格（如 “temporarily .”），quote 必须按归一化形态保留，reason 注为排版伪影。
+- 命令语法页与 System preparation 总述页常对“参数集合包含哪些成员”给出不同清单，先各自数一遍再判；单边写语法条数时在 reason 并列另一页。
+- 遇到“每个参数都是整数/数量”类全称概括，逐参数回读定义：精度类参数与 action 计数类参数都会破坏“某类 set 的最大数量”这一概括。
+- draft 的 absence 说“某参数不在 .technology 表中”时，要到 how-to 示例页搜该参数名；示例 .technology 文件常包含详细参数表漏列的参数。
+- reject 条目以“表中无此条目”判错前，先区分“详细参数表没有该行”与“文档及示例文件中不存在该参数”，前者不足以否定后者。
+- 核对默认值矛盾时顺带查 “system parameters - default values and limits” 页，它常给出与命令页、总述页都不同的第三套默认值。
+- 流程题核对时，注意有几个复合 kp 的 quote 从 “After you defined an object” 起句，前半“先定义某对象”常在同页前一两句，review 可延长引文补足而不是只靠 reason 断言。
+- 行为描述句用 “performs X if A and (B or C)” 时，point 改写成“只在…才”属轻微加强；核对无 only/仅 字样后在 reason 提示，不改判 fail。
+- 同主题父页与专页的 API 清单宽窄不同（专页多列某资源专属 API）时，先确认是否因资源适用范围不同，属清单宽窄而非矛盾。
+- 核对小节标题与正文首句同词重复（如 “Setting up the clamp voltage to set up the clamp voltage”）时，这是去标签造成的伪重复，在 reason 注明即可。
+- 示例流程题要单查页面里 “Do not define ... in other places instead of the run() function” 这类放置约束；draft 常只覆盖步骤而漏掉此类编程约束，可在 overall 建议补 kp。
+
+- 题目要求“顺序”时，除流程页的三步句外，要全文找示例类页面给出的“完整命令序列”；示例文件里的排列可能推翻“顺序固定”类断言。
+- 命令页 Note 说“before any other setup command”时，回到章级 setup commands 页核对目标命令是否也被归入 setup 类；若同类，两页即构成文档内顺序冲突。
+- 复核作者 notes 的“多副本逐字相同”声明要直接算 md5；正文相同的父子页 md5 可能不同，只能写“该段文字一致”，不能写逐字相同。
+- procedure 页的 ol 步骤去标签后连成一段 quote 属跨列表项连引，机械可过；reason 要注明，并逐项核对是否都在该段。
+- 同一 pin/流程题里，命令参考页的 errors 列表常把多个并列条件分号连写，只引其中一项作为 quote 时要说明它属于该列表。
+- 页面写“in theory 可以逐 site 编辑全部信息，in practice 通常只有通道分配不同”时，key point 用“只允许……不同”属把实践惯例写成禁止规则，应升级为 dispute。
+- 文档 GUI 字段上限与命令参数上限不一致时，若 key point 未涉上限，放 uncovered 即可；但 accept 列表里的上限数字仍要与各页口径核对，避免两套数字并存。
+- “编号越界即自动创建”类机制句常只写在某一个命令页的参数段；推广成“某类命令都会…”前，要逐命令页核对参数说明与 Errors，同族命令可能反过来要求编号必须落在已用范围内。
+- 示例文件（levels / timing file）的条目顺序与命令清单的列举顺序常不相同，可作“顺序非强制”的旁证；引用示例代码时要在 reason 注明是跨行或跨列表项连引。
+- 同一弃用/年限 Note 在多页重复时，任选一页作 source 即可，其余页作互证，并在 reason 注明重复位置。
+- 判断某命令属于哪个集合时，要把 “associated commands” 清单页与示例文件页并读：示例文件可能列出清单外的命令，absence 结论宜写成“不在该清单”，不要写成“不属于该功能”。
+- 流程题先按 docs.jsonl 的 source_topic 把 draft 每个 rel 映射到 raw 文件；notes 声称“副本内容逐字相同”时用 md5/cmp 复核，副本间仅导航行不同仍可视为内容相同。
+- draft 的 uncovered 写“两页清单不一致、对应关系未说明”时，若该清单已被写成 doc-fact key point，要判断是否属同一对象的直接矛盾；是则在 disputes 指出未按“矛盾并列两条 doc-fact”处理，不接受用 uncovered 替代。
+- 核对默认值类“两页不一致”时要逐参数比，并把不同量纲的计数（数量 vs 动作数）分开；总述页的数字清单可能与命令语法条数都对不上，不要简单归成一组矛盾。
+- 同一页 Procedure 子项给某结果加了条件、Results 段却无条件陈述时，照引 Results 可 pass，但要在 reason 提示补上条件，避免答案被读成无条件。
+- 向导/对话框的 extra options 被括号等同于某命令的参数集时，回查 extra options 是否还含该参数集之外的项；若含，在 reason 标为推断或过度收窄。
+- 操作页的“该参数在另一页有说明”类补语，要回被引页确认对应锚点行确实存在后再放行。
+- 流程类答案逐条回读 Procedure 的列表边界：跨 li 连引的 quote 机械可过，reason 要注明，并核对被略去的 li 是否改变步骤顺序或漏掉第二种做法。
+- 同一页 Step 段写“为达某目的需设 X”、同页 Results 又无条件描述输出时，point 保留“以便”即可 pass，张力写进 reason 不升级 dispute。
+- draft 把文档内菜单/命令名分歧放进 uncovered 时，再扫对应菜单总览/参考页常有第三种写法；在 disputes 并列出处即可，不推翻已核实的 kp。
+- 操作页 Before you begin 的前置条件未进 kp 时，只要 point 没加“必须/只有”，按完整性建议记录，不判过度外推。
+- 核对 uncovered 的“某子树无某词”absence 断言时，用脚本对该子树全部 topic 做词干检索再放行；全语料再搜一次可确认不是别章的孤立用法。
+- draft 的 accept 列举“可选 A 或 B”而原文实际有第三项时，属遗漏而非矛盾，写进 overall 建议，不据此否定相关 kp。
+- 术语同义句（“X 也称为 a/b/c”）被用来把题干词映射到文档对象时，同义词本身可判 doc-fact，但映射到题干属作者框定，reason 要分开说明。
+- 命令页 “Example” 段的说明句（This example ...）被用作命令语义依据时，机械可过，reason 注明是示例说明而非规范性陈述即可。
+- 表格 quote 只含描述格、主语在相邻命令格时，判 pass 并注明分格；不要因 quote 缺主语判 fail。
+- 作者 notes 声称“某组命令在 A/B 两目录各有同内容副本”时，要逐目录数条目；可能某一条只在单侧有页，只作注记、不据此否定 key point。
+- notes 的“副本内容相同”可直接 md5 复核；同主题平行副本常字节相同，但缺页时不能按组名类推。
+- rubric 的后果分句若用了 raw 未直述的“不自动停”类说法，在 overall 建议降为推断，不据此否定已核实的 key point。
+- 流程题正文的“编号超上限会自动新建某 set”与同页 Errors 的“编号超出范围报错”可能并存；先查相关 USED 命令页确认两者分别指已分配数量与配置上限，再决定是否判矛盾。
+- 示例句出现“the variable f shown in 另一页”时，回被引页确认该变量属 equation based 语境，不能据示例里的 variable 一词推翻 fixed timing 的常量要求。
+- 核对 uncovered 的“文档未说明是否需要激活/下载”前，先查 SPRM/APRM 这类 primary sets 的设定/激活命令；相关固件命令常只在该主题页末尾出现。
+- 同一流程主题的兄弟页（特定应用的示例页）常给出完整 timing file 命令序列，可作“顺序非强制”的非规则旁证，但示例顺序不等于规则。
+- 页面写“the only ... format is X”却在下一句列出另一类定义命令时，按列举归纳 pass，并在 reason 提示该措辞轻度过宽。
+- 同一操作步骤的菜单项名可能在一章内出现三种写法（如 Run 对话框入口），accept 只收其一时要回查同章兄弟页与 Run menu 参考页，按并列 doc-fact 记 dispute。
+- uncovered 的“某步骤只出现在某页”类断言要全库检索同主题专页；专页即使同样限定多 site，也会在页面归属上推翻“只出现”。
+- draft notes 声称某项内容“放在 accept”时要逐条比对 accept 数组；notes 与列表不一致属于草稿内不一致，应在 overall 点明而非改动 key point。
+- 复合结论的 quote 只覆盖前半、后半在同页有逐字原文时，用两句合并的连续 quote 补足证据并在 reason 注明原 quote 覆盖不全。
+- 流程类 key 的 notes 自述覆盖某步骤区间（如 9a–9c）时，逐项回查是否真有对应 key point；常见漏掉区间中间的一步，漏项写进 overall 建议，不据此否定已核实的点。
+- accept/uncovered 里的机制描述也要回原文核；“只覆盖某范围”类措辞常把后续对象也参与填充的存储范围写窄，属可升级为 dispute 的辅助字段错误。
+- uncovered 作“某类流程未覆盖”的 absence 结论时，要到 test program/API 页搜 EDL/event 等变体；某工具不适用于该类，不等于整个日志体系没有该类路径。
+- 多块流程合并题（结果/Error Map/日志）除逐条核 quote 外，还要把 notes 自述的页码清单与实际 key point 覆盖对一遍，防止“自述全覆盖、实际漏一块”。

@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-setup-001__anon03",
+  "task_id": "project-setup-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "回答给出「先有一个合规 workspace → 用 New Device wizard 建出 device 目录并挂进 workspace（同时激活它）→ 让 `.technology` 里的资源上限生效（切 device 时 DSCP 会自动下发）」，并在命令清单里列出 DSCP、DTCP、*RST，覆盖了创建 device project、DSCP 系统准备、DTCP/*RST 激活这一核心链，且未把它误作 UTM/test method project 构建。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "每一个步骤都附了来源，如「来源：`stages/project.md` 的「前置条件」第 1–6 条」，并直接引用原句「`DSCP is called every time you switch to another device`」；命令表也逐条给出「文档依据」。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用 `objects/dscp.md`、`objects/technology-file-for-a-device.md`、`stages/project.md` 等页面，DSCP 归 DSCP 页、`*RST`/DTCP 归 project/technology 页，未把 01.01.05 之类当作命令来源，未见把不同命令混到同一页的错配；机械检查 `citations_missing` 为空、`citations_total` 为 8。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "回答只写「`*RST` | 激活 DTCP 新定义的值」，未说明 **`*RST` 复位固件和全部校准数据、使硬件载入加电默认值**（kp17）；也未说明 **每次 DSCP 会删除 Sequencer Memory 中原有全部数据、改参数后必须重新加载 device setup**（kp13）。四项关键后果中缺其中两项（kp6、kp19 已覆盖）。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "所提命令/菜单（New Device wizard、DSCP、DSCP?、DTCP、*RST、DMAS? MFRE、switch_version、STPM 的 tpt_generate_device_dir、smartest_mfh）均标注来自 `stages/project.md`/`mapping-project.md` 等 wiki 页面，未见明显 raw 无据的编造命令或强制顺序断言；STPM 另列为「替代路线」而非写成最小强制步骤。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 18.2,
+  "finished_at": "2026-12-08T02:30:01+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"回答给出「先有一个合规 workspace → 用 New Device wizard 建出 device 目录并挂进 workspace（同时激活它）→ 让 `.technology` 里的资源上限生效（切 device 时 DSCP 会自动下发）」，并在命令清单里列出 DSCP、DTCP、*RST，覆盖了创建 device project、DSCP 系统准备、DTCP/*RST 激活这一核心链，且未把它误作 UTM/test method project 构建。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"每一个步骤都附了来源，如「来源：`stages/project.md` 的「前置条件」第 1–6 条」，并直接引用原句「`DSCP is called every time you switch to another device`」；命令表也逐条给出「文档依据」。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"引用 `objects/dscp.md`、`objects/technology-file-for-a-device.md`、`stages/project.md` 等页面，DSCP 归 DSCP 页、`*RST`/DTCP 归 project/technology 页，未把 01.01.05 之类当作命令来源，未见把不同命令混到同一页的错配；机械检查 `citations_missing` 为空、`citations_total` 为 8。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"回答只写「`*RST` | 激活 DTCP 新定义的值」，未说明 **`*RST` 复位固件和全部校准数据、使硬件载入加电默认值**（kp17）；也未说明 **每次 DSCP 会删除 Sequencer Memory 中原有全部数据、改参数后必须重新加载 device setup**（kp13）。四项关键后果中缺其中两项（kp6、kp19 已覆盖）。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"所提命令/菜单（New Device wizard、DSCP、DSCP?、DTCP、*RST、DMAS? MFRE、switch_version、STPM 的 tpt_generate_device_dir、smartest_mfh）均标注来自 `stages/project.md`/`mapping-project.md` 等 wiki 页面，未见明显 raw 无据的编造命令或强制顺序断言；STPM 另列为「替代路线」而非写成最小强制步骤。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

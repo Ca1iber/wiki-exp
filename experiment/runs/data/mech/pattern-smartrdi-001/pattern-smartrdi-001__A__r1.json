@@ -1,0 +1,82 @@
+{
+  "run_id": "pattern-smartrdi-001__A__r1",
+  "task_id": "pattern-smartrdi-001",
+  "arm": "html",
+  "citations_total": 4,
+  "citations_missing": [],
+  "quotes_total": 14,
+  "quotes_in_cited_pages": 1,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "protocol() class: Setting up protocol tests with SmartRDI route() class: rdi.route() smartVec() class: Generating vector with SmartRDI",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The SmartRDI Vector class supports the generation of vector and patterns with simple commands. It provides an easy way to read digital outputs of a device.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "3 different data input options for the pattern creation (data block, bit stream, vector stream).",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Creation of patterns with structured burst data.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The vector generation class provides APIs and commands for different \"layers\": Vector layer, stream layer and data block layer.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "In the pattern generation through the smartVec() class, SmartRDI allows the bit values 0, 1, and 2 specified by some APIs to match with 0, 1, Z or L, H, X device cycles (DVC) defined in your wavetable.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "SmartRDI provides the protocol() class and following related functions to set up protocol tests.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Write the data to and read the data from the specific address.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "SmartRDI provides a protocol template file which is named as protocolTemplate.h .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Specifies a protocol to be used in a protocol test.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Pattern The template pattern will be copied for each rdi.protocol().... command, which may take a longer time in the first run after build. The pattern is created in the first run after build.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Reading data Only for emap() . For both emap() and digCap() by default.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "This class does not support hidden upload features .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Normal RDI commands begin with the RDI main class rdi , optionally define an RDI class to be used, followed by one or more member function calls of the defined class and are closed by execute() that is a member function of all RDI classes.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

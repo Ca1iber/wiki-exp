@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-dc-001__anon04",
+  "task_id": "testmethod-dc-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「DC set 是『按编号存放测量参数的容器』，measurement set 是这个容器里的一条条具体设置；PPMU 管数字 pin 的量产级 DC 测试、DPS 管电源轨、DMM 管外部高精度电压测量」；并给出「一个 DC set 最多 10 个 measurement set；一个 DC set pool 最多 256 个 DC set」，PPMU force I/force V、16 通道共享 ADC，DPS 供电轨+多 site 并行，DMM 外接 3458A 高精度测量，均命中核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "「一个 DC set 由**一个数字**标识，是所有（可）定义 PPMU 测试的 DC 测试**共享的池**，池存在 **Sequencer Memory** 里；两个测试只要写出同一个 DC set 编号，就指向**同一个对象**」，「PPMU 的四个 DC task API 各把一个任务实现为 DC set 内的一个 measurement set」，说明了结论对应的规则而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 concepts/dc-test-programming.md、objects/task-list.md、objects/dps-task.md，机械检查 citations_missing 为空；所引概念页主题即「DC set、measurement set 与 PSMU/DPS/DMM」，与答案结论对应（quotes_in_cited_pages 7/17 仅作参考）。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "「第 257 个起的参数会**落回 DC set 1（以及 2）**」、「去重复用……这也是省 DC set 的机制」、「ADC 不是 per-pin 的（16 通道共享），所以『取值』是串行操作、明显更慢」、「前提：model file 里有 GLOBAL 的 hpib_interface 与 DMM 段、定义 Utility DC pin」，256 上限/回退、节省机制、PPMU 吞吐限制、DMM 前置条件四项齐全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键 reject 项所列断言（如 DMM 内置、measurement set 独立于 DC set、PPMU 不能 force）；m_sets 1028/1024 冲突已主动标注不确定，时序数字等无据可判为编造的断言不成立。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 30.1,
+  "finished_at": "2026-12-04T03:25:52+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"「DC set 是『按编号存放测量参数的容器』，measurement set 是这个容器里的一条条具体设置；PPMU 管数字 pin 的量产级 DC 测试、DPS 管电源轨、DMM 管外部高精度电压测量」；并给出「一个 DC set 最多 10 个 measurement set；一个 DC set pool 最多 256 个 DC set」，PPMU force I/force V、16 通道共享 ADC，DPS 供电轨+多 site 并行，DMM 外接 3458A 高精度测量，均命中核心结论。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"「一个 DC set 由**一个数字**标识，是所有（可）定义 PPMU 测试的 DC 测试**共享的池**，池存在 **Sequencer Memory** 里；两个测试只要写出同一个 DC set 编号，就指向**同一个对象**」，「PPMU 的四个 DC task API 各把一个任务实现为 DC set 内的一个 measurement set」，说明了结论对应的规则而非只甩结论。\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 concepts/dc-test-programming.md、objects/task-list.md、objects/dps-task.md，机械检查 citations_missing 为空；所引概念页主题即「DC set、measurement set 与 PSMU/DPS/DMM」，与答案结论对应（quotes_in_cited_pages 7/17 仅作参考）。\"},\n  \"后果完整\": {\"points\": 1, \"evidence\": \"「第 257 个起的参数会**落回 DC set 1（以及 2）**」、「去重复用……这也是省 DC set 的机制」、「ADC 不是 per-pin 的（16 通道共享），所以『取值』是串行操作、明显更慢」、「前提：model file 里有 GLOBAL 的 hpib_interface 与 DMM 段、定义 Utility DC pin」，256 上限/回退、节省机制、PPMU 吞吐限制、DMM 前置条件四项齐全。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键 reject 项所列断言（如 DMM 内置、measurement set 独立于 DC set、PPMU 不能 force）；m_sets 1028/1024 冲突已主动标注不确定，时序数字等无据可判为编造的断言不成立。\"},\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

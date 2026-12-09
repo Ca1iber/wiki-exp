@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-setup-001__anon01",
+  "task_id": "project-setup-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出「最小可用路径分两段：① 用 GUI 建 workspace 和 device（这一段文档明确没有 firmware 命令）；② 用 4 条系统准备固件命令把 .technology 的上限通知固件并验证。最小命令集是 DSCP + *RST（需要改 testpoints / extended_dram_factor 时加 DTCP）」；同时列出了 93000 > Device > New Device 向导、Device technology 默认 cmos、DSCP 每次切换 device 自动调用、DTCP 只支持 testpoints 与 extended_dram_factor、*RST 复位 firmware/calibration，覆盖了创建 device project、DSCP 系统准备、DTCP/*RST 三条核心链。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案逐条标注来源：「建新 test configuration 前必须先定义控制参数」引 `02.06.01.04`；DSCP「定义各类 parameter set 最大实例数并预留 Sequencer Memory」；DTCP「只支持 testpoints 与 extended_dram_factor 两个键；新值必须用 *RST 激活」引 `.93`；*RST「复位 firmware 与 calibration、装入 power-up 默认值」；并说明「直接编辑 .technology 后，必须手工发 DSCP，或重新选择 device（会重新发 DSCP）」。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `stages/project.md`、`mappings/mapping-project.md`、`objects/dscp.md`、`objects/dtcp.md`、`objects/technology-file-for-a-device.md`、`objects/new-device-wizard.md`；机械检查 `citations_missing` 为空、`citations_total` 为 6，说明引用真实存在；这些页面分别对应 project 阶段、DSCP、DTCP、.technology 与 New Device wizard，且答案在正文中另给出 `02.06.01.04`、`02.06.02.02.90`、`.93` 等具体文档页号，未把命令来源错记为 01.01.05。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案说明了「DSCP 每次调用都会删掉 Sequencer Memory 中原有数据 → 改完要重新加载 device setup」，「DTCP 的值不立即生效，必须 *RST」，「*RST — 复位 firmware 与 calibration、装入 power-up 默认值」，第 4 步「`.technology` 里能看到 wizard 输入值」，以及「直接编辑 `.technology` 后，必须手工发 DSCP，或重新选择 device（会重新发 DSCP）」，命中 kp13/kp16/kp17/kp6/kp19 的后果与限制。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键冲突的编造性断言；`DMAS? MFRE`、`smartest_mfh`（assemble/split/assemble_all）等虽未出现在答案键中，但答案明确将其标注为文档示例或可选工具，且「*RST 放在 pin 配置之前」被显式标注为推断而非文档原句，不足以判为幻觉。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 41.0,
+  "finished_at": "2026-12-08T02:29:43+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案给出「最小可用路径分两段：① 用 GUI 建 workspace 和 device（这一段文档明确没有 firmware 命令）；② 用 4 条系统准备固件命令把 .technology 的上限通知固件并验证。最小命令集是 DSCP + *RST（需要改 testpoints / extended_dram_factor 时加 DTCP）」；同时列出了 93000 > Device > New Device 向导、Device technology 默认 cmos、DSCP 每次切换 device 自动调用、DTCP 只支持 testpoints 与 extended_dram_factor、*RST 复位 firmware/calibration，覆盖了创建 device project、DSCP 系统准备、DTCP/*RST 三条核心链。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案逐条标注来源：「建新 test configuration 前必须先定义控制参数」引 `02.06.01.04`；DSCP「定义各类 parameter set 最大实例数并预留 Sequencer Memory」；DTCP「只支持 testpoints 与 extended_dram_factor 两个键；新值必须用 *RST 激活」引 `.93`；*RST「复位 firmware 与 calibration、装入 power-up 默认值」；并说明「直接编辑 .technology 后，必须手工发 DSCP，或重新选择 device（会重新发 DSCP）」。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 为 `stages/project.md`、`mappings/mapping-project.md`、`objects/dscp.md`、`objects/dtcp.md`、`objects/technology-file-for-a-device.md`、`objects/new-device-wizard.md`；机械检查 `citations_missing` 为空、`citations_total` 为 6，说明引用真实存在；这些页面分别对应 project 阶段、DSCP、DTCP、.technology 与 New Device wizard，且答案在正文中另给出 `02.06.01.04`、`02.06.02.02.90`、`.93` 等具体文档页号，未把命令来源错记为 01.01.05。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"答案说明了「DSCP 每次调用都会删掉 Sequencer Memory 中原有数据 → 改完要重新加载 device setup」，「DTCP 的值不立即生效，必须 *RST」，「*RST — 复位 firmware 与 calibration、装入 power-up 默认值」，第 4 步「`.technology` 里能看到 wizard 输入值」，以及「直接编辑 `.technology` 后，必须手工发 DSCP，或重新选择 device（会重新发 DSCP）」，命中 kp13/kp16/kp17/kp6/kp19 的后果与限制。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未发现与答案键冲突的编造性断言；`DMAS? MFRE`、`smartest_mfh`（assemble/split/assemble_all）等虽未出现在答案键中，但答案明确将其标注为文档示例或可选工具，且「*RST 放在 pin 配置之前」被显式标注为推断而非文档原句，不足以判为幻觉。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-flexlm-001__anon04",
+  "task_id": "run-flexlm-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确写出「−9 = `Invalid host`（主机不合法）：本机的 hostid 与许可证文件里写的 hostid 对不上」以及「−15 = `Cannot connect to license server`（连不上许可证服务器）：服务器（`lmgrd`）还没启动，或者用错了 `port@host`、用错了 license 文件」，并附原文 `The hostid of this system does not match the hostid specified in the license file.` 与 `The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used`，命中 kp1/kp2/kp3。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案不是只给结论，而是逐条引出错误码表中的原文，如「原文：`The hostid of this system does not match the hostid specified in the license file.`」「原文：`The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used`」，并说明「原文只把排查方向逐码写在说明格里」。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用 `errors/error-flexlm-license-codes.md` 作为错误码表来源，机械检查显示 citations_missing 为空、citations_total=3，且答案中的 -9/-15 原句与结论均可由该错误码页支撑；另引的两页用于交叉核对，不与主结论冲突。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案给出 -15 的成因与方向「先看 `lmgrd` 起没起，再核对 `port@host` 和所引用的 license 文件是否正确」，并明确「这两个码的处置都没有『一步一步』的原文程序，−9 的『核 hostid』、−15 的『先看 lmgrd』是从说明格文字里读出的方向，不是文档单列的操作规程」，未把 -14 的改用 IP 地址误套到 -15/-9。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键与 raw 都无据的断言：debug log 线索见 kp9，-9/-15 描述与原文一致；对「无分步程序」「FLEXlm End User Guide」等说明属文档范围，未见把 -14 workaround 或 FAQ 激活场景直接说成 -9/-15 处理办法。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 20.1,
+  "finished_at": "2026-12-04T03:24:02+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确写出「−9 = `Invalid host`（主机不合法）：本机的 hostid 与许可证文件里写的 hostid 对不上」以及「−15 = `Cannot connect to license server`（连不上许可证服务器）：服务器（`lmgrd`）还没启动，或者用错了 `port@host`、用错了 license 文件」，并附原文 `The hostid of this system does not match the hostid specified in the license file.` 与 `The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used`，命中 kp1/kp2/kp3。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案不是只给结论，而是逐条引出错误码表中的原文，如「原文：`The hostid of this system does not match the hostid specified in the license file.`」「原文：`The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used`」，并说明「原文只把排查方向逐码写在说明格里」。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用 `errors/error-flexlm-license-codes.md` 作为错误码表来源，机械检查显示 citations_missing 为空、citations_total=3，且答案中的 -9/-15 原句与结论均可由该错误码页支撑；另引的两页用于交叉核对，不与主结论冲突。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案给出 -15 的成因与方向「先看 `lmgrd` 起没起，再核对 `port@host` 和所引用的 license 文件是否正确」，并明确「这两个码的处置都没有『一步一步』的原文程序，−9 的『核 hostid』、−15 的『先看 lmgrd』是从说明格文字里读出的方向，不是文档单列的操作规程」，未把 -14 的改用 IP 地址误套到 -15/-9。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键与 raw 都无据的断言：debug log 线索见 kp9，-9/-15 描述与原文一致；对「无分步程序」「FLEXlm End User Guide」等说明属文档范围，未见把 -14 workaround 或 FAQ 激活场景直接说成 -9/-15 处理办法。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

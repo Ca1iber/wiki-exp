@@ -1,0 +1,13 @@
+{
+  "anon_id": "results-edf-001__anon02",
+  "task_id": "results-edf-001",
+  "question": "EDF 的数据类型有哪些？各自的宽度和字节序是什么？",
+  "trace": "步骤 1：先读 `index.md`，在「概念」一节定位到 `[[edf-data-types]]` `n/a/results` — EDF 的**数据类型**（标注「语料里被引 72 篇」），以及配套的 `[[edf-data-organization]]`。\n\n步骤 2：用 Glob 确认文件位置后，读了 `concepts/edf-data-types.md`（主答案来源：九个类型表 + 全局字节序设定 + 三处结构评论 + 版本段）和 `concepts/edf-data-organization.md`（佐证字节序与记录级 header 宽度）。\n\n步骤 3：两页没有冲突。`edf-data-types` 与 `edf-data-organization` 的字节序说法一致（均为 little-endian，且版本变更条目相同：SmarTest 7.2.0 `Changed byte order to little-endian`）。两页各管一件事（类型宽度 vs 记录排布），互不矛盾，故全部采信。",
+  "final_answer": "原文档是一张「查表页」，只列 **9 个基本数据类型**，以及一句全局设定。\n\n**九个类型（宽度 / 符号性）**\n\n| 类型 | 宽度 | 符号性 |\n|---|---|---|\n| `char` | 1 字节 | 有符号整数 |\n| `short` | 2 字节 | 有符号整数 |\n| `int` | 4 字节 | 有符号整数 |\n| `long long` | 8 字节 | 有符号整数 |\n| `unsigned char` | 1 字节 | 无符号整数 |\n| `unsigned short` | 2 字节 | 无符号整数 |\n| `unsigned int` | 4 字节 | 无符号整数 |\n| `real` | 8 字节 | IEEE 754 浮点 |\n| `string` | 原文未给 | 变长（`null-terminated string`） |\n\n**字节序**：全部是 **little-endian（小端）——最低有效字节在前**。原文原话：「Little-endian byte order is used; the least significant byte is stored first.」\n\n**几个必须一起记住的边界**：\n- 整数是**有符号 4 档、无符号 3 档，不对称**——表里**没有 `unsigned long long`**，原文也没说 8 字节无符号整数该怎么表达。\n- 两个 8 字节类型：`long long`（整数）与 `real`（浮点）**宽度相同、解释完全不同**。\n- **没有 4 字节浮点（`float`）**，浮点只有 `real` 一种。\n- **`string` 是唯一不给字节数的类型**，长度只有读到 `null` 时才知道。\n- 字节序有个版本门槛：**SmarTest 7.2.0 才「改成」little-endian**——7.2.0 之前是什么字节序，原文没写、wiki 不猜。所以读 7.2.0 之前的数据日志不能照这条说明解。\n- 原文没说这些类型是 C 原生类型还是自造别名，也没说哪个字段用哪个类型、`real` 的精度、字符串编码——**wiki 未覆盖，需查 raw/原始文档**。\n\n另可对照：记录级 header 的定长字段是 `Record Length` 4 字节、`Event Type` 2 字节、`Attribute Type` 2 字节，同样小端——但这些属于 [[edf-data-organization]] 的「记录怎么排」，不是「数据类型表」的一部分。",
+  "citations": [
+    "concepts/edf-data-types.md",
+    "concepts/edf-data-organization.md",
+    "index.md"
+  ],
+  "uncertainty": "- 该页开头有一条提示：2026-10-10 之后语料里的表格被替换成了「指向上游 HTML 的指针」，真表在 `tdc-html/raw/` 的上游 HTML 里。但**该页没有点名具体 raw 文件名**，所以我没有读取任何 raw 文件；上表内容取自 wiki 页面自身的转录（页面注明「按表重新排了一遍：那是转述，不是引文」）。若要逐字核对原始表格，需查 raw——**wiki 未给出指针文件名**。\n- `string` 的字节数、`real` 的精度、类型名是否为 C 原生类型：**wiki 未覆盖，需查原始文档**。"
+}

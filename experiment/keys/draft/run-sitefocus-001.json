@@ -1,0 +1,225 @@
+{
+  "task_id": "run-sitefocus-001",
+  "question": "同时测试多个 site 时，firmware 的查询和设置针对哪个 site？怎样切换？如果不先设置 focus 会怎样？",
+  "scope": "仅限 SmarTest/93K 文档中关于 multi-site focus 的说明：query focus 与 setup focus 的语义、firmware 查询/设置分别受哪一个 focus 影响、切换 focus 的方法（Site Control 窗口、PSFC/PQFC/tpi、setSiteInFocus API）、以及未先设置 focus 时的默认行为和风险。不包含具体 test program API 的完整用法、prober/handler 细节或具体错误码。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "多 site 测试时，同一时刻只能有一个 site 处于 focus。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.27.03_Changing_the_site_in_focus.htm",
+      "quote": "Only one site can be in focus at any time."
+    },
+    {
+      "id": "kp2",
+      "point": "firmware 查询只报告当前 focus 的 site 的 setup 与结果，不会报告其他 site 的数据。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.05_Site_dependent_firmware_commands.htm",
+      "quote": "Also, any firmware queries report setup and results for the site currently in focus only."
+    },
+    {
+      "id": "kp3",
+      "point": "setup 方向的 site 选择由 setup focus 决定：PSFC 通过设置或取消各 site 的 setup focus，把某些 setup 数据变更限制到可用 site 的子集。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.191_PSFC__PSFC__-__Parallel_Setup_FoCus.htm",
+      "quote": "The PSFC command serves to restrict certain changes of setup data to a proper subset of the available sites. It does this by setting or unsetting the setup focus for individual sites."
+    },
+    {
+      "id": "kp4",
+      "point": "setup focus 的默认状态是全部 site 都拥有 setup focus。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.191_PSFC__PSFC__-__Parallel_Setup_FoCus.htm",
+      "quote": "By default, all sites have the setup focus."
+    },
+    {
+      "id": "kp5",
+      "point": "并非所有 setup 命令都遵守 setup focus；有些命令无视 PSFC 的限制，总是修改所有 site 的 setup 数据。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.191_PSFC__PSFC__-__Parallel_Setup_FoCus.htm",
+      "quote": "Note that some setup commands do not take the setup focus into account. These commands will always change the setup data of all sites, regardless of any restrictions configured with PSFC ."
+    },
+    {
+      "id": "kp6",
+      "point": "level 和 timing 的 setup 命令遵守 setup focus，只修改 setup focus 内 site 的数据。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.02_Setting_the_setup_focus.htm",
+      "quote": "For example, the level and timing commands in fact change only the data of the sites that have the setup focus."
+    },
+    {
+      "id": "kp7",
+      "point": "PSFC 页称多数 vector setup 命令无视 setup focus，但 VECD 和 VECC 是例外。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.191_PSFC__PSFC__-__Parallel_Setup_FoCus.htm",
+      "quote": "Commands that comply with the setup focus are the timing and level setup commands; in contrast, most vector setup commands disregard it (but not VECD and VECC )."
+    },
+    {
+      "id": "kp8",
+      "point": "另一页则称 vector setup 命令无视 setup focus，总是影响所有可用 site，除非命令自身能限制作用范围（例如 SQSL）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.02_Setting_the_setup_focus.htm",
+      "quote": "The vector setup commands, on the other hand, disregard the setup focus; they always affect all available sites (unless the command itself can restrict the scope of the affected sites, as does the SQSL command)."
+    },
+    {
+      "id": "kp9",
+      "point": "使用 site focus 的 site-dependent firmware 命令，必须先设置 site focus 才能执行。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.05_Site_dependent_firmware_commands.htm",
+      "quote": "This topic lists the firmware commands, which make use of the site focus. That means you have to set the site focus before you can execute the command."
+    },
+    {
+      "id": "kp10",
+      "point": "交互式切换 focus 的方法：在 SmarTest Work Center 打开 93000 > System > Site Control，勾选目标 site 的 focus 复选框。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.27.03_Changing_the_site_in_focus.htm",
+      "quote": "In the SmarTest Work Center , click the menu 93000 > System > Site Control . The Site Control window appears. Check the focus check box for the required site in focus."
+    },
+    {
+      "id": "kp11",
+      "point": "勾选某 site 的 focus 复选框会自动同时勾选该 site 的 enable 和 active。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.27.03_Changing_the_site_in_focus.htm",
+      "quote": "This automatically also checks the enable and active check boxes."
+    },
+    {
+      "id": "kp12",
+      "point": "query focus 可以用 PQFC 命令控制，用它定义哪个 site 拥有 query focus。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.03_Defining_the_query_focus.htm",
+      "quote": "You can control the query focus with the PQFC command."
+    },
+    {
+      "id": "kp13",
+      "point": "文档警告 PQFC 实现的是 multi-site 测试的 tpi 接口，应使用 tpi call 而不是 PQFC firmware 命令。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.03.01.10.03_Defining_the_query_focus.htm",
+      "quote": "This command implements the tpi interface for multi-site testing. Use the tpi call instead of the PQFC firmware command."
+    },
+    {
+      "id": "kp14",
+      "point": "也可以用 setSiteInFocus(site) API 设置 focus；若该 site 尚未激活，API 会先激活它再聚焦。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.09_Test_Program_Management/02.09.01.14.02.12_setSiteInFocus.htm",
+      "quote": "If the site is not activated yet, this API will activate it and then focus on it."
+    },
+    {
+      "id": "kp15",
+      "point": "若 setSiteInFocus() 指定的 site 不可用，会发出错误信息且不改变当前 site。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.09_Test_Program_Management/02.09.01.14.02.12_setSiteInFocus.htm",
+      "quote": "If the specified site is not available, an error message will be sent out without changing the site."
+    },
+    {
+      "id": "kp16",
+      "point": "pin configuration 加载后，query focus 默认被设为第一个可用 site；这个 site 可能不是 site 1。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.180_PQFC__PQFC__-__Parallel_Query_FoCus.htm",
+      "quote": "After loading the pin configuration the query focus is set to the first available site. This might not be site 1."
+    },
+    {
+      "id": "kp17",
+      "point": "通过 HpFwTask 直接执行 firmware 命令时，如果没有先做 site focus setup，命令不会自动取得系统的 site focus。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.09_Test_Program_Management/02.09.01.09.21_HpFwTask.htm",
+      "quote": "Firmware commands executed via HpFwTask without site focus setup command will not automatically get the system site focus."
+    },
+    {
+      "id": "kp18",
+      "point": "在这种情况下，经 HpFwTask 执行的 setup 命令会采用默认 setup focus（通常为所有 site）并据此应用 setups。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.09_Test_Program_Management/02.09.01.09.21_HpFwTask.htm",
+      "quote": "All setup commands executed via HpFwTask take the default setup focus (usually all sites) and apply setups accordingly"
+    },
+    {
+      "id": "kp19",
+      "point": "同样情况下，经 HpFwTask 执行的 result query 命令会读取默认 focus site（第一个可用 site，通常 site 1）的结果，因此所有 site 得到的结果会相同。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.09_Test_Program_Management/02.09.01.09.21_HpFwTask.htm",
+      "quote": "All result query commands executed via HpFwTask take the result of default site in focus (the first available site, usually site 1), therefore the result of all sites will be identical."
+    },
+    {
+      "id": "kp20",
+      "point": "直接使用 PSFC 可能使 Site Control 窗口显示错误的 site active/inactive 信息，进而让本应 inactive 的 site 被 site control FW 命令更新，产生不良结果甚至损坏。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.191_PSFC__PSFC__-__Parallel_Setup_FoCus.htm",
+      "quote": "Using PSFC directly may have the effect that the site control window does not show the correct information about which sites are active and which are not. This may lead to sites, thought to be inactive, being updated by site control FW commands with undesirable results or even damage."
+    },
+    {
+      "id": "kp21",
+      "point": "为避免上述问题，site control 应通过 Site Control 窗口或 test method APIs 进行，而不是直接依赖 PSFC。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.191_PSFC__PSFC__-__Parallel_Setup_FoCus.htm",
+      "quote": "To avoid this, the site control should normally be performed via the site control window (see Using the site control ) or test method APIs."
+    },
+    {
+      "id": "kp22",
+      "point": "用 PQFC 指定一个不可用的 site 时，PQFC 返回 warning，且 query focus 不变。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.180_PQFC__PQFC__-__Parallel_Query_FoCus.htm",
+      "quote": "PQFC returns a warning if the specified site is not available. In such cases the query focus is not changed."
+    },
+    {
+      "id": "kp23",
+      "point": "因 pin configuration 缺陷而不可用的 site 不能被 enable、activate，也不能获得 result focus。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.27.01_The_states_of_the_sites.htm",
+      "quote": "Sites unavailable due to defect pin configuration, cannot be enabled, activated or receive result focus."
+    }
+  ],
+  "accept": [
+    "查询只看当前 focus 的 site（query focus / result focus），结果工具也只显示该 site 的结果",
+    "setup 变更由 setup focus（PSFC）控制，默认所有 site 都有 setup focus；PSFC 可把变更限制到可用 site 的子集",
+    "并非所有 setup 命令都遵守 setup focus；timing/level 命令遵守，多数 vector setup 命令不遵守",
+    "切换 focus 可用 Site Control 窗口的 focus 复选框；也可用 PSFC 控制 setup focus、PQFC/tpi 控制 query focus、或用 setSiteInFocus() API",
+    "默认 query focus 是第一个可用 site，不保证是 site 1",
+    "未先设 focus 时，HpFwTask 路径不会自动取得系统 site focus：setup 用默认 setup focus（通常全部 site），查询读默认 focus site 的结果，导致各 site 结果相同",
+    "直接使用 PSFC 有风险：Site Control 窗口可能显示错误的 active/inactive 状态，可能误更新 site 甚至造成损坏；文档建议改用 Site Control 窗口或 test method APIs",
+    "指定的 site 不可用时，PQFC 返回 warning、setSiteInFocus() 报错，二者都不改变当前 focus"
+  ],
+  "reject": [
+    "firmware 查询会返回所有 site 的 setup/结果，或自动汇总多 site 的结果",
+    "默认 focus 一定是 site 1",
+    "不先设 focus 时所有命令都会报错、完全无法执行（忽略了 HpFwTask 使用默认 focus 的行为，也忽略了系统本来就有默认 focus）",
+    "PSFC 对所有 setup 命令都生效，vector 命令也遵守 setup focus",
+    "PQFC 是文档推荐的控制 query focus 的方式（忽略了改用 tpi call 的 CAUTION）",
+    "setup focus 与 query focus 是同一个机制，可以同时覆盖多个 site 做查询",
+    "切换 focus 会同时更新 report window",
+    "HpFwTask 会自动处理 site focus"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中核心结论：查询只报告当前 focus site（kp1/kp2）；设置受 setup focus 控制且并非所有 setup 命令都遵守（kp3–kp8）；切换方法（kp10/kp12/kp13/kp14）；未先设 focus 的后果（kp16–kp19）。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "至少引用一条具体规则或原文，例如 143608 的 “have to set the site focus before you can execute the command”、98698 的默认 setup focus、26681 的 HpFwTask 默认行为。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持该结论，例如默认 query focus 归到 98688/10664，HpFwTask 行为归到 26681，PSFC 风险归到 98698。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说明默认 focus 是第一个可用 site（不一定 site 1）、未设 focus 时 HpFwTask 的 setup/查询默认行为、site 不可用时的 warning/error、以及直接使用 PSFC 的风险。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言，如具体错误码、默认必为 site 1、所有命令都受 setup focus 约束、查询汇总所有 site，扣 1 分。"
+    }
+  ],
+  "uncovered": [
+    "site-dependent firmware 命令在未设 site focus 时的具体错误信息/错误码，文档只说必须先设，没有给出错误文本",
+    "setup focus 与 query focus 同时被一条命令使用时如何组合取址（143608 的表格只逐命令标 Yes），文档未展开",
+    "tpi call 的具体名称、参数和返回值（10664/98688 只说 use the tpi call）",
+    "testflow 运行中动态切换 focus 是否允许、是否影响正在执行的 site，文档未明确",
+    "默认 setup focus / query focus 在运行过程中是否自动重置，文档未说明",
+    "hpt 等 HpFwTask 之外的直接 firmware 执行路径在未设 focus 时的行为，文档未单独说明",
+    "“result focus”（100096 使用的术语）与 “query focus” 是否完全同义，文档未定义"
+  ],
+  "notes": "1) 文档的 focus 分为两条线：query focus 决定哪一 site 的 setup/结果可被查询与显示（PQFC、setSiteInFocus、Site Control 的 focus 复选框），setup focus 决定哪些 site 的 setup 数据会被 setup 命令修改（PSFC）。143608 用表格逐命令标注每个 firmware 命令使用 command site focus（setup focus）还是 query focus，回答时应区分两者，不能笼统说“所有 firmware 命令针对同一个 site”。2) 矛盾并列：98698（PSFC 页）说 “most vector setup commands disregard it (but not VECD and VECC)”，即 VECD/VECC 遵守 setup focus；10662（Setting the setup focus）说 “The vector setup commands ... disregard the setup focus; they always affect all available sites”，未给 VECD/VECC 例外。两条都按 doc-fact 并列（kp7/kp8），不选边。3) 默认 focus 的两种描述：98688/10664 说 pin configuration 加载后默认是第一个可用 site；100096 更具体地说，是第一个在 MCDIgnore 文件中没有列出通道的 site。两者可视为一致（后者解释“可用”），未单列为矛盾。4) 143608 说 site-dependent 命令必须先设 focus；26681 说 HpFwTask 不自动处理 site focus，未设时 setup 取默认 setup focus、查询取默认 focus site。两者针对不同执行路径（test method API vs 直接 C 程序 HpFwTask），不按矛盾处理，但回答若只引用其中一条会不完整。5) 推断（标明为推断，未做成 key point）：由于系统在 pin configuration 加载后总会给一个默认 query focus（kp16），所谓“不先设置 focus”通常不是“没有 focus”，而是“使用了默认 site”，因此查询/结果可能来自非预期的 site；这是跨 98688 与 26681 的综合推断。6) 文档另有 “Execute site in focus” 会临时 mask 其他 site、并在恢复时重置所有 site 的 Error Map，属于执行限制而非本题所问的 focus 设置，未列 key point。"
+}

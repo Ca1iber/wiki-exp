@@ -1,0 +1,212 @@
+{
+  "run_id": "testmethod-utm-001__B__r1",
+  "task_id": "testmethod-utm-001",
+  "trace": "步骤 1：先读 `index.md`，在「阶段」节定位到 testmethod 阶段页；在「概念」节定位到 `how-to-create-a-universal-test-method-class`；在「对象」子索引里定位到 `test-method-class` 与 `universal-test-method-library`。\n\n步骤 2：读了 `stages/testmethod.md`（主来源：类模板、参数、`run()` 示例、first-invocation 生命周期骨架、TEST/TESTSET、SMC）、`concepts/how-to-create-a-universal-test-method-class.md`（向导字段与版本沿革）、`objects/test-method-class.md`（向导与 8 参数示例）、`objects/universal-test-method-library.md`（四步流程与产物）、`objects/on-first-invocation-begin.md` 与 `objects/for-each-site-begin.md`（两个作用域块的精确语义）、`constraints/smc-background-process-locks-config.md`（后台进程生命周期长于 `run()`）、`mappings/mapping-testmethod.md`（`run()`/`initialize()` 的层级归属）、`objects/debug-perspective.md`（图证：`class Test_set : public testmethod`）。\n\n步骤 3：页面间有两处需要交代：① `universal-test-method-library` 明确说 `.so` 与 `Debug/` 不出自它那一篇，真正出处在 `how-to-create-a-universal-test-method-class` 的 `## Results`，我采信后者并标注；② `mapping-testmethod` 自己声明「`run()`/`initialize()` 属 L2」是推断，只有「代码写在 `run()` 里」是文档事实，我按这个分档写。另外，wiki 没有专门的「Universal Test Method 概念」页（`02.07.02.01_Universal_test_method_concept.md` 只在 [[add-limit]] 里被指为「未读」），这一点我在「不确定」里单列。",
+  "final_answer": "**结论先行：wiki 里没有一页叫「Universal Test Method（UTM）概念」的专页；UTM 类的结构分散在 testmethod 阶段页、建类向导页、对象页和 L2 块页里，能拼出一条相对完整的「类骨架 + 执行骨架」。但「UTM 是什么」的正式定义、以及 `testmethod` 基类的完整成员清单，wiki 未覆盖。**\n\n### 一、类是什么（文档事实）\n\n- Test method 是用 test method API 创建的**标准或定制 C++ 测试程序**；test method API 是标准 C++ 的扩展，用于测量、取回数据、分析、判 pass/fail（`01.06.01`）。\n- **Universal test method** 是 **SmarTest 6.3 起**可用的编程风格与环境；它是**一套标准 C++ 工程，独立于任何 device project 与 Eclipse project**（`01.06.01`）。\n- 类由向导产出：`New > Test Method Class`；类名**必须以大写字母开头**，否则向导报错；**避免在不同 UTM 工程里用同一个类名**，若必须同名就把源文件放进子目录区分相对路径（`02.07.02.02.02`）。\n- 源码骨架（**图证**，`debug-perspective` 页从 `raw/122038.png` 读出）：`#include \"mapi.hpp\"`、`class Test_set : public testmethod`、`virtual void initialize()`。这是 wiki 里唯一给出的类声明形态，且来源是图，不是正文。\n\n### 二、类的结构\n\n**1. 三种模板（选错就是另一种东西）**（`02.07.02.02.02`）\n- Normal test method class — 普通 test method；\n- Concurrent test method class — 基于 CTF（concurrent test framework）的 test method；\n- Customized shmoo test method class — 定制 shmoo（7.2.0 起）。\n\n文档建议：**不要把 normal 和 concurrent 放进同一个工程**（是建议，不是硬限制）。\n\n**2. 输入参数类型（封闭清单，9 个）**（`02.07.02.02.02`）\n`int`、`double`、`string`、`PinString`、`SpecVariable`、`SpecValue`、`ContextPins`、`OptionList`、`FileString`。\n版本沿革：6.5.0 加 `PinString`/`SpecVariable`；6.5.2 加 `SpecValue`；7.2.0 加 `ContextPins`/`OptionList`；7.2.1 加 `FileString`。\n\n**3. 每个参数填六个字段**（`02.07.02.02.02`）\n`Identifier`（testflow editor 里显示的名字）、`Type`、`Variable`（**自动为 `m` + 参数名**，可改；参数 `vcc` → 变量 `mvcc`）、`Default`（可选）、`Options`（可选，候选值用**冒号 `:`** 分隔）、`Comment`（可选）。**支持用 `.` 做参数层级**（如 `x.start` / `x.stop`）。\n\n**4. 输出参数与 limits**\n输出参数从 `result0`/`result1`/`result2`/`result3` 选；`Limits` 区**只能填 limit 名字**，值在 tabular testflow editor 或 Properties View 里设（`02.07.02.02.02`）。`initialize()` 里用 `addLimit(\"limit\");` 注册 limit 名（`01.06.02.03`）。\n\n**5. 入口函数**\n- `initialize()` — 初始化钩子，文档示例在此注册 limit（`01.06.02.03`）；\n- `run()` — 普通 test method 的执行体，测量、判定、记录写在这里（`01.06.02.03`、`02.07.02.02.02`）；\n- `SMC_backgroundProcessing()` — 用 SmartCalc 时的后台处理方法，只能在里面创建/使用 `TESTSET`；`SMC_ARM()` 负责武装它并传数据，**推荐传法是类成员变量**，也可最多 8 个按值/按引用参数（`02.07.04.01.231.01`）。\n\n**6. 成员变量与线程边界（约束）**\n`SMC_ARM()` 武装的后台进程**运行期间，它读的类成员变量、TMLimits 表、Mode context 都不许改**；多线程共享的变量要用 mutex 保护。违反的后果是 `invalid data` 或 `crash of the test method`（[[smc-background-process-locks-config]]）。\n\n### 三、生命周期（执行骨架）\n\n**1. 编译期：类 → 库**\n`Build Project` 后产出 **universal test method library**，落在 test method 工程目录的 **`Debug/` 子目录**（文档例：`/home/demo/devices/act299_tml/Debug/`）；工程默认名是 device 名 + `_tml`（`02.07.02.02.02`、`02.07.02.02.01`）。注意：**build/clean 工程不会让库对当前 device 生效**（6.5.2 起有提醒对话框）——「建库 ≠ 对当前 device 生效」。UTM 库四步流程是：建工程 → 建类 → 建 testflow → 调试（[[universal-test-method-library]]）。\n\n**2. 运行期：run() 内的生命周期骨架**（`stages/testmethod` 的归纳，底层是 `02.07.04.01.138`、`.70`、`.241`、`.244`、`02.07.03.13`）\n\n整体是**「并行测量区」+「串行判定/记录区」两段分离**：\n\n- **① 连接/上电**：测试前要执行 `CONNECT()` 序列，把电源加到 DUT、把目标 pin 连到测试资源；做 continuity 测试前**必须先 `DISCONNECT`**；测量结束后 PMU/DPS 会保持连接并继续输出，要停止就执行 DISCONNECT（`02.07.03.02`）。\n- **② `ON_FIRST_INVOCATION_BEGIN()` / `ON_FIRST_INVOCATION_END()`：并行区**\n  - 必须成对；中间叫 **\"first-invocation block\"**。\n  - **只对多 site 有意义，单 site 被忽略**。\n  - 块内语句**在程序为第一个被测 site 运行时，对所有 active site 并行执行一次**。\n  - **禁止写成条件式**；若一定有 `if`，else 分支必须放一个 dummy first-invocation 块。\n  - **绝对禁止**在块内放 `TEST()` / `LIMIT()` / `TESTSET` 的 `judgeAndLog_***`——文档 CAUTION：**有把坏器件判成 OK 的高风险**（包括放在 each-site 循环块内也不行）。\n  - 块内放 `FW_TASK` 时，**必须**用带 site 参数的 `BEGIN_EXTENSION` / `END_EXTENSION` 包，不能用不带参数的那一对；进入扩展块前应先 `FLUSH()`。\n- **③ `FOR_EACH_SITE_BEGIN()` / `FOR_EACH_SITE_END()`：并行区里的串行 setup**\n  - 必须成对；多 site 才有意义，单 site 被忽略。\n  - 提供**逐 site 不同的 setup 条件**，在并行测试开始前对**所有 active site 串行**执行。\n  - **位置约束**：each-site 循环块**必须放在 first-invocation 块或 last-invocation 块内部**，不能放外面；嵌套方向是单向的（first-invocation 在外、each-site 在内）。\n- **④ 判定/记录区**：测量完成后，在 first-invocation 块**外**做判定与 datalog。\n  - `TEST` 判 pass/fail 并记录，但文档**推荐改用 `judgeAndLog_***`**，`TEST` 仅为向后兼容、将来可能移除。\n  - `LIMIT` 承载 lower/upper limit 与比较运算符，作 `TEST()` 的 limit 参数。\n  - `TESTSET` 管 test numbering；`judgeAndLog_***` 是推荐的替代；**`TESTSET` 对象不得跨线程共享**；测试编号要在 Testflow Editor 里启用 `test_number_enable` flag 才生效。\n  - 多 site 下 `TEST` 的 `continue` 行为特殊：即使 `continue=FALSE` 且返回 FAIL，**第一个 site 也总是继续**，后续 site 才终止。\n- **⑤ 多 site 的总原则**：setup 与测试执行可并行，**测后处理（取结果、计算、判定）仍逐 site 串行**；只设 testflow 的 `Parallel Mode Enable` / `Allow Parallel` flag 而不优化 test method 程序，程序仍会顺序执行所有 site，达不到最大性能。\n- **⑥ SMC 后台线程**：`SMC_ARM()` 在 `run()` 里调用，但**后台进程的生命周期比 `run()` 长**——存在「`run()` 已返回、后台还在跑」的窗口，该窗口内同样不许改它读的配置。\n\n**3. 一页里给出的最小 run() 结构（`01.06.02.03` 示例）**\n`CONNECT()` → `ON_FIRST_INVOCATION_BEGIN()` 内建测量任务并 `execute()` → `ON_FIRST_INVOCATION_END()` → 块外 `TEST(...)` 判定并记录。这正是「测量在 first-invocation 块内、判定与记录在块外」的生命周期骨架。\n\n### 四、wiki 明确没覆盖的部分\n\n- **「Universal Test Method」的正式概念定义**：`02.07.02.01_Universal_test_method_concept.md` 只在 [[add-limit]] 里被指为「本页没读」，wiki 没有对应页面。\n- **`testmethod` 基类的完整成员/接口清单**：没有专页；类骨架只有 `debug-perspective` 那一张图的三个元素。\n- **`initialize()` 与 `run()` 的确切调用先后**：wiki 只说 `initialize()` 是初始化钩子、代码写在 `run()` 里，**没有一页明写「先 initialize 后 run」的时序**。",
+  "citations": [
+    "stages/testmethod",
+    "concepts/how-to-create-a-universal-test-method-class",
+    "objects/test-method-class",
+    "objects/universal-test-method-library",
+    "objects/on-first-invocation-begin",
+    "objects/for-each-site-begin",
+    "constraints/smc-background-process-locks-config",
+    "mappings/mapping-testmethod",
+    "objects/debug-perspective"
+  ],
+  "uncertainty": "- **wiki 没有独立的 UTM 概念页**：上文「类是什么」的定义来自 `01.06.01` 在 [[stages/testmethod]] 里的转述，不是来自一篇 UTM 概念专页；「UTM 的完整定义」需查 `02.07.02.01_Universal_test_method_concept.md`（wiki 未收录，需查 raw）。\n- **类骨架 `class Test_set : public testmethod` / `virtual void initialize()` 是图证**（`raw/122038.png`），不是正文文档事实；wiki 没有从 raw 正文里摘到同样一句类声明。\n- **`run()` / `initialize()` 归 L2 是 [[mappings/mapping-testmethod]] 自己声明的推断**；文档事实只有「普通 test method 的代码写在 `run()` 函数里」。\n- **`initialize()` 与 `run()` 的调用顺序**：wiki 未明写，本文按「initialize 是初始化钩子」推断为先后关系。\n- **`Debug/` 与 `lib<工程名>.so`**：`universal-test-method-library` 页明确说这两个名字不出自它那一篇；`Debug/` 出自 `how-to-create...` 的 `## Results`，`.so` 出自 [[mappings/mapping-testmethod]]。本文按这两处引用，但未回 raw 核实。\n- **UTM 基类的完整成员清单、类实例在 testflow 中的创建/销毁细节**：wiki 未覆盖。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testmethod.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\how-to-create-a-universal-test-method-class.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "test-method-class|universal-test-method|utm",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects",
+        "output_mode": "content",
+        "-i": true,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*utm*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*test-method*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\test-method-class.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\universal-test-method-library.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Universal Test Method|Universal_Test_Method|UTM 类|生命周期|Life cycle|life cycle|lifecycle",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "-i": true,
+        "head_limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "testmethod|test-method",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "output_mode": "content",
+        "-i": true,
+        "-n": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/{initialize,run,on-first-invocation-begin,for-each-site-begin,smc-background-processing,smc-arm}*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\constraints\\smc-background-process-locks-config.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "class TestMethod|testmethod::TestMethod|公共成员|成员函数|constructor|构造函数|run\\(\\)|initialize\\(\\)|SMC_backgroundProcessing",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "-i": true,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\debug-perspective.md",
+        "offset": 120,
+        "limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\on-first-invocation-begin.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-testmethod.md",
+        "offset": 60,
+        "limit": 70
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-testmethod.md",
+        "offset": 300,
+        "limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\smartcalc-framework.md",
+        "offset": 500,
+        "limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*test-method-project*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "concepts/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\for-each-site-begin.md",
+        "offset": 95,
+        "limit": 85
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me look at the testmethod stage page and the how-to-create-a-universal-test-method-class concept page, and the objects index for test method class pages.",
+    "Now I should look for object pages for test-method-class, universal-test-method, and possibly the UTM object page. Let me search the objects index.",
+    "Let me read test-method-class.md and universal-test-method-library.md. Also search for \"Universal Test Method\" concept - maybe there's a 02.07.02 Universal Test Method page. The question asks about \"Universal Test Method（UTM）类的结构和生命周期\". This may relate to the class structure (class members: initialize(), run(), SMC_backgroundProcessing, member variables, etc.) and lifecycle (initialize → run → on first invocation etc.).\n\nLet me read these pages.",
+    "The question asks: \"Universal Test Method（UTM）类的结构和生命周期是什么？\" — \"What is the structure and lifecycle of the Universal Test Method (UTM) class?\"\n\nThe wiki pages I have found cover:\n- testmethod.md stage page: has structure of the class (initialize(), run(), ON_FIRST_INVOCATION block, FOR_EACH_SITE, TEST/TESTSET), lifecycle skeleton (measurement inside first-invocation, judgment outside), SMC_backgroundProcessing.\n- how-to-create... covers class creation.\n- test-method-class covers GUI class.\n- universal-test-method-library covers library.\n\nBut the question specifically asks \"UTM 类的结构和生命周期\" — the class structure and lifecycle. Is there a page specifically about \"Universal Test Method\" (02.07.02 Universal Test Method)? Let me check if there is a concept page on universal-test-method. The index objects shows test-method-class etc. Let me search for \"Universal_Test_Method\" or \"02.07.02\" in wiki. Maybe there's an object page on \"universal-test-method\" or \"universal-test-method-class\". Let me grep.\n\nAlso check index-objects.md section for testmethod. And search for \"生命周期\" and \"结构\" in the wiki.",
+    "The question is about \"Universal Test Method (UTM) 类的结构和生命周期\". There is no dedicated wiki page for \"Universal Test Method\" concept (02.07.02.01 Universal test method concept is referenced but not read/built). But the testmethod stage page has a section on lifecycle skeleton (ON_FIRST_INVOCATION + TEST/TESTSET) and class structure (initialize(), run(), SMC_backgroundProcessing). Let me also check the smc-background-process-locks-config constraint page for lifecycle of background process, and smartcalc/smc for the run lifecycle. And constraints page says \"后台进程的生命周期比 run() 长\".\n\nAlso maybe there is an object page for \"on-first-invocation-begin\" and \"for-each-site-begin\" for detailed structure. And \"initialize\". Let me search for \"initialize\" page and \"run(\" page.\n\nAlso maybe there is an object page named \"test-method-run\" or similar. Let me grep for \"## 生命周期\" no. Let me check index-objects around line 139 and look for a \"run\" function object. Let me search objects for \"run()\" function.\n\nLet me read relevant portions: testmethod stage page already gives a lot. I should also read smc-background-process-locks-config.md (lifecycle-related), on-first-invocation-begin.md maybe. Let me also check if there's an object page for \"initialize\" / \"test-method-run\".\n\nLet me grep.",
+    "I have a good amount. The question asks \"Universal Test Method（UTM）类的结构和生命周期是什么？\" The wiki's coverage: there is no page named \"universal-test-method\" concept. The best sources:\n- testmethod.md stage: class template + parameters, run() example, ON_FIRST_INVOCATION, FOR_EACH_SITE, TEST/TESTSET, lifecycle skeleton \"测量在 first-invocation 块内、判定与记录在块外\".\n- debug-perspective.md line 147 gives class skeleton: `#include \"mapi.hpp\"`, `class Test_set : public testmethod`, `virtual void initialize()`.\n- smc-background-process-locks-config.md: background process lifecycle longer than run().\n- mapping-testmethod.md: run()/initialize() entry functions.\n- Maybe add-limit.md says initialize() is where addLimit is called.\n- smartcalc-framework.md / smc pages: SMC_ARM in run, SMC_SYNCHRONIZE after ON_FIRST_INVOCATION_END.\n\nLet me read debug-perspective around line 130-160 for class skeleton. Also read on-first-invocation-begin.md and for-each-site-begin.md for detailed lifecycle. And maybe mapping-testmethod.md line 80-100 and 300-330.\n\nAlso, is there a page about \"Universal Test Method\" concept? Maybe the 02.07.02.01 Universal_test_method_concept isn't built (add-limit says \"本页没读\"). So \"wiki 未覆盖 conceptual definition\". I should state that.\n\nLet me read these.",
+    "Now I have plenty. Let me also check mapping-testmethod.md around lines 80-100, 300-330 for entry points and possibly structure. And maybe check the testflow-properties-view for parameter properties. But the question is about the UTM class's structure and lifecycle. Key content:\n\nStructure:\n- It's a standard C++ test program created with test method API; a universal test method is a standard C++ project independent of device project and Eclipse project (SmarTest 6.3+).\n- Class is `class Test_set : public testmethod` with `virtual void initialize()` (from debug-perspective image) — but this is image evidence from a debug-perspective page, from a figure.\n- Wizard produces class skeleton with class name + parameters; parameters have types int/double/string/PinString/SpecVariable/SpecValue/ContextPins/OptionList/FileString, each with Identifier/Type/Variable (m+name)/Default/Options/Comment. Output params result0-3; limits names only.\n- Requirements: class name starts uppercase; avoid same class name across UTM projects.\n- Three templates: Normal, Concurrent (CTF), Customized shmoo.\n- Entry functions: initialize() (addLimit), run() (normal test method body). SMC: SMC_backgroundProcessing method.\n- Member variables: must not be modified while background process armed/running. SMC_ARM passes data via member variables (recommended), up to 8 by-value / by-reference params.\n- Lifecycle: run() → measurement in first-invocation block (parallel all sites, once for first tested site) → judgment/logging outside via TEST/LIMIT/TESTSET judgeAndLog. FOR_EACH_SITE nested inside first/last invocation for per-site sequential setup. Multi-site: setup parallel + post-processing serial. Single site: blocks ignored. Background process lasts longer than run().\n\nAlso the \"运行\" lifecycle from test method being called as a test suite in testflow — a UTM class in the library is instantiated as test suite. But that is testflow side, out of scope.\n\nLet me check mapping-testmethod lines 80-100 and 300-330 to confirm run()/initialize() classification and maybe row entries. Also check smartcalc-framework for SMC lifecycle sequence.\n\nLet me read mapping-testmethod sections and smartcalc relevant portion.",
+    "I have enough. But let me double-check whether there is a page explicitly on \"Universal test method concept\" — maybe object page named \"universal-test-method-concept\" or reference in index. Grep showed add-limit references raw `02.07.02.01_Universal_test_method_concept.md` but page not built. Let me check if any wiki page exists with title \"Universal Test Method\" concept. Glob for *concept*. Also check index-objects for \"utm\". We saw universal-test-method-library only. There is no concept page. Good — that's a gap I should note: wiki doesn't have a dedicated UTM concept page (02.07.02.01 not read/built), so \"UTM 是什么、类的成员完整清单\" not fully covered.\n\nAlso for lifecycle: on-first-invocation, for-each-site, test/testset, connect/disconnect, SMC. Let me quickly read for-each-site-begin for any additional lifecycle detail? It might be useful for nested structure. But testmethod page already covers it. I'll perhaps read a bit to be safe, plus check \"test\" page for lifecycle constraints? Not necessary.\n\nLet me check if there is an object page for \"initialize\" - no. \"run\" - no (run-dialog is different). So structure of class entry functions is covered only via stage and mapping and debug-perspective image.\n\nLet me verify the class skeleton line in debug-perspective: image evidence from raw/122038.png. Note that it's an image read from raw, and it says `class Test_set : public testmethod`, `virtual void initialize()`. That is a doc fact from figure. Good.\n\nAlso maybe test-method-project page might describe project structure. Let me check if exists: glob.\n\nAlso maybe look for \"universal-test-method\" concept under concepts? Glob only found how-to. Let's do a quick glob for test-method-project and concept pages.",
+    "Good. I think I have enough for a comprehensive answer. Let me also confirm version info: UTM available since SmarTest 6.3; templates; parameters version evolution. Already from testmethod page and how-to page.\n\nNow I should structure the answer. The question: \"Universal Test Method（UTM）类的结构和生命周期是什么？\"\n\nConclusion first: The wiki does not have a dedicated \"Universal Test Method\" concept page (02.07.02.01 Universal_test_method_concept is referenced but not read/built). What can be answered from the testmethod stage page, how-to-create page, test-method-class object page, ON_FIRST_INVOCATION/FOR_EACH_SITE object pages, mapping-testmethod, and SMC constraint page.\n\nStructure:\n1. Nature: UTM is a programming style/environment available since SmarTest 6.3; a standard C++ project independent of device project and Eclipse project. Test method = C++ test program created with test method API.\n2. Class: `class Test_set : public testmethod` with `#include \"mapi.hpp\"`, `virtual void initialize()` (from debug-perspective page's figure, doc-only image evidence). Wizard yields class template. Three templates: Normal, Concurrent (CTF-based), Customized shmoo (7.2.0+).\n3. Class name: must start uppercase; avoid same class name across UTM projects (use subdirectory).\n4. Input parameters: 9 types (int, double, string, PinString, SpecVariable, SpecValue, ContextPins, OptionList, FileString); six fields Identifier/Type/Variable (auto m+name)/Default/Options (colon-separated)/Comment; hierarchy with '.'; output parameters result0..3; Limits area only names, values set in testflow; addLimit(\"limit\") in initialize().\n5. Entry functions: initialize() (register limit names), run() (normal test method body), SMC_backgroundProcessing() (background processing when using SMC), and SMC_ARM passes data (member vars recommended, up to 8 by value/by ref).\n6. Member variables: used by background process must not be modified while armed/running; mutex if shared.\n\nLifecycle:\n- Compilation: Build Project → UTM library in Debug/ subdirectory. Build ≠ effective for current device.\n- Execution lifecycle skeleton:\n  a. run() entry.\n  b. CONNECT() (power/connect) before test; continuity needs DISCONNECT first; measurement end pins remain connected/output unless disconnect.\n  c. ON_FIRST_INVOCATION_BEGIN/END: parallel measurement/setup block; executed once when program runs for first tested site, for all active sites; ignored single-site; must be paired; not conditional; TEST/LIMIT/judgeAndLog forbidden inside (high risk defective devices declared OK); FW_TASK must use site-parameter BEGIN_EXTENSION/END_EXTENSION; FLUSH before extension.\n  d. FOR_EACH_SITE_BEGIN/END: nested inside first-invocation or last-invocation block; site-specific sequential setup before parallel test; ignored single-site.\n  e. TEST / LIMIT / TESTSET judgeAndLog: judgment and datalogging after the first-invocation block, serial per site; TEST retained for backward compatibility, judgeAndLog recommended; TESTSET not shared across threads; test numbering requires test_number_enable flag.\n- Multi-site: setup parallel + post-processing serial. Flags Parallel Mode Enable / Allow Parallel alone insufficient.\n- SMC: background process outlives run(); SMC_ARM arms; SMC_SYNCHRONIZE after ON_FIRST_INVOCATION_END (from index-objects line 103); background process lifecycle longer than run().\n- Flow: initialize() → run() → (background) — but be careful: the wiki doesn't explicitly state the exact call order initialize before run in a page? The how-to page says addLimit in initialize, run body in run. testmethod stage says initialize() is initialization hook; documents example adds limit there. Lifecycle \"initialize → run\" is implied but not explicitly stated as order. I should mark that as not explicitly documented or that only \"initialize is initialization hook\" is doc fact. Let me be careful: testmethod page line 114: \"initialize() 函数 — 初始化钩子；文档示例在此加 limit：addLimit(\"limit\");\". That implies initialization. I can say \"wiki 未明确写出 initialize() 与 run() 的调用先后\". Add to uncertainty.\n\nAlso the class becomes a test suite in testflow — \"库建好后 testflow 才有东西可调用\"; boundary: this page doesn't cover testflow calls.\n\nAlso note: UTM library is \"error free and ready to use\". UTM project default name device + \"_tml\".\n\nAlso \"lifecycle\" could be interpreted as test method class instance lifecycle across a test. The wiki has no explicit \"lifecycle\" section; I synthesize from the above (and should label inference).\n\nI need to make clear which parts are doc facts vs inference. The output format requires Trace, Final answer, Citations, Uncertainty.\n\nCitations: pages relative paths. Use [[stages/testmethod]]? The instruction examples show [[页面相对路径 1]]. The wiki uses [[testmethod]] etc. I'll cite relative paths like `stages/testmethod.md` perhaps. The format says [[页面相对路径 1]]. Existing wikilinks in pages use slug names. I'll use the slug-based links consistent with wiki: [[testmethod]], [[how-to-create-a-universal-test-method-class]], [[test-method-class]], [[universal-test-method-library]], [[on-first-invocation-begin]], [[for-each-site-begin]], [[smc-background-process-locks-config]], [[mapping-testmethod]], [[debug-perspective]]. Maybe also [[test]]. But better to include paths. I'll write both maybe: `[[stages/testmethod]]`. Hmm, the wiki's links are slug-based. The user's format says page relative path. I'll use `[[stages/testmethod]]` style? Existing index uses [[testmethod]] (slug). To be safe, I'll cite with file-relative paths in the form `[[stages/testmethod.md]]`? The instruction literally: \"[[页面相对路径 1]]\". I'll use e.g. `[[stages/testmethod]]`. Actually earlier agent conventions likely use slug. Let me use the slug form that appears in the wiki, since that's what wikilinks resolve to. But \"相对路径\" suggests path. I'll do `[[stages/testmethod.md]]` — hmm. I think using paths is safer to satisfy the format. But these may be considered invalid wikilinks. Given the instruction, I'll use relative paths without .md? Let me use `[[stages/testmethod]]`. I'll include both maybe not.\n\nI'll cite:\n- [[stages/testmethod]]\n- [[concepts/how-to-create-a-universal-test-method-class]]\n- [[objects/test-method-class]]\n- [[objects/universal-test-method-library]]\n- [[objects/on-first-invocation-begin]]\n- [[objects/for-each-site-begin]]\n- [[constraints/smc-background-process-locks-config]]\n- [[mappings/mapping-testmethod]]\n- [[objects/debug-perspective]]\n\nNow the answer in Chinese (user asked Chinese). Let me write a well-organized, conclusion-first answer.\n\nKey nuance: \"UTM 类的结构和生命周期\" — answer structure and lifecycle, but note the wiki lacks the dedicated UTM concept page (02.07.02.01 not built), and the class-level \"structure\" is assembled from several pages; `class Test_set : public testmethod` is image evidence in debug-perspective. Also \"no complete member list\" — wiki doesn't have a page enumerating the base class `testmethod` members. That's a gap.\n\nLet me draft.\n\nTrace:\nStep 1: Read index.md, identified testmethod stage page, how-to-create-a-universal-test-method-class concept, objects index entries test-method-class / universal-test-method-library.\nStep 2: Read those pages + on-first-invocation-begin, for-each-site-begin, smc constraint, mapping-testmethod, debug-perspective.\nStep 3: Conflicts: how-to page says \"run() 函数\"; mapping says run()/initialize() classification inferred; debug-perspective image shows class Test_set : public testmethod + virtual void initialize(); universal-test-method-library says \"UTM 是什么\" not defined there and `.so`/Debug not in its raw. I trust testmethod stage + mapping for run()/initialize, and note the library page's caveat. Also note `Universal_test_method_concept` raw referenced but unread/unbuilt.\n\nLet me write final."
+  ],
+  "tool_result_chars": 158462
+}

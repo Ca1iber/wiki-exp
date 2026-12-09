@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-dc-001__anon01",
+  "task_id": "testmethod-dc-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案把层级概括为“DC set 是‘容器’，measurement set 是容器里的‘动作序列’；PPMU 适合逐 pin、条件各不相同的精测，DPS 适合并行、多 site、供电脚的电流测量”，并给出 `id_dc` 为 1–256、一个 DC set 最多含 10 个 measurement set、`id_mset` 为 1–10、`MEAS {id_dc},{id_mset}` 执行其中一个 measurement set；PPMU/DPS/DMM 三种资源的角色与场景均已涉及，命中 kp1–kp6、kp9–kp16 的主要结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "引用了机制句/原句，如 “you can program an individual force voltage or current value per pin, apply it to the pin, and perform a measurement”、“allow you to make DPS measurements in parallel when performing single-site or multi-site testing. Parallel testing can help you achieve higher throughput.”、以及 DCRE 的 “A pass is only returned if all pins passed the test”，说明结论来自文档规则而非只给结论。"
+    },
+    "出处正确": {
+      "points": 0,
+      "evidence": "机械检查 `citations_missing` 非空，含无法解析的引用项 “tdc-html/raw/98657.htm`（`MSET` 参数表中 `id_dc` / `id_mset` 两行，按页面指针读取）”，按硬规则“出处正确”直接给 0。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "只写到 “`id_dc` 为 **1–256**” 和 “DSCP 的 `pmu_set` ... 默认 1024、上限 12800”，未给出 kp8 要求的“DC set 池 256 上限、第 257 个起回退到 DC set 1（及 2）因而每次循环都要重新下载”这一后果；DMM 部分只说 “model file 里另有 `DMM` 节，按 cardcage 配 `type=HP3458A` 和 `address`”，未补 “defining pins for the measurement, and setting up a test method” 前置条件，故后果不完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键和 raw 都没有的量程/数量类编造；答案对不确定处（DMM 细节、SPMU 定义、DPS 并行上限）明确标注“wiki 未覆盖，需查 raw”，未把 DMM 说成每引脚内置或把 measurement set 说成独立于 DC set。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 19.4,
+  "finished_at": "2026-12-04T03:25:22+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案把层级概括为“DC set 是‘容器’，measurement set 是容器里的‘动作序列’；PPMU 适合逐 pin、条件各不相同的精测，DPS 适合并行、多 site、供电脚的电流测量”，并给出 `id_dc` 为 1–256、一个 DC set 最多含 10 个 measurement set、`id_mset` 为 1–10、`MEAS {id_dc},{id_mset}` 执行其中一个 measurement set；PPMU/DPS/DMM 三种资源的角色与场景均已涉及，命中 kp1–kp6、kp9–kp16 的主要结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"引用了机制句/原句，如 “you can program an individual force voltage or current value per pin, apply it to the pin, and perform a measurement”、“allow you to make DPS measurements in parallel when performing single-site or multi-site testing. Parallel testing can help you achieve higher throughput.”、以及 DCRE 的 “A pass is only returned if all pins passed the test”，说明结论来自文档规则而非只给结论。\"}, \"出处正确\": {\"points\": 0, \"evidence\": \"机械检查 `citations_missing` 非空，含无法解析的引用项 “tdc-html/raw/98657.htm`（`MSET` 参数表中 `id_dc` / `id_mset` 两行，按页面指针读取）”，按硬规则“出处正确”直接给 0。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"只写到 “`id_dc` 为 **1–256**” 和 “DSCP 的 `pmu_set` ... 默认 1024、上限 12800”，未给出 kp8 要求的“DC set 池 256 上限、第 257 个起回退到 DC set 1（及 2）因而每次循环都要重新下载”这一后果；DMM 部分只说 “model file 里另有 `DMM` 节，按 cardcage 配 `type=HP3458A` 和 `address`”，未补 “defining pins for the measurement, and setting up a test method” 前置条件，故后果不完整。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键和 raw 都没有的量程/数量类编造；答案对不确定处（DMM 细节、SPMU 定义、DPS 并行上限）明确标注“wiki 未覆盖，需查 raw”，未把 DMM 说成每引脚内置或把 measurement set 说成独立于 DC set。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

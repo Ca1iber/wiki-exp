@@ -1,0 +1,9 @@
+{"task_id":"run-sitefocus-001","question":"同时测试多个 site 时，firmware 的查询和设置针对哪个 site？怎样切换？如果不先设置 focus 会怎样？"}
+{"task_id":"project-dscp-001","question":"`DSCP` 命令的作用是什么？它的语法和参数如何组织，参数如何与 `.technology` 文件对应？"}
+{"task_id":"pin-dfpn-001","question":"`DFPN` 命令的语法和参数是什么？使用它之前 sequencer 必须处于什么状态？"}
+{"task_id":"level-drlv-001","question":"`DRLV`、`RCLV`、`CLMP` 分别设置哪类 level 资源？它们的参数如何指定 pin 和电平值？"}
+{"task_id":"timing-wfds-001","question":"`WFDS`、`WFDF`、`WAVE`、`ETDS` 分别定义什么？它们之间的前后置顺序是什么？"}
+{"task_id":"pattern-apdv-001","question":"`APDV` 命令的语法是什么？`cmd_No` 和 `vect_length` 参数分别表示什么？"}
+{"task_id":"testmethod-fwtask-001","question":"在 test method 中执行 firmware command 的入口是什么？`FW_TASK` 的用法和参数是什么？"}
+{"task_id":"testflow-pact-001","question":"testflow 执行中 `PACT` 和 `SVLR` 分别做什么？它们的参数如何指定 site 和 spec 值？"}
+{"task_id":"results-dcmap-001","question":"`DCGM`、`DCRP`、`DCRM`、`DCRT` 分别配置 Error Map 的什么？主要参数有哪些？"}

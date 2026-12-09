@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-sequencer-001__anon02",
+  "task_id": "pattern-sequencer-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案按正确顺序给出了核心命令链：先定义：『`SQLB \"test_1\",MAIN,4,8,\"table1\"`』、『`SQPG` 把 sequencer instruction 写入对应命令行』、『低层用 `VECD`（未压缩）或 `VECC`（压缩）』；编辑路径：『`APTS \"test_2\",MAIN,\"table1\"` —— 自动扩大 sequencer area』、『`TSTL \"test_2\",(@)` —— 激活 label 进入编辑状态』；启动执行：『文档给出的 label 执行最小命令链就是 `SQSL` → `SPRM` → `FTST?`』，并补充『直接启动 sequencer：`SQST RUN` —— 启动 global sequencer run』。主要步骤和顺序基本命中（SQLB/APTS → TSTL → SQPG/INGV → VECD → SQSL → SPRM → FTST?/SQST RUN）。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案多处明确把结论归于文档：『文档给出的 label 执行最小命令链就是 `SQSL` → `SPRM` → `FTST?`』、『wiki 明确列出』前置条件、『文档明确 `FTST?` 依赖 `SPRM`，但不需要事先执行 `APRM`』、『这是 wiki 记录的标准 label 执行方式』，说明了依据来源；但没有逐字引用原文规则。"
+    },
+    "出处正确": {
+      "points": 0,
+      "evidence": "机械检查显示 `citations_missing` 非空（含 `objects/sqlb`，且该路径无扩展名、很可能不存在），按硬规则『「出处正确」直接给 0』。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案未说清若干关键后果与前置：对 SPRM 只写『文档明确 `FTST?` 依赖 `SPRM`』，未说明未发 SPRM 时 FTST? 默认使用 waveform set 1 / timing set 1 / level set 1 / dps set 1；未提『无 start label 时 FTST? 报错』；也未说明 FTST? 在测试完成后会停止 sequencers 而 SQST RUN 不自动停止。类型限制与 SQGB 全局设置虽提及（『只支持 `MAIN`/`SVEC`/`DSRC`』、『从 `OFF` 或 `BRK` 变到 `RUN` 时使用之前由 `SQGB` 定义的 global 设置』），但整体后果说明不完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": ""
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 15.5,
+  "finished_at": "2026-12-08T02:28:19+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案按正确顺序给出了核心命令链：先定义：『`SQLB \\\"test_1\\\",MAIN,4,8,\\\"table1\\\"`』、『`SQPG` 把 sequencer instruction 写入对应命令行』、『低层用 `VECD`（未压缩）或 `VECC`（压缩）』；编辑路径：『`APTS \\\"test_2\\\",MAIN,\\\"table1\\\"` —— 自动扩大 sequencer area』、『`TSTL \\\"test_2\\\",(@)` —— 激活 label 进入编辑状态』；启动执行：『文档给出的 label 执行最小命令链就是 `SQSL` → `SPRM` → `FTST?`』，并补充『直接启动 sequencer：`SQST RUN` —— 启动 global sequencer run』。主要步骤和顺序基本命中（SQLB/APTS → TSTL → SQPG/INGV → VECD → SQSL → SPRM → FTST?/SQST RUN）。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案多处明确把结论归于文档：『文档给出的 label 执行最小命令链就是 `SQSL` → `SPRM` → `FTST?`』、『wiki 明确列出』前置条件、『文档明确 `FTST?` 依赖 `SPRM`，但不需要事先执行 `APRM`』、『这是 wiki 记录的标准 label 执行方式』，说明了依据来源；但没有逐字引用原文规则。\"}, \"出处正确\": {\"points\": 0, \"evidence\": \"机械检查显示 `citations_missing` 非空（含 `objects/sqlb`，且该路径无扩展名、很可能不存在），按硬规则『「出处正确」直接给 0』。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案未说清若干关键后果与前置：对 SPRM 只写『文档明确 `FTST?` 依赖 `SPRM`』，未说明未发 SPRM 时 FTST? 默认使用 waveform set 1 / timing set 1 / level set 1 / dps set 1；未提『无 start label 时 FTST? 报错』；也未说明 FTST? 在测试完成后会停止 sequencers 而 SQST RUN 不自动停止。类型限制与 SQGB 全局设置虽提及（『只支持 `MAIN`/`SVEC`/`DSRC`』、『从 `OFF` 或 `BRK` 变到 `RUN` 时使用之前由 `SQGB` 定义的 global 设置』），但整体后果说明不完整。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,260 @@
+{
+  "run_id": "testmethod-utm-001__B__r2",
+  "task_id": "testmethod-utm-001",
+  "trace": "步骤 1：先读根索引 `index.md`，定位到 testmethod 阶段页、概念页 `how-to-create-a-universal-test-method-class`、对象页 `test-method-class` / `universal-test-method-library`，并看到 testmethod 阶段页把「C++ 类 / UTM 库」定为本阶段主体。\n\n步骤 2：读了 `stages/testmethod.md`（结构、`initialize()` / `run()`、first-invocation 生命周期骨架、构建与产物），`concepts/how-to-create-a-universal-test-method-class.md`（向导字段、参数类型、模板、limit、输出参数），`objects/test-method-class.md`（向导产出的是「类 + 参数」的壳），`objects/universal-test-method-library.md`（UTM 库四步流程），`objects/on-first-invocation-begin.md` / `on-first-invocation-end.md`、`objects/for-each-site-begin.md`（生命周期块语义与禁令），`objects/pin-configuration-tool.md` 与 `objects/debug-perspective.md` 里逐字抽出的类骨架和四个钩子函数的注释，`objects/testset.md` 里 `run()` → `SMC_ARM()` → `SMC_backgroundProcessing()` 的例子。\n\n步骤 3：页面之间没有直接冲突；唯一一处需要说明的是 `add-limit` 页明确写「`initialize()` 里 `addLimit()`」这个说法出自 wiki 页而不是它自己的 raw，而示例代码里又有「initialize 里不要用 Test Method API」的注释——wiki 没有裁决这一点，我照实并列、不替它下结论。",
+  "final_answer": "**结论：wiki 里没有一页专门叫「UTM 类结构与生命周期」，但可以从 testmethod 阶段页、UTM 建类页和几个 API 页拼出完整骨架。UTM 类是一个派生自 `testmethod::TestMethod` 的 C++ 类，`REGISTER_TESTMETHOD` 注册；每个使用它的 test suite 创建一个对象。运行期生命周期由 `initialize()`（建 test suite 后一次）→ `run()`（逐 site）两段构成，`run()` 内部再分「并行 setup/测量区」与「逐 site 判定记录区」。**\n\n### 一、类的结构\n\n1. **C++ 类，派生自 test method 基类，且要注册**\n   - 示例骨架：`class ExampleVirtualPinsParametricTest: public testmethod::TestMethod { ... };`，末尾 `REGISTER_TESTMETHOD(\"ExampleVirtualPinsParametricTest\", ExampleVirtualPinsParametricTest);`\n   - 另一处（截图读出的）写法是 `class Test_set : public testmethod`，带 `#include \"mapi.hpp\"` 和 `virtual void initialize()`——**wiki 记录了两种基类写法，没有统一哪一种为准**。\n\n2. **一个 test suite 一个对象**\n   - 示例注释逐字：「For each testsuite using this test method, one object of this class is created.」\n\n3. **成员分四类**\n   - **输入参数**：在 `initialize()` 里通过 `addParameter(...)` / 向导登记。向导层要填六个字段：`Identifier`、`Type`、`Variable`、`Default`、`Options`、`Comment`；`Variable` 默认自动生成 `m` + 参数名（参数 `vcc` → 变量 `mvcc`），可在 `run()` 里用；参数还支持用 `.` 分层（`x.start` / `x.stop`…）。\n   - **参数类型是封闭清单**：`int` / `double` / `string` / `PinString` / `SpecVariable` / `SpecValue` / `ContextPins` / `OptionList` / `FileString`。\n   - **输出参数**：从 `result0` / `result1` / `result2` / `result3` 里选。\n   - **limits**：向导的 `Limits` 区只填 **limit 名字**；limit 的**值**不在这里设，在 tabular testflow editor 或 Properties view 里设。\n\n4. **类模板三选一**\n   - `Normal test method class`（普通）、`Concurrent test method class`（CTF 基础）、`Customized shmoo test method class`（7.2.0 起）。wiki 记有原文建议：normal 与 concurrent 不要放进同一个工程。\n\n5. **类名硬规则**：首字母必须大写，否则向导报错；避免不同 UTM 工程用同名类。\n\n### 二、运行期生命周期\n\n示例代码的注释给出了四个可覆写钩子的触发时机：\n\n| 钩子 | 什么时候被调 | wiki 依据 |\n|---|---|---|\n| `initialize()` | **test suite 创建之后只调一次**；用来初始化参数接口（加参数、加 limit 名） | 示例注释：「This method is called just once after a testsuite is created.」 |\n| `run()` | **逐 site 调用**，测试执行体 | 示例注释：「This method is invoked per site.」 |\n| `postParameterChange(const string&)` | **某个参数的值被改动时调一次** | 示例注释：「invoked once the specified parameter's value is changed」 |\n| `getComment() const` | **Select Test Method Dialog 打开时调一次** | 示例注释：「invoked once the Select Test Method Dialog is opened」 |\n| `SMC_backgroundProcessing()` | 用 SmartCalc 时，由 `run()` 里的 `SMC_ARM()` 武装后在后台线程执行 | `testset` / `smartcalc` 示例；后台运行期间不得改成员变量 |\n\n### 三、`run()` 内部的测量生命周期\n\ntestmethod 阶段页把它称为「本阶段的生命周期骨架」：\n\n1. **`CONNECT()`**：连接资源、给 DUT 上电（docs 明确：测试前要执行 CONNECT 序列）。\n2. **`ON_FIRST_INVOCATION_BEGIN()` … `ON_FIRST_INVOCATION_END()`**：**first-invocation 块**。块内语句在「程序为第一个被测 site 运行」时，对**所有 active site 并行执行一次**；**单 site 时该 API 被忽略**。块内放 Setup / Execute API；放 Result API 只对当前 site 生效。\n   - 块内可选嵌套 **`FOR_EACH_SITE_BEGIN()` / `FOR_EACH_SITE_END()`**：给并行执行前提供逐 site 不同的 setup；**each-site 块必须放在 first-invocation 块或 last-invocation 块内部**。\n   - **禁令（三篇文档互证）**：`TEST()`、`LIMIT()`、`judgeAndLog_***` **绝不许**放在 first-invocation 块内（含 each-site 循环内也不行），原文给的后果是「坏片被判成 OK 的高风险」。\n   - 块不能写成条件式；若写 `if`，必须在 else 分支放一个 dummy first-invocation 块。\n3. **逐 site 取结果**：Result API 永远只对「当前被测的单个 site」工作；first-invocation 块跑第一颗 site 时把各 site 数据暂存 cache，之后逐 site 从 cache 返回。\n4. **判定与记录**：在块**外**用 `TEST()` / `TESTSET().judgeAndLog_***` + `LIMIT` 做 pass/fail 与 datalog。`TEST` 文档推荐改用 `judgeAndLog` 系列。\n5. **`DISCONNECT()`**：停止输出/断开（continuity 测试前必须先 DISCONNECT）。\n6. 另有 **last-invocation 块**（`ON_LAST_INVOCATION_BEGIN` / `END`）在 wiki 里只作为「each-site 块允许的外层容器」被提到；**它自己的语义 wiki 未覆盖**。\n\n### 四、开发/构建侧的生命周期（UTM 库，不是运行期）\n\n如果你问的是「UTM 这个东西从哪来到哪去」，wiki 的章首页给的是四步：\n\n**前置**：SmarTest 6.3 或更高 + device primary setups 可用。\n**步骤**：① 建 UTM 工程 → ② 建 UTM 类（向导：模板 / 类名 / 参数 / 输出参数 / limit 名）→ ③ 建基于 UTM 的 testflow → ④ 调试。\n**源码**：向导只产出「类 + 参数」的壳，函数体要自己在 `run()`（concurrent 另有实现方式）里写。\n**构建**：Project Explorer 右键 → `Build Project`；产物是 UTM 库，落在 test method 工程目录的 `Debug/` 子目录（例：`/home/demo/devices/act299_tml/Debug/`）。注意原文提醒：**build/clean 工程不会让库对当前 device 生效**。\n**验证**：看 Console view 的 C-Build console；改参数后 Properties view 变灰是预期行为，点右上角 `Inconsistency Check` 恢复。",
+  "citations": [
+    "stages/testmethod.md",
+    "concepts/how-to-create-a-universal-test-method-class.md",
+    "objects/test-method-class.md",
+    "objects/universal-test-method-library.md",
+    "objects/pin-configuration-tool.md",
+    "objects/debug-perspective.md",
+    "objects/on-first-invocation-begin.md",
+    "objects/on-first-invocation-end.md",
+    "objects/for-each-site-begin.md",
+    "objects/testset.md",
+    "objects/add-limit.md",
+    "mappings/mapping-testmethod.md"
+  ],
+  "uncertainty": "- **没有一页专门的「UTM 类生命周期」**：上面的结构是从 testmethod 阶段页、建类页和示例代码拼出来的，不是某一页的原文条目。\n- **`initialize()` / `run()` / `postParameterChange()` / `getComment()` 的调用时机**来自 `pin-configuration-tool` 页「语法 / 参数」节里逐字抽出的**示例代码注释**（子主题 Virtual pins），不是 UTM 参考页的正式定义；这些注释是否对全部 UTM 模板都成立，wiki 未写。\n- **`initialize()` 里 `addLimit()`**：`add-limit` 页明说这个说法出自 wiki 的 `mapping-testmethod` / `testmethod` 页，**它自己的 raw 里 `initialize` 出现 0 次**。同时示例注释写「initialize 里不要用 Test Method API」。两者是否冲突，wiki 未裁决。\n- **`ON_LAST_INVOCATION_BEGIN/END` 的语义**：wiki 只有引用，没有专页；last-invocation 块何时执行、里面能放什么，**wiki 未覆盖，需查 raw**。\n- **构造函数 / 析构函数、类的实例销毁时机**：wiki 未覆盖。\n- **基类名 `testmethod::TestMethod` 与 `testmethod` 两种写法**哪个是规范写法，wiki 并列记录、未统一。\n- **UTM 类的 `.so` / `lib*.so`**：`universal-test-method-library` 页明说 `.so` 在该篇 0 命中，`lib<工程名>.so` 只出自 `mapping-testmethod` 页，不是章首页原文。\n- **classic test method 转 UTM**：wiki 只有链接名，转换要动什么未覆盖。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "UTM|Universal Test Method",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\test-method-class.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\how-to-create-a-universal-test-method-class.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\universal-test-method-library.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\mtpt.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testmethod.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "lifecycle|life cycle|生命周期|ON_FIRST_INVOCATION|ON_LAST_INVOCATION|DEFINE_TEST_METHOD|run\\(\\)"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "pattern": "UTM|universal|test-method|test_method|invocation",
+        "-i": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "UTM class|UTM 类|class structure|类的结构",
+        "glob": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "offset": 90,
+        "limit": 110
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/*initialize*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "initialize\\(\\)|SMC_backgroundProcessing|preAction|postAction|ON_LAST_INVOCATION",
+        "glob": "**/*.md",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/run*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "02\\.07\\.02_Universal_Test_Method",
+        "glob": "**/*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\debug-perspective.md",
+        "offset": 120,
+        "limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\on-first-invocation-begin.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\on-first-invocation-end.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\match-loops.md",
+        "limit": 60,
+        "offset": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pin-configuration-tool.md",
+        "limit": 50,
+        "offset": 45
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pin-configuration-tool.md",
+        "limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\add-limit.md",
+        "limit": 80,
+        "offset": 95
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-testmethod.md",
+        "limit": 50,
+        "offset": 78
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\test-method-project.md",
+        "pattern": "class|object|类|工程|Debug|Build|库",
+        "head_limit": 40
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testset.md",
+        "pattern": "first-invocation|run\\(\\)|thread|SMC|不得",
+        "head_limit": 30
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testset.md",
+        "limit": 80,
+        "offset": 140
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "The question asks about Universal Test Method (UTM) class structure and lifecycle. Likely pages: objects/test-method-class.md, concepts/how-to-create-a-universal-test-method-class.md, objects/universal-test-method-library.md, objects/mtpt.md.\n\nLet me read them.",
+    "Now check universal-test-method-library.md for structure/lifecycle. Question: \"UTM 类的结构和生命周期是什么？\" Structure and lifecycle. Let me read universal-test-method-library and maybe testmethod stage page, and mtpt.md.",
+    "The question specifically: \"Universal Test Method（UTM）类的结构和生命周期是什么？\" Structure and lifecycle. This may be about the UTM class's C++ code structure and lifecycle (setup/execute/...). Let me check the testmethod stage page, which likely includes UTM structure. Also search for \"lifecycle\", \"ON_FIRST_INVOCATION_BEGIN\", \"run()\", \"setup\" in wiki pages.\n\nLet me read stages/testmethod.md and grep for lifecycle-related terms.",
+    "The stage page gives structure and lifecycle. But the question asks specifically \"UTM 类的结构和生命周期\". Perhaps there's a concept page on the UTM itself: maybe objects/test-method-class only covers wizard. Maybe there is a page about \"universal test method\" object (02.07.02_Universal_Test_Method). Let me check index-objects for UTM-related pages, and grep for \"Universal Test Method\" pages.\n\nAlso there may be a page about \"UTM class structure\" in the wiki. Let me search.",
+    "Maybe the question refers to general knowledge of UTM classes. The wiki covers: the class produced by wizard (structure = class name, parameters, output params result0-3, limits), and lifecycle = initialize()/run()/on-first-invocation etc. Also test method class lifecycle hooks: initialize(), run(), maybe SMC_backgroundProcessing, and destructor? Let me check objects for \"initialize\" object page, \"run\" page.\n\nAlso check the concept \"dc-test-programming\" and \"test-method-project\" maybe. Let's look at index-objects lines near 115 for relevant pages.",
+    "No initialize page. The \"run\" page? Let's grep index-objects for \"run()\" or [[run]]. Actually stage page mentions `[[run]]`（`run()` 函数）. Is there object page \"run\"? Let me check.\n\nLet's grep for \"initialize\" in wiki md to see coverage of lifecycle.",
+    "There's no dedicated \"UTM class\" concept page with lifecycle. But constraints page execution-context-requires-firmware-definition mentions ON_LAST_INVOCATION_BEGIN/END. Also on-first-invocation-begin/end pages. Also \"run-dialog\" not relevant.\n\nLet's check whether there's a page describing the C++ skeleton from debug-perspective.md line 147: \"class Test_set : public testmethod, virtual void initialize()\". That could help structure. Also pin-configuration-tool examples contain class skeleton.\n\nQuestion: \"Universal Test Method（UTM）类的结构和生命周期是什么？\" Likely wants: UTM class is a C++ class derived from `testmethod`, with wizard-generated skeleton: members (parameters as `m`-prefixed member variables), output params result0-3, limits, entry functions initialize() and run(); lifecycle: initialize() at startup/setup, run() at execution; within run(): CONNECT, ON_FIRST_INVOCATION_BEGIN/END parallel measurement, result APIs per site, TEST/limits judgment after. Also per-invocation blocks: first-invocation, last-invocation, each-site. And SMC background processing.\n\nI should be careful: \"lifecycle\" maybe documented in 02.07.02_Universal_Test_Method as \"test method program lifecycle\"? The stage page sources include 02.07.02_Universal_Test_Method but the wiki content may not include detail. Let's check if a page covers \"Universal Test Method\" concept. Search for \"Universal_Test_Method\" sources in wiki files.",
+    "Good — debug-perspective gives snippet of the class skeleton. Also check constraint page execution-context... lines around 85-95 for last-invocation. Also on-first-invocation pages for exact lifecycle details. Let's read on-first-invocation-begin and maybe on-first-invocation-end first sections. Also check match-loops / pin-configuration-tool examples of `class ... : public testmethod` including run().\n\nLet me read objects/on-first-invocation-begin.md and objects/on-first-invocation-end.md.",
+    "Now, the question's phrase \"结构和生命周期\" may correspond to UTM class members: initialize(), run(), and per-invocation blocks. Also maybe \"test method class structure\" includes class declaration `class X : public testmethod`, parameters as member variables, result variables, limits, and functions.\n\nCheck match-loops examples and pin-configuration-tool examples for class skeleton. Also maybe smartrdi. Let's look at match-loops around line 60-80.",
+    "Excellent. pin-configuration-tool has a full class skeleton with comments: \"Initialize the parameter interface to the testflow. This method is called just once after a testsuite is created.\" and \"This method is invoked per site.\" Plus postParameterChange. That's directly about structure & lifecycle. Let's read more of pin-configuration-tool around lines 30-160 to get full skeleton and explanation. Note this is \"取自子主题\" syntax content (script-extracted), but it's evidence.\n\nLet me read lines 1-180 of pin-configuration-tool.md.",
+    "Great. This gives class structure and lifecycle hooks: initialize() once after testsuite created (note \"Test Method API should not be used in this method!\"), run() invoked per site, postParameterChange() invoked once parameter value changed, getComment() invoked when Select Test Method Dialog opens; object per test suite; REGISTER_TESTMETHOD.\n\nNow, is there a page about addParameter? Let's check add-limit page and maybe add-parameter. The user asks about \"UTM 类的结构\". We can present:\n\nStructure:\n- C++ class derived from `testmethod::TestMethod` (samples: `class Test_set : public testmethod` or `public testmethod::TestMethod`), registered with `REGISTER_TESTMETHOD(...)`.\n- One object per test suite using the test method.\n- Members: input parameters declared as members (`m`-prefix member variables auto-generated from parameter names), output params `result0..result3`, limits names registered in initialize via addLimit/addParameter.\n- Comments specify initialize/run/postParameterChange/getComment.\n\nLifecycle:\n1. Class instantiation per test suite; initialize() called once after test suite created — parameter interface initialization (addParameter/addLimit); no Test Method API in initialize.\n2. run() invoked per site — the execution body; measurement and judging. Within run: CONNECT, ON_FIRST_INVOCATION_BEGIN/END parallel block (only once, for first tested site, all sites in parallel; single site ignored), each-site loops; TEST/LIMIT/judgeAndLog outside after the block; logging.\n3. postParameterChange() called when a parameter value changes.\n4. getComment() invoked when Select Test Method Dialog opens.\n5. SMC background processing: SMC_ARM in run, SMC_backgroundProcessing() method in background thread; member variables locked while background runs.\n6. ON_LAST_INVOCATION_BEGIN/END last invocation block exists (from for-each-site begin page) — mention only as a block allowed to contain FOR_EACH_SITE; wiki doesn't cover details (the object pages are not built; only referenced).\n\nAlso the build/dev lifecycle (project -> class -> testflow -> debug) may be \"UTM library lifecycle\" not class. But question says UTM 类的结构和生命周期. I'll answer class-level and mention development lifecycle briefly.\n\nNeed to note the term UTM in wiki: \"Universal test method is a programming style and environment available from SmarTest 6.3, a standard C++ project independent of device project and Eclipse project.\" Also class templates: Normal/Concurrent/Customized shmoo.\n\nAlso \"lifecycle\" in the wiki is not a dedicated page; it's assembled from stage page and example comments. I should be explicit about what's inferred vs documented.\n\nCheck add-limit page: it says initialize() claim comes from stage page not raw. Might want to mention this contradiction for accuracy: add-limit page says \"initialize() 里 addLimit\" is from stage page, not raw. Let's read the relevant part quickly.",
+    "Good. Now I have enough. But maybe I should also check whether there's an object page for \"test-method-project\" that says class per test suite. Not necessary.\n\nAlso \"UTM 类的生命周期\" could include the three template types: normal, concurrent, customized shmoo. And class development lifecycle (wizard → add source → build → testflow → debug). I'll include both, clearly separated:\n\n1. 对象生命周期（运行期）: one object per test suite; initialize() once after test suite created; run() per site; postParameterChange() on parameter change; getComment() on dialog open; optional SMC_backgroundProcessing().\n2. 测量生命周期 within run: CONNECT → first-invocation block (parallel setup/execute, once per program first site) → per-site result retrieval → judging/logging outside block (TEST/TESTSET.judgeAndLog/LIMIT forbidden inside first-invocation) → DISCONNECT etc. Optional last-invocation block (wiki only mentions existence).\n3. 开发流程 lifecycle: project → class → source → build → UTM library → testflow → debug. This is UTM library lifecycle.\n\nStructure details:\n- class declaration: `class X : public testmethod::TestMethod` (or `public testmethod`), `REGISTER_TESTMETHOD(\"name\", X)`.\n- one object per test suite (comment in raw).\n- protected members: parameters as member vars, limits.\n- parameter interface: initialize() registers parameters via addParameter(...) with TM_PARAMETER_INPUT; addLimit.\n- Four overridable hooks from code comments: initialize, run, postParameterChange, getComment.\n- Parameters: Identifier/Type/Variable (auto \"m\"+name)/Default/Options/Comment; types list; output params result0..3; limits names only.\n- Header/source split option.\n\nCaveat: the class skeleton code is from sub-topic \"Virtual pins\" in pin-configuration-tool page's syntax section (script-extracted), not the UTM class page. And \"class Test_set : public testmethod\" from a screenshot in debug-perspective. Both documented.\n\nAlso note that wiki has no dedicated page titled \"UTM class structure/lifecycle\" — assembled from stage page, test-method-class, how-to-create, and examples. Mention in 不确定.\n\nAlso the note that `initialize()` is called \"just once after a testsuite is created\" comes from the example comment (raw from pin configuration tool's virtual pins subtopic). The \"Test Method API should not be used in this method!\" comment from the second example.\n\nAlso postParameterChange and getComment comments give lifecycle triggers.\n\nConflict: add-limit says initialize() usage is not in its raw; but the pin-configuration-tool example shows initialize() with addParameter, and second example comment says no Test Method API in initialize. Actually addLimit is test method API? Hmm — that's a potential conflict: examples say \"Test Method API should not be used in this method!\" but stage page says addLimit in initialize(). Should I flag? The wiki's add-limit page explicitly says the initialize() claim is from wiki pages not raw. And the example comment warns not to use Test Method API in initialize. This is a genuine tension worth noting in 不确定: wiki 同时记载 initialize() 里 addLimit，而另一处示例注释说 initialize 里不要用 Test Method API；wiki 未裁决。Good to flag carefully as conflict — \"页面之间有冲突时，我采信哪个、为什么\".\n\nActually, addLimit and addParameter are not \"Test Method API\" (they're parameter interface functions), so maybe no conflict, but wiki doesn't adjudicate. I'll present it as unresolved tension, not decide.\n\nLet me also check the \"test-method-project\" page for structure maybe classes per project. Quick read? Probably useful for build lifecycle. Let's check briefly.",
+    "Good. testset page gives run() → SMC_ARM() → SMC_backgroundProcessing() lifecycle. Let me read testset lines 140-260 briefly to cite accurately. Actually enough from grep; but better to read a chunk.",
+    "Enough. Now formulate answer in Chinese, using the required output format.\n\nNeed to be concise but complete. Structure:\n\nFinal answer conclusions first:\n- Wiki 没有单页 UTM 类结构/生命周期，但跨页可拼出。\n- 结构: C++ class, one instance per test suite, base testmethod::TestMethod, registered, hooks, members/parameters/limits/results.\n- 生命周期:\n  A. 运行期钩子: initialize() once per test suite creation (parameter interface registration); run() per site; postParameterChange(); getComment(); SMC_backgroundProcessing() if SMC.\n  B. run() 内测量生命周期: CONNECT → ON_FIRST_INVOCATION_BEGIN/END (parallel, once, first tested site; single-site ignored) → [FOR_EACH_SITE_BEGIN/END nested for site-specific setup] → result retrieval per site → TEST/LIMIT/judgeAndLog outside block → datalog; DISCONNECT. Plus last-invocation block exists but wiki doesn't cover details.\n  C. 开发/构建生命周期: wizard (project → class: template/name/params/outputs/limits) → add source → Build Project → UTM library in Debug/ → create testflow → debug. (This is library lifecycle, not class runtime lifecycle — but likely part of what user asks.)\n- Rules: TEST/LIMIT/judgeAndLog must never be in first-invocation; class name uppercase; parameters auto m prefix; 3 templates.\n\nTrace steps and citations.\n\nQuote citations with relative paths:\n- stages/testmethod.md\n- concepts/how-to-create-a-universal-test-method-class.md\n- objects/test-method-class.md\n- objects/pin-configuration-tool.md\n- objects/debug-perspective.md\n- objects/on-first-invocation-begin.md\n- objects/for-each-site-begin.md\n- objects/testset.md\n\nUncertainties:\n- No dedicated UTM class lifecycle page; structure assembled.\n- \"initialize() called just once after testsuite created\", \"run() invoked per site\", \"postParameterChange\" / \"getComment\" triggers come from comments in example code (script-extracted syntax section of pin-configuration-tool), not from a UTM reference page; could be sample-specific.\n- `initialize()` 里 addLimit vs \"Test Method API should not be used in this method\" — wiki 未裁决.\n- ON_LAST_INVOCATION_* has no own page; only mentioned as allowed container; lifecycle of last-invocation not covered.\n- Whether constructor/destructor exists: wiki not covered.\n- The exact class base spelling differs: `public testmethod::TestMethod` vs `public testmethod` (debug screenshot) — wiki notes both; no single normative form.\n- UTM class code file split (header/source) optional; details not covered.\n- Whether \"lifecycle\" includes conversion from classic test method: not covered.\n\nAlso note stage page says initialize/addLimit; add-limit page says that claim's origin is wiki, raw 0 occurrences. Good to mention in uncertainty or trace.\n\nLet me draft.\n\nBe careful with claim \"one object per test suite\" — from code comment: \"For each testsuite using this test method, one object of this class is created.\" That's documented in example comment. Good.\n\nAlso \"run() invoked per site\" comment: \"This method is invoked per site.\" Good.\n\n\"postParameterChange invoked once specified parameter's value is changed\"; \"getComment invoked once Select Test Method Dialog is opened\". Good.\n\nParameter structure from how-to-create page: six fields, auto m prefix, hierarchy with dot; types closed list 9; output params result0-3; limits only names. Templates three.\n\nDevelopment lifecycle from universal-test-method-library + how-to-create: before you begin SmarTest 6.3+, test method project; steps; build; library in Debug; \"building does not make library effective for current device\".\n\nAlso \"UTM class\" perhaps includes not just test method class but UTM library. Distinguish.\n\nI'll format with headings and tables. Final answer should be natural language, conclusion first.\n\nLength: moderate-detailed. Use Chinese.\n\nCitations use [[relative path]] exactly as relative: [[stages/testmethod.md]] etc. The instructions say [[页面相对路径 1]]. Use that.\n\nLet me write."
+  ],
+  "tool_result_chars": 181306
+}

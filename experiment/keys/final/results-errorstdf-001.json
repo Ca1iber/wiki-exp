@@ -1,0 +1,186 @@
+{
+  "task_id": "results-errorstdf-001",
+  "question": "Error Map、STDF 和 EDF 分别是什么？三者是什么关系？",
+  "scope": "仅限 SmarTest 文档中关于 Error Map（含 Error Map 工具、detailed/overview error map、结果位置）以及数据日志（Event Data Logging Format / EDL、SmarTest Data Formatter / STDF）的定义与相互关系的表述。其他厂商的 STDF 工具、STDF 规范全文、以及未被这些页面提及的 Error Map 到 STDF 的具体转换链路不在范围内。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "Error Map 是分析测试结果的基础数据；SmarTest 用它记录失败测试周期的信息。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "The error map is the basis for analyzing the test results. SmarTest uses the error map to record information about failing test cycles."
+    },
+    {
+      "id": "kp2",
+      "point": "SmarTest 有两张 error map：detailed error map 和 overview error map。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "In fact, SmarTest provides two error maps, a detailed and an overview error map."
+    },
+    {
+      "id": "kp3",
+      "point": "Detailed error map 提供到 cycle 甚至 edge 级别的失败信息。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "The Detailed error map provides information on the cycle or even the edge level."
+    },
+    {
+      "id": "kp4",
+      "point": "Overview error map 按测试 setup 的周期数，把每 2000 个或更多 cycle 合并成一个结果。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "The overview error map combines every 2000 or more cycles into one result depending on the number of cycles of the test setup."
+    },
+    {
+      "id": "kp5",
+      "point": "两张 error map 都位于测试处理器内；detailed error map 也可放在外部 RDRAM，但默认使用内部 error map。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "Both of these error maps are located within the test processor. The detailed error map can also be located in the external RDRAM. But by default, the internal error map is used."
+    },
+    {
+      "id": "kp6",
+      "point": "Error Map Tool 是评估错误的应用，是低层检查功能测试结果的主要工具，其输出来自 Error Map。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08_Error_Map_Tool.htm",
+      "quote": "The Error Map Tool is an application for the evaluation of errors. It is the major tool for low level examination of the test results you obtain when performing functional tests. It uses the Error Map to generate its output."
+    },
+    {
+      "id": "kp7",
+      "point": "文档提供 Hidden Error Map Upload 功能，可在数字测试执行期间上传 error map 数据（即 error map 数据驻留在测试机存储中，需要上传后使用）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.05_Hidden_Error_Map_Upload.htm",
+      "quote": "Utilizing this feature enables you to upload error map data during a digital test execution."
+    },
+    {
+      "id": "kp8",
+      "point": "STDF 是 Standard Test Data Format，一种行业标准的数据日志格式；它不是 SmarTest Data Formatter 的缩写。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.02.01_Starting_the_formatter.htm",
+      "quote": "STDF is the Standard Test Data Format, an industry-standard data log format. It is not the abbreviation for \"SmarTest Data Formatter\"."
+    },
+    {
+      "id": "kp9",
+      "point": "STDF 由 SmarTest Data Formatter 生成：它把 SmarTest 测试结果转换成 STDF version 4，可实时生成，也可后处理事件数据日志文件生成。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.01.01_SmarTest_Data_Formatter_Quick_Start_Guide.htm",
+      "quote": "The SmarTest Data Formatter converts SmarTest test results to Standard Test Data Format (STDF) version 4. The SmarTest Data Formatter can generate STDF in real-time, while SmarTest is generating test results, or it can post-process files that contain test results (also known as event data log files)."
+    },
+    {
+      "id": "kp10",
+      "point": "SmarTest Data Formatter 把 EDL 文件处理成 STDF（EDL 是 STDF 生成的输入）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.02.01_Starting_the_formatter.htm",
+      "quote": "allows you to specify the name of the EDL file to be processed into STDF."
+    },
+    {
+      "id": "kp11",
+      "point": "EDF 是 Event Data Logging Format（事件数据日志格式）的名称，文档以它命名事件数据日志格式这一章。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06_Event_Data_Logging_Format__EDF.htm",
+      "quote": "Event Data Logging Format (EDF)"
+    },
+    {
+      "id": "kp12",
+      "point": "EDF 以事件为单位组织：生产测试中每发生一个事件就立即向 data log stream 写一条 event record；流由 event record 序列组成，每条 event record 带一组 attribute records。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.01_EDF_data_organization.htm",
+      "quote": "Whenever a new event occurs during the execution of a production test, a new event record (which holds the complete data for that event) is written to the data log stream. The data log stream thus consists of a series of event records. As every event is characterized by a number of attributes, every event record contains a set of attribute records."
+    },
+    {
+      "id": "kp13",
+      "point": "EDF 的数据出于性能原因以二进制格式写入 data log stream。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.01_EDF_data_organization.htm",
+      "quote": "For performance reasons, the data log information is written to the data log stream in a binary format. This allows fast and compact data logging."
+    },
+    {
+      "id": "kp14",
+      "point": "STDF 是记录（record）式文件，每个 STDF 文件都含强制记录：序列中的 3 条起始记录和 2 条结束记录。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.05.32_Sequence_of_STDF_records.htm",
+      "quote": "Every STDF file contains a number of mandatory records. These mandatory records include the three initial records in the sequence as well as the two terminating records."
+    },
+    {
+      "id": "kp15",
+      "point": "原生 EDL 以 8 字节精度记录浮点值，而 STDF 只有 4 字节精度；因此 STDF 日志可能出现舍入，并可能与 EDL 日志给出不同结果。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.03.01.01_SmarTest_Data_Formatter_Quick_Start_Guide.htm",
+      "quote": "SmarTest logs floating-point values with 8-byte precision in the native EDL format, while STDF is limited to 4-byte precision. This may lead to rounding in STDF logs. Also, numbers bigger than about 3.0e38 can be represented in EDL (to a limit of about 1.7e308) but are logged as \"inf\" in STDF. In rare cases, STDF logs may therefore deviate from EDL logs, and evaluating them may give different results."
+    },
+    {
+      "id": "kp16",
+      "point": "推断：Error Map 类数据可以作为 EDF 的属性存在——EDF 属性类型中有 ErrorMapAttrType（scan 错误明细，数据类型 DRLErrorMapAttr）和 ErrorOverviewAttrType（错误概览）。",
+      "kind": "inference",
+      "source": "02_System_reference/02.10_Data_Logging/02.10.01.06.05.10_ErrorMapAttrType.htm",
+      "quote": "Contains detailed information about the errors occurred during running a scan pattern."
+    },
+    {
+      "id": "kp17",
+      "point": "推断：Error Map 不是一种数据日志文件格式，而是测试机内的结果记录/分析数据源（所有结果分析工具都从它生成视图）；EDF 与 STDF 才是数据日志格式，其中 EDF/EDL 是原生事件日志，STDF 是由其标准化/派生出的日志。三者处于不同层次、互补，而不是同一事物的三个名字。",
+      "kind": "inference",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.08.01_Error_Map.htm",
+      "quote": "All result analysis tools (Error Map Tool, Timing Diagram etc.) use the error map to generate different views to the results you obtain when performing tests."
+    },
+    {
+      "id": "kp18",
+      "point": "文档给出的 Error Map→STDF 链路：ScanTest 从 error map 取失败周期，发往 EDL stream，以 STDF-V4/2007 格式记录。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.05.05_ScanTest__scan_tml.htm",
+      "quote": "Performs a functional test using the specified primaries, retrieves the fail cycles on the scanPins from the error map and sends them to the EDL stream for logging in STDF-V4/2007 format."
+    }
+  ],
+  "accept": [
+    "Error Map = 测试机对失败周期（detailed 到 cycle/edge 级，overview 每 2000+ cycle 合并）的记录数据，供低层分析；位于测试处理器内存（detailed 可在外挂 RDRAM）。",
+    "STDF = Standard Test Data Format（行业标准数据日志格式，本工具生成 version 4），record 式结构，由 SmarTest Data Formatter 从测试结果/事件数据日志（EDL）实时或后处理生成，供后处理工具使用。",
+    "EDF = Event Data Logging Format，事件驱动、二进制、由 event record + attribute records 组成的原生数据日志格式；对应的事件数据日志文件/流常称 EDL。",
+    "关系：EDF/EDL 是原生事件日志格式，STDF 是由 Data Formatter 从它派生/转换出的标准化日志；Error Map 是测试机内的结果记录与 Error Map Tool 的数据来源，不是这两种日志格式之一，三者互补。",
+    "允许指出文档中 EDF 与 EDL 两个词并用，只要说明 EDF 是格式名、EDL 是事件数据日志（流/文件）。",
+    "允许补充 STDF 的 record 例子（FAR/VUR/MIR/PTR/FTR/STR 等）或 Error Map 的 acquisition mode（cycle/failure oriented）。",
+    "允许说明 STDF 与 EDL 数值精度不同（8 字节 vs 4 字节）可能导致结果偏差。"
+  ],
+  "reject": [
+    "STDF 是 SmarTest Data Formatter 的缩写（原文明确否定）。",
+    "STDF 是 SmarTest 的原生二进制日志，需要再转成 EDL（方向颠倒）。",
+    "EDF 是纯文本的最终 pass/fail 汇总表（实际是二进制、事件/属性记录的流）。",
+    "Error Map 是跨机台交换结果用的行业标准文件格式（实际是测试机内结果记录，供分析工具使用）。",
+    "Error Map、STDF、EDF 是同一事物的三个名字，或 Error Map 就是 EDF。",
+    "SmarTest 只有一张 error map（原文说明细、概览两张）。",
+    "STDF 与 EDL 的数值/结果保证完全一致（原文说明可能偏差）。"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "是否分别给出 Error Map（失败周期记录、detailed+overview、供低层分析）、STDF（Standard Test Data Format、行业标准、由 Data Formatter 生成）、EDF（Event Data Logging Format、事件/属性记录、原生日志）的定义，并说清 EDF→STDF 与 Error Map 为机内分析数据源的关系。命中 kp1–kp17 的核心条目。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否用文档原文/规则支撑结论（如 STDF 的定义句、event record/attribute record 机制、detailed/overview 两级粒度），而不是只给泛泛解释。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持相应结论：Error Map 定义在 02.08.04.08.01_Error_Map.htm，STDF 定义在 02.10.03.02.01_Starting_the_formatter.htm 或 02.10.03.01.01_SmarTest_Data_Formatter_Quick_Start_Guide.htm，EDF 组织在 02.10.01.06.01_EDF_data_organization.htm。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否补齐限定条件：detailed 到 cycle/edge、overview 每 2000+ cycle、error map 在测试处理器内（detailed 可外挂 RDRAM）、STDF version 4 与 4 字节精度、EDF 为二进制且 EDL 文件是 STDF 的输入。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言扣 1 分：例如 STDF 是 Data Formatter 缩写、EDF 是文本汇总、Error Map 是跨机台交换格式、三者是同一事物、EDL 由 STDF 转换而来。"
+    }
+  ],
+  "uncovered": [
+    "文档没有一页把 Error Map、STDF、EDF 三者放在一起对比；“三者关系”必须由分散页面综合（本 key 的 kp16、kp17 为推断）。",
+    "文档在 ScanTest（scan_tml）页给出 Error Map→EDL stream→STDF-V4/2007 的链路；但 Error Map 到 STDF 的通用/完整转换流程未写成单页。",
+    "文档未定义 EDF 与 EDL 的严格区分规则；只从标题/正文看到 EDF 是格式名（Event Data Logging Format），EDL 指 event data log（流/文件）。",
+    "文档未说明 STDF 的完整规范内容或与其他厂商交换结果的具体流程；只说明本系统生成 STDF version 4。",
+    "文档没有给出 Error Map 与 EDF/STDF 在时间先后或数据来源上的正式依赖关系说明。"
+  ],
+  "notes": "本 key 全部取自 raw（02_System_reference 下的结果工具与数据日志章节）。关键页面情况：02.08.04.08_Error_Map_Tool.htm 只有工具定义，真正的 Error Map 定义在其子页 02.08.04.08.01_Error_Map.htm（topic 55750），两者分开引用。STDF 的 Overview 页（02.10.03.01_Standard_Test_Data_Format__STDF__Overview.htm，topic 64863）正文为空，只有子页链接，故 STDF 定义改取 02.10.03.02.01_Starting_the_formatter.htm（topic 64873）中的明确句子与 02.10.03.01.01_SmarTest_Data_Formatter_Quick_Start_Guide.htm（topic 85250）。EDF 章节页（topic 34647）本身也只有子页链接，定义与机制取自 02.10.01.06.01_EDF_data_organization.htm（topic 34650）。术语说明：题目用 EDF 泛指“事件数据日志”，但文档中 EDF = Event Data Logging Format（格式名），事件数据日志的流/文件称 EDL（event data log，见 02.09.01.11.03.08.01_IssueEDLEvent.htm 的 “EDL (event data log)”）；kp10 用 64873 的 EDL→STDF 句支撑这一关系，答案若把 EDF/EDL 混称但不颠倒 STDF→EDL 方向，可接受。kp16 的推断链：该页位于 02.10.01.06.05 Attribute types（EDF 属性类型）子树，相关页为 EDF data types，类型名为 ErrorMapAttrType 且数据类型为 DRLErrorMapAttr；页面原文只说“scan pattern 运行期间的错误明细”，未直接出现 “EDF” 字样，故标 inference。kp17 的推断链：55750 说明 error map 位于测试处理器、是分析数据源、所有分析工具由它生成视图；文档中 error map 从未被称为文件格式，而 EDF/STDF 页面都在 Data Logging 章节下，故判断二者是不同层次。kp15 的 3.0e38/inf 细节保留在 quote 中以保证连续，不影响主结论。 裁决：补 kp18（ScanTest 页的 error map→EDL→STDF-V4/2007 链路），并修正 uncovered 中“没有明确链路”的结论。见 keys/adjudication/results-errorstdf-001.json。"
+}

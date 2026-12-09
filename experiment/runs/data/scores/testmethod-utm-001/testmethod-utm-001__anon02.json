@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-utm-001__anon02",
+  "task_id": "testmethod-utm-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案给出了不少类结构信息并点出工程独立：「Universal test method 是 SmarTest 6.3 起可用的编程风格与环境；它是一套标准 C++ 工程，独立于任何 device project 与 Eclipse project（01.06.01）」，也提到「initialize() — 初始化钩子」「run() — 普通 test method 的执行体」。但漏掉答案键的核心生命周期结论：postParameterChange()/getComment() 两个方法完全未提，也漏了「REGISTER_TESTMETHOD」「必须继承 testmethod::TestMethod」的模板要求；更关键的是答案自认「initialize() 与 run() 的调用顺序：wiki 未明写」，即没有给出 initialize 在打开 testflow/新增 test method、重编译、每 test suite 开头各调一次，以及 run 对每个 active site 调一次这一调用时机，属于只沾边、漏关键结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案逐段把结论挂到具体页面/示例上，如「文档示例在此注册 limit（01.06.02.03）」「底层是 02.07.04.01.138、.70、.241、.244、02.07.03.13」，并在 trace 中说明采信哪一页、哪处是推断，说明结论来自文档哪条规则而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "机械检查显示 citations_total=9、citations_missing=[]，9 个引用均真实存在；答案把每条结论对应到所读页面（如（01.06.01）、（02.07.02.02.02）、（01.06.02.03）以及 stages/testmethod、concepts/how-to-create-a-universal-test-method-class 等），与答案自身结论一致。注意 quotes_in_cited_pages=0/24，但与答案自述『部分内容不回 raw 核实』相符，且机械项仅作参考，故仍给 1。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案未说明「initialize 每个 test suite 开头一次而 run 每 active site 一次（且参数每次 run 重置）」，只描述 run() 内的 first-invocation/each-site 块；也未提「参数/限值改动不使现有 testflow 失效」与「UTM 源码在 device 目录外、只有共享库被复制进 device 的 testmethod/sh_lib-EL7-64bit」。其关于『build/clean 工程不会让库对当前 device 生效』是另一回事，未覆盖答案键要求的后果。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见可用答案键或 raw 直接反驳的臆造断言；未出现把 init()/setup()/execute() 当框架生命周期、也未称 UTM 工程应在 device 目录内或改参数会使 testflow 失效。对三种模板、参数类型、SMC_backgroundProcessing 等均有页面归属，故不扣分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 33.3,
+  "finished_at": "2026-12-07T03:34:55+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案给出了不少类结构信息并点出工程独立：「Universal test method 是 SmarTest 6.3 起可用的编程风格与环境；它是一套标准 C++ 工程，独立于任何 device project 与 Eclipse project（01.06.01）」，也提到「initialize() — 初始化钩子」「run() — 普通 test method 的执行体」。但漏掉答案键的核心生命周期结论：postParameterChange()/getComment() 两个方法完全未提，也漏了「REGISTER_TESTMETHOD」「必须继承 testmethod::TestMethod」的模板要求；更关键的是答案自认「initialize() 与 run() 的调用顺序：wiki 未明写」，即没有给出 initialize 在打开 testflow/新增 test method、重编译、每 test suite 开头各调一次，以及 run 对每个 active site 调一次这一调用时机，属于只沾边、漏关键结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案逐段把结论挂到具体页面/示例上，如「文档示例在此注册 limit（01.06.02.03）」「底层是 02.07.04.01.138、.70、.241、.244、02.07.03.13」，并在 trace 中说明采信哪一页、哪处是推断，说明结论来自文档哪条规则而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"机械检查显示 citations_total=9、citations_missing=[]，9 个引用均真实存在；答案把每条结论对应到所读页面（如（01.06.01）、（02.07.02.02.02）、（01.06.02.03）以及 stages/testmethod、concepts/how-to-create-a-universal-test-method-class 等），与答案自身结论一致。注意 quotes_in_cited_pages=0/24，但与答案自述『部分内容不回 raw 核实』相符，且机械项仅作参考，故仍给 1。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案未说明「initialize 每个 test suite 开头一次而 run 每 active site 一次（且参数每次 run 重置）」，只描述 run() 内的 first-invocation/each-site 块；也未提「参数/限值改动不使现有 testflow 失效」与「UTM 源码在 device 目录外、只有共享库被复制进 device 的 testmethod/sh_lib-EL7-64bit」。其关于『build/clean 工程不会让库对当前 device 生效』是另一回事，未覆盖答案键要求的后果。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见可用答案键或 raw 直接反驳的臆造断言；未出现把 init()/setup()/execute() 当框架生命周期、也未称 UTM 工程应在 device 目录内或改参数会使 testflow 失效。对三种模板、参数类型、SMC_backgroundProcessing 等均有页面归属，故不扣分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,31 @@
+{
+  "task_id": "testflow-relation-001",
+  "decisions": [
+    {
+      "key_point_id": "kp6",
+      "issue": "draft 把原文“test method program returns a pass or fail of the test suite to the Testflow”改写成“先返回 suite，再由 suite 返回 testflow”，多了一个中间 hop。",
+      "decision": "align_with_quote",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.07_Test_Method_Reference/02.07.01.01_Test_Method_Program_Introduction.htm",
+          "quote": "The test method program in a test suite returns a pass or fail of the test suite to the Testflow according to the judgment results of the tests executed in the test method program."
+        }
+      ],
+      "rationale": "按原文改为直接返回 Testflow，去掉多余中间层。",
+      "applied": "keys/final/testflow-relation-001.json"
+    },
+    {
+      "key_point_id": "uncovered[0]/notes 6",
+      "issue": "draft 称 'test instance' 只出现在 100378/126293；但 126293 无该词，149866 有 'current test method instance'。",
+      "decision": "fix_evidence",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.14.01_CCTaddPAResultId.htm",
+          "quote": "Remembers the input PA result id to the current test method instance."
+        }
+      ],
+      "rationale": "保留“raw 未定义 test method 与 test instance 对照”的结论，但修正出处：149866 有 'current test method instance'，126293 无该词。accept[1] 同时把 equations 从 primary sets 中移出。",
+      "applied": "keys/final/testflow-relation-001.json"
+    }
+  ]
+}

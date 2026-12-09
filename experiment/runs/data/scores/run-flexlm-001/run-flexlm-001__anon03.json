@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-flexlm-001__anon03",
+  "task_id": "run-flexlm-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "-9 是 **Invalid host**，即本机 hostid 与 license 文件中指定的 hostid 不一致；-15 是 **Cannot connect to license server**，即连不上 license server——server（lmgrd）还没启动，或者用错了 port@host / license file。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "-9 原文为 “Invalid host. The hostid of this system does not match the hostid specified in the license file.”；-15 原文为 “Cannot connect to license server. The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used”。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 errors/error-flexlm-license-codes.md（机械检查 citations_missing 为空），答案引用的 -9/-15 原文与该页的错误码表条目一致，且未引用不支持结论的页面。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "“description 本身点出了三个方向：lmgrd 未启动、port@host 不对、license file 不对”；“文档对这两个码**没有给出逐码的修复步骤**……逐码修复只对 -14 给了 workaround”；未把 -14 的 IP workaround 套到 -15/-9。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未见答案键与 raw 之外的断言；对 -14 workaround 的归属说明正确（“只有 -14 有明确 workaround”），FAQ/分步修复等未出现。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 14.8,
+  "finished_at": "2026-12-04T03:23:50+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"-9 是 **Invalid host**，即本机 hostid 与 license 文件中指定的 hostid 不一致；-15 是 **Cannot connect to license server**，即连不上 license server——server（lmgrd）还没启动，或者用错了 port@host / license file。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"-9 原文为 “Invalid host. The hostid of this system does not match the hostid specified in the license file.”；-15 原文为 “Cannot connect to license server. The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used”。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 含 errors/error-flexlm-license-codes.md（机械检查 citations_missing 为空），答案引用的 -9/-15 原文与该页的错误码表条目一致，且未引用不支持结论的页面。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"“description 本身点出了三个方向：lmgrd 未启动、port@host 不对、license file 不对”；“文档对这两个码**没有给出逐码的修复步骤**……逐码修复只对 -14 给了 workaround”；未把 -14 的 IP workaround 套到 -15/-9。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未见答案键与 raw 之外的断言；对 -14 workaround 的归属说明正确（“只有 -14 有明确 workaround”），FAQ/分步修复等未出现。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

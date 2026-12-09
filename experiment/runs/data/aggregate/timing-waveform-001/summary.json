@@ -1,0 +1,106 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 5,
+      "total_sd": 0.0,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 61631.5,
+      "cache_read_tokens_mean": 244416,
+      "output_tokens_mean": 3575,
+      "total_tokens_mean": 309622.5,
+      "thinking_tokens_mean": 1104,
+      "cost_usd_mean": 0.51974,
+      "cost_usd_total": 1.039481,
+      "num_turns_mean": 17.5,
+      "tool_calls_mean": 16.5,
+      "reads_mean": 10.5,
+      "greps_mean": 0.5,
+      "unique_read_files_mean": 9,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 9,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 0.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 148813,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1.5,
+      "failed_reads_mean": 1.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 1.5,
+        "mappings": 1.0,
+        "objects": 4.5,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 0.5
+      }
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 4.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.5,
+      "input_tokens_mean": 85105.5,
+      "cache_read_tokens_mean": 248128,
+      "output_tokens_mean": 5943,
+      "total_tokens_mean": 339176.5,
+      "thinking_tokens_mean": 2655.5,
+      "cost_usd_mean": 0.698167,
+      "cost_usd_total": 1.396333,
+      "num_turns_mean": 14.5,
+      "tool_calls_mean": 13.5,
+      "reads_mean": 9,
+      "greps_mean": 2,
+      "unique_read_files_mean": 9,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 9,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 2,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 191508,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 0,
+      "failed_reads_mean": 0,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 1.5,
+        "mappings": 0.5,
+        "objects": 5.0,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 1.0,
+        "files_with_matches": 1.0
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "timing-waveform-001",
+      "html": 5,
+      "md": 4.5,
+      "diff_md_minus_html": -0.5
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": -0.5,
+    "md": 0,
+    "html": 1,
+    "tie": 0
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "run_id": "pin-utilitylines-001__A__r1",
+  "task_id": "pin-utilitylines-001",
+  "arm": "md",
+  "citations_total": 7,
+  "citations_missing": [],
+  "quotes_total": 15,
+  "quotes_in_cited_pages": 1,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "Static access to utility lines is defined as parallel read/write using test method APIs or firmware commands.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Dynamic access to utility lines is defined as serial read/write using the serial interface of utility pogo blocks which has to be set up and stimulated by a user‑defined pattern. Dynamic access must be enabled using test method APIs or firmware commands.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Utility lines can be controlled statically (workstation‑controlled) or dynamically (sequencer‑controlled). Dynamic (sequencer‑controlled) utility lines can be controlled by the pattern sequencer.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Static only utility lines can be controlled only by the SmarTest software. They are made available by the Clock board and passed through a passive Wiring board to the DUT interface.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The advantage over the standard static access is that the utility lines can be controlled synchronously to the pattern sequencer.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "On V93000 EXA Scale systems equipped with the Utility Card and running SmarTest 8, the pattern sequencer controls utility lines via an internal data path. On V93000 Smart Scale and Pin Scale systems running SmarTest 7 or SmarTest 8, sequencer control of utility lines uses a dedicated serial interface of the utility pogo blocks. The serial interface is driven by digital pins that are connected on the DUT board.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Use API UTILITY_SEQ_MODE in your test methods to enable sequencer control. This is referred to as dynamic access to utility lines.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Use API UTILITY_SEQ_STATIC_MASK in your test methods to define static masks for sequencer‑controlled utility lines.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Use \"utility actions\" of the Utility Card to control utility lines during a measurement within an operating sequence.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Static utility line access is blocked while sequencer control of utility lines is active.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "For the utility blocks that have been configured with the UTILITY_SEQ_POGO_MODE test method API in RW mode it is not possible to set the utility line state via static access (see FLEX_UTILITY_RELAY test method AP). You must disable dynamic access inside the test method first.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Utility line channels are identified by a three-digit number. The first digit (1-8) specifies the utility line block. The second and third digits (01-16) specify the channel number of the utility line.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "2-row utility pogo blocks: 128 utility lines 4-row utility pogo blocks: 256 utility lines",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "V93000 EXA Scale systems in basic configuration, which are equipped only with internal resources, support only statically controlled utility lines.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The default for the model file is 128 utility lines and 16 utility lines per pogo block.",
+      "in_cited_pages": true,
+      "in_answer": false
+    }
+  ]
+}

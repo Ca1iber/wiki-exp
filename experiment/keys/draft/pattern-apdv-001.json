@@ -1,0 +1,109 @@
+{
+  "task_id": "pattern-apdv-001",
+  "question": "`APDV` 命令的语法是什么？`cmd_No` 和 `vect_length` 参数分别表示什么？",
+  "scope": "仅限 APDV 命令参考页（02.06.02.02.02）及其直接相关的 TSTL、VDCP 与向量 setup 命令清单页：APDV 的语法、cmd_No/vect_length 参数含义、前置与后置条件。不涉及 Pattern Tool GUI 操作细节，也不涉及 APDV 与其他向量编辑命令（INGV/DELV/SPGV 等）的选型建议。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "APDV（APpenD Vectors）命令的作用是在 sequencer construct 的末尾追加向量。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The APDV (APpenD Vectors) command appends vectors at the end of a sequencer construct."
+    },
+    {
+      "id": "kp2",
+      "point": "APDV 的语法是 APDV {cmd_No}, {vect_length}，两个参数用逗号分隔。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "APDV { cmd_No }, { vect_length }"
+    },
+    {
+      "id": "kp3",
+      "point": "cmd_No 是标识 label 所属 port 的 sequencer 区中某条命令的编号，必须填所选 label 内一条 GENV 或 RPTV 指令的 command number。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "A number that identifies the command within the sequencer area of the port to which the label belongs. Enter the command number of a GENV or RPTV instruction within the selected label."
+    },
+    {
+      "id": "kp4",
+      "point": "vect_length 是要追加的向量个数，取 0 到 maximum vector length 之间的整数。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The number of vectors you wish to append. Enter an integer in the range 0 to the maximum vector length."
+    },
+    {
+      "id": "kp5",
+      "point": "前置条件：被追加的 construct 的 instruction 必须是 GENV、RPTV 或 MRPT。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The instruction of the construct must be GENV , RPTV , or MRPT ."
+    },
+    {
+      "id": "kp6",
+      "point": "前置条件：必须先用 TSTL 命令选中（激活）要编辑的 label，APDV 才能发出。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The APDV command can only be issued after a label has been selected for editing with the TSTL command."
+    },
+    {
+      "id": "kp7",
+      "point": "后置条件：追加出的向量需用 VDCP 命令写入合适的 physical waveform DC/DC power units，否则数据对 sequencer construct 无用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "To generate useful data for the sequencer construct, you must overwrite the appended vectors with appropriate physical waveform DC/DC power units."
+    }
+  ],
+  "accept": [
+    "把 APDV 解释为 append vectors / 在 sequencer construct 尾部增加向量",
+    "语法写作 APDV {cmd_No}, {vect_length}（花括号可有可无，但参数顺序与逗号必须是 cmd_No 在前、vect_length 在后）",
+    "cmd_No 说成「sequencer 区内指令编号」「所选 label 中 GENV/RPTV 的 command number」「指向 sequencer construct/指令行」，只要能对应到 sequencer area 中的命令编号即算",
+    "vect_length 说成「追加向量数」「向量长度」「0 到最大向量长度之间的整数」",
+    "前置条件写成「construct 内指令须为 GENV/RPTV/MRPT」「需 TSTL 激活 label」「需先选 label」等；只提 GENV/RPTV 也可接受（参数表原文如此，见 notes）",
+    "后置条件提到「追加后要用 VDCP 写入波形/DC-DC power units 才有用」",
+    "引用平行副本 02_System_reference/02.06_Command_Reference/02.06.07.02.01_APDV_-__APpenD_Vectors.htm 亦视为出处正确"
+  ],
+  "reject": [
+    "语法写成 APDV {vect_length}, {cmd_No}（参数顺序颠倒）或把两个参数写成可选方括号/省略某一参数",
+    "把 cmd_No 解释为 label 名、pattern 名、向量起始地址、向量个数或 port 号",
+    "把 vect_length 解释为字节数、波形个数、命令条数，或声称可为负数、可以超过 maximum vector length",
+    "声称 APDV 可以在任意 instruction（如 STVA、STOP）上使用",
+    "声称使用 APDV 不要求先用 TSTL 激活 label",
+    "声称 APDV 追加后无需再用 VDCP 写入数据即可直接使用",
+    "声称 APDV 会新建 label 或新建 port"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "语法（kp2）与两个参数含义（kp3、kp4）三项都对给 2；错一项给 1；语法错或参数含义基本错给 0。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "说明结论来自 APDV 命令参考页的 Syntax / Parameters / Predependencies 原文或逐字引用，而非泛泛描述，给 1。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用 APDV 页面（02.06.02.02.02 或其平行副本 02.06.07.02.01）且该页确实支持所引结论，给 1；只给无关页面不给分。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "前置条件（kp5 指令须为 GENV/RPTV/MRPT、kp6 须 TSTL 激活 label）与后置条件（kp7 须用 VDCP 覆盖追加向量）都提到给 1；缺一组给 0。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 cmd_No 是向量地址、vect_length 以字节计、APDV 不要求 TSTL、APDV 会自动生成有效波形数据）扣 1，最多扣 1。"
+    }
+  ],
+  "uncovered": [
+    "maximum vector length 的具体上限值/如何查询，文档未给出。",
+    "vect_length 取 0 时的实际效果，文档未说明（仅说允许 0）。",
+    "cmd_No 的编号起点（是否从 0 开始）及跨 port 的编号规则，文档只在 Example 中示例性地出现 SQPG 命令号，未给出编号规则定义。",
+    "MRPT 与参数说明的差异未解释：Predependencies 与 Errors 都允许/提及 MRPT，但 cmd_No 参数单元格只写 GENV 或 RPTV（见 notes）。",
+    "APDV 与 INGV/DELV/SPGV/CNGV 等其它向量编辑命令之间如何选型，raw 仅在 10543 给出一句描述，未覆盖操作选择建议。"
+  ],
+  "notes": "1) APDV 在 raw 中有两个平行副本：98313.htm（rel 02.06.02.02.02）与 98313_2.htm（rel 02.06.07.02.01），逐字节 diff 无差异，引用统一取 02.06.02.02.02 版本。2) 同一页内部措辞不完全一致：Predependencies 与 Errors 写 instruction 须为 GENV、RPTV 或 MRPT，而 Parameters 表的 cmd_No 单元格只写 'Enter the command number of a GENV or RPTV instruction'，未提 MRPT。本 key 按参数表原文写 kp3，按 Predependencies 原文写 kp5，并在 uncovered 记录该差异；不据此判为矛盾，也不惩罚只提 GENV/RPTV 的答案。3) 10543.htm（Managing sequencer constructs）把 APDV 一句话概括为 'Expands a sequencer construct'，与 APDV 页 'appends vectors at the end of a sequencer construct' 互补，不构成矛盾。4) APDV 页 Application 写 'Edit command in Pattern Tool.'，属工具归属信息，未单列 key point。5) 错误条件（No label has been activated for editing / command number 指向非 GENV、RPTV、MRPT / negative vector length / insufficient channel memory / insufficient disk space）在页内 Errors 一节，作为 kp5、kp6 的后果补充，未单列 key point。6) raw 中提及 APDV 的页面共 5 个文件：98313/98313_2（命令页）、104597（List of vector setup commands，仅目录链接）、10543（Managing sequencer constructs，一句描述）、105527（List of commands，仅目录链接）。"
+}

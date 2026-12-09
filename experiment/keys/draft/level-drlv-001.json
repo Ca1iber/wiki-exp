@@ -1,0 +1,193 @@
+{
+  "task_id": "level-drlv-001",
+  "question": "DRLV、RCLV、CLMP 分别设置哪类 level 资源？它们的参数如何指定 pin 和电平值？",
+  "scope": "仅限 raw 中 02.06 Command Reference 的 DRLV、RCLV、CLMP 三个命令页、Set fixed driver/receiver/clamping levels 说明页与 Level Setup Commands 总览页；回答这三类 fixed level 资源的对象、pinlist 写法与电平参数。其他 level 资源命令（TERM、PSLV、PSSR 等）的细节不在本题范围。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "每个 channel card 的通道包含 driver、dual level comparator、active load 和 clamps；level setup 正是给这些资源赋值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05_Level_Setup_Commands.htm",
+      "quote": "Each channel of a channel card includes a driver, a dual level comparator, an active load, and clamps."
+    },
+    {
+      "id": "kp2",
+      "point": "level setup 赋值的 level resources 包括 drive levels、compare levels、termination modes、load currents、clamp levels 和 power supply voltage。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05_Level_Setup_Commands.htm",
+      "quote": "you assign values to the following level resources: drive levels, compare levels, termination modes, load currents, clamp levels, and power supply voltage."
+    },
+    {
+      "id": "kp3",
+      "point": "DRLV（DRive LeVel）设置 driver amplifiers 的低电平和高电平电压，同一命令可为一个或多个 pin 设置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.89_DRLV__DRLV__-__DRive_LeVel.htm",
+      "quote": "The DRLV command defines the low and the high voltage levels for the driver amplifiers. You can set levels for one or more pins within the same command."
+    },
+    {
+      "id": "kp4",
+      "point": "DRLV 的电平参数 logic_0_level 与 logic_1_level 都是以 mV 为单位的整数，分别设定 drive amplifier 的低电平电压和高电平电压。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.89_DRLV__DRLV__-__DRive_LeVel.htm",
+      "quote": "An integer (in mV) which sets the low level voltage for the drive amplifier. logic_1_level An integer (in mV) which sets the high level voltage for the drive amplifier."
+    },
+    {
+      "id": "kp5",
+      "point": "DRLV 的 pinlist 写 pin 名，也可以包含此前由 DFGP 命令定义的 pin group；要包含多个 pin 时，名字之间用逗号分隔。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.89_DRLV__DRLV__-__DRive_LeVel.htm",
+      "quote": "The name of the pin or pins whose levels you want to set. This parameter can also include groups previously created by the DFGP (DeFine GrouP) command. If more than one pin is to be included, the names must be separated with a comma."
+    },
+    {
+      "id": "kp6",
+      "point": "DRLV 的 pinlist 中，符号 @ 设置或读取该 level set 中所有 input pin 的 drive levels；pinlist 可包含 I 和 IO 两种 pin 类型。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.89_DRLV__DRLV__-__DRive_LeVel.htm",
+      "quote": "The symbol @ sets or reads the drive levels of all input pins in the level set. You can include I and IO pin types in pinlist"
+    },
+    {
+      "id": "kp7",
+      "point": "DRLV 的 logic 0 与 logic 1 电平参数是可选的；如果省略这些参数，由固件插入适当的值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.01_Set_fixed_driver_levels.htm",
+      "quote": "The logic 0 and logic 1 parameters are optional. If you omit these parameters, the firmware inserts appropriate values."
+    },
+    {
+      "id": "kp8",
+      "point": "RCLV（ReCeive LeVel）设置 receive comparators 的 logic 1 和 logic 0 阈值电平，同一命令可为一个或多个 pin 设置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.204_RCLV__RCLV__-__ReCeive_LeVel.htm",
+      "quote": "The RCLV command defines the logic 1 and logic 0 threshold levels for the comparator. You can set levels for one or more pins within the same command."
+    },
+    {
+      "id": "kp9",
+      "point": "RCLV 的 logic_0_level 与 logic_1_level 是以 mV 为单位的整数，分别代表 comparator 区分 logic 0 与中间电平、logic 1 与中间电平的阈值点。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.204_RCLV__RCLV__-__ReCeive_LeVel.htm",
+      "quote": "An integer (in mV) which sets the logic 0 threshold level of the comparator. This parameter represents the point where the comparator distinguishes between logic 0 and an intermediate level. logic_1_level An integer (in mV) which sets the logic 1 threshold level of the comparator. This parameter represents the point where the comparator distinguishes between logic 1 and an intermediate level."
+    },
+    {
+      "id": "kp10",
+      "point": "RCLV 还可用 vth 参数给出 FAST comparator 的输出阈值，它是单一阈值（相对于高、低两个阈值而言），数值以 mV 定义。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.204_RCLV__RCLV__-__ReCeive_LeVel.htm",
+      "quote": "Output threshold for FAST comparator (single threshold as opposed to high and low). The expression must define a value in millivolts (mV)."
+    },
+    {
+      "id": "kp11",
+      "point": "RCLV 的 pinlist 写 pin 名，也可包含此前由 DFGP 定义的 pin group；多个 pin 用逗号分隔。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.204_RCLV__RCLV__-__ReCeive_LeVel.htm",
+      "quote": "The name of the pin or pins whose threshold level you want to set. This parameter can also include groups previously created by the command DFGP, DFGP? - (DeFine GrouP) . If more than one pin is to be included, the names must be separated with a comma."
+    },
+    {
+      "id": "kp12",
+      "point": "RCLV 的 pinlist 中，符号 @ 设置或读取所有 output pin 的阈值电平；pinlist 可包含 O 或 IO 类型的 pin。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.204_RCLV__RCLV__-__ReCeive_LeVel.htm",
+      "quote": "The symbol @ sets or reads the threshold levels for all output pins. You can include O or IO pins in pinlist"
+    },
+    {
+      "id": "kp13",
+      "point": "CLMP（CLaMP level）定义指定 pin 的低、高 clamp 电压电平，并对这些 pin 打开或关闭钳位；这些电平被并入所指定的 level set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.26_CLMP__CLMP__-__CLaMP_level.htm",
+      "quote": "The CLMP (CLaMP level) command defines the low and the high clamp voltage levels and switches the clamp on and off for the specified pins. These levels are included in the level set you specify."
+    },
+    {
+      "id": "kp14",
+      "point": "CLMP 的 low_clamp_level 与 high_clamp_level 都是以 mV 为单位的整数，分别设定低钳位电平和高钳位电平。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.26_CLMP__CLMP__-__CLaMP_level.htm",
+      "quote": "An integer (in mV) which sets the low clamp level. For the Pin Scale 800, the range is -1800 to 6800. At power-on this parameter assumes a default value of -250. high_clamp_level An integer (in mV) which sets the high clamp level."
+    },
+    {
+      "id": "kp15",
+      "point": "CLMP 的 pinlist 写要设置钳位的 pin 名，也可包含由 DFGP 定义的 pin group；多个 pin 用逗号分隔。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.26_CLMP__CLMP__-__CLaMP_level.htm",
+      "quote": "The name of the pins for which the clamp levels are to be set. This parameter can also include groups previously created by the DFGP (DeFine GrouP) command. If more than one pin is to be included, the names must be separated by a comma."
+    },
+    {
+      "id": "kp16",
+      "point": "CLMP 的 pinlist 中，符号 @ 指所有 pin；pinlist 可包含 O 和 IO 两种 pin 类型。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.26_CLMP__CLMP__-__CLaMP_level.htm",
+      "quote": "The symbol @ refers to all pins. You can include O and IO pin types in pinlist"
+    },
+    {
+      "id": "kp17",
+      "point": "DRLV 的第一个参数是 level set 编号；在该字段输入 ALL 可设置所有现有 level set，输入 PRM 则设置 primary level set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.89_DRLV__DRLV__-__DRive_LeVel.htm",
+      "quote": "Typing ALL in this field sets the levels for all existing level sets. Typing PRM sets the drive voltage levels for the primary level set."
+    },
+    {
+      "id": "kp18",
+      "point": "钳位电平除了用 CLMP，也可以用 TERM 命令设置（两者都能设置指定 pin 的低、高钳位电压）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.05.01.05.01.03_Set_fixed_clamping_levels.htm",
+      "quote": "To set the low and high voltage levels for the clamps of the specified pins you can use either the CLMP or the TERM command."
+    }
+  ],
+  "accept": [
+    "DRLV 称为 drive levels / 驱动电平；RCLV 称为 compare levels / comparator levels / receive levels / 比较器阈值；CLMP 称为 clamp levels / 钳位电平。",
+    "电平参数以 mV 的整数给出：DRLV 的 logic_0_level/logic_1_level，RCLV 的 logic_0_level/logic_1_level 或 vth，CLMP 的 low_clamp_level/high_clamp_level。",
+    "pinlist 可写 pin 名或 DFGP 定义的 pin group，多个用逗号分隔。",
+    "@ 的含义按命令不同：DRLV 为该 level set 中所有 input pins，RCLV 为所有 output pins，CLMP 为所有 pins（all pins）。",
+    "允许的 pin 类型：DRLV 可含 I/IO，RCLV 可含 O/IO，CLMP 可含 O/IO。",
+    "电平被并入指定的 level set；第一个参数可为 level set 编号，equation based 时可为 level_set_id（100000 * equation_set_no + 1000 * specset_no + level_set_no）。",
+    "RCLV/CLMP 的 ALL 表示所有现有 level set（文档写明 except level set 0），PRM 表示 primary level set。",
+    "RCLV 的 vth 与 logic_0_level 在语法中写成 [ vth | logic_0_level ] 的择一形式，vth 用于 FAST comparator 的单阈值。",
+    "CLMP 的 clamp_mode 取 ON 或 OFF；CLMP? 查询额外返回 clamp mode。",
+    "pinlist 位于语法末尾，写作 {(pinlist)}；电平参数按语法中的位置顺序给出。",
+    "支撑页面：三命令页（DRLV/RCLV/CLMP）、Set fixed driver/receiver/clamping levels 三页、Level Setup Commands 总览页。"
+  ],
+  "reject": [
+    "把 DRLV 说成设置 comparator 阈值，或把 RCLV 说成设置 driver 电平（对象对调）。",
+    "把 CLMP 说成设置 load current 或 power supply voltage（那属于其他 level 资源）。",
+    "声称三个命令都只能对一个 pin 设置，不能一次设置多个 pin。",
+    "声称 @ 在任何命令中都表示所有 pin（忽略 DRLV 只指 input pins、RCLV 只指 output pins 的限定）。",
+    "把电平参数的单位写成 V、mA 或 %。",
+    "声称 RCLV 或 CLMP 省略电平参数时固件会自动插入适当值（文档只对 DRLV 这样说明）。",
+    "把 v3h_level 当作仍然有效的第三电平参数（文档写 This parameter is no longer used）。",
+    "声称 pinlist 不能引用 DFGP 定义的 pin group。"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "三类命令与资源对应正确（DRLV=driver 低/高电平，RCLV=comparator logic 0/1 阈值，CLMP=clamp 低/高电平并开关钳位），且 pinlist 与电平参数的基本说法正确；主要看 kp3、kp8、kp13、kp4、kp9、kp14。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否给出命令页或 Set fixed ... levels 页中的具体参数说明/原文句子，而不是只报命令名或凭常识描述。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持该结论（例如说 DRLV 是 driver level 就引 DRLV 页；引错对象或引无关页不给分）。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否交代必要条件与后果：电平以 mV 整数给出；pinlist 可含 DFGP 组、逗号分隔；@ 的 input/output/all 限定；DRLV 省略 logic0/1 时由固件填值；CLMP 也可由 TERM 设置。对应 kp4、kp6、kp7、kp9、kp12、kp14、kp16、kp18。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 RCLV/CLMP 省略参数会自动填值、单位写成 V、@ 一律指所有 pin、v3h_level 仍有效、pinlist 不能引用 DFGP 组）扣 1 分，最多扣 1，总分下限 0。"
+    }
+  ],
+  "uncovered": [
+    "RCLV 省略 vth/logic_0_level/logic_1_level 时的行为：文档未说明。",
+    "CLMP 省略 clamp_mode 或 low_clamp_level/high_clamp_level 时的行为：文档未说明。",
+    "三命令语法中 pinlist 写作 {(pinlist)}，省略 pinlist 是否允许及其默认行为：文档未说明。",
+    "三命令的电平参数在语法中方括号标为可选，但只有 DRLV 的说明页交代省略后由固件插入适当值；RCLV/CLMP 未交代。",
+    "pinlist 能否混用其他方向类型（DRLV 只列 I/IO，RCLV/CLMP 只列 O/IO；是否允许别的类型）文档未覆盖。",
+    "equation based level setup 的其余机制（level_set_id 以外）不在本题三页范围内，未展开。",
+    "三命令互相之间是否存在优先级或覆盖关系（如先 DRLV 后 RCLV 是否互不影响）文档未覆盖。"
+  ],
+  "notes": "1) 三命令在 02.06_Command_Reference 下各有 topic 与 topic_2 两个重复副本（98577/98577_2、98717/98717_2、98505/98505_2），内容一致；本 key 的 quote 统一取 02.06.02.02.* 版本。2) 10637 总览把 level resources 列为 drive levels、compare levels、termination modes、load currents、clamp levels、power supply voltage；本题三命令对应 drive/compare/clamp，其余资源由别的命令负责，文档未在本题三页内逐一交叉声明，故只作背景（kp2）。3) 三命令页都注明在 equation based timing/level setup 下只修改 runtime 值、不改 level set 里的 setup 值；题目未问，未做成 key point。4) DRLV 的 range 参数说明后标 This parameter is currently not available，v3h_level 标 This parameter is no longer used；RCLV 的 range 同样标 currently not available；这些是参数限制的背景，未单列 key point。5) DRLV 页对 ALL 的措辞未带 (except level set 0)，而 RCLV/CLMP 写明 except level set 0；未判为矛盾，kp17 只陈述 DRLV 页原文，RCLV/CLMP 的口径写进 accept 并在 notes 保留差异。6) RCLV 语法写 [ vth | logic_0_level ]，vth 与 logic_0_level 是择一形式，此关系属语法层推断，故未作为 doc-fact key point，只在 accept 说明。7) Pin Scale 3600 的 clamps 需 std/fast mode 为 std 且 termination mode 为 OFF 或 A；Pin Scale 9G 无 clamps，设置 clamp levels 会被忽略；属硬件限制，未单列 key point，可作 bonus。8) CLMP 可用 TERM 设置；文档另有一句 Use the CLMP command if you want to set the clamps independently from the termination mode，可作为 CLMP 的选择理由，未单列 key point。9) kp11 的 quote 在 DFGP, DFGP? - (DeFine GrouP) 之后出现空格再句号，是 raw 中链接触发的标签边界；按校验器归一化文本原样保留，不改标点。10) DRLV/RCLV/CLMP 与 10637 所列 drive/compare/clamp 三类的对应关系，由各命令页的定义直接支持（kp3、kp8、kp13），不是从总览页推出。"
+}

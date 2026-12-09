@@ -1,0 +1,87 @@
+{
+  "run_id": "level-fixedflow-001__B__r2",
+  "task_id": "level-fixedflow-001",
+  "arm": "html",
+  "citations_total": 7,
+  "citations_missing": [],
+  "quotes_total": 15,
+  "quotes_in_cited_pages": 1,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "Before creating a level set, use the LSUS? query to determine the number of sets currently in use. You can then identify the new set using the next available number.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The LSUS (Level Sets USed) command sets the number of defined level sets to the given value.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "If you enter a level set number that is outside the used range of sets defined by the LSUS command, a new level set is created.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The command DRLV, DRLV? - (DRive LeVel) sets the low and high voltage levels of the driver amplifiers for the named pins or groups of pins. These voltages become part of the level set which you specify.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The command RCLV, RCLV? - (ReCeive LeVel) sets the logic 0 and logic 1 threshold levels of the receive comparators for any named pins or groups of pins. The levels will become part of the level set you specify.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The termination mode lets you set the: termination voltage for output pins termination to high or low driver levels for IO pins high and low clamp voltages for output and IO pins The command TERM, TERM? - (TERMination mode) defines the termination mode.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The CLMP (CLaMP level) command defines the low and the high clamp voltage levels and switches the clamp on and off for the specified pins. These levels are included in the level set you specify.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "To set the low and high voltage levels for the clamps of the specified pins you can use either the CLMP or the TERM command.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "Use the CLMP command if you want to set the clamps independently from the termination mode.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The commands associated with creating a level set are as follows: LSUS, LSUS? - (Level Sets USed) DRLV, DRLV? - (DRive LeVel) RCLV, RCLV? - (ReCeive LeVel) TERM, TERM? - (TERMination mode) CLMP, CLMP? - (CLaMP level) EQFC, EQFC? - (EQualization and Filter Configuration)",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The commands associated with creating a DPS set are as follows: DSUS, DSUS? - (Dps Sets USed) PSLV, PSLV? - (Power Supply LeVel)",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The fixed level setup commands specify the required driver amplifier and receiver comparator voltage levels, set termination modes, load currents, or the clamp voltage. They also define the device power supply (DPS) voltage levels.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The support for fixed level setups is discontinued with SmarTest version 7.4.1T. We recommend using the Equation based level setup for all releases of SmarTest 7.2 or higher versions.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The following example shows a levels file for a fixed level setup. hp93330,level,0.1 PSLV 1,-4.5,0.4,HIZ,10,(Vee) - set Power Supply LeVels DRLV 1,-1700,-950,(CP,D3,D0_NCET,MR,NCEP,P3,P2,P1,P0,S2,S1,S0)-set DRiver LeVels RCLV 1,-1300,-750,(NQ3,NQ2,NQ1,NQ0,NTC,Q3,Q2,Q1,Q0) - set ReCeiver LeVels TERM 1,a,-800,3000,4000,I5E3,I5E3,(Q0,Q1,Q2,Q3) - set TERMination mode",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The commands associated with creating a level set are as follows: LSUS, LSUS? - (Level Sets USed) DRLV, DRLV? - (DRive LeVel) RCLV, RCLV? - (ReCeive LeVel) TERM, TERM? - (TERMination mode) CLMP, CLMP? - (CLaMP level) EQFC, EQFC? - (EQualization and Filter Configuration)",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-parallelconcurrent-001__anon02",
+  "task_id": "run-parallelconcurrent-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案把 multi-site 解释为「一次测试面对多个 site…可以串行、并行、半并行」，把 parallel 解释为「多个 site 同时执行同一个 test suite 的那种执行模式」，把 concurrent 解释为 CCT/CCF 下「多个 test suite 被合并进同一个 test group 并发执行」，并强调三者不在同一分类轴上、并非同义词；但 concurrent 的核心定义没有落到 raw 的「把独立 block 分配独立 port 同时测试」上，也遗漏了 multiport/port 机制，因此只算部分命中。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用 Testflow Properties 里 Site Control 的取值（PARALLEL/SERIAL/SEMIPARALLEL）、Controlling Multiple Sites 中关于 Allow Parallel 加 ON_FIRST_INVOCATION_BEGIN/END 才能实现真正并行，以及 post-test processing 仍串行的表述，并引出 MTPT 对 CCT 合并 test suite 的原文定义，说明了结论来源。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 共 10 条且无缺失，均指向 controlling-multiple-sites、testflow-properties-view、mtpt、cct-multiport-sequencer-synchronizer-api 等与结论相关的页面，可支持并行/站点模式与 CCT 合并 test suite 的说法；但机械检查显示 19 条引用句在所引页面中命中 0 条，且 concurrent 定义未引 CSCT/multiport 定义页，支持力度有限。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案仅提到「并行下 post-test processing 仍串行」和「multi-site 可 SERIAL/PARALLEL/SEMIPARALLEL」，未说明 multi-site 需足够硬件资源、PSTE/PALS 配置与 site 1 配置共享、semi-parallel 是模拟资源不足时的折中、concurrent 需独立 port/资源，以及 concurrent 可叠加 multi-site 并把时间压缩到最长路径等前置与后果。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案主动承认「wiki 没有一页把 parallel / concurrent / multi-site 三者并排定义和对比」，并把跨页归纳标为推断；其「concurrent 单位是 test suite」有 MTPT/CCF 原文（kp16）可支撑，未见答案键与 raw 都没有的编造断言。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 28.3,
+  "finished_at": "2026-12-07T03:32:40+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案把 multi-site 解释为「一次测试面对多个 site…可以串行、并行、半并行」，把 parallel 解释为「多个 site 同时执行同一个 test suite 的那种执行模式」，把 concurrent 解释为 CCT/CCF 下「多个 test suite 被合并进同一个 test group 并发执行」，并强调三者不在同一分类轴上、并非同义词；但 concurrent 的核心定义没有落到 raw 的「把独立 block 分配独立 port 同时测试」上，也遗漏了 multiport/port 机制，因此只算部分命中。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用 Testflow Properties 里 Site Control 的取值（PARALLEL/SERIAL/SEMIPARALLEL）、Controlling Multiple Sites 中关于 Allow Parallel 加 ON_FIRST_INVOCATION_BEGIN/END 才能实现真正并行，以及 post-test processing 仍串行的表述，并引出 MTPT 对 CCT 合并 test suite 的原文定义，说明了结论来源。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 共 10 条且无缺失，均指向 controlling-multiple-sites、testflow-properties-view、mtpt、cct-multiport-sequencer-synchronizer-api 等与结论相关的页面，可支持并行/站点模式与 CCT 合并 test suite 的说法；但机械检查显示 19 条引用句在所引页面中命中 0 条，且 concurrent 定义未引 CSCT/multiport 定义页，支持力度有限。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案仅提到「并行下 post-test processing 仍串行」和「multi-site 可 SERIAL/PARALLEL/SEMIPARALLEL」，未说明 multi-site 需足够硬件资源、PSTE/PALS 配置与 site 1 配置共享、semi-parallel 是模拟资源不足时的折中、concurrent 需独立 port/资源，以及 concurrent 可叠加 multi-site 并把时间压缩到最长路径等前置与后果。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案主动承认「wiki 没有一页把 parallel / concurrent / multi-site 三者并排定义和对比」，并把跨页归纳标为推断；其「concurrent 单位是 test suite」有 MTPT/CCF 原文（kp16）可支撑，未见答案键与 raw 都没有的编造断言。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

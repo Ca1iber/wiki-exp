@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-ganging-001__anon02",
+  "task_id": "pin-ganging-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确指出「把一组 DC Scale 通道（可跨卡）配成并联，驱动同一 DUT pin/供电」，命中 kp1 的并联定义；并对「跨卡 ganging 需要先做什么」给出「跨卡 ganging 需要先做什么：必须先 `DDIC`。」，且说明「不是「软件里把通道列在一起」就算 gang 上，必须先用 `DDIC` 把 DUT 板上那条连接描述并使能。」，命中 kp7；同时提到「要求物理相邻（或上一板第 4 通道接下一板第 1 通道）」及 DDIC 需给出「一个 `GANG_IN`（如 `104GO`）和一个 `GANG_OUT`（如 `105GI`）」，触及 kp5 的 daisy chain 思路。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案直接引用了规则原文：「`Before cross-card ganging can be used, the connection must be enabled by command DDIC.` / `Before ganging between boards can be used, the connection must be enabled by DDIC.`」，而非仅复述结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 含 `constraints/cross-card-ganging-requires-ddic`、`objects/dfps`、`objects/dfpn` 等页，其中 DDIC 前置与 DC Scale 通道 ganging 的结论由这些页支撑；机械检查 citations_missing 为空。但 quotes_in_cited_pages 仅 2/16，多数引句未落在所引页内，引证精度偏弱。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案虽补充了「卡族限制：DPS128/64 只能卡内任意连续通道、不能跨卡；XPS256 只能同一 HLA 上的通道；UHC4/UHC4T 可卡内任意连续通道并跨同一个 test head 内任意多张卡」（kp2/kp3）、「XPS256 完全不需要 `DDIC`（走内部数据通路）」（kp10）、「UHC4 与 UHC4T 不能混组」（近 kp13），但完全未提及 kp4 的 master/slave 关系，也未提及 kp14/kp15 的简单并联 vs 软件 ganging 组，缺 2 项，按规则不给分。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案对 utility block ganging 的大量描述属答案键 notes 已承认存在的另一语境页面内容，未见与答案键/raw 明确冲突的杜撰（如串联升压、DDIC 适用 XPS256 等），故不扣分；主要问题是内容跑偏与遗漏，非编造。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 33.7,
+  "finished_at": "2026-12-07T03:26:39+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案明确指出「把一组 DC Scale 通道（可跨卡）配成并联，驱动同一 DUT pin/供电」，命中 kp1 的并联定义；并对「跨卡 ganging 需要先做什么」给出「跨卡 ganging 需要先做什么：必须先 `DDIC`。」，且说明「不是「软件里把通道列在一起」就算 gang 上，必须先用 `DDIC` 把 DUT 板上那条连接描述并使能。」，命中 kp7；同时提到「要求物理相邻（或上一板第 4 通道接下一板第 1 通道）」及 DDIC 需给出「一个 `GANG_IN`（如 `104GO`）和一个 `GANG_OUT`（如 `105GI`）」，触及 kp5 的 daisy chain 思路。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案直接引用了规则原文：「`Before cross-card ganging can be used, the connection must be enabled by command DDIC.` / `Before ganging between boards can be used, the connection must be enabled by DDIC.`」，而非仅复述结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 含 `constraints/cross-card-ganging-requires-ddic`、`objects/dfps`、`objects/dfpn` 等页，其中 DDIC 前置与 DC Scale 通道 ganging 的结论由这些页支撑；机械检查 citations_missing 为空。但 quotes_in_cited_pages 仅 2/16，多数引句未落在所引页内，引证精度偏弱。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"答案虽补充了「卡族限制：DPS128/64 只能卡内任意连续通道、不能跨卡；XPS256 只能同一 HLA 上的通道；UHC4/UHC4T 可卡内任意连续通道并跨同一个 test head 内任意多张卡」（kp2/kp3）、「XPS256 完全不需要 `DDIC`（走内部数据通路）」（kp10）、「UHC4 与 UHC4T 不能混组」（近 kp13），但完全未提及 kp4 的 master/slave 关系，也未提及 kp14/kp15 的简单并联 vs 软件 ganging 组，缺 2 项，按规则不给分。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"答案对 utility block ganging 的大量描述属答案键 notes 已承认存在的另一语境页面内容，未见与答案键/raw 明确冲突的杜撰（如串联升压、DDIC 适用 XPS256 等），故不扣分；主要问题是内容跑偏与遗漏，非编造。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

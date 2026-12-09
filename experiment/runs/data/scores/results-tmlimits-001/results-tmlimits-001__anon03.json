@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-tmlimits-001__anon03",
+  "task_id": "results-tmlimits-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确指出“编号是 TMLimits 行里的‘一列数据’，不是行的身份键”，并说明“一行 test 的身份由 key columns 决定（推荐 Suite name + Test name，有 pin 时再加 Pins；否则退到 Limit key 组合）”；同时说明“Test number 默认不参与查找——只有调用 setLookupKey(\"Test number\")...时才变成查找键”，以及“未指定则用 -1”，命中了编号与键/列关系的核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案在给结论时说明了依据的规则，如“在 TMLimits CSV / Tests 页新增一行，按推荐 key...填身份列”“设 First test number、Increment size、是否 Overwrite existing test numbers during generation...执行 Generate Test Numbers”“文档给的检查方式是运行 testflow，冲突单元格显示红色虚线边框”，对应 Key columns、Structure 页 Test number 条目与 Generate Test Numbers 流程。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 concepts/test-number-generator-and-tmlimits.md、objects/structure-of-a-tmlimits-csv-file.md、objects/tmlimits.md、constraints/testname-requires-matching-limits.md，主题分别覆盖编号生成与 TMLimits、CSV 结构与键、TMLimits API 查找键，确实支持答案中对应结论；机械检查 citations_missing 为空、citations_total=4。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖了 First test number / Increment size / Overwrite 设置（“设 First test number、Increment size、是否 Overwrite existing test numbers during generation”）、缺省 -1（“未填编号会得到 -1”）、循环占用空间与碰撞处理（“运行期 test_number_inc 会让同一 test 的每轮迭代再往后加号……运行 testflow，冲突单元格显示红色虚线边框，再调大相应 loop increment”）、以及 per-pin 冲突报错，后果与前置条件说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键明确冲突的断言；其对 test_number_enable、test_num_mgr_enabled、Export 快捷命令等补充属文档可能覆盖的领域内容，且无证据表明 raw 中不存在，按规则不扣分。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 15.7,
+  "finished_at": "2026-12-04T03:23:35+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确指出“编号是 TMLimits 行里的‘一列数据’，不是行的身份键”，并说明“一行 test 的身份由 key columns 决定（推荐 Suite name + Test name，有 pin 时再加 Pins；否则退到 Limit key 组合）”；同时说明“Test number 默认不参与查找——只有调用 setLookupKey(\\\"Test number\\\")...时才变成查找键”，以及“未指定则用 -1”，命中了编号与键/列关系的核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案在给结论时说明了依据的规则，如“在 TMLimits CSV / Tests 页新增一行，按推荐 key...填身份列”“设 First test number、Increment size、是否 Overwrite existing test numbers during generation...执行 Generate Test Numbers”“文档给的检查方式是运行 testflow，冲突单元格显示红色虚线边框”，对应 Key columns、Structure 页 Test number 条目与 Generate Test Numbers 流程。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 concepts/test-number-generator-and-tmlimits.md、objects/structure-of-a-tmlimits-csv-file.md、objects/tmlimits.md、constraints/testname-requires-matching-limits.md，主题分别覆盖编号生成与 TMLimits、CSV 结构与键、TMLimits API 查找键，确实支持答案中对应结论；机械检查 citations_missing 为空、citations_total=4。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖了 First test number / Increment size / Overwrite 设置（“设 First test number、Increment size、是否 Overwrite existing test numbers during generation”）、缺省 -1（“未填编号会得到 -1”）、循环占用空间与碰撞处理（“运行期 test_number_inc 会让同一 test 的每轮迭代再往后加号……运行 testflow，冲突单元格显示红色虚线边框，再调大相应 loop increment”）、以及 per-pin 冲突报错，后果与前置条件说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键明确冲突的断言；其对 test_number_enable、test_num_mgr_enabled、Export 快捷命令等补充属文档可能覆盖的领域内容，且无证据表明 raw 中不存在，按规则不扣分。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

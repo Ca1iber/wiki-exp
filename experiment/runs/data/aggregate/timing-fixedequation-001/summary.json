@@ -1,0 +1,105 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 4.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.5,
+      "input_tokens_mean": 70329,
+      "cache_read_tokens_mean": 312192,
+      "output_tokens_mean": 5180,
+      "total_tokens_mean": 387701,
+      "thinking_tokens_mean": 1685.5,
+      "cost_usd_mean": 0.637241,
+      "cost_usd_total": 1.274482,
+      "num_turns_mean": 16.5,
+      "tool_calls_mean": 15.5,
+      "reads_mean": 12,
+      "greps_mean": 0,
+      "unique_read_files_mean": 9.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0.5,
+      "wiki_reads_mean": 10,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 0,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 168415.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 2,
+      "failed_reads_mean": 2,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 2.0,
+        "constraints": 0.5,
+        "mappings": 1.0,
+        "objects": 4.0,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {}
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 5,
+      "total_sd": 0.0,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 115616,
+      "cache_read_tokens_mean": 588992,
+      "output_tokens_mean": 8659,
+      "total_tokens_mean": 713267,
+      "thinking_tokens_mean": 4665,
+      "cost_usd_mean": 1.089051,
+      "cost_usd_total": 2.178102,
+      "num_turns_mean": 23,
+      "tool_calls_mean": 22,
+      "reads_mean": 13.5,
+      "greps_mean": 3.5,
+      "unique_read_files_mean": 11.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 11.5,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 1,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 267334,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 2,
+      "failed_reads_mean": 2,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 2.0,
+        "mappings": 1.0,
+        "objects": 6.5,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 1.0,
+        "files_with_matches": 2.5
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "timing-fixedequation-001",
+      "html": 4.5,
+      "md": 5,
+      "diff_md_minus_html": 0.5
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": 0.5,
+    "md": 1,
+    "html": 0,
+    "tie": 0
+  }
+}

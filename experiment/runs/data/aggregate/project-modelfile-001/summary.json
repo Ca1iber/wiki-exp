@@ -1,0 +1,99 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 4.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.5,
+      "input_tokens_mean": 7564.5,
+      "cache_read_tokens_mean": 11456,
+      "output_tokens_mean": 1336.5,
+      "total_tokens_mean": 20357,
+      "thinking_tokens_mean": 134.5,
+      "cost_usd_mean": 0.076963,
+      "cost_usd_total": 0.153926,
+      "num_turns_mean": 4.5,
+      "tool_calls_mean": 3.5,
+      "reads_mean": 2.5,
+      "greps_mean": 0.5,
+      "unique_read_files_mean": 2,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 2,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 0.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 13255.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 0.5,
+      "failed_reads_mean": 0.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "errors": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 0.5
+      }
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 4.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0.5,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 15085,
+      "cache_read_tokens_mean": 30976,
+      "output_tokens_mean": 1487,
+      "total_tokens_mean": 47548,
+      "thinking_tokens_mean": 376,
+      "cost_usd_mean": 0.128088,
+      "cost_usd_total": 0.256176,
+      "num_turns_mean": 5.5,
+      "tool_calls_mean": 4.5,
+      "reads_mean": 2.5,
+      "greps_mean": 0.5,
+      "unique_read_files_mean": 2,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 2,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 0,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 27990,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 0.5,
+      "failed_reads_mean": 0.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "errors": 1.0
+      },
+      "grep_modes_mean": {
+        "files_with_matches": 0.5
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "project-modelfile-001",
+      "html": 4.5,
+      "md": 4.5,
+      "diff_md_minus_html": 0.0
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": 0.0,
+    "md": 0,
+    "html": 0,
+    "tie": 1
+  }
+}

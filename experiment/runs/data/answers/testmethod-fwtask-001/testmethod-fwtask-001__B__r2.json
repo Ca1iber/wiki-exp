@@ -1,0 +1,89 @@
+{
+  "run_id": "testmethod-fwtask-001__B__r2",
+  "task_id": "testmethod-fwtask-001",
+  "trace": "步骤 1：先读 `index.md`，在「阶段」里定位到 [[stages/testmethod.md]]，并在「概念」里看到 [[concepts/command-reference.md]]（firmware 命令参考的组织与语法约定）。用 Grep 在整库搜 `FW_TASK`，命中阶段页、映射页、概念页和一整套对象页。\n\n步骤 2：读了 [[stages/testmethod.md]]，得到「test method 阶段 L1 文档未覆盖，firmware 访问入口是 L2 的 `FW_TASK`，并与 `BEGIN_EXTENSION`/`END_EXTENSION` 配对」以及 `02.07.03.10` 的示例。再读专门的 [[objects/fw-task.md]]，拿到逐字语法节：三个重载、三张参数表、`FWTASK_STATUS` 返回值、四个示例、头文件、版本。读 [[objects/begin-extension.md]] 确认 extension block 的约束（先 `FLUSH`、块内只放 `FW_TASK`/自建函数、多 site 用带 `sites` 的 `BEGIN_EXTENSION`）。用 [[mappings/mapping-testmethod.md]] 第 11 节和 [[concepts/command-reference.md]] 补三条下发通道的对照，以及「优先 SmartRDI/Testmethod API」的推荐。\n\n步骤 3：页面间没有实质冲突。唯一差异是示例里 `DFCM` 命令串的尾部字段不同（testmethod 页为 `...,5,NGNG,(CP)`，begin-extension 页为 `...,5,I,0,PPNP,(CP)`），两处都标注逐字取自各自源文档；本答案只用它说明「firmware command 作为字符串传入 `FW_TASK`」，不引用具体字段语义。层级上，对象页标 `layer: L2`，与阶段页「入口在 L2，不是 L1」一致。",
+  "final_answer": "**入口：`FW_TASK`。** 在 test method 里执行 firmware command，唯一入口是 L2 的 C++ API `FW_TASK`（test method API，定义在 `/opt/hp93000/soc/prod_com/include/MAPI/Extension.h`）。它通常与 `BEGIN_EXTENSION` / `END_EXTENSION` 一起使用：这两个 API 围出一个 extension block，块内放一个或多个 `FW_TASK`，由 `FW_TASK` 把 firmware 命令下发到 firmware 层、直接访问系统硬件，并在命令有返回时接回输出。文档把「从 test method 执行 firmware command」的细节明确落到这三者（`02.07.03.10`）。\n\n**`FW_TASK` 的三种重载（用法）**\n\n| 用途 | 语法 |\n|---|---|\n| setting（设置命令） | `FWTASK_STATUS FW_TASK(const STRING& command);` |\n| query（查询命令，取应答） | `FWTASK_STATUS FW_TASK(const STRING& command, STRING& answer);` |\n| 取二进制数据 | `FWTASK_STATUS FW_TASK(const STRING& command, FW_ResultData & resultdata);` |\n\n**参数**\n\n- `command`（I）：命令字符串，可含一条或多条命令。每条/多条命令之间用换行 `\\n` 或分号 `;` 分隔；**即使只有一条命令，也必须以 `\\n` 或 `;` 结尾**。多条命令可以合并进一个 `command` 字符串。\n- `answer`（O）：firmware 命令的应答字符串，**最大 1 MB**，超过会触发 system error。\n- `resultdata`（O）：已存在的 `FW_ResultData` 对象引用，函数把检索到的数据填进去。该对象含三项：`Answer`（不含二进制数据部分的应答字符串，String）、`BinaryDataLength`（数据长度，unsigned int）、`BinaryData`（数据，char*）。\n\n**返回值（`FWTASK_STATUS`）**：`FW_PASSED`（命令成功执行）、`FW_WARNING`（MCD 产生警告并输出到 report window，需确认警告内容并可能修改 test method）、`FW_BREAK`（固件执行期间发生 break；按 SmarTest 主菜单 Break 后 break 信号送 MCD、数字 sequencer 进入 `BRK`、硬件停止而数字通道继续输出 break vectors，随后控制返回 test method 继续执行）。若因上述以外原因失败则发生 error，**test method 执行中止**（程序在此终止）；report window 会输出两类消息：`ENABLE_ERROR_MESSAGE` 激活的 test method 错误消息，以及 MCD 产生的消息。\n\n**典型用法**\n\n- 设置：`FW_TASK(\"UTOT 1, 65535, 12345\\n\");`\n- 查询：`STRING answer; if (FW_TASK(\"DFPS?(@)\\n\", answer) == FW_PASSED) { ... }`\n- 取二进制数据：依次 `DPSE ...`、`PSST ON`、`PSEE ...`，最后 `FW_TASK(\"PSER? 1,pval\", data);`，再从 `data.Answer` / `data.BinaryDataLength` / `data.BinaryData` 取结果。FFCI? 取二进制数据也必须用 `FW_ResultData` 这个重载。\n- trace/MCDLog：`FW_TASK(\"DIAG 2\")` 开启、`FW_TASK(\"DIAG -2\")` 关闭，并用 `NOOP` 经 `FW_TASK` 写注释；字符串内的引号须用反斜杠 `\\` 转义。\n- 典型块（`02.07.03.10` 示例）：\n  ```\n  STRING dfcm(\"DFCM ...\\n\");\n  STRING ptstq(\"PTST? ...\\n\");\n  BEGIN_EXTENSION();\n  FW_TASK(dfcm);\n  STRING answer;\n  FW_TASK(ptstq, answer);\n  END_EXTENSION();\n  ```\n\n**配套约束（extension block）**\n\n- **进入 block 前应先 `FLUSH`**：`ANALOG`、`ANALOG_STATUS`、`PRIMARY_STATUS`、`ROUTING_STATUS` 的 setup 数据存在缓存里，`FLUSH` 才把它们下载到硬件/MCD。\n- block 内只放 `FW_TASK`（一个或多个）和自己创建的函数，**不应放其他 test method API**；block 存在期间系统会临时关闭 test method 的 caching 机制，避免与 firmware 命令冲突。\n- **多 site**：在 first-invocation block 中应把 `FW_TASK` 包在**带 site 参数**的 `BEGIN_EXTENSION` / `END_EXTENSION` 之间，不要用不带参数的 `BEGIN_EXTENSION`；`BEGIN_EXTENSION(sites)` 把当前 enabled sites 设为 setup focus sites（如 `GET_ENABLED_SITES(enabled_sites); BEGIN_EXTENSION(enabled_sites);`，或用 `\"1110\"`、`ARRAY_I{1,2,3}` 指定子集）。\n\n**边界与对照**：`FW_TASK` 是在 **test method 内**执行 firmware command 的入口；在 **user procedure / 外部 C 程序** 里对应的是 `HpFwTask`（TPI，不自动处理 site focus）。同一批 firmware command 还可通过 `hpt` 工具或 SmarTest Work Center 的 Firmware view 下发。文档还建议：能用 SmartRDI Testmethod API 或普通 Testmethod API 时优先用它们，只有它们覆盖不到的低层控制才用 firmware command。",
+  "citations": [
+    "stages/testmethod.md",
+    "objects/fw-task.md",
+    "objects/begin-extension.md",
+    "mappings/mapping-testmethod.md",
+    "concepts/command-reference.md"
+  ],
+  "uncertainty": "- `FWTASK_STATUS` 的完整枚举 wiki 只列了 `FW_PASSED` / `FW_WARNING` / `FW_BREAK` 三项，是否还有其它枚举值 wiki 未覆盖。\n- `objects/fw-task.md` 的逐字语法节与 `stages/testmethod.md` 的示例中，`DFCM` 命令串尾部字段写法不同（`...,5,NGNG,(CP)` vs `...,5,I,0,PPNP,(CP)`）。两处都称逐字取自源文档，属文档内差异；本答案未使用该字段的语义，若需要确切命令格式需查 raw。\n- `FW_TASK` 能执行的具体 firmware command 全集不在本 wiki（指向 Command Reference 手册），wiki 未收录。",
+  "tool_calls": [
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\testmethod.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "FW_TASK",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "content",
+        "-n": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\fw-task.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-testmethod.md",
+        "offset": 260,
+        "limit": 90
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\command-reference.md",
+        "offset": 135,
+        "limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\begin-extension.md",
+        "offset": 120,
+        "limit": 115
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by exploring the working directory and reading index.md.",
+    "The question: \"在 test method 中执行 firmware command 的入口是什么？`FW_TASK` 的用法和参数是什么？\"\n\nLet me read stages/testmethod.md, and search for FW_TASK.",
+    "The dedicated page objects/fw-task.md seems to contain the full FW_TASK API details (syntax, parameters, return value). Let me read it. Also mappings/mapping-testmethod.md section 11 likely has details. Let me read objects/fw-task.md fully (about 300 lines).",
+    "I have good coverage. Also could check concepts/command-reference.md around line 156 for context on FW_TASK usage as command channel. Let me read that portion to add context, and maybe begin-extension.md for FLUSH context. Actually the testmethod page already covers. Let me quickly view command-reference.md around line 140-170.",
+    "Now I have enough. Compose answer per format.\n\nAnswer structure:\n- 入口: FW_TASK (test method API, L2), C++ API; paired with BEGIN_EXTENSION/END_EXTENSION (extension block). Header Extension.h. Also mention that in test method, firmware commands enter through FW_TASK; contrasts with HpFwTask for user procedure/TPI; and hpt/Firmware view alternatives.\n- FW_TASK usage and params: three overloads syntax; parameters command (I, string, newline/semicolon, multiple commands combined), answer (O, max 1MB), resultdata (FW_ResultData with Answer, BinaryDataLength, BinaryData); return FWTASK_STATUS enumerators FW_PASSED, FW_WARNING, FW_BREAK, error aborts.\n- Usage: examples; FLUSH before extension block; block only FW_TASK and own functions; multisite use BEGIN_EXTENSION(enabled_sites) with site params; caching temporarily disabled.\n- Also mention recommendation: SmartRDI/Testmethod API preferred; firmware only when needed.\n\nCite pages: stages/testmethod.md, objects/fw-task.md, objects/begin-extension.md, mappings/mapping-testmethod.md, concepts/command-reference.md.\n\nUncertainty: dedicated page says FW_ResultData introduced in 7.1.0, header. Answer max 1MB. No conflict. Wiki doesn't cover FWTASK_STATUS enum's full list (only 3). Note \"layer: L2\" in object page vs stage says L2. Also possibly version differences DFCM example differences between pages (testmethod page has DFCM 1,4000,50,-1.0,1.00,4000,5,NGNG,(CP) vs begin-extension page DFCM 1,4000,50,-1.00,1.00,4000,5,I,0,PPNP,(CP)). That's document inconsistency, minor. Mention in uncertain? Could mention as minor difference; not needed but it's a genuine variance. Also mapping says L3 is HpFwTask.\n\nLet me write concisely."
+  ],
+  "tool_result_chars": 103891
+}

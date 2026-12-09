@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-pact-001__anon03",
+  "task_id": "testflow-pact-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "PACT：『PACT 的作用是把指定 site 置成 ACTIVE 或 MASKED』『每执行一次 PACT，所有 site 的结果都会被 reset』『site 是一个整数』『字符串由 0/1 组成』『ALL 指所有已配置、且可用于测试的 site』；SVLR：『把一个 base (spec) variable 设成给定值，并重算 timing 或 levels』『值必须落在给定 spec set 的 min / max 范围内』『不改变 spec 变量在 setup 文件里的值——改的只是运行期值』『spec_type：LEV = levels，TIM = timing』『SVLR {spec_type}, {equation_set_no}, {specset_no}, {\"spec_name\"}, {value} [,(pinlist)]』。两组核心结论齐全。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案直接引用文档原文说明依据，如『原文说：「With this command you configure setups of those sites that have the setup focus: For more information, see also: PSFC, PSFC?」』以及『## Application 只有一句——The assign value node in the testflow.』，并交代了原文 Note 关于 tpi 与 reset 的表述，而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 objects/pact.md、objects/svlr.md、objects/psfc.md、mappings/mapping-testflow.md、stages/testflow.md；机械检查 citations_missing 为空、citations_total=5，且答案正文引用这些页面（PACT/SVLR 命令页对应内容、PSFC 的 setup focus、mapping 页 SVLR 归属），确实支撑其结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "说清 PACT『每执行一次 PACT，所有 site 的结果都会被 reset……即使命令里只指定了一个 site』；给出使用场景『testflow 执行时——当 test suite 被要求串行执行，或分支之后各 site 走不同执行路径时』；SVLR『新值在下一次 functional test 开始时生效，不是立刻』『不改变 spec 变量在 setup 文件里的值——改的只是运行期值』『连着改第二次，上一次的修改会被复位回 setup 值』。虽未逐字强调『改 spec 不改 level/timing 文件、永久修改须改 setup 文件』，但临时性与非永久性已交代，基本完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现答案键与 raw 均无据的断言：PACT 用 site 整数/ALL/0-1 串、reset 全部 site、tpi 建议、SVLR 无 site 参数靠 setup focus、LEV/TIM、min/max、next functional test 等均有原文依据；PSFC、status bit 10、multi-port scope 等细节属命令页补充内容，未见与答案键矛盾或明显编造。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.0,
+  "finished_at": "2026-12-08T01:58:28+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"PACT：『PACT 的作用是把指定 site 置成 ACTIVE 或 MASKED』『每执行一次 PACT，所有 site 的结果都会被 reset』『site 是一个整数』『字符串由 0/1 组成』『ALL 指所有已配置、且可用于测试的 site』；SVLR：『把一个 base (spec) variable 设成给定值，并重算 timing 或 levels』『值必须落在给定 spec set 的 min / max 范围内』『不改变 spec 变量在 setup 文件里的值——改的只是运行期值』『spec_type：LEV = levels，TIM = timing』『SVLR {spec_type}, {equation_set_no}, {specset_no}, {\\\"spec_name\\\"}, {value} [,(pinlist)]』。两组核心结论齐全。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案直接引用文档原文说明依据，如『原文说：「With this command you configure setups of those sites that have the setup focus: For more information, see also: PSFC, PSFC?」』以及『## Application 只有一句——The assign value node in the testflow.』，并交代了原文 Note 关于 tpi 与 reset 的表述，而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 objects/pact.md、objects/svlr.md、objects/psfc.md、mappings/mapping-testflow.md、stages/testflow.md；机械检查 citations_missing 为空、citations_total=5，且答案正文引用这些页面（PACT/SVLR 命令页对应内容、PSFC 的 setup focus、mapping 页 SVLR 归属），确实支撑其结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"说清 PACT『每执行一次 PACT，所有 site 的结果都会被 reset……即使命令里只指定了一个 site』；给出使用场景『testflow 执行时——当 test suite 被要求串行执行，或分支之后各 site 走不同执行路径时』；SVLR『新值在下一次 functional test 开始时生效，不是立刻』『不改变 spec 变量在 setup 文件里的值——改的只是运行期值』『连着改第二次，上一次的修改会被复位回 setup 值』。虽未逐字强调『改 spec 不改 level/timing 文件、永久修改须改 setup 文件』，但临时性与非永久性已交代，基本完整。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现答案键与 raw 均无据的断言：PACT 用 site 整数/ALL/0-1 串、reset 全部 site、tpi 建议、SVLR 无 site 参数靠 setup focus、LEV/TIM、min/max、next functional test 等均有原文依据；PSFC、status bit 10、multi-port scope 等细节属命令页补充内容，未见与答案键矛盾或明显编造。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

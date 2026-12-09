@@ -1,0 +1,116 @@
+{
+  "run_id": "run-sitefocus-001__A__r1",
+  "task_id": "run-sitefocus-001",
+  "trace": "步骤 1：先读 `index.md`，定位到多 site 控制的入口页 `concepts/controlling-multiple-sites.md`，以及它点名的 `objects/psfc.md`、`objects/pqfc.md`、`constraints/site-focus-required-before-command.md`。\n\n步骤 2：读了上述四页，得到 L1 firmware 层的两种 focus 语义：**setup focus 管「设置写到哪些 site」**（`PSFC` 设置，默认所有 site 都有），**query focus 管「查询读哪个 site」**（`PQFC` 设置，同一时刻只有一个 site，默认是 pin configuration 加载后的第一个可用 site）。另读 `objects/site-control-window.md` 补上 Focus 的 GUI 定义与默认值，读 `stages/run.md` 确认 firmware 层与 L2 层的边界。\n\n步骤 3：`controlling-multiple-sites.md`（L2 视角）与 `constraints/site-focus-required-before-command.md`（L1 视角）说法一致，没有冲突；两者都明确「不先设置 focus 会怎样」在文档里未覆盖，只给出默认值与推断。我按这一事实边界作答，不把推断写成文档事实。",
+  "final_answer": "结论先行：**同时测多个 site 时，firmware 的「设置」针对的是「拥有 setup focus 的那些 site」（可以是多个），「查询」针对的是「唯一拥有 query focus 的那个 site」。** 二者是两套独立机制，分别用 `PSFC` 和 `PQFC` 切换，默认值也各不相同。\n\n**1. 设置（setup）针对哪些 site**\n\n- firmware setup 命令只配置「拥有 setup focus」的 site；setup focus 由 `PSFC` 设置或取消，**默认所有 site 都拥有 setup focus**。\n- `PSFC {site|\"site_string\"|ALL}`：`site_string` 的每一位对应一个 site，`1` = 该 site 会被后续命令寻址，`0` = 不被寻址；`ALL` = 所有可用于测试的 site（使用 MCDIgnore 中被停用 channel 的 site 不算可用）。\n- 效果是「不在 setup focus 的 site，其 setup 数据不会被后续命令改动」——`PSFC \"11111110\"` 的例子就是取消最后一个 site 的 setup focus，之后该 site 的 setup 数据不变。\n- **重要例外**：并非所有 setup 命令都遵守 setup focus。timing 与 level 的 setup 命令遵守；**大多数 vector setup 命令不遵守**，但 `VECD`、`VECC` 是例外。所以「设置针对哪个 site」还取决于具体命令类型。\n\n**2. 查询（query）针对哪个 site**\n\n- firmware 查询只检索/显示**当前 query focus 的那一个 site** 的 setup 与 results；同一时刻只有一个 site 在 query focus。\n- query focus 由 `PQFC {site}` 设置（单个整数 site 号），`PQFC?` 查询当前值。\n- **默认值**：加载 pin configuration 后，query focus 被设为**第一个可用 site**，这可能不是 site 1（文档另一处描述为「第一个未列入 MCDIgnore 文件的 site」）。因此不显式设置时，查询读到的是这个默认 site，而不是你以为的 site 1。\n- 设置失败路径：目标 site 不可用时 `PQFC` 返回 warning 且 query focus 不变；该 site 的 pin 未全部由 `PALS` 分配 channel 时报 error。\n\n**3. 怎样切换**\n\n- setup focus：`PSFC {site|\"site_string\"|ALL}`；用 `PSFC?` 查当前值，加 `STR` 可强制返回 site string（用于检查是否有 site 不可用）。\n- query focus：`PQFC {site}`；用 `PQFC?` 查当前值。\n- GUI 侧等价入口是 Site Control window 的 focus 复选框（改变 query focus，同时会勾上 enable 与 active）；但文档建议 site control 通过 Site Control window 或 test method API 完成，**不要绕过它们随意直接下发 `PSFC`**——否则可能让 Site Control window 显示的 active 信息与实际不符，使本以为 inactive 的 site 被更新，甚至造成损坏。\n- `PQFC` 本身文档标注为实现 multisite 的 TPI 接口，建议用 tpi 调用而非直接下发该 firmware 命令。\n\n**4. 不先设置 focus 会怎样**\n\n- 不会「没有 focus」：setup focus **默认覆盖所有 site**，query focus **默认是第一个可用 site**。所以不显式设置时，设置会作用到全部（可用的）site，查询会读到默认那个 site。\n- 如果目标 site 恰好不在当前 setup focus 内，后果是**该 site 的 setup 数据不会被修改**（不是报错）；如果 query focus 不是目标 site，查询会**读到/显示另一个 site 的 setup 或结果**。\n- 但「未设定 site focus 就执行 site-dependent 命令会报什么错、得到什么结果」，**文档没有写**（`02.06.01.05` 与 Focus 节均未覆盖）。wiki 的**推断**是：focus 错时最可能表现为命令作用到非目标 site、或查询读到非目标 site 的数据，而**不一定报错**。\n- 另外，`02.06.01.05` 的表格说明并非所有命令都使用两种 focus；某条命令只受 setup focus、只受 query focus 或两者都受，需按该表逐命令确认。",
+  "citations": [
+    "concepts/controlling-multiple-sites.md",
+    "constraints/site-focus-required-before-command.md",
+    "objects/psfc.md",
+    "objects/pqfc.md",
+    "objects/site-control-window.md",
+    "stages/run.md"
+  ],
+  "uncertainty": "- 「不先设置 focus 就执行命令」的具体后果（报错还是静默作用到错误 site）文档未覆盖，页面只给了默认值与推断；需要上机或查 raw 的 `02.06.01.05_Site_dependent_firmware_commands.htm` 表格逐命令确认。\n- `PSFC` 的默认 setup focus 覆盖「所有 site」与「仅可用 site」的精确边界：页面说默认所有 site 拥有 setup focus，又说不可用 site 的 setup 状态不会被改变、`ALL` 只覆盖可用 site；两者不矛盾，但默认值对不可用 site 是否算「拥有 focus」未明确展开。\n- 具体哪些 query 命令受 query focus 约束，需以 `02.06.01.05` 的逐命令表格为准；本 wiki 只列了部分示例，未收录整张 119 行表。\n- 本文讨论的是 L1 firmware 层；L2 test method 侧的 `SET_TEST_FOCUS` / each site loop 语义不同（见 `controlling-multiple-sites.md`），不要混用。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\controlling-multiple-sites.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/controlling-multiple-sites*"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\controlling-multiple-sites.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/{psfc,pqfc,site-focus-required-before-command}.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\psfc.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\pqfc.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\constraints\\site-focus-required-before-command.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "query focus|setup focus|PSFC|PQFC",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "files_with_matches",
+        "head_limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\run.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-run.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\site-control-window.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by reading index.md in the working directory.",
+    "The question: \"同时测试多个 site 时，firmware 的查询和设置针对哪个 site？怎样切换？如果不先设置 focus 会怎样？\" — likely the page [[controlling-multiple-sites]]. Let me read it.",
+    "Let me find the file.",
+    "The question asks about firmware 的查询和设置针对哪个 site? 怎样切换? 如果不先设置 focus 会怎样? This is L1 firmware command side. The page mentions [[psfc]], [[pqfc]], [[site-focus-required-before-command]]. Let me read those pages.",
+    "Now I have core content. Let me also check if there's a page on \"The states of the sites\" or run page for site focus. The question mentions \"firmware 的查询和设置针对哪个 site？怎样切换？如果不先设置 focus 会怎样？\"\n\nKey points:\n- Setup (query? no) — firmware setup commands address sites with setup focus (PSFC), default all sites have setup focus. Firmware query commands address the single query-focused site (PQFC), default first available site after loading pin configuration, may not be site 1.\n- Switching: PSFC {site|\"site_string\"|ALL} for setup focus; PQFC {site} for query focus. Queries PSFC? / PQFC?.\n- If not setting focus: wiki explicitly says document does not cover what happens if executing without setting focus. It notes the inference that command may apply to non-target sites or query reads non-target data rather than error. Also the title constraint \"must set site focus before executing command\" but \"document un-covered\" the consequences. There's also default: default all sites have setup focus, query focus defaults to first available site.\n\nLet me double-check the constraint page's statement \"文档未覆盖：02.06.01.05 与 Focus 节没有写\"未设定 site focus 就执行命令\"会报什么错、得到什么结果。\" Good.\n\nLet me also check whether there is a \"run\" page or \"mapping-run\" that might add relevant info. But the answer can rely on these. Let me quickly check index-objects or run for additional context about PSTE, PACT? The question \"怎样切换\" could also include site control window. But firmware-level focus switching is PSFC/PQFC.\n\nLet me check the \"The states of the sites\" page maybe exists as an object. Search.",
+    "Let me check stages/run.md and objects/site-control-window.md for switching focus and default behavior.",
+    "This gives more context. The question is specific about firmware query/setup focus. Let me maybe also read mapping-run.md quickly for a synthesized view, and site-control-window for \"changing site in focus\". But the question likely is answered by the constraint page and psfc/pqfc. Let me check mapping-run for any additional nuance.",
+    "I have enough. But the question specifically asks \"同时测试多个 site 时，firmware 的查询和设置针对哪个 site？怎样切换？如果不先设置 focus 会怎样？\"\n\nNeed to distinguish \"查询\" (query) and \"设置\" (setup). The firmware commands: setup commands affect sites with setup focus (PSFC), query commands only the query-focused site (PQFC). Note that \"查询\" here could mean query commands (with \"?\" returning results) rather than \"query focus\". The constraint page says query site focus = commands only retrieve/display the setup and results of the current focus site.\n\nSwitch: PSFC {site|\"site_string\"|ALL} and PQFC {site}. Queries PSFC? / PQFC?.\n\nIf not setting focus: \n- Defaults: setup focus default all sites have setup focus; query focus after loading pin config defaults to first available site (may not be site 1).\n- The docs do not specify error/result of executing without setting focus. Constraint page: \"文档未覆盖：02.06.01.05 与 Focus 节没有写\"未设定 site focus 就执行命令\"会报什么错、得到什么结果。\"\n- Inference: focus wrong likely causes command to affect non-target site or query to read non-target data rather than error.\n- The constraint title says you \"must\" set site focus before executing; but because defaults cover, may not need explicit.\n- Also PSFC directly risky: site control window display inconsistent, might update sites thought inactive, damage.\n\nAlso the question \"针对哪个 site\" — Answer: setup commands target sites having setup focus (can be multiple); query commands target the single query-focused site. Default: all sites for setup; first available site for query.\n\nShould mention exceptions: not all setup commands honor setup focus; timing and level do; most vector setup commands do not (but VECD and VECC do). Query commands per 02.06.01.05 table.\n\nAlso PSFC string semantics: \"1\" addressed, \"0\" not; ALL = all available sites. PQFC sets single site.\n\nLet me also double check whether \"查询\" in the question means \"queries (setup data/results)\" not the \"query focus\". The wording: \"firmware 的查询和设置针对哪个 site？怎样切换？\" This maps exactly to the constraint page's two columns: Command site focus (setup focus) for \"设置\", Query site focus for \"查询\". Good.\n\nLet me also check site-control-window for changing focus via GUI, which may be relevant to \"怎样切换\". But maybe not necessary. However adding GUI mention could help. Let me quickly read relevant part.",
+    "I have enough. Now, need to write the answer with Trace, Final answer, citations, uncertainty.\n\nLet me carefully establish the facts:\n\nSetup focus:\n- Firmware setup commands address sites \"that have the setup focus\" (per PSFC page, and constraint page \"Command site focus（setup focus）：命令配置'拥有 setup focus 的 sites'的 setup。setup focus 由 PSFC 设置或取消；默认所有 sites 都有 setup focus。\")\n- PSFC syntax: PSFC {site|\"site_string\"|ALL}. site_string char per site, 1 = addressed, 0 = not. ALL = all available testing sites. PSFC? returns site_string or ALL; STR forces string.\n- DEFAULT: all sites have setup focus. So without setting, setup applies to all configured/available sites. Important: PSFC affected only available sites (not MCDIgnore channels).\n- Caveat: not all setup commands honor setup focus. timing and level setup commands do; most vector setup commands don't, but VECD and VECC do. So \"设置针对哪个 site\" depends on command type.\n\nQuery focus:\n- PQFC {site}; single site only. Query commands report \"the current setup and results of the site in focus\" (site-control-window Focus definition). Constraint page: \"Query site focus（query focus）：命令只检索/显示当前 focus 的 site 的 setup 与 results；同一时刻只有一个 site 在 focus。query focus 由 PQFC 定义。\"\n- Default: after pin configuration load, query focus = first available site, may not be site 1; \"The states of the sites\" describes default as first site with no channel listed in MCDIgnore. So without setting PQFC, queries go to that default site.\n- PQFC? queries current. PQFC on unavailable site → warning, focus unchanged. Error if not all pins assigned by PALS.\n\nSwitching:\n- PSFC for setup focus; PQFC for query focus; both queries via \"?\".\n- GUI alternative: Site Control window focus checkbox changes query focus (and enables/activates). But for firmware focus specifically: PSFC/PQFC. Also caution: PQFC implements TPI interface, should use tpi call; direct PSFC may desync Site Control display.\n\nIf not setting focus:\n- The docs do not specify error/outcome of executing site-dependent command without setting focus. Constraint page explicitly says \"文档未覆盖：02.06.01.05 与 Focus 节没有写'未设定 site focus 就执行命令'会报什么错、得到什么结果。\"\n- But there are defaults: setup focus defaults to all sites; query focus defaults to first available site. So \"不先设置\" doesn't mean no focus — defaults apply. Consequence: setup writes to all focused sites (could unintentionally overwrite/modify all sites), queries read/display the default query-focus site (which may not be the target, e.g. not site 1), so you may get another site's data without necessarily an error. Inference stated in wiki: \"focus 错时最可能的表现是命令作用到非目标 site、或查询读到非目标 site 的数据，而不是报错\".\n- Additional: PSFC/ALL only covers available sites; unavailable sites not changed. Also if target site not in setup focus, setup data of that site not changed (PSFC example says setup data of site with 0 won't be changed by subsequent commands). This is the direct \"effect of not in focus.\"\n- Also note: not all commands honor setup focus, so setting it doesn't guarantee isolation for vector commands.\n\nI should structure the final answer clearly:\n1. 结论先行: setup focus vs query focus.\n2. Setup: target = all sites with setup focus; default all; switch PSFC; semantics; exceptions.\n3. Query: target = single query-focus site; default first available; switch PQFC; semantics.\n4. 不先设置: defaults; effect; docs don't specify error; inference; caveat PSFC.\n\nCitations:\n- [[concepts/controlling-multiple-sites.md]] (relative path)\n- [[objects/psfc.md]]\n- [[objects/pqfc.md]]\n- [[constraints/site-focus-required-before-command.md]]\n- [[objects/site-control-window.md]]\n- maybe [[stages/run.md]]\n\nCitation format: [[页面相对路径 1]] — probably they want relative paths. I'll use e.g. [[concepts/controlling-multiple-sites.md]].\n\nUncertain: docs do not cover consequences of no focus; distinction of \"configured\" vs \"available\" for PSFC default: PSFC page says \"默认所有 site 都拥有 setup focus\"; ALL only available sites; and \"若某 site 使用在 MCDIgnore 文件中被停用的 channel，则该 site 不能用于测试\". Also note that \"configured sites\" vs \"available sites\" difference. I'll note uncertainty about whether default setup focus includes unavailable sites — PSFC says default all sites, but only available can be addressed? Actually PSFC page: \"默认所有 site 都拥有 setup focus\" and parameter: \"If some of the sites that are required to get the setup focus are not available... the setup status of these sites will not be changed.\" So it doesn't contradict.\n\nAlso uncertainty: whether \"查询命令\" all follow query focus — per 02.06.01.05 table which commands use query focus. The constraint page says \"表格中的命令并非都需要两种 focus\" and lists examples. So not every query command uses query focus. I should mention \"以 02.06.01.05 表格为准\" and that not all commands are site-dependent.\n\nAlso \"firmware 的查询\" could be interpreted as the `?` query form of setup commands, e.g. PSFC? / PQFC? vs query focus. But the question clearly pairs 查询 and 设置 with focus semantics. I'll mention both: 查询命令（受 query focus 约束的那些）针对 query focus site；查询 focus 本身用 PSFC?/PQFC?.\n\nLet me write in Chinese, concise but complete.\n\nAlso mention the multi-site API side as context? The question says \"firmware 的查询和设置\" so L1 focus. Could add a note that L2 test method uses each site loop / SET_TEST_FOCUS, but question is firmware. Keep brief maybe one line.\n\nLet me produce final.\n\nTrace steps:\n- Step 1: read index.md, saw concepts/controlling-multiple-sites and related psfc/pqfc/site-focus constraint.\n- Step 2: read those pages; got definitions and defaults.\n- Step 3: cross-check controlling-multiple-sites with constraint; no conflict; site-control-window provides Focus definition + default. Noted docs don't cover no-focus consequence.\n\nCitations include all.\n\nNow ensure output format strictly.\n\nPotential issue: \"引用\" should list relative paths. I'll use paths relative to working dir.\n\nLet me draft."
+  ],
+  "tool_result_chars": 137704
+}

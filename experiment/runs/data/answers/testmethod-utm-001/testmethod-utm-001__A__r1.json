@@ -1,0 +1,84 @@
+{
+  "run_id": "testmethod-utm-001__A__r1",
+  "task_id": "testmethod-utm-001",
+  "trace": "步骤 1:我读了 `index.md`,在「概念」区定位到 [[concepts/how-to-create-a-universal-test-method-class.md]](UTM 类的结构与生命周期),并在其 related 中找到 [[stages/testmethod.md]]、[[mappings/mapping-testmethod.md]]、[[objects/test-method-class.md]]、[[objects/universal-test-method-library.md]]。\n\n步骤 2:精读 concept 页,得到类成员表、`initialize()`/`run()`/`postParameterChange()`/`getComment()` 的调用时机、两段式 API 边界、executor 进程生命周期。再读 stage 页,其中的「生命周期一:定义」表格把四个成员函数的调用时机汇总成表格(比 concept 页多出 `getComment()` 的触发场景),并补充 `addParameter`/`addLimit` 语法与书写的头文件。mapping 页确认 `REGISTER_TESTMETHOD` 与 testflow 文件 `testmethod_class` 的对应关系。\n\n步骤 3:两页对 `initialize()` / `run()` / `postParameterChange()` 的调用频率陈述一致,无冲突;stage 页对 `getComment()` 补充了「New Run Node Wizard 的 Select Test Method 对话框打开并选中测试方法时」触发,我采信更具体的 stage 页。`objects/test-method-class.md` 与 `objects/universal-test-method-library.md` 基本是空骨架(「待补」),不提供额外事实。",
+  "final_answer": "UTM 类是一个**独立于 device 的纯 C++ 工程中的 C++ 类实现文件**,类固定派生自 `testmethod::TestMethod`,并在类定义末尾用 `REGISTER_TESTMETHOD(\"identifier\", class);` 注册,使其在 testflow 中以 `identifier` 出现。编译产物不是可执行程序,而是共享库 `lib<ProjectName>.so`。\n\n**结构(固定成员):**\n\n| 成员 | 必需 | 职责 |\n|---|---|---|\n| `initialize()` | 是 | 只用 `addParameter()` / `addLimit()` 定义对 testflow 暴露的参数与 limit 接口,其它 test method API 禁止使用 |\n| `run()` | 是 | 定义测试设置与测量;除 `addParameter`/`addLimit` 外的所有 test method API 只能在这里用 |\n| `postParameterChange(const std::string&)` | 否 | 参数值变化后的自定义检查;此函数内不能用 test method API |\n| `getComment()` | 是(按「always contains」表述) | 返回类的注释,显示在 New Run Node Wizard 的 Select Test Method 对话框 Info 区 |\n| `REGISTER_TESTMETHOD` | 是 | 注册宏,放类末尾,使类在 testflow 中可见 |\n\n参数类型可为 `int`、`double`、`string`、`PinString`、`SpecVariable`、`SpecValue`、`ContextPins`、`OptionList`、`FileString`。`addLimit` 只声明 test name,limit 默认 `NA`,值须在 testflow 里填。参数的定义顺序有语义:外部改值按该顺序生效,Properties view 也按该顺序显示。\n\n**生命周期(调用时机):**\n\n- `initialize()`:testflow 打开或新增 test method 时调用一次;已加载的 test method 被修改并重编译时调用一次;运行时每个 test suite 开始时调用一次。loop testflow 时只在第一次迭代调用;loop 单个 test suite 时每次迭代都调用;首次运行 loop testflow 时,被 bypass 的 test suite 也会调用。**它不是每个 site 调一次。**\n- `run()`:每个 test suite 执行期间,对每个 active site 调用一次。每次调用前 SmarTest 会把参数重置为默认值,所以不能假设参数值会保留到下一个 site。若不需要 per-site 处理,可用 `setStopSiteLoop()` 关掉后续 site 的调用。\n- `postParameterChange()`:testflow 打开/新增 test method 时一次;运行时由 `getParameter(...)` 或 `setValueAsString(...)` 改参数时;每个 test suite 开始时对每个已定义参数调用(在参数被重置为默认值之后)。注意 `initialize()` 会调用它**两次**:一次设默认值,一次设 Parameters page / Properties view 的值。\n- `getComment()`:在 Select Test Method 对话框打开并选中测试方法时调用。\n\n**进程生命周期:** UTM 有两个 test method executor 进程。第一个用于生产执行与调试,testflow 执行结束后**不终止**,因此代码里的 global/static 变量下次运行不会重新初始化;需要在 testflow 里插入 `initialize` 或 `download` 型 special test suite 来重置。第二个 executor 用于第一个被断点阻塞时跑单个 suite 或 Shmoo。另外,不能在一个 test method 里调用另一个 test method,但可以调用自己的 C/C++ 函数。\n\n**接口同步:** 增删参数并重新构建后,既有 testflow 文件不会失效,但 Properties view 会变灰(视图与代码不一致),点 `Inconsistency Check` 按代码更新即可。",
+  "citations": [
+    "concepts/how-to-create-a-universal-test-method-class.md",
+    "stages/testmethod.md",
+    "mappings/mapping-testmethod.md",
+    "objects/universal-test-method-library.md",
+    "objects/test-method-class.md"
+  ],
+  "uncertainty": "- wiki 未说明类的构造函数/析构函数何时被调用、类对象是否在多个 test suite 之间复用,以及向导生成模板的具体代码;concept 页明确标注这些文档未覆盖。\n- 类名与库名的具体规则(类名首字母须大写、工程名不得含点)属于构建/命名约束,wiki 记为文档事实但未上机验证(各页 `verified: doc-only`)。\n- `objects/test-method-class.md` 与 `objects/universal-test-method-library.md` 仍是未补全的骨架页,相关内容只能从 concept/stage 页获取。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "UTM|Universal Test Method|universal test",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "files_with_matches",
+        "-i": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\concepts\\how-to-create-a-universal-test-method-class.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\universal-test-method-library.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\testmethod.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "objects/test-method-class.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\test-method-class.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-testmethod.md",
+        "limit": 120
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Read the main concept page and related pages.",
+    "The main page is comprehensive. Let me also check stages/testmethod.md and objects/test-method-class.md, and context-pins maybe. Question asks about structure and lifecycle. Main page covers it. Let me check testmethod stage for cross-confirmation and test-method-class object page (which may not exist? index-objects has test-method-class?). Let's read stages/testmethod.md and mapping-testmethod.md maybe partially.\n\nLet me grep for \"test-method-class\" file existence.",
+    "Let me read objects/test-method-class.md briefly, and maybe mapping-testmethod.md for structure. Also check context-pins? Question is structure and lifecycle. Main page sufficient but let's confirm object page.",
+    "I have enough. Answer structure and lifecycle. Cite pages. Note no conflicts. Mention call frequencies. Mention getComment timing (from stage page, more detailed than concept page). Concept page says getComment \"always contains\" but no timing; stage page gives timing: New Run Node Wizard Select Test Method dialog. Good.\n\nAlso mention docs unverified, no constructor/destructor info (concept page says doc not covered).\n\nLet me produce answer in Chinese with required format."
+  ],
+  "tool_result_chars": 89512
+}

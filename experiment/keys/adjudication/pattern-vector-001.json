@@ -1,0 +1,39 @@
+{
+  "task_id": "pattern-vector-001",
+  "decisions": [
+    {
+      "key_point_id": "kp1",
+      "issue": "draft 把 label 与 pattern 说成无条件同义，且 source 超出 draft 自述 scope。",
+      "decision": "replace_with_definition",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.16.04.01_Definitions__Vector__Pattern__Burst__etc.htm",
+          "quote": "A label is the name of a pattern."
+        },
+        {
+          "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.16.04.01_Definitions__Vector__Pattern__Burst__etc.htm",
+          "quote": "In the context of the Pattern Debug Tool the terms label and vector label are often used as a synonym for pattern."
+        }
+      ],
+      "rationale": "改为 98855 的定义；synonym 只在 Pattern Debug Tool 语境成立，不再写成无条件同义。",
+      "applied": "keys/final/pattern-vector-001.json"
+    },
+    {
+      "key_point_id": "kp14",
+      "issue": "draft 称 pattern 是“顶层处理单元”、vector 是“最小单位”，与 raw 不符；10523 只说 basic processing unit，且 burst 由多个 main pattern 串成。",
+      "decision": "replace_with_doc_fact",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.16.04.01_Definitions__Vector__Pattern__Burst__etc.htm",
+          "quote": "A pattern is a sequence of vectors and sequencer instructions."
+        },
+        {
+          "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.16.04.01_Definitions__Vector__Pattern__Burst__etc.htm",
+          "quote": "A burst is a sequence of main patterns that are executed in series."
+        }
+      ],
+      "rationale": "去掉“顶层”和“最小单位”；pattern 按 98855 定义为 vector 与 sequencer instruction 的序列，burst 在其之上。",
+      "applied": "keys/final/pattern-vector-001.json"
+    }
+  ]
+}

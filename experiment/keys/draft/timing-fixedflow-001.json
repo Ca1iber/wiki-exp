@@ -1,0 +1,190 @@
+{
+  "task_id": "timing-fixedflow-001",
+  "question": "创建一个 fixed timing setup 的完整步骤是什么？各步骤用什么命令？",
+  "scope": "SmarTest 固件命令方式创建 fixed timing（固定 timing）setup 的步骤与命令：logical/physical waveform、break waveform、period、edge delay 及 waveform set/timing set 编号。不含 equation based timing 的数据组织与下载命令（EQSP/EQFS 等），不含 GUI Timing Setup Tool 的操作步骤，也不含具体 pin 型号（Pin Scale 800/3600/9G 等）的波形/边沿语法差异。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "fixed timing 中每个 setup 元素（如波形、某引脚和 timing set 的边沿位置）都通过单独调用固件命令来定义，而不是像 equation based timing 那样整块下载。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "There exists another type of timing, called fixed timing, where each single setup element, such as a waveform or the edge positions for one pin and timing set, is defined separately by calling a firmware command."
+    },
+    {
+      "id": "kp2",
+      "point": "在 fixed timing 中，period 和 edge delay 必须用常量指定。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "In fixed timing, periods and edge delays must be specified as constants."
+    },
+    {
+      "id": "kp3",
+      "point": "fixed timing 的 timing 数据组织在一个或多个 waveform set 中，每个 waveform set 用编号标识。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "timing data is organized in one or more waveform sets , which are identified by a number"
+    },
+    {
+      "id": "kp4",
+      "point": "每个 waveform set 包含一套 waveform shapes（physical 与 logical waveforms、device cycles）以及一个或多个 timing set，timing set 存放不同的边沿位置值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions."
+    },
+    {
+      "id": "kp5",
+      "point": "timing set 也用编号标识，该编号在其所属 waveform set 内计数。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Timing sets are also identified by a number, which counts the timing sets of one waveform set."
+    },
+    {
+      "id": "kp6",
+      "point": "四类数据的定义命令分别是：logical waveform 用 WFDS，physical waveform 用 WAVE，edge delay 用 ETDS，period 用 PCLK。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Thus, you can define logical waveforms with the WFDS command, physical waveforms with the WAVE command, edge delays with the ETDS command, and periods with the PCLK command."
+    },
+    {
+      "id": "kp7",
+      "point": "logical waveform 用 WFDS 在某个 waveform set 内定义。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.335_WFDS__WFDS__-__WaveForm_Definition_String.htm",
+      "quote": "The WFDS command defines a logical waveform within a waveform set (fixed timing)."
+    },
+    {
+      "id": "kp8",
+      "point": "logical waveform 也可以改用 WFDF 定义，但 WFDF 最多支持 6 个边沿。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.334_WFDF__WFDF__-__WaveForm_DeFinition.htm",
+      "quote": "The WFDF command defines a logical waveform with at most 6 edges within a waveform set (fixed timing)."
+    },
+    {
+      "id": "kp9",
+      "point": "WAVE 通过为某个 logical waveform 的数据参数指定取值并分配 physical waveform index，来定义 physical waveform。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.333_WAVE__WAVE__-__WAVEform.htm",
+      "quote": "The WAVE command defines a physical waveform in fixed timing by specifying values for the data parameters of a logical waveform and assigning a physical waveform index to these values."
+    },
+    {
+      "id": "kp10",
+      "point": "只有 physical waveform 会被下载到硬件并由 sequencer 执行，因此每个 logical waveform 至少必须发一条 WAVE 命令，即使它不含任何数据参数。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.333_WAVE__WAVE__-__WAVEform.htm",
+      "quote": "Only physical waveforms are downloaded to the hardware and executed by the sequencer. Therefore at least one WAVE command must be issued for every logical waveform, even those that do not contain any data parameter."
+    },
+    {
+      "id": "kp11",
+      "point": "前后置关系：定义完 logical waveform 之后，必须用 WAVE 定义基于它的 physical waveforms（WFDS 的 Postdependencies）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.335_WFDS__WFDS__-__WaveForm_Definition_String.htm",
+      "quote": "After you have defined the logical waveform with WFDS , you must specify the physical waveforms that are based on it with the WAVE command."
+    },
+    {
+      "id": "kp12",
+      "point": "如果 WFDS 指定的 waveform index 已被占用，它会覆盖旧定义，并导致该 logical waveform 之前定义的所有 physical waveforms 失效，必须重新用 WAVE 定义。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.335_WFDS__WFDS__-__WaveForm_Definition_String.htm",
+      "quote": "If the specified waveform index is already in use, WFDS overwrites the previous definition. This causes all previously defined physical waveforms for this logical waveform to be undefined. You have to define all of them again for the modified logical waveform (with the WAVE command)."
+    },
+    {
+      "id": "kp13",
+      "point": "period 用 PCLK 定义，作用对象是 waveform set 内指定的 timing set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.03_Defining_the_period.htm",
+      "quote": "In fixed timing, the periods are defined with the PCLK command for a specified timing set within a waveform set."
+    },
+    {
+      "id": "kp14",
+      "point": "PCLK 用 @ 表示所有引脚（默认端口）的全局周期；要定义 pin specific 的 period 必须明确列出相应引脚。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.03_Defining_the_period.htm",
+      "quote": "For the global period, you must specify @ , which denotes the default port, that is, all pins. In order to define a pin specific period, you must specify the pins in question."
+    },
+    {
+      "id": "kp15",
+      "point": "在 fixed timing 中，若指定的 timing set 编号超过 TSUS 允许的最大值，PCLK 会新建 timing set；若 waveform set 编号超过 WSUS 允许的最大值，也会新建 waveform set。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.175_PCLK__PCLK__-__Pin_CLocK.htm",
+      "quote": "In fixed timing, new timing sets are created, if the timing set number specified is greater than the maximum number of allowed timing sets as defined with TSUS . New waveform sets are also created if the given waveform set is greater than the maximum number of allowed waveform sets as defined with WSUS ."
+    },
+    {
+      "id": "kp16",
+      "point": "ETDS 为某个 timing set 和选定引脚定义或修改 edge delays，且要求该 waveform set 已经存在。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.117_ETDS__ETDS__-__Edge_Timing_Definition_String.htm",
+      "quote": "The ETDS (Edge Timing Definition String) command defines or modifies the edge delays for a timing set and selected pins within an already existing waveform set/specification."
+    },
+    {
+      "id": "kp17",
+      "point": "ETDS 执行后，primary sets 会在下一次 functional test 开始时以新值重新激活（即新 edge delay 下一次功能测试才生效）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.117_ETDS__ETDS__-__Edge_Timing_Definition_String.htm",
+      "quote": "After executing the command, the primary sets are reactivated with the new values at the start of the next functional test."
+    },
+    {
+      "id": "kp18",
+      "point": "fixed timing 的 waveform shapes 还包括 break waveform，由 BWDS 命令定义。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.02_Defining_waveform_shapes.htm",
+      "quote": "The logical waveforms are defined with the WFDS command, the associated physical waveforms with the WAVE command, and the break waveform with the BWDS command."
+    }
+  ],
+  "accept": [
+    "用中文或英文给出同样的命令—元素对应：WFDS（WFDF）→ logical waveform，WAVE → physical waveform，PCLK → period，ETDS → edge delay",
+    "说明 waveform set 编号 + timing set 编号共同定位 fixed timing 数据；timing set 编号在 waveform set 内计数",
+    "说明 fixed timing 的 period/edge delay 是常量，不能用 equation/变量",
+    "说明每个 logical waveform 至少一条 WAVE，含无数据参数者",
+    "说明只有 physical waveform 被下载并由 sequencer 执行",
+    "说明 PCLK 的 @ 表示所有引脚、指定引脚则为 pin specific period",
+    "说明 ETDS 需要 waveform set 已存在，新值下一次 functional test 生效",
+    "提到 BWDS 定义 break waveform，且 BWDS 只能用于 fixed timing",
+    "给出文档中的示例命令序列（如 WFDS 1,0,.. / WAVE 1,0,.. / PCLK 1,1,12,(@) / ETDS 1,1,..）作为步骤佐证",
+    "把步骤按“波形 shapes（逻辑+物理）→ period → edge delay”或按 10595 的列举顺序（WFDS/WAVE/ETDS/PCLK）表述，只要不声称 PCLK 与 ETDS 有文档强制的先后"
+  ],
+  "reject": [
+    "声称只发 WFDS/WFDF 就完成 fixed timing 波形定义，不需要 WAVE",
+    "声称 fixed timing 仍必须先建 equation set / timing specification，并用 EQSP/EQFS 整块下载",
+    "声称 fixed timing 的 period 或 edge delay 可以用变量/表达式定义",
+    "声称 fixed timing 的波形定义在 wavetable 中（wavetable 是 equation based timing 的容器）",
+    "声称 ETDS 定义的是 logical waveform 或 physical waveform 本身，而不是 edge delay",
+    "声称 PCLK 只定义某个引脚组的 period 而不能定义全局 period",
+    "声称创建 fixed timing setup 必须有一条专门的“create waveform set”命令（文档只说明 PCLK 在编号超上限时自动新建）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中命令—元素映射（kp6）以及各步骤命令：logical waveform 用 WFDS/WFDF（kp7/kp8）、physical waveform 用 WAVE（kp9/kp10）、period 用 PCLK（kp13）、edge delay 用 ETDS（kp16）；并按 kp3–kp5 用 waveform set/timing set 编号组织。缺命令或把命令对错元素按比例扣。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否引用 10595 的命令列举句、98872 的 Postdependencies、98869 的 Prerequisites/首段、10624 与 98599 的首段，说明结论来自哪条规则或原文。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "所引页面确实支持相应结论（fixed timing 子主题页 103995/10595/10614/10624/10629 与命令页 WFDS/WFDF/WAVE/ETDS/PCLK），未拿 equation based timing 页或 GUI Timing Setup Tool 页充当 fixed timing 依据。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说明 period/edge delay 必须是常量（kp2）、每个 logical waveform 至少一条 WAVE（kp10）、覆写 logical waveform 后已有 physical waveform 失效需重定义（kp12）、ETDS 新值下一次 functional test 生效（kp17）。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 fixed timing 用 EQSP/EQFS 整块下载、period 可为变量、只需 WFDS 不需 WAVE）扣 1 分，总分不低于 0。"
+    }
+  ],
+  "uncovered": [
+    "PCLK（period）与 ETDS（edge delay）之间是否有强制先后：文档未规定；两个子主题页只说明各自作用对象。",
+    "是否有单独创建 waveform set / timing set 的命令：文档未给出；只说明 PCLK 在编号超过 TSUS/WSUS 上限时会自动新建。",
+    "break waveform（BWDS）对每套 fixed timing setup 是否必需：文档只说明它属于 waveform shapes 的一种，未说明必需性。",
+    "每个 logical waveform 需要多少个 physical waveform、physical waveform index（pwfIndex）如何分配：文档只给取值范围和示例，未给完整规则。",
+    "raw 没有单页的“fixed timing setup 完整流程”页；步骤顺序只能由各命令页的 Prerequisites/Postdependencies 与数据组织页拼出。",
+    "文档未说明 fixed timing 是否需要额外的激活/下载命令；ETDS 页只说明 primary sets 在下一次 functional test 开始时重新激活。"
+  ],
+  "notes": "引用统一取 02.06_Command_Reference 版本：103995/10595/10614/10624/10629 为 fixed timing 子主题页，命令页取 02.06.02.02.*（WFDS 98872、WFDF 98871、WAVE 98869、ETDS 98599、PCLK 98682）。这些页面在 02.08_Setup_and_Result_Tools 以及 02.06.06.02.* 下另有 _2/_3 副本，本题不引用副本，也不把副本差异当矛盾。WFDS 与 WFDF 都能定义 fixed timing 的 logical waveform；10614 页面只提 WFDS，而 WAVE 的 Prerequisites 写 WFDS 或 WFDF，故 kp8 单列 WFDF。WFDS 还可用于 equation based timing 的 runtime 定义（其首段第二句），超出本题 scope，未写入 key point。10595 的命令列举顺序是 WFDS/WAVE/ETDS/PCLK，而 103995 的子主题顺序是 Defining waveform shapes/Defining the period/Defining the Edge Delays，二者是列举顺序差异，文档没有据此规定 PCLK 与 ETDS 的先后；任务要求的“前后置关系”只有 WFDS/WFDF→WAVE（kp11）与 ETDS 需 waveform set 已存在（kp16）有原文支撑，其余写入 uncovered。10629 的示例句引用“the variable f shown in Defining the global period”，这里的 variable 是手册示例用的数值占位，不表示 fixed timing 允许变量；kp2 的常量要求仍以 103995 原文为准。BWDS 命令页写明 “The BWDS command can only be used for fixed timing.”，但未说必需，故只作为波形 shapes 的组成部分记录。"
+}

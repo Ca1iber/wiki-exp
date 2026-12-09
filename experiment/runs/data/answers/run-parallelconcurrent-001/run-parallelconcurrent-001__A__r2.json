@@ -1,0 +1,454 @@
+{
+  "run_id": "run-parallelconcurrent-001__A__r2",
+  "task_id": "run-parallelconcurrent-001",
+  "trace": "步骤 1：我先读 `index.md`。索引里没有单独讲「parallel / concurrent / multi-site 三者区别」的页；最接近的是概念页 `[[concepts/controlling-multiple-sites]]`（多 site 怎么控制：焦点、并行、site 间差异），以及 run 阶段的 `[[objects/site-control-window]]`。\n\n步骤 2：我读了这些页并取出相关内容：\n- `concepts/controlling-multiple-sites.md`：multi-site 测试要开 `Parallel Mode Enable` + `Allow Parallel`；但 test method program 仍可能对所有 site **顺序执行**；优化后 setup 与 test 并行、post-test processing 仍串行。\n- `objects/site-control-window.md`：site 的 `enable/active/focus`、`Size/Cycle` 半并行分组；`Allow Parallel` 关掉后所有 site 串行。\n- `objects/testflow-properties-view.md`：`Allow Parallel`、`Site Control` 的 `PARALLEL / SERIAL / SEMIPARALLEL / OTHER / UNDEF`。\n- `objects/alphabetical-list-of-flags.md`：`Allow Parallel` 的定义，以及 test suite 自己设成 serial 时即使 testflow flag 是 parallel 也按 serial 跑。\n- `objects/pste.md`：`PSTE` 定义「配了几个 site」，并明确它和 Site Control window 的 enabled 状态不是一回事。\n- `objects/mtpt.md`：CCT（Concurrent test integration mode）——把一行里的多个 test suite 合并进同一个 MTP test group，按 concurrent test framework 并发执行。\n- `objects/smartrdi.md`：concurrent test framework 的 `CCTestMethod_SYNC` 模板（`preStart` / `burstRun` / `postBurst` / `postProcess`）。\n- `objects/cct-multiport-sequencer-synchronizer-api.md`：CCT = Concurrent Test；必须在 Concurrent Test Framework 环境里用，且要求 multi-port 的 digital pattern 与 timing set。\n- `concepts/context-pins.md`：`ContextPins` 只用于 concurrent test framework 的 `CCF_FocusedPins`。\n\n步骤 3：页面之间没有直接冲突。需要裁决的是「parallel 这个词在 wiki 里出现在两个层级」：一是 testflow/test suite 的 **site 并行**；二是 test method 内部的 **setup/test 并行**（post-test 仍串行）。我按问题语境采用前者，并把后者作为补充说明。至于「concurrent test」，wiki 没有一页正面下定义，我只能用它散落的 CTF/CCT 内容拼出可确认的部分，并明确标出缺口。",
+  "final_answer": "**结论先说：这三个词不是三个互斥的「测试类型」，而是在回答三个不同维度的问题。**\n\n| 词 | 回答的问题 | wiki 里的核心含义 |\n|---|---|---|\n| **multi-site 测试** | 「这次测试涉及几个 site（几个 DUT）」 | 一个 testflow / test suite 面向多个 site；site 数由 pin configuration/PSTE 这类配置决定；可以有每 site 不同的 setup 与结果 |\n| **parallel test / 并行测试** | 「这些 site 是同时跑，还是一个接一个跑」 | 多 site 的**执行调度方式**：同一个 test suite 在多个 site 上并行执行；由 `Parallel Mode Enable`、`Allow Parallel`、Site Control 的 `PARALLEL/SERIAL/SEMIPARALLEL` 控制 |\n| **concurrent test / 并发测试** | 「多个 test suite / 多个 test 活动是否被合并成一组同时跑」 | 主要是 **Concurrent Test Framework（CTF/CCF）** 与 **CCT** 这一套：多个 test suite 被合并进同一个 test group 并发执行；test method 要按 concurrent test method 的方式写 |\n\n### 1. multi-site 测试：讲的是「规模 / site 维度」\n\nwiki 里 multi-site 的意思是：**一个 test program / testflow 同时面向多个 site**，而不是「多个 site 一定同时执行」。\n\n- `PSTE` 定义的是「pin configuration 里配置了几个 site」，最大 1024；但它**不等于** Site Control window 里的 enabled 状态——原文专门提醒不要混淆这两件事。\n- multi-site 允许 **site-specific setup**：例如 `FOR_EACH_SITE_BEGIN` 块可以在并行测试之前，对每个 site 顺序做不同的 setup；也有「Heterogeneous multisite test」例子：site 1/3 跑 MX 测试、site 2/4 跑 digital 测试。\n- 所以 **multi-site 只是「有多个 site」这个事实**；它本身不说明这些 site 是串行还是并行。\n\n### 2. parallel test：讲的是「多个 site 是否同时执行」\n\n在 wiki 里，parallel 的核心是**同一个 test suite 在多个 site 上并行执行**，而不是「多个不同的 test suite 一起跑」。\n\n控制手段有三层：\n\n1. **testflow flag `Parallel Mode Enable`**（文件里是 `parallel_mode`）+ **test suite flag `Allow Parallel`**：这是让多 site 测试「能并行跑起来」的两个 flag。\n2. **`Allow Parallel` 关掉 → 所有 site 串行执行**；而且 Site Control 下面的设置会失效。test suite 自己设成 serial 时，即使 testflow flag 是 parallel，也按 serial 跑。\n3. **Site Control 模式**：`PARALLEL` / `SERIAL` / `SEMIPARALLEL` / `OTHER` / `UNDEF`。默认 `UNDEF` 时，串行还是并行由 test method 自己怎么写决定。`SEMIPARALLEL` 用 `Size` / `Cycle` 把 site 分组，例如 4 个 site、`Size=2` 就是「site 1&2 并行，然后 site 3&4 并行」。\n\n还有一个很容易忽略的层级：**test method program 内部的 parallel**。只开两个 flag 时，test method program 仍可能对所有 site **顺序执行**，达不到最大性能；要加 `ON_FIRST_INVOCATION_BEGIN/END` 这类块级 API，才能让 **setup 和 test 的执行**并行。但即使优化后，**post-test processing（取结果、计算、判断）仍然是逐 site 串行**。原文还特别说明：优化 testflow 不影响 test method program 的并行，两者是两件事。\n\n### 3. concurrent test：讲的是「多个 test suite / test 活动被并发组织」\n\nwiki 没有一个页面对「concurrent test」做一句总定义；能确认的是它落在 **Concurrent Test Framework（CTF，也写作 CCF）** 与 **CCT（Concurrent Test）** 这一套里：\n\n- **CCT 集成模式**：MTP 的 test mapping table 里，`CCT` 模式会把**同一行里的所有 test suite 合并进同一个 MTP test group**，这个 group 符合 concurrent test framework，并且会 **executed concurrently**。这个模式要求该行至少出现在两个 STP 列里——也就是说，它不是「同一个 test suite 在多个 site 上复制」，而是**多个 test suite 被合并并发执行**。\n- **concurrent test method**：新建 test method class 时，模板选 `Concurrent test method class`（基于 CTF）；`ContextPins` 参数类型也只用于 concurrent test framework 里的 `CCF_FocusedPins`。\n- **SmartRDI 的 concurrent test framework 模板**：类继承 `CCTestMethod_SYNC`，结构是 `preStart()`（burst pattern 执行前的静态命令）→ `burstRun()`（pattern-based SmartRDI 命令）→ `postBurst()`（burst 后的静态命令）→ `postProcess()`（取结果、计算、datalog）。\n- **CCT Multiport Sequencer Synchronizer API**：原文明确说这是 **CCT（Concurrent Test）** 场景下的 API 集，必须在 **Concurrent Test Framework** 环境里使用；前置条件是 digital pattern 必须是 multi-port based、timing set 必须是 multi-port based。\n\n所以 concurrent test 的重点不是「几个 site」，而是**多个 test suite / 多个 port 上的 test 活动能否被组织成一个并发组、并在框架层同步执行**。\n\n### 三者最容易混的地方\n\n1. **multi-site ≠ parallel**。multi-site 只是「有多个 site」；关掉 `Allow Parallel` 后，多 site 仍可以全部串行跑。\n2. **parallel 有两个层级**：testflow / test suite 的 site 并行，和 test method program 内部的 setup/test 并行。前者靠 flag + Site Control，后者靠 `ON_FIRST_INVOCATION` 这类 API；两者不能互相替代。\n3. **concurrent ≠ parallel 的同义词**。按 wiki 能确认的口径：parallel 是「同一个 test suite 在多个 site 上同时跑」；concurrent 是「多个 test suite 被合并进同一个 group 并发执行」，并且需要 CTF/CCT 这一套框架与 concurrent test method。\n4. 另外，wiki 里 `parallel` 还出现在 **DPS 并行测量**、**execution context 并行** 等语境里，那些不是「site 并行」；本答案按 site / test suite 语境回答。",
+  "citations": [
+    "concepts/controlling-multiple-sites.md",
+    "objects/site-control-window.md",
+    "objects/testflow-properties-view.md",
+    "objects/alphabetical-list-of-flags.md",
+    "objects/pste.md",
+    "objects/mtpt.md",
+    "objects/smartrdi.md",
+    "objects/cct-multiport-sequencer-synchronizer-api.md",
+    "concepts/context-pins.md",
+    "stages/testflow.md"
+  ],
+  "uncertainty": "- **「concurrent test」没有一页正面定义**。wiki 只有 CTF/CCF、CCT 集成模式、concurrent test method、CCT Multiport Sync API 这些片段；`02.07.08_Concurrent_test_framework` 这一篇在版本页里被列名，但**没有建成 wiki 页，也没有可用的 raw 指针**——「CTF 的完整定义、它与 parallel 的官方边界」属于 **wiki 未收录，需查 raw**。\n- **concurrent 与 parallel 能否叠加、concurrent 是否一定要求 multi-site 或多 port**：wiki 没有一句把两者放在一起比较，本答案只按各自页面能读出的语义区分，没有替语料下结论。\n- **multi-site 的「site 数」与 Site Control window 的 `enable/active` 状态不是一回事**：`PSTE` 页明确说二者不同，但 wiki 没有说明 Site Control 的 enabled 状态到底存在哪里。\n- **parallel test 在 wiki 中还有其他用法**（DPS 并行测量、execution context 并行）；如果用户问的是那两个语境，答案会不同。本答案按「多 site / test suite 并行」理解。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "parallel test|concurrent test|multi-site|multisite|multi site",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches",
+        "-i": true
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/controlling-multiple-sites.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\controlling-multiple-sites.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\run.md",
+        "pattern": "parallel|concurrent|multi-site|multisite|多 site|site",
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "pattern": "concurrent",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "glob": "!tdc-html/**",
+        "-C": 2,
+        "head_limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "glob": "!tdc-html/**",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "parallel test|parallel execution|parallel mode|parallel testing|multi-site test|multisite test|multi site test",
+        "-C": 2,
+        "head_limit": 250
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "C:\\Users\\26986\\.claude\\projects\\F--master-dev-wiki-experiment-experiment-runs-data-arms-md\\228b091c-f02f-429d-b03a-24d0150022bf\\tool-results\\call_00_qu0JgdioYlwuAXOM9Csh2451.txt"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "glob": "!tdc-html/**",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "concurren|simultaneous|multi-port|multiport",
+        "-C": 2,
+        "head_limit": 300
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "glob": "!tdc-html/**",
+        "output_mode": "count",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "concurren"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "glob": "!tdc-html/**",
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "parallel test|parallel execution|Parallel Mode|Allow Parallel"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\site-control-window.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\smartrdi.md",
+        "pattern": "concurren|burst",
+        "-C": 6,
+        "head_limit": 150
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\smartrdi.md",
+        "offset": 2380,
+        "limit": 160
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\alphabetical-list-of-flags.md",
+        "pattern": "parallel",
+        "-C": 6,
+        "head_limit": 160
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-properties-view.md",
+        "pattern": "parallel",
+        "-C": 8,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\index-objects.md",
+        "pattern": "concurren|parallel|multi-site|multisite|multiport|multi-port|site|CCT"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "glob": "!tdc-html/**",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\mtpt.md",
+        "pattern": "CCT|concurrent|parallel|multi-site|multisite",
+        "-C": 5,
+        "head_limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\versions\\smartest-6.5.4.md",
+        "pattern": "concurren",
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\versions\\smartest-7.1.3.md",
+        "pattern": "concurren",
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\versions\\smartest-7.2.0.md",
+        "pattern": "concurren",
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\versions\\smartest-7.2.3.md",
+        "pattern": "concurren",
+        "-C": 3
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\test-suite.md",
+        "pattern": "multi|site|parallel|concurrent",
+        "-C": 3,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\run.md",
+        "pattern": "multi-site|multisite|并行|多 site|多个 site",
+        "-C": 4,
+        "head_limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Concurrent_test_framework|Concurrent test framework|concurrent test framework",
+        "glob": "!tdc-html/**",
+        "-n": true,
+        "head_limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pste.md",
+        "limit": 180
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\psfc.md",
+        "limit": 180
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\cct-multiport-sequencer-synchronizer-api.md",
+        "limit": 180
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\mtp-shared-test-commands.md",
+        "limit": 160
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-tool.md",
+        "pattern": "multi-site|multisite|parallel|site",
+        "-C": 3,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\run-dialog.md",
+        "pattern": "parallel|site",
+        "-C": 3,
+        "head_limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\pattern.md",
+        "pattern": "concurrent|multi-port|multiport|multi-site|parallel",
+        "-C": 3,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testmethod.md",
+        "pattern": "concurrent|multi-site|multisite|parallel",
+        "-C": 4,
+        "head_limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "!tdc-html/**",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "CCF|CCT|ccf|CCTestMethod",
+        "-C": 3,
+        "head_limit": 250
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\mtpt.md",
+        "limit": 120
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testflow.md",
+        "pattern": "concurrent|parallel|multi-site|multisite|site",
+        "-C": 3,
+        "head_limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "-i": true,
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-testflow.md",
+        "pattern": "parallel|multi-site|multisite|concurrent|Site Control",
+        "-C": 3,
+        "head_limit": 150
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testflow.md",
+        "pattern": "Multiple_Sites|Multiple Sites|多 site|并行|serial|parallel",
+        "-C": 8,
+        "head_limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\pact.md",
+        "limit": 140
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "The index has concept page [[controlling-multiple-sites]] — \"多 site 怎么控制：焦点、并行、site 间差异\". Let's read that. Also search for \"parallel test\", \"concurrent test\", \"multi-site\".",
+    "The question: \"parallel test、concurrent test 和 multi-site 测试分别是什么意思？有什么区别？\"\n\nThere is a distinction in 93K: \"parallel test\" vs \"concurrent test\" — concurrent test framework (CCF, CTF). Let me search for \"concurrent test\" in wiki pages. The context-pins page mentions \"concurrent test framework\" with CCF_FocusedPins. Also command-reference page. Let's grep for \"concurrent\" content in pages.",
+    "The wiki doesn't seem to have a dedicated page distinguishing parallel/concurrent/multi-site. There is \"controlling-multiple-sites\" (multi-site), and concurrent test framework references. Let me look for \"parallel test\" content in objects like \"test.md\", \"test-suite.md\", \"testset.md\", \"testflow-tool.md\", \"smartest versions\". Also, maybe \"multi-site\" definition in \"site-control-window.md\". Let's search content for \"parallel\".",
+    "We need more on \"concurrent test\" definition vs \"parallel\". Maybe the raw has a document \"Concurrent test framework\" in chapter 02.07.03.14? Let me check objects/smartrdi.md section around \"Testflow level burst and concurrency tests\", and the CCT API page. Also search wiki for \"concurrency\" and \"testflow level burst\". And \"concurrent\" might relate to multi-port concurrent execution.\n\nThe user asks: \"parallel test、concurrent test 和 multi-site 测试分别是什么意思？有什么区别？\" This is likely a conceptual distinction: in 93K, multi-site = testing multiple DUTs simultaneously; parallel test = executing test programs on multiple sites concurrently (site parallelism within testflow); concurrent test = CTF (Concurrent Test Framework) with CCF, multi-port burst etc. But must rely only on wiki.\n\nLet's examine wiki pages with definitions. Search \"concurrent test method\" in testmethod stage. Also smartrdi section. Also \"mtp-shared-test-commands\" mentions concurrent infrastructure? Let me read the relevant portions.\n\nAlso search for \"concurrent\" in objects/test-suite.md, testflow-properties-view, test.md, testset.md.",
+    "Too much noise. Need targeted pages: maybe objects/test-suite.md has \"parallel\" definition. Let's search within object pages for \"concurrent\" was limited. We already saw all concurrent mentions? The first grep covered all non-raw files with limit 200 and seemed complete up to stages/testmethod. Let me check the rest after line 200 maybe. But likely there are pages like \"mtp-shared-test-commands\" with \"concurrent\". Let's grep for \"concurrent\" with files-with-matches and counts.",
+    "Let me read site-control-window.md, and relevant parts of smartrdi.md on concurrency tests, and mtpt.md (CCT definition). Also stages/run.md maybe has multi-site definitions. Also \"testflow-properties-view\" and \"alphabetical-list-of-flags\" for Parallel Mode Enable. Also \"test-suite.md\"/\"test.md\"/\"testset.md\" for multi-site definitions.\n\nQuestion likely expects a conceptual distinction from the source docs. Maybe there's a raw pointer in a page to a doc that defines \"concurrent test\" and \"parallel test\" and \"multi-site\". Let's inspect site-control-window and smartrdi concurrency section.",
+    "The smartrdi concurrency section is at line ~2457. Let's read that region with context, plus the section header preceding.",
+    "Interesting: concurrent test framework uses CCTestMethod_SYNC with preStart/burstRun/postBurst/postProcess. This is a testflow-level burst and concurrency test: test method itself handles burst pattern execution, multiple test suites in MTP executed concurrently.\n\nNow we need \"parallel test\" as defined in wiki. Search \"parallel test\" in test-suite.md/testflow pages. Let me read relevant page definitions: objects/testflow-properties-view.md, testflow-tool.md, alphabetical-list-of-flags.md, test-suite.md, test.md, testset.md, run-dialog.md. Search snippets.",
+    "Now we have multi-site / parallel definitions. Need concurrent test. The wiki's concurrent test references:\n- CCT = Concurrent Test, CCTestMethod, Concurrent Test Framework (CTF/CCF)\n- context-pins\n- mtpt CCT integration mode: \"all test suites in this row are merged into the same MTP test group, which conforms to the concurrent test framework, and will be executed concurrently.\"\n- SmartRDI: testflow level burst and concurrency tests; CCTestMethod_SYNC template with preStart/burstRun/postBurst/postProcess.\n- CCT multiport sequencer synchronizer API: synchronization of multi-port patterns; concurrent test scenario, multi-port pattern/timing required.\n\nBut the user's question may be based on a specific source document comparing \"parallel test\" and \"concurrent test\". Maybe the wiki has a page \"multi-port-testing\" or \"concurrent test framework\" that explains the difference. Let's search index objects for \"multiport\" and \"concurrent\" objects. The index-objects subindex. Let's grep slug names.",
+    "Maybe there are objects like \"pste\" (Parallel SiTe Enable) and \"psfc\" (Parallel Setup FoCus) that define \"parallel\". Let's read those, plus \"pact\", \"stme\", \"prlt\". But user asked for distinctions among three terms. It may be enough to synthesize from the wiki: multi-site = running multiple sites (DUTs) in one testflow; parallel test = sites run in parallel vs serial, controlled by flags and site control mode; concurrent test = CTF/CCT, a different framework where multiple test suites/test methods merged into one test group and executed concurrently (overlapping bursts, multi-port).\n\nBut need be careful: \"concurrent test\" in 93K may mean testing multiple DUTs whose tests are interleaved in time (concurrent) vs parallel (simultaneous). Hmm. The wiki might not define these terms with explicit contrast. Let's look for \"concurrent\" in versions pages maybe define \"concurrent testing\" feature. Read smartest 6.5.4 (7 occurrences), 7.1.3, 7.2.x.",
+    "Interesting: \"Using concurrent (multiport) testing\" — concurrent = multiport. But multiport = multiple ports (single DUT? channel groups) not sites. In 93K, \"concurrent test\" often means testing multiple devices concurrently with overlapping resource usage? Actually \"concurrent test\" in 93K terminology: \"Concurrent test\" is part of \"multi-site testing\" — testing multiple sites at the same time but with test flow overlap? Let me think from domain knowledge, but need wiki support.\n\n93K testflow: \"Parallel test\" = same test suite executed on multiple sites in parallel (site parallel). \"Concurrent test\" = different test suites/test flows executed concurrently on different sites (independent flow control?) — CCF (Concurrent Test Framework) allows multiple test suites, each for different sites/ports, to be executed concurrently as one test group. In the MTP CCT mode: \"all test suites in this row are merged into the same MTP test group, which conforms to the concurrent test framework, and will be executed concurrently.\" So concurrent tests are multiple test suites merged and executed concurrently, likely for multi-port/multi-DUT.\n\n\"multi-site\" = multiple sites (DUTs) tested by one testflow; parallel is how sites execute.\n\nLet's search for the exact phrase \"multi-site testing\" in stage run or test-suite page for definitions, and \"concurrent test\" perhaps in a page about testflow or test method. Maybe object \"test-suite.md\" has definition; \"test.md\"; \"testset.md\".",
+    "No explicit \"concurrent test\" definition beyond CTF. Let's search for pages on \"concurrent-test-framework\" maybe not created; source paths in wiki mention \"Concurrent test framework\". Perhaps raw pointer allowed: The wiki pages may point to raw files, and we may read the raw file named by page pointer only. But question about concepts may be answerable from wiki. However, for a complete answer we might need the \"Concurrent test framework\" raw doc. Is there a wiki page pointing to it? context-pins page points to raw doc in its sources? Let's check its \"出处\" and raw pointers. Also mtpt might point to raw. But hard rules: only read raw file explicitly named by a page pointer and only relevant sections. We could read `tdc-html/raw/...` if a page names it. Need find a page that points to \"Concurrent_test_framework\" raw. Search wiki for \"Concurrent_test_framework\" string.",
+    "No direct raw pointer to concurrent test framework page in wiki except versions listing path, not raw. We could not read raw via version page since it doesn't name a tdc-html/raw file. So no.\n\nLet's inspect \"cct-multiport-sequencer-synchronizer-api.md\" for what CCT means and how concurrent differs from parallel. Also \"cct-change-level-spec.md\" maybe. And \"play-pattern\". But these are multiport-centric, not site-centric.\n\nAlso \"objects/pste.md\" and \"psfc.md\" may define parallel sites. Let's read them, plus \"pact.md\" perhaps. And \"execution-context.md\" definition (multiple execution contexts in parallel). But user asks three terms likely from test program/testflow context.\n\nLet's read pste, psfc, and maybe prlt.",
+    "Okay. But the question may be from a user expecting an explanation of TDC testing modes. Maybe there are pages in \"03_Use_cases How to do Multi-Site Testing\" not built. `controlling-multiple-sites` is the closest. It distinguishes multi-site and parallel execution. It says \"multi-site testing\" with flags for parallel mode; \"parallel execution of setup and test\"; serial post-test. It doesn't mention \"concurrent test\".\n\nConcurrent test: CCF/CTF, CCT. Let's read cct-multiport-sequencer-synchronizer-api.md and cct-change-level-spec for how \"concurrent\" is characterized. Also mtp-shared-test-commands maybe \"concurrent\". Let's read the beginning of cct API page.",
+    "We have enough about CCT and CTF but not a clean definition of \"concurrent test\" vs \"parallel test\". Could be that in 93K docs:\n- multi-site testing = testing multiple DUTs in one pass\n- parallel testing = executing test suites on multiple sites at the same time\n- concurrent testing = overlapping execution of different test suites/resources for different test objects (CCT), no need to be same test suite; used with CCF blocks.\n\nLet's search version pages for \"concurrent test\" descriptions that could define it. The versions pages just list titles. Maybe \"Using concurrent (multiport) testing\" title suggests concurrent = multiport. But that's a conversion doc.\n\nLet's inspect \"objects/multiport-burst-editor.md\" or \"pattern.md\" for multiport vs site. Does \"multiport\" mean multiple \"ports\" assigned to different sites? Could be \"concurrent test\" is a different axis from \"multi-site\": multiport = multiple ports (digital channel groups) in one test processor; used for concurrent test across ports, whereas multi-site = same test replicated across DUTs.\n\nSearch \"site\" in cct API page: it said \"不同 site 可以给不同的值\". So CCT can involve sites.\n\nMaybe there is a page \"execution-context.md\" that defines \"execution contexts run in parallel\" and \"concurrent\" not. The user's three terms: \"parallel test、concurrent test 和 multi-site 测试\". They may be asking from a TDC concept. Let's search the wiki full text for phrases \"parallel testing\", \"concurrent testing\", \"multi-site testing\" definitions and maybe references to \"How to do Multi-Site Testing\" chapter. Perhaps that chapter's pages could define \"parallel\" vs \"concurrent\". Index has [[controlling-multiple-sites]] only. There is no page for \"How to do Multi-Site Testing\" (unbuilt).\n\nWe are allowed only current wiki and pointer raw. Could use `tdc-html/raw` only if a page names a raw file. Many pages have pointers to raw/xxxxx.htm. Maybe relevant raw files: the grep earlier showed raw files containing \"multi-site\" etc. But we cannot scan. We can read a raw file only if a page names it. Do any pages point to a raw file for \"How to do Multi-Site Testing\" or \"Concurrent test framework\"? Let's search wiki for `tdc-html/raw/` pointers plus \"multi\" or \"concurrent\". Actually each wiki page might have raw pointers in tables. `controlling-multiple-sites` has no raw pointers except path text in source note (not hyperlink). Its sources are not raw file names.\n\nCould search all wiki pages for \"raw/\" lines that mention concurrent/multi-site. But not raw scanning; searching wiki is fine. Let's grep `raw:.*` with concurrent/multi-site? Hmm.\n\nMaybe we don't need raw. Let's examine \"objects/testflow-tool.md\", \"objects/run-dialog.md\" for parallel mode and multi-site semantics. And \"objects/testflow-properties-view\" already. Let's search \"multi-site\" in testflow-tool.",
+    "We have a lot. But the core distinction \"concurrent test\" remains fuzzy. Let's see if there is a wiki page \"test-program\" or \"test-flow\" that mentions \"concurrent\". Search all non-raw for \"concurrent test\" as exact maybe already done. There's context-pins and smartrdi. No definition.\n\nCould use raw via a page pointer. Which page points to raw \"Concurrent test framework\"? The versions page only lists a path in `<...>` not a pointer to a raw file. Hard rule says page若出现 `raw/...` 或 `tdc-html/raw/...` 指针：只允许读取该指针点名的那个文件. Version page has a path to the raw md source but not tdc-html/raw/<file>. It's a source path, not raw pointer. So we shouldn't read.\n\nMaybe the wiki's object page \"mtpt.md\" has raw pointer to `02.09.03.04.04_Test_mapping_table.md` (a source path in parentheses \"raw: ...\"). But that's not a file under tdc-html/raw with htm name. Hard rule says pointer to `raw/...` or `tdc-html/raw/...`; this is \"raw: `02.09...md`\" meaning raw source path, not accessible perhaps. We'll avoid.\n\nWe can answer with what wiki covers and explicitly note gaps: wiki does not define \"concurrent test\" head-on; only references CTF/CCT.\n\nHowever, maybe I should look at \"objects/pattern.md\" or \"stages/pattern.md\" for multi-port burst and concurrency. Search \"concurrent\" in stages/pattern.",
+    "Now, likely enough for multi-site vs parallel. Concurrent needs more. Maybe \"concurrent test\" in 93K is described in the context of \"CCT (Concurrent Test) block in the testflow\": multiple test suites execute concurrently in one CCF block, using CCF test method template. Let's inspect objects/testflow-tool or mtpt for \"CCF block\" maybe. Search \"CCF block\".",
+    "We still lack a head-on definition. Maybe we can read \"objects/pattern.md\" or \"mapping-pattern\" for multiport. But not concurrent.\n\nQuestion may be answered by contrasting the axis:\n1. multi-site: how many devices/sites tested in one program run (hardware/site dimension). Defined by PSTE, pin config, per-site setup; not itself a parallel mechanism.\n2. parallel test: how sites are scheduled relative to each other — multiple sites execute the same test suite simultaneously rather than serially. Parallel Mode Enable + Allow Parallel flags; site control modes PARALLEL/SERIAL/SEMIPARALLEL/OTHER. Also within test method, parallel execution of setup/test via ON_FIRST_INVOCATION.\n3. concurrent test: CTF/CCT framework where multiple test suites (or test methods) are merged into one group and executed concurrently; each concurrent test method controls burst execution (preStart/burstRun/postBurst/postProcess), multi-port patterns/timing, CCT sync API. CCT is \"Concurrent Test\" integration mode; test suites from at least two STPs are merged into same MTP test group and executed concurrently.\n\nDistinction: multi-site = same test across multiple sites (site dimension); parallel = simultaneity between sites (scheduling); concurrent = simultaneity between different test activities/test suites (time overlap), often tied to CTF/CCT, can overlap different tests/ports, not simply multiple sites running the same suite.\n\nBut is \"concurrent test\" in 93K specifically \"different tests run concurrently on different sites\"? In MTP CCT mode: all test suites in a row merged into same test group, from at least two STP columns. This suggests different STPs (test programs) integrated into MTP, running concurrently. Could be multi-site per test program. Hmm.\n\nLet's look at `mtpt.md` more for context of MTP and CCT. It's about MTP (Multi Test Program?) Let's read beginning.",
+    "CCT in MTP: test suites from at least two STPs, merged into same MTP test group, executed concurrently. This is clearly \"different test suites run concurrently\", not necessarily same suite on different sites.\n\nNow maybe there is a raw pointer in mtpt to \"Test mapping table\" (source path only) not raw htm. But no need.\n\nCould we answer \"concurrent test\" as \"CCT / CTF: multiple test suites merged into one group and executed concurrently; test methods are concurrent test method class (CCTestMethod_SYNC) with preStart/burstRun/postBurst/postProcess; requires multi-port pattern/timing for CCT sync API\"? Yes.\n\nBut user asks \"分别是什么意思？有什么区别？\" likely expects a clear table of three. Need mention that wiki's coverage is uneven: multi-site and parallel are covered in detail; concurrent is only fragmentary. Should be honest: wiki doesn't give a single head-on definition of \"concurrent test\"; what wiki supports is CTF/CCT semantics.\n\nLet's see if there is a page \"testflow.md\" that distinguishes \"parallel\" and \"concurrent\". Search \"concurrent\" in stage testflow.",
+    "Aha, stages/testflow.md lists `02.08.04.32.01.04_Multiple_Sites_Execution.md` as source. Need read the relevant section of testflow.md around \"multiple sites execution\". Search for \"Multiple Sites\".",
+    "The source doc \"Multiple_Sites_Execution\" is listed but maybe not summarized. Only one sentence. Search exact \"Multiple sites execution\" maybe in index objects? No page. Could raw pointer exists? stages/testflow.md doesn't point to raw htm. Hmm.\n\nThe best answer: define based on what we have. Since user asks \"分别是什么意思？有什么区别？\", we can answer conceptually, with caveats.\n\nLet's make sure not to overstate \"concurrent test\" as distinct from parallel. Maybe in 93K, \"concurrent test\" is about multiple test suites running at the same time (testflow-level concurrency), while \"parallel test\" is about multiple sites running the same test suite in parallel. \"Multi-site\" is the setup/hardware notion of multiple DUTs. We can frame as three different axes:\n- multi-site = \"testing multiple devices/sites in one program\" (object/scale dimension)\n- parallel test = \"same test suite executed on multiple sites simultaneously\" (scheduling of sites)\n- concurrent test = \"multiple test suites/test methods executed concurrently in a CCT group\" (scheduling of different tests)\n\nSupport:\n- multi-site: controlling-multiple-sites first line; PSTE defines number of sites; multi-site testflow.\n- parallel: flags and site control; modes PARALLEL/SERIAL/SEMIPARALLEL; \"Allow Parallel\" flag; \"Parallel Mode Enable\"; each site executes test suite in parallel; optimized setup/test parallel, post-test serial; ON_FIRST_INVOCATION.\n- concurrent: CTF/CCT; CCT mode merges all test suites in row into same MTP test group and executes concurrently; concurrent test method class; SmartRDI CCTestMethod_SYNC with preStart/burstRun/postBurst/postProcess; CCT multiport sync API; requires multi-port digital pattern and timing; different sites can get different values.\n\nNeed also mention distinctions and relations:\n- Multi-site is not synonymous with parallel: multi-site can run serially (Allow Parallel off -> all sites tested serially). So multi-site is \"how many sites are in the test program\"; parallel is \"whether/when they run at the same time\".\n- Parallel is not concurrent: parallel is same test suite on multiple sites; concurrent is multiple test suites/test activities merged and run concurrently. But wiki does not explicitly say whether they can combine; don't speculate.\n- Concurrent requires CTF/CCT and multi-port; not just a flag.\n- Also \"semi-parallel\" is an intermediate: sites grouped, groups run in parallel but groups serial; site control Size/Cycle. Maybe mention.\n\nPotential trap: \"parallel test\" in wiki also appears in \"fast parallel test\" in DC Scale XPS256 example; and \"parallel execution of setup and test\" inside test method. But user likely means site parallel. Mention two levels: testflow/test-suite site scheduling, and within test method setup/test parallel vs post-processing serial.\n\nCould read `stages/run.md` multi-site section? Already enough.\n\nLet's check \"objects/testflow-tool.md\" around line 238-258 for \"parallel\" quote to cite. It says testflow executed three times for two sites; optimized all sites in parallel. We can cite page.\n\nNeed cite paths. Paths relative:\nconcepts/controlling-multiple-sites.md\nobjects/site-control-window.md\nobjects/testflow-properties-view.md\nobjects/alphabetical-list-of-flags.md\nobjects/mtpt.md\nobjects/smartrdi.md\nobjects/cct-multiport-sequencer-synchronizer-api.md\nconcepts/context-pins.md\nobjects/pste.md\nstages/testflow.md maybe.\nMaybe objects/for-each-site-begin.md.\n\nLet's ensure \"concurrent test framework\" not defined beyond these. Maybe `objects/mtpt.md` CCT is strongest. Also SmartRDI code template. Good.\n\nPotential concern: user may expect \"parallel test\" vs \"concurrent test\" as synonyms? In tester terminology, \"parallel test\" can mean multiple sites tested simultaneously with separate resources; \"concurrent test\" can mean multiple tests run at same time on the same device or multiple devices? Wiki supports concurrent as CCT framework with test suites merged. We should not over-generalize. State wiki's basis clearly.\n\nLet's also see \"PACT\" (Parallel ACTivities control) maybe defines parallel activities, but not concurrency. Could add if useful. Read quick.",
+    "Good but not central.\n\nNow think about answer structure:\n- Lead: three terms answer three different questions / three axes, not synonyms. Multi-site is \"how many sites/DUTs\", parallel is \"whether sites execute simultaneously\", concurrent is a separate framework (CTF/CCT) where multiple test suites/test methods are merged and run concurrently.\n- Table with term, what it means, control/representation, what it is not.\n- Explain details: \n  1. multi-site: one testflow runs across multiple sites; PSTE sets site count; multi-site testflow; site-specific setup; results per site. Multi-site ≠ parallel: Allow Parallel off -> serial across sites.\n  2. Parallel: flags Parallel Mode Enable (testflow) + Allow Parallel (test suite); site control modes PARALLEL/SEMI-PARALLEL/SERIAL/OTHER/UNDEF; semi-parallel groups with Size/Cycle. Within test method, parallel setup+test via ON_FIRST_INVOCATION, post-test serial; only flags gives \"runs\" not max performance.\n  3. Concurrent: CTF (also called CCF); test method class template \"Concurrent test method class\"; CCT mode in MTP merges all test suites in a row into same test group and executes concurrently, requires test suites in at least two STP columns; SmartRDI CCTestMethod_SYNC with preStart/burstRun/postBurst/postProcess; CCT multiport sync API requires multiport digital pattern + multiport timing + CTF environment.\n- Differences / relationships:\n  - multi-site is scope/scale; parallel/concurrent are execution timing.\n  - parallel = same test suite across sites; concurrent = different test suites/test programs in one concurrent group.\n  - multi-site can be serial or parallel; parallel doesn't require concurrent framework; concurrent requires CTF/CCT.\n  - Semi-parallel intermediate.\n- Note wiki gaps: no page gives a one-line definition of \"concurrent test\"; the wiki only has fragments; full CTF charter (02.07.08_Concurrent_test_framework) not built; no page reading it. Also \"Parallel test\" in wiki sometimes refers to \"DPS measurements in parallel\" or \"execution contexts in parallel\", distinct from site parallel; don't conflate.\n\nWe should be precise with citations:\n- controlling-multiple-sites lines 416-451 (multi-site + parallel flags, serial post-test), 459 (first-invocation), 540.\n- site-control-window lines 41-53, 119-139 (semi-parallel, Size/Cycle).\n- testflow-properties-view lines 65-91 (Allow Parallel, Site Control modes, UNDEF).\n- alphabetical-list-of-flags line 127 (test suite serial overrides testflow parallel), 270-272 (Allow Parallel definition).\n- pste lines 88-124 (site count, not enabled state).\n- mtpt lines 98-111 (CCT mode).\n- smartrdi 2457-2483 (concurrent test framework template).\n- cct API lines 33-34, 148-158 (CCT = Concurrent Test, prerequisites).\n- context-pins lines 33-45 (CCF_FocusedPins).\n- maybe testflow-tool 238-258 (parallel execution benefit).\n\nNow \"concurrent test\" definition. We can phrase carefully:\n\"wiki 里没有一个把 'concurrent test' 单独下定义的页；能拼出来的是：concurrent test 指 concurrent test framework (CTF/CCF) / CCT 这一套：多个 test suite（在 MTP 里来自至少两个 STP）被合并进同一个 MTP test group，按 concurrent test framework 的方式并发执行；test method 要写成 concurrent test method class（CCTestMethod_SYNC 模板），由框架回调 preStart/burstRun/postBurst/postProcess；CCT multiport sync API 还要求 multi-port pattern/timing。\"\n\nWould it be wrong to say \"multiple test suites/test methods\" vs \"multiple sites\"? We can hedge: \"wiki 能确认的是多个 test suite 被合并并发执行；它是否要求多个 site/port，wiki 没有在定义层说清。\"\n\nCould \"concurrent test\" simply = \"concurrent test framework\" where multiple test suites run at same time, potentially on different sites. That's fine.\n\nLet's also mention \"parallel test\" might mean \"parallel test suite\" at testflow level; \"parallelism inside test method\" is separate. The controlling page says optimizing testflow has no effect on parallel execution of test method program; only affects DC measurements. This is a valuable distinction: two separate parallelisms. We can include.\n\nNeed output format exactly with ## Trace, ## 最终答案, ## 引用, ## 不确定. Chinese.\n\nTrace steps: mention index, then pages. Conflict resolution: e.g., \"parallel test\" vs \"concurrent test\" no direct conflict; where wiki's \"parallel\" covers two levels (site scheduling vs test method setup/test), we distinguish. If pages conflict? Maybe `controlling-multiple-sites` says flags enough to run but not max performance, while `testmethod` says same. No conflict. Site-control-window says `Allow Parallel` off => all sites serial; testflow-properties says same. Use those.\n\nPotential \"不确定\" items:\n- \"concurrent test\" 的完整官方定义 / CTF 主页未建、未读；wiki 只有 CTF/CCT 片段。\n- concurrent 与 parallel 能否叠加、concurrent 是否限定多 site/multi-port，wiki 未明说。\n- \"parallel test\" 在 wiki 中也有别的用法（DPS 并行测量、execution context 并行），本答案按 site/test suite 并行理解。\n- `PSTE` 的 site count vs Site Control enabled state 区分，已覆盖。\n\nLet's ensure path cite format: `[[concepts/controlling-multiple-sites]]`? The instructions say 页面相对路径. Use `concepts/controlling-multiple-sites.md` maybe. They want wikilink style? \"[[页面相对路径 1]]\". We'll use `[[concepts/controlling-multiple-sites.md]]`. Fine.\n\nBefore final, maybe check `objects/testflow-tool.md` exact line for parallel quote to cite; we saw. Good.\n\nCould also mention \"multi-site\" means \"same test suite replicated across sites\" but page says heterogeneous multisite test example where sites 1&3 analog, 2&4 digital, same test method but different labels. So multi-site doesn't require identical test per site; site-specific setup allowed. Good nuance: multi-site = one testflow/test suite across multiple sites, with per-site setup possible; not necessarily same conditions.\n\n\"Parallel test\" vs \"multi-site\": Multi-site is the configuration/scope; parallel is one execution mode of it. If `Allow Parallel` off, all sites serial. If `UNDEF`, test method decides. Semi-parallel partitions. This is solid.\n\n\"Concurrent\" vs \"parallel\": In MTP CCT mode, test suites from different STPs merged into same group and executed concurrently. That is \"different tests at once\". In CCT API, multiport bursts synchronize across ports. So concurrency is about multiple test activities / ports, not multiple sites of same suite. Good.\n\nLet's produce final with moderate detail (desired oververbosity 5). Include a table perhaps. Use natural language first, then table.\n\nNeed not mention raw not read? In uncertain: \"CTF 的完整定义页未建/未读，wiki 未收录\". That's accurate: `02.07.08_Concurrent_test_framework` is listed in version pages but no wiki page; no raw pointer in a page. So \"wiki 未收录，需查 raw\".\n\nLet's make sure \"multi-site\" isn't confused with \"multi-port\": mention they are different axes and wiki has multi-port (ports) separate from sites. The user didn't ask, but distinction useful. However avoid overextending.\n\nLet's draft.\n\nTrace:\n1. 读 index.md, 定位 concepts/controlling-multiple-sites (multi-site/parallel), site-control-window, testflow-properties-view, alphabetical-list-of-flags, pste, mtpt, smartrdi, cct API, context-pins.\n2. details.\n3. conflict: no direct conflict; \"parallel\" used at two levels; choose page context. \"concurrent\" not a separate definition; rely on CTF/CCT fragments, don't equate.\n\nFinal answer:\n结论先行: 三个词不在同一维度；multi-site 是\"测几个 site\"，parallel 是\"这些 site 是否同时跑\"，concurrent 是\"多个 test suite/test 活动是否被合并成一组同时跑\"（CTF/CCT）。不是三个互斥的测试类型。\n\nThen sections:\n1. multi-site: one testflow/test suite across multiple sites; PSTE count; per-site setup/results; not equal to parallel (Allow Parallel off -> serial). Example heterogeneous multisite.\n2. parallel: flags, modes; two levels (testflow site scheduling, test method internal setup/test parallel; post-test serial); semi-parallel.\n3. concurrent: CTF/CCF, CCT; merge test suites into same MTP test group, executed concurrently; concurrent test method class; SmartRDI template; multiport sync requirements; not just a flag.\nDifference table.\n\nThen \"最容易混的三点\":\n- multi-site ≠ parallel\n- parallel at two levels\n- concurrent ≠ parallel; concurrent is framework/group-level, parallel is site-level same test suite. wiki doesn't state combination.\n- Also \"parallel\" appears in DPS measurement and execution contexts; not the same.\n\nCitations. Uncertain.\n\nNeed be careful: \"parallel test\" could be defined as \"a test suite executed on multiple sites in parallel\". In testflow-properties, `Allow Parallel` \"controls whether the parallel execution of the test suite is allowed. If not checked, all sites executed in serial\". Exactly.\n\n\"Parallel Mode Enable\" is a testflow flag; `parallel_mode` in flags. Good.\n\n\"Concurrent test\" quote from mtpt: \"all test suites in this row are merged into the same MTP test group, which conforms to the concurrent test framework, and will be executed concurrently.\" This is exact.\n\nSmartRDI: \"template for the code structure of concurrent test framework in SmartRDI\" with CCTestMethod_SYNC. Good.\n\nCCT API: \"CCT (Concurrent Test)\" and \"must be used in Concurrent Test Framework environment\"; multi-port digital pattern and timing. Good.\n\nContext-pins: ContextPins only in CTF. Could mention as evidence that CTF is a test method-level framework, but not necessary.\n\nLet's write final."
+  ],
+  "tool_result_chars": 286330
+}

@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import statistics
@@ -297,14 +298,13 @@ def render_md(summary: dict) -> str:
     pw = summary["pairwise"]
     lines += [
         "",
-        "| 臂 | n | 输入 | 缓存读 | 输出 | 总 token | 成本均值 USD | 成本合计 USD |",
-        "|---|---|---|---|---|---|---|---|",
+        "| 臂 | n | 输入 | 缓存读 | 输出 | 总 token |",
+        "|---|---|---|---|---|---|",
     ]
     for arm, s in summary["by_arm"].items():
         lines.append(
             f"| {arm} | {s['n']} | {s['input_tokens_mean']} | {s['cache_read_tokens_mean']} | "
-            f"{s['output_tokens_mean']} | {s['total_tokens_mean']} | "
-            f"{s['cost_usd_mean']} | {s['cost_usd_total']} |"
+            f"{s['output_tokens_mean']} | {s['total_tokens_mean']} |"
         )
     lines += [
         "",
@@ -342,7 +342,19 @@ def write_summary(dest: Path, summary: dict) -> None:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tasks-file", default=None, help="只汇总该 JSONL 里的 task_id")
+    args = ap.parse_args()
+
     rows = load_rows()
+    if args.tasks_file:
+        ids = {
+            json.loads(line)["task_id"]
+            for line in Path(args.tasks_file).read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        rows = [r for r in rows if r["task_id"] in ids]
+
     overall = build_summary(rows)
     write_summary(AGG_DIR / "all", overall)
 

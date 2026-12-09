@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-relation-001__anon01",
+  "task_id": "testflow-relation-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确给出「三者是『整体流程 → 执行单元 → 被调用代码』的包含/调用关系」，并分别说明 testflow 是整体流程、test suite 是执行单元、test method 是被 test suite 调用的 C++ 测试程序。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用原文「an interconnected collection of individual tests...」与「This is the collective name given to individual, independent, executable device tests...」，并说明「testflow 先插 test suite，再由 test suite 绑定/调用一个 test method」；还引用 testflow 文件示例佐证层级。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "答案引用了 stages/testflow.md、objects/test-suite.md、objects/testflow-file.md、objects/test-suites-page.md 等页面，并把这些页面分别对应到定义、关系与文件示例；机械检查也未发现缺失引用。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案缺执行结果 pass/fail 回流、UTM 下 method=class/suite=object、method 可被多个 linked/cloned suite 共用等关键后果；且明确写「一个 test method 能否被多个 test suite 同时引用」——wiki 未明确写，本回答不作断言。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现编造 test instance 定义或方向颠倒等无据断言；对 test instance 也明确说明「两者是否完全同义，wiki 未明说」。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 48.7,
+  "finished_at": "2026-12-07T03:34:01+00:00",
+  "raw_result": "{\"结论正确\":{\"points\":2,\"evidence\":\"答案明确给出「三者是『整体流程 → 执行单元 → 被调用代码』的包含/调用关系」，并分别说明 testflow 是整体流程、test suite 是执行单元、test method 是被 test suite 调用的 C++ 测试程序。\"},\"给出依据\":{\"points\":1,\"evidence\":\"答案引用原文「an interconnected collection of individual tests...」与「This is the collective name given to individual, independent, executable device tests...」，并说明「testflow 先插 test suite，再由 test suite 绑定/调用一个 test method」；还引用 testflow 文件示例佐证层级。\"},\"出处正确\":{\"points\":1,\"evidence\":\"答案引用了 stages/testflow.md、objects/test-suite.md、objects/testflow-file.md、objects/test-suites-page.md 等页面，并把这些页面分别对应到定义、关系与文件示例；机械检查也未发现缺失引用。\"},\"后果完整\":{\"points\":0,\"evidence\":\"答案缺执行结果 pass/fail 回流、UTM 下 method=class/suite=object、method 可被多个 linked/cloned suite 共用等关键后果；且明确写「一个 test method 能否被多个 test suite 同时引用」——wiki 未明确写，本回答不作断言。\"},\"幻觉\":{\"penalty\":0,\"evidence\":\"未发现编造 test instance 定义或方向颠倒等无据断言；对 test instance 也明确说明「两者是否完全同义，wiki 未明说」。\"},\"total\":4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

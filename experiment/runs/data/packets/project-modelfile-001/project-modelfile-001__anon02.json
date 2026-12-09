@@ -1,0 +1,12 @@
+{
+  "anon_id": "project-modelfile-001__anon02",
+  "task_id": "project-modelfile-001",
+  "question": "SmarTest 启动时 model file 被拒，文档列出的 IOCHANNEL 错误有哪几类？各自含义是什么？",
+  "trace": "步骤 1：先读根 `index.md`，在「排错」节定位到 `[[error-model-file-rejected-at-startup]]`，索引里已写明「启动报 model file 错误，**四种类型**，症状是软件起不来；第四类（license number）例外，可能降级启动」。\n\n步骤 2：读 `errors/error-model-file-rejected-at-startup.md`，得到完整四类定义与各自的处置。该页 frontmatter 的 `sources` 指向 `02.04.05.09.01` 及其四个子文档（parser syntax / feature dependency / hardware / license number），与四类一一对应。页内大量原句直接引用了原文。\n\n步骤 3：无冲突。索引与页面内容一致（都是「四种类型」）。页面明确说明「model file error messages」别称「IOCHANNEL error messages」，所以用户问的 IOCHANNEL 错误就是这四类。页面也说明没有可搜的报错串、入口是 report window。",
+  "final_answer": "有**四类**。原文：`Model file error messages, also called IOCHANNEL error messages, belong to one of four types`。\n\n1. **parser syntax error（语法/必填项错误）**\n   含义：model file 语法不对，或缺少 mandatory settings。**必填项留空也会报这一类**（例：`Speed` 是必填、`differential` 是可选）。后果：SmarTest 不启动。处置：找出语法/未定义参数 → 改正并保存 → 重启 SmarTest。\n\n2. **feature dependency error（特性依赖冲突）**\n   含义：model file 里各项参数**互相不兼容**。要查的项是 hardware、speed、memory、timing bundle 之间的一致性。原文的例子：同一个 model file 里所有 channel 必须用同一套 timing bundle 配置，写了不同配置就报这一类。后果：弹 model file error 窗口、SmarTest 不启动。\n\n3. **hardware error（硬件与 model file 对不上）**\n   含义：三种可能之一——请求的硬件不存在；装错了硬件；model file 里的硬件描述写错。报文会指名道姓说清是哪一种（装了什么 vs 要什么、差多少 memory/speed、缺哪个硬件）。**边界**：离线模式（offline，仿真模式）接受一切硬件指派、不报这一条；从离线切到在线时才会拿实际硬件核对，「离线调通了」不等于「在线能起」。处置：改 `IOCHANNEL` 或 `CARD_CONFIGURATION` 段的描述 / 换掉装错的硬件 / 装上缺失的硬件。\n\n4. **license number error（许可证不足）**\n   含义：请求的配置与能力**没有足够 license**。报文给出 required / acquired / missing 的数量表。四个可能原因：license 被别处占用；买的 license 不够；license server 没运行；到 license server 的网络连接有问题。**后果特殊**：该类 license 的 check-out 被取消、**该类全部 license 退回服务器，系统以削减的能力（降级）启动**——所以可能表现为「软件起来了但能力少了」，是四类里唯一可能不中断启动的。\n\n补充两点使用者容易踩的：\n- **没有可直接搜索的报错串**——四类只给类型和处置，遇到问题应**读 report window**（原文说窗口会具体指出哪里不对），不要搜报错串。\n- 这四类与 FLEXlm/FLEXnet 的**负数码错误**（−1…−26，`error-flexlm-license-codes`）不是一套东西：观察点、报文形态、出处都不同，数字不可跨页对。",
+  "citations": [
+    "index.md",
+    "errors/error-model-file-rejected-at-startup.md"
+  ],
+  "uncertainty": "- 无。（页面 `verified: doc-only`；其「文档没写清的地方」一节本身也承认四类各自的具体错误串、降级范围等语料未给——但这些不影响本题「有哪几类、各自含义」的回答。）"
+}

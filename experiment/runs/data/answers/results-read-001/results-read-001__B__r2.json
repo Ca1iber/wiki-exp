@@ -1,0 +1,383 @@
+{
+  "run_id": "results-read-001__B__r2",
+  "task_id": "results-read-001",
+  "trace": "步骤 1：我先读 `index.md`，定位到两页与本问题直接相关：`stages/run.md`（执行与调试）和 `stages/results.md`（结果数据与判定）；索引里另列出 `error-map-tool`、`error-map`、`event-formatter`、`integrated-result-tool` 等结果侧对象页。\n\n步骤 2：我读了 `stages/run.md`、`stages/results.md`，再读 `objects/error-map-tool.md`、`objects/error-map.md`、`objects/integrated-result-tool.md`、`objects/analysis-views.md`、`objects/data-navigation-views.md`、`objects/edl-file.md`、`objects/event-formatter.md`、`objects/data-logging-profiles.md`，并对照 `mappings/mapping-results.md`。得到：run 页负责「跑完先看什么」，results 页负责 Error Map 与日志的记录/读取，三者不是同一页里的统一步骤。\n\n步骤 3：有两处需要采信判断——① `objects/error-map-tool.md` 明说主文档没有 `## Procedure`，操作步骤在未读子主题 `Using the Error Map Tool` 里；而 `stages/results.md` 从 `02.08.04.08.02_Using_the_Error_Map_Tool` 引出了前置条件和 Overview→Cycles/Edges 流程。我采信 `stages/results.md` 的流程，但把它标成「来自该篇，不是 Error Map Tool 主文档」。② run 页声明自己只讲调试、不讲结果数据格式；results 页声明只讲数据侧。因此「读取结果/Error Map/日志」的步骤归 results 侧，run 页只用来看跑完的即时反馈。",
+  "final_answer": "**结论：wiki 没有一篇把「测试结束后读取结果、Error Map 和日志」写成单一编号步骤的页面。** 这些内容分散在 `stages/run.md` 和 `stages/results.md`。按文档事实可串成下面四段；其中「顺序」是我把两页的文档事实合起来的推断，不是原文给的一份统一流程。\n\n### 0. 先注意：Error Map 和日志都是「跑之前就要配好记录什么」\n\n- **日志默认不是开着的。** Event data logging 要用含 `log_events_enable = on` 的 data log profile（出厂 `datalog_ON.prf` 就是这样一个 profile）激活，或走 `Operation Control → Production Settings → Testflow Settings Mode → System Flags` 把 `log_events_enable` 设为 `on`。激活后「all new event data is written to the data log stream」。**如果测试跑完才想起来读日志、而此前没开日志，就没有这次执行的事件数据可读**；wiki 未写测试结束后的补取办法。\n- **Error Map 的记录方式也要在执行前定。** 用 Error Map Tool 分析前，要先选 **result mode**（`Result > Acquisition Mode`：Force Cycle Oriented / Force Failure Oriented / Follow Current Mode）和 **result granularity 与 detailed error map 的位置**（`Result > Result Configuration`），然后 `Result > Execute` 才做测试。`EMAP?` 只能报告真正记录过的东西，记录选项由 `DCRM` 定义。\n\n### 1. 测试结束后先读 pass/fail 结果\n\n1. **Report window**：testflow 的结果直接显示在 report window。文档把「观察测试结果」的动作描述为：打开 report window 里的 Report Dialog window，激活其中的 boxes。\n2. **Flow Sequence Editor**：跑完后节点着色——**pass 绿、fail 红、bypass 黄**。\n3. **Test Suites page** 的 `Result > Pass/Fail` 单元格：\n   - 绿底 = passed test suite；\n   - 红底 = failed test suite；\n   - 绿边框 = 该 test suite 被设为 pass；\n   - 红边框 = 被设为 fail；\n   - 黄边框 = 被设为 bypass。\n   - 执行后若再编辑 testflow，所有边框变成**虚线**，这表示「结果已经和当前 flow 不同步」。\n4. **多 site**：显示 all sites 时，只有全部 site 都 pass，Test Suite Name 单元格才是绿色；任一 site fail，就显示红边框。只显示 site in focus 时，边框只看焦点 site 的结果。\n5. **确认执行流**：文档给两种办法——用 HW response files 预置 pass/fail，或在每条路径插 Assign Value 节点、让变量自增并在 bin description 里记录；执行后数据日志里会有各路径走了多少次的条目。\n\n### 2. 读取 Error Map\n\n1. **GUI**：入口是 `93000 > Results > Error Map`，打开 **Error Map Tool**。文档定义它「uses the Error Map to generate its output」，即它是消费 Error Map 的工具，不是 Map 本身。\n2. **两级查看**：在 **Overview** tab 看哪些 cycle block 含错误 → 选中一个 cell → `Execute` → 切到 **Cycles**（或 **Edges**，取决于配置）细化；若「不是所有错误都在详细 error map 范围内」，就回 Overview 选更靠后的 cycle block 重复，直到覆盖为止。\n3. **命令侧读取顺序**：\n   - 先 `VALD?` 查实际记录到了哪个 cycle 区域（detailed 和 overview Error Map 都可用）；\n   - 再用 `ERCC?` / `ERCT?` / `ERCY?` 取计数；\n   - 用 `EMAP?` / `ERMP?` 取内容。`EMAP?` 是 `ERMP?` 更强的版本：`ERMP?` 一次最多返回 2048 cycles，`EMAP?` 没有这个限制（示例一次取 15000 cycles）。\n   - `EMAP?` 是 **site 相关**的：一次只能有一个 site 在 focus，固件查询只报告当前 focus site 的结果。\n4. **几条硬提醒**：\n   - **match loop 失败不记录在 Error Map 里**，必须改用 `CHFA?`（取所选 pin 最后一个 match loop cycle 的结果）或 `MCNT?`；\n   - `HRIT` / `HREX?` 做高分辨率时序测量会**删除指定 pin 的 Error Map 内容**；走 GUI 测量完会自动补一次 functional test 恢复，**用 firmware 命令不会自动恢复**；\n   - 内部 detailed Error Map 最多容纳 **8192 cycles**，通常不可能为整个测试记录详细结果；要用 overview 压缩或把 detailed map 放 external memory。放 external memory 时还可能发生 **recording abort**，结果存不全。\n5. **打印 Error Map 数据**：`Print Error Map Data` 的输出保存到 **`/device/report` 目录**；前三列固定为 `Error number | Cycle number | Pinname`，后两列 `Expected data` / `Received data` 由窗口设置决定。\n\n### 3. 读取日志\n\n1. **日志本体**：data log stream / EDF 是**二进制**、**little-endian** 的 event record 流；每个 event 一条 record，record = header + body，body 是一串 attribute record。类型定义在 `/opt/hp93000/soc/com/include/dcl_drl.h`。\n2. **人读报告**：用 **Event Formatter**。它是 report window 的插件，通过 report window 菜单栏的 **report dialog button** 打开它自带的 Report Dialog window，用来定制输出的 format 与 scope。文档在「打开 event data logging」后的 `What to do next` 就是「Activating the Event Formatter 或 Activating the STDF formatter」。\n3. **命令行看 ASCII**：用 **`DRLDump`**，它把 event/attribute record 的 ASCII 表示写到终端，是调试用工具。\n4. **写程序读**：用 **Data Retrieval Library（DRL）**。它是 C 函数库，可 attach 到 event stream、读 DataCollection/EDL 文件、把二进制 attribute record 解成 C struct；文档明说它「frees you from the need to write parsers for data log files」，且 **runs only on Linux**。\n5. **统计/图形**：用 **Integrated Result Tool**。流程是三步：**load and open data logs → 工具自动汇总 → 造图**；支持加载 **STDF 或 EDL** 文件，系统 data log stream 也会自动加载。系统 data log stream 的图表**默认不随新日志自动更新**，要在 Test summary tab 右键选 `Auto Update Chart`；`Auto Update Wafer Chart` 在 Wafer summary tab。这两条自动更新命令**不适用于 EDL/STDF 文件**。\n6. **看具体汇总行背后的数据**：在 **data navigation views** 里选中行，右键 → `Show In` → 选 analysis view 类型；不同视图对「选几行」有硬要求（例如 Histogram/Probability/Box 要求所有行同 test suite/test method/test；Scatter 恰好 2 行且同 device；Bin wafer map 要在 Wafer summary tab 里选）。\n7. **转 STDF / 读 STDF**：SmarTest Data Formatter 把结果格式化成 STDF；`STDFreader` 在 `/opt/hp93000/soc/formatter/bin/STDFreader`。LotSummaryGenerator 可从 EDL 文件离线生成 GDF 格式 lot summary，或附着当前 SmarTest session 实时生成。\n8. **日志位置**：run 页给出数据日志的目录/文件名由 `/etc/opt/hp93000/soc_common/datalog/global.conf` 与 application model 决定；Integrated Result Tool 的 `Save and Clear` 可把当前 system event stream 存成 **EDL 文件**。\n\n### 4. 有 bug 就修，再跑\n\n`02.08.01.01.05` 的第三步就是「If there are some bugs in the test, fix them and then execute it again」。修 bug 再跑是 **run 阶段内部的循环**，不产生新的阶段；真正把流程往前推的是「结果已经拿到了」这件事。",
+  "citations": [
+    "stages/run.md",
+    "stages/results.md",
+    "objects/error-map-tool.md",
+    "objects/error-map.md",
+    "objects/integrated-result-tool.md",
+    "objects/analysis-views.md",
+    "objects/data-navigation-views.md",
+    "objects/edl-file.md",
+    "objects/event-formatter.md",
+    "objects/data-logging-profiles.md",
+    "objects/report-window.md",
+    "mappings/mapping-results.md"
+  ],
+  "uncertainty": "- **wiki 没有一篇统一的「测试结束后读取结果 / Error Map / 日志」步骤页。** 上面的编号顺序是我把 `stages/run.md` 和 `stages/results.md` 的文档事实串起来的（推断），不是原文给出的一份统一 Procedure。\n- **Error Map Tool 主文档明确没有 `## Procedure`**；`objects/error-map-tool.md` 说使用步骤在未读子主题 `Using the Error Map Tool` 里。本回答的 GUI 操作主要来自 `stages/results.md` 转录的 `02.08.04.08.02`，**该子主题的完整原文 wiki 未收录，需查 raw**。\n- **日志的「读取」以「跑之前已打开 event data logging」为前提。** wiki 未写如果测试已结束、此前 `log_events_enable` 为 `off`，是否还能补取这次执行的数据——**需查 raw**。\n- **Event Formatter 的「如何 activate」细节，wiki 没有正文**（`objects/event-formatter.md` 说该内容在未建/未读子主题 `Activating the Event Formatter` 里）；wiki 只写到它挂在 report window 的 report dialog button 上。**完整激活步骤需查 raw**。\n- 如果问题指的是某篇 raw 文档里固定的「结果、Error Map、日志」三步流程（例如 Task 5/6 的逐步版），**wiki 没有对应页**；`stages/run.md` 只转录了 Task 5/6 的高层清单，没有逐步操作。**需查 raw**。",
+  "tool_calls": [
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\run.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\results.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/run.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/results.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\run.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\results.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "读取结果|读取.{0,6}Error Map|Error Map.{0,10}日志|步骤",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches",
+        "glob": "*.md",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "Error Map",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "files_with_matches",
+        "glob": "**/objects/**",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "读取.{0,10}结果|读结果|obtain.{0,10}result|Reading.{0,15}(result|log|Error Map)",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "测试结束后|跑完(后|之后)|执行结束后|after the test (is )?(completed|finished)",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "^title:.*(结果|Result|Log|日志|Error Map)",
+        "head_limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "files_with_matches",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Error Map.*(log|日志)|日志.*Error Map",
+        "head_limit": 50
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "objects/index-objects.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "结果|Error Map|日志|log|Result|report",
+        "head_limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Task 5|Task_5|Obtaining the Results|obtaining the results",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Error Map.*(步骤|第一步|second step|first step)|(步骤|Procedure).*Error Map",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\error-map-tool.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-tool.md",
+        "offset": 700,
+        "limit": 160
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\report-window.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\edl-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "01\\.07|basic digital device|Testing a basic",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Datalog menu|Data log menu|Datalog 菜单|log_events_enable|Event Formatter",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "^title:.*(View|view|Read|read|Debug|debug|Log|log|Data|结果|日志|错误)",
+        "head_limit": 100
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\analysis-views.md",
+        "limit": 200
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\data-navigation-views.md",
+        "limit": 160
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Test_Debugging_and_Data_Logging|Test Debugging and Data Logging",
+        "head_limit": 30
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "report dialog|Report Dialog|report dialog window|Report Dialog window",
+        "head_limit": 40
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "objects/integrated-result-tool.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "Data Log Explorer|load|Load|EDL|STDF|步骤|流程|打开",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "objects/error-map.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "步骤|怎么|读取|Overview|Cycles|Edges|记录|report",
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-results.md",
+        "limit": 220,
+        "offset": 1
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "*.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "01\\.07\\.01|01\\.07\\.02|01\\.07\\.03|01\\.07\\.04",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\error-map.md",
+        "offset": 30,
+        "limit": 170
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "glob": "objects/data-logging-profiles.md",
+        "output_mode": "content",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "pattern": "激活|加载|log_events_enable|datalog_ON|操作|步骤|读取",
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\integrated-result-tool.md",
+        "offset": 275,
+        "limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\event-formatter.md",
+        "limit": 120,
+        "offset": 230
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me start by exploring the working directory and reading index.md.",
+    "The question: \"测试结束后读取结果、Error Map 和日志的步骤是什么？\" This is about the run stage / results stage. Let me read run.md and results.md.",
+    "Let me list the directory structure.",
+    "The question asks: \"测试结束后读取结果、Error Map 和日志的步骤是什么？\" (After test ends, what are the steps to read results, Error Map, and logs?)\n\nThis is likely about a specific document, possibly an object page about \"reading results after test\". Let me search for docs about reading results / error map / logs. Maybe there's a page like \"task 5\" or something. The question might map to run.md section \"验证\" and results.md. Let me search wiki for \"读取结果\" or \"after the test\" or a procedure.\n\nLet me search for relevant keywords, e.g., \"Error Map\" \"log\" \"steps\" in the wiki. Also maybe an object page like \"test-results\" or \"reading results\".\n\nLet me grep for \"Read\" / \"reading\" / \"result\" in object pages.",
+    "The question phrasing \"测试结束后读取结果、Error Map 和日志的步骤\" sounds like a raw doc titled \"Reading the results / Error Map / log after the test\" — perhaps part of \"Task 5 Executing a Test and Obtaining the Results\". The wiki stage run.md references 02.08.01.01.05. But maybe there's a concept page or object page. Let me search for \"obtaining the results\" / \"after the execution\".\n\nMaybe the question corresponds to a specific raw document like \"02.08.04.32.02.03_Running_a_testflow\" or \"02.08.01.01.05\" with steps. Let me search for \"读取\" across wiki.",
+    "The question might be generic, expecting a synthesis: after test ends, steps to read results, Error Map, and logs. The wiki has stages/run.md and stages/results.md. Maybe there's a dedicated page about \"Reading test results after test\" in objects. Let's search for \"Task 5\" or \"obtaining results\" page.\n\nActually maybe the question is from a benchmark about a specific raw doc \"02.08.01.01.05 Task 5 Executing a Test and Obtaining the Results\" — the steps: examine pass/fail results, obtain digital operation using Timing Diagram/Error Map, etc. But the question adds \"日志\" (logs). Could be a doc like \"How to read the results, Error Map, and log after test execution\" — perhaps in 01.07 Testing a Basic Digital Device? Let's look at the objects list and search \"getting started\" pages.\n\nSearch for \"Test Result\" pages, e.g. \"result\" objects. Also search for \"how to\" pages.\n\nLet me grep for \"Result window\" \"Error Map\" \"log\" co-occurring. Search title in files.",
+    "Maybe there is a specific page for \"Test Results\" object or \"report-window\". The question: \"测试结束后读取结果、Error Map 和日志的步骤是什么？\" This might correspond to a raw doc \"01.07.01.01.01 Device directory structure\"? Hmm.\n\nLet me think about the benchmark domain: 93K TDC wiki vs raw docs. The question likely is phrased from a document section: \"After the test, read results, Error Map, and log.\" Possibly from \"01.06 Test Method…\"? Let me search wiki for \"results window\" or \"how to read results\".\n\nMaybe in \"objects/test-suites-page.md\" or \"objects/run-dialog.md\". But \"读取结果、Error Map 和日志的步骤\" — reading results, Error Map and logs — maybe corresponds to \"02.08.04.32.02.03_Running_a_testflow\" Results section? That says results displayed in report window, flow sequence editor colors. But \"步骤\" implies a procedure.\n\nLet me search for \"Print Error Map Data\" and \"Event Formatter\" and \"log\" in one page. The results.md \"验证\" section covers reading results. But the user asks specifically after test ends — probably wants steps: 1) report window, 2) Flow Sequence Editor coloring, 3) Error Map Tool, 4) data log. Hmm.\n\nAlternatively there might be object pages for \"report-window\", \"error-map-tool\", \"edl-file\" that contain procedures. Let's read objects/error-map-tool.md, objects/integrated-result-tool.md, objects/data-navigation-views.md and maybe objects/report-window.md.\n\nAlso search for a \"how to\" guide: \"Getting started 01.07 Testing a Basic Digital Device\". Maybe there's a page \"testing-a-basic-digital-device\". Search objects for it.\n\nLet me list all files maybe an index-objects.md gives titles. Let's read index-objects.md to locate relevant pages.",
+    "Maybe the question is about a specific raw topic: \"Reading test results, Error Map and data log after test\" which could be in \"02.08.04.32.02.03_Running_a_testflow\" Results section but the wiki synthesizes. However, question says \"步骤是什么\" (what are the steps). Maybe there's a \"Task 5\" page in objects? Let me search for \"Task 5\" or \"obtaining the results\" in wiki.",
+    "Maybe the question is not from a specific procedure page but asks generally about \"steps after test ends: read results, Error Map, logs\". The wiki pages run and results cover it. But maybe the intended answer is from raw doc named \"02.08.04.32.02.03_Running_a_testflow\" Results section? Hmm.\n\nLet's inspect objects/error-map-tool.md and objects/report-window.md and objects/edl-file.md and objects/integrated-result-tool.md for procedures. Also objects/testflow-tool.md around line 793 maybe describes reading results after running. Let's read testflow-tool.md near 700-850.",
+    "The question likely wants a synthesis of \"steps after test ends: read results, Error Map, logs\". Perhaps answer should draw from stages/results.md sections \"验证\" and stages/run.md sections \"验证\" and objects pages.\n\nBut maybe there's a specific doc \"How to read results after test\" not found. Let me search raw pointer? The wiki pages might reference specific raw files where the steps are described. The question asks \"测试结束后读取结果、Error Map 和日志的步骤是什么？\" Maybe from \"02.08.01.01.05.02 Test Debugging and Data Logging\" (run.md mentions report dialog boxes). Hmm, \"激活 Report Dialog window 里的 boxes\" to observe test results. And \"02.08.04.32.02.03 Running a testflow\" Results.\n\nLet me read objects/report-window.md and objects/edl-file.md maybe give steps. Also objects/integrated-result-tool.md. Also mapping-results.md may have GUI steps. Let me grep in mapping-results.md for steps.",
+    "The question probably stems from a specific document or is a general question. Could there be a page specifically on \"读取结果 / Error Map / 日志\" like \"how to read results after test\"? Let me search titles for \"获取结果\" or \"Data Logging\" procedure pages. Search for \"结果\" in concepts. But the question wording in Chinese may be translation of raw doc \"After the test\" procedure: e.g., \"Reading test results, Error Maps, and logs after the test is complete\" could be from \"01.07 Testing a Basic Digital Device\" maybe a tutorial with steps. Let's search for \"01.07\" pages.",
+    "The question might refer to a specific doc \"02.08.04.32.02.03_Running_a_testflow\" which has sections \"Results\" and \"Checking the execution flow\" and \"Measuring test time\", i.e., reading results. But \"Error Map 和日志\" maybe another raw doc \"02.08.01.01.05.02_Test_Debugging_and_Data_Logging\" which might have a procedure: \"After test execution, examine pass/fail results, activate boxes in report dialog, use Error Map, and data logging.\" Let's inspect that source via wiki mentions only. run.md says:\n\n`02.08.01.01.05.02_Test_Debugging_and_Data_Logging` 说观察测试结果的动作是「activating the boxes in the Report Dialog window opened from the report window」。\n\nThat's about observing test results. Not exactly Error Map and logs.\n\nMaybe the question maps to raw \"Task 5 Executing a Test and Obtaining the Results\" whose procedure: \n- Set up flags\n- Execute test\n- Obtain results and debug using Testflow Tool, Timing Diagram Tool, Error Map Tool\n  - Examine pass/fail results\n  - Obtain digital operation using Result Analysis tools such as Timing Diagram, Error Map\n  - fix and rerun.\n\nBut the mention of \"日志\" suggests data logging. In results.md, \"前置条件\" says event data logging default off, activate via profile or log_events_enable, then activate Event Formatter or STDF formatter. Then after test, read results using report window, Error Map Tool, and data log.\n\nMaybe the user is asking a question whose answer is from a raw file \"02.08.01.01.05 Task 5...\" The wiki stage run.md summarizes it. The answer could be: after executing, results appear in report window; Flow Sequence Editor nodes colored; Test Suites page Pass/Fail coloring; for digital operation use Timing Diagram/Error Map Tool; for data logs, event data logging must be activated first (log_events_enable on or profile), then Event Formatter; Error Map via Results > Error Map, select result mode etc.\n\nLet me check objects/error-map.md, objects/data-navigation-views.md, objects/integrated-result-tool.md, objects/event-formatter.md for \"steps\". Actually perhaps the intended answer: \"After the test, read results from report window; Error Map Tool under 93000 > Results > Error Map, choose acquisition mode and result configuration then Execute; logs: Event Formatter via report dialog / Data log.\"\n\nBut we should be careful: wiki explicitly says error-map-tool page doesn't give usage steps (main doc doesn't). But results.md \"前置条件\" does give Error Map Tool usage prerequisite: select result mode and granularity then Result > Execute. And \"验证\" gives Error Map Tool Overview→Cycles/Edges process. So we can answer using results.md.\n\nLet's also check whether there is a page that specifically covers \"reading results after test\" as a \"concept\" or \"stage\". Search for phrases \"obtain the results\" \"读结果\" across pages. We did. Maybe objects/testflow-tool has procedure? No.\n\nCould be a \"run\" page section \"验证\" which lists 1) Flow Sequence Editor, 2) execution flow, 3) loop/time, etc. The question says \"读取结果、Error Map 和日志的步骤\" — perhaps from \"Task 5\" doc: steps are (1) Examine pass/fail results (2) Obtain the digital operation using Result Analysis tools such as Timing Diagram, Error Map (3) If bugs fix and re-execute. And \"日志\" from Task 6? Hmm.\n\nMaybe there is a raw doc in 01.07 \"Testing a Basic Digital Device\" titled \"Running the test and viewing results\". Let's search wiki for \"viewing\" \"results\" titles.",
+    "objects/analysis-views.md \"Displaying test results in analysis views\" might be relevant. Also objects/data-navigation-views. Let's read analysis-views and data-navigation-views.",
+    "Question likely wants a simple procedure. But maybe there's a specific wiki page for \"Task 5\" or \"Obtaining results\". Not built. The user asks \"测试结束后读取结果、Error Map 和日志的步骤是什么？\" Maybe there is an object page \"report-window\" plus \"error-map-tool\" plus \"edl-file\" — but they say steps. Perhaps the intended source is raw doc \"02.08.01.01.05.02_Test_Debugging_and_Data_Logging\" — maybe wiki doesn't cover exact steps. The instructions say if pointer named raw exists, only read named file. No page names raw pointer for this. So answer must rely on wiki.\n\nLet me search for \"Test Debugging and Data Logging\" page or content.",
+    "Maybe we should look at error-map.md object page and integrated-result-tool object page to see any reading steps. Also maybe \"results\" stage's \"验证\" gives multiple ways. The question asks \"测试结束后读取结果、Error Map 和日志的步骤是什么？\" A reasonable answer: after test ends:\n\n1. Results initially in Report window (results displayed in report window; messages can be configured); Flow Sequence Editor colors green/red/yellow; Test Suites page Pass/Fail coloring.\n2. Error Map: Use Error Map Tool (93000 > Results > Error Map); first select result mode (Force Cycle Oriented / Force Failure Oriented / Follow Current Mode) and result configuration (granularity, detailed map location), then Result > Execute; in tool Overview tab see cycle blocks, switch to Cycles/Edges; if not all errors in detailed map, select later cycle block and repeat.\n3. Logs: event data logging is off by default; activate before/at run via data logging profile (log_events_enable=on, e.g. datalog_ON.prf) or set system flag log_events_enable = on (Operation Control > Production Settings > Testflow Settings Mode > System Flags); after event data logging on, all new event data written to data log stream; then activate Event Formatter (report window report dialog button) to read as report, or SmarTest Data Formatter to STDF; Data Retrieval Library / DRLDump to read binary; Integrated Result Tool can load EDL/STDF.\n4. Also data log location/flags.\n\nBut the wiki says step order: \"What to do next: Activating Event Formatter or Activating STDF formatter.\" For Error Map, the steps are in results.md \"前置条件\".\n\nYet the question might be expecting a much simpler answer perhaps from \"results\" stage: \"跑完立即看 Flow Sequence Editor 和 Test Suites page 着色；用 Error Map Tool 对照 Overview → Cycles/Edges；读日志需要先开 event data logging (log_events_enable=on or datalog_ON.prf)，再用 Event Formatter / STDF Formatter / DRL / Integrated Result Tool.\" Need to clarify that event data logging must be enabled BEFORE test, so \"after test reading logs\" requires it was on; if not, no data. That's an important caveat.\n\nLet me check results.md \"前置条件\" again: activation of event data logging before run. And \"验证\" says Event Formatter etc. Good.\n\nAlso perhaps there is a \"results\" object \"error-map.md\" that describes Error Map details, and \"Print Error Map Data\" procedure maybe in results.md. The question \"读取结果、Error Map 和日志的步骤\" may refer to \"02.08.01.01.05 Task 5\" which says:\n- Examine pass/fail results\n- Obtain digital operation using Result Analysis tools such as Timing Diagram, Error Map...\n- If bugs, fix and execute again.\nAnd \"Task 6\" for testflow. But \"日志\" maybe from \"Test Debugging and Data Logging\". The wiki only has one sentence: \"activating the boxes in the Report Dialog window opened from the report window\". Hmm.\n\nMaybe the answer should note that wiki doesn't have a single unified \"步骤\" page; it splits across run and results. We can synthesize and explicitly mark what is document fact vs inference. The required output includes Trace, final answer, citations, uncertainty.\n\nLet me gather exact citations for:\n- run.md 验证 sections 1 (coloring), 2 (execution flow), 3 (loop/time), 4 debug view, etc.\n- results.md 前置 (Error Map Tool result mode), 验证 (Event Formatter, DRLDump, STDFreader, IRT, Error Map Tool Overview→Cycles/Edges), 产物 (datalog profile, EDF, STDF, Print Error Map Data)\n- objects/error-map-tool.md says no procedure in main doc, usage in subtopic unread — a caution.\n- objects/analysis-views.md for viewing results in analysis views (2 steps).\n- objects/data-navigation-views.md.\n\nPerhaps also check integrated-result-tool.md for loading data log steps. Let's read portion.",
+    "The wiki doesn't have a step-by-step unified procedure. But the question likely expects us to tell from wiki. We can say \"wiki 把这件事分散在 run 和 results 两页，没有一篇统一的步骤页；按文档事实可整理为...\" and mark inference.\n\nLet me also read results.md specific sections again (already have). Maybe check mapping-results.md for GUI operation → command steps, might identify more. Let's read mapping-results around the relevant sections.",
+    "This is very useful for constructing a structured answer: results stage has a row-by-row mapping of purposes, GUI and commands. But question is about \"steps\". Perhaps answer could be:\n\nThere is no single dedicated \"step-by-step\" page; the wiki organizes it in two stage pages (run and results). Synthesized from document facts:\n- Immediately after run: results displayed in report window; Flow Sequence Editor color; Test Suites page Pass/Fail.\n- Reading Error Map: set acquisition mode and result configuration before execution (in Error Map Tool under Result menu), then Result > Execute; after, Error Map Tool uses Error Map: Overview -> Cycles/Edges; if needed print error map data (file to /device/report). Commands: VALD? to see recorded region, then ERCC?/ERCT?/ERCY? counts, EMAP?/ERMP? contents; note EMAP one site focus, ERMP max 2048 cycles, EMAP 15000; match loop failures not in Error Map, use CHFA?/MCNT?.\n- Reading logs: event data logging is off by default; must activate BEFORE execution via data log profile with log_events_enable=on (datalog_ON.prf) or set system flag log_events_enable on in Operation Control; after on, all new event data written to data log stream; then activate Event Formatter or STDF formatter. Read with Event Formatter (report window, Report Dialog), DRLDump (ASCII), DRL (C library), Integrated Result Tool (load EDL/STDF), LotSummaryGenerator, STDFreader. Also log location? results.md product section says EDL file etc.\n- Important caveats: if log_events_enable wasn't on, no data; HRIT deletes error map; match loops not in error map; internal detailed error map max 8192 cycles; exception list etc.\n\nBut maybe the question refers to \"after the test ends, steps to read results, Error Map and log\" and expects from run.md only: \"Flow Sequence Editor coloring; Test Suites page; Error Map Tool; Data log.\" We need to decide scope. The question is in Chinese and mentions three items exactly: 结果 (results), Error Map, 日志 (logs). It might correspond to a document titled \"Reading results, Error Map and log\" in some test procedure. Could be from \"01.07 Testing a Basic Digital Device\" tutorial with sections \"Viewing the results\", \"Error Map\", \"Data log\". Let's check 01.07 pages in wiki—only mappings mention. Maybe there are objects about \"testflow-tool\" that reference 01.07.01 Testing a basic digital device as main task page. The wiki may not have a dedicated page for that tutorial. Search log.md for \"basic digital\" perhaps. But wiki coverage maybe not.\n\nLet me search all pages for \"01.07.01\" and \"01.07.02\" etc.",
+    "No dedicated page for tutorial steps. Let me consider the possibility that \"读取结果、Error Map 和日志\" refers to a specific tool/function page: \"02.08.01.01.05 Task 5 Executing a Test and Obtaining the Results\" — not built as a page. The wiki run stage quotes its content. The question could be from a benchmark constructed from raw doc headings, e.g., \"Reading results, error map and log\" might be section headings in \"Using the SmarTest\" or \"Test Debugging and Data Logging\". But wiki coverage may be limited: only sentence about \"activating boxes in Report Dialog window\".\n\nWe need answer honestly: wiki has no single page with these three steps; stage pages cover pieces. Then provide synthesized procedure with citations and mark inference where we combine.\n\nMaybe also there is a \"concept\" page \"offline-result-emulation\" not relevant.\n\nLet's inspect run.md's relevant \"验证\" and results.md's \"前置\"/\"验证\" and product sections already read. Maybe also error map object page: error-map.md provides internal/external details and \"All result analysis tools use the error map\". Let me read parts of error-map.md to cite Error Map recording/reading.",
+    "We have enough. But maybe the expected answer is the \"Task 5\" sequence. Let's check run.md's \"目的\" section: the exact steps from raw. It lists:\n- Set up system/testflow/testsuite flags\n- Execute test\n- Obtain results and debug using Testflow Tool, Timing Diagram Tool, Error Map Tool\n  - Examine pass/fail results\n  - Obtain digital operation using Result Analysis tools such as Timing Diagram, Error Map\n  - If bugs, fix and execute again.\n\nTask 6 steps:\n- Make testflow...\n- Finalize flags\n- Execute all tests\n- Obtain execution flow and debug testflow\n  - Verify execution flow\n  - Fix bugs and re-execute.\n\nNo \"logs\" in these. The question \"测试结束后读取结果、Error Map 和日志的步骤\" might be from another raw page, e.g., \"02.08.04.32.02.03_Running_a_testflow\" Results? Hmm.\n\nCould be from \"01.07.01 Testing a basic digital device\" which has a section \"Running the test and examining the results, error map, and data log.\" Let me grep wiki for \"data log\" near \"01.07\" not possible.\n\nMaybe we should mention wiki 未收录 a single step list and that run/results stage pages are the source. But the user expects answer. We can provide answer with caveat.\n\nLet's inspect `run.md` \"验证\" section and `results.md` \"验证\"/\"前置\" and maybe `integrated-result-tool.md` to cite the three-step flow. Also \"data-logging-profiles.md\" for activation? Results.md already covers.\n\nLet me check objects/data-logging-profiles.md for activation and whether \"after test\" log reading steps exist.",
+    "So no unified steps. We need formulate answer from docs. Perhaps the best final answer:\n\n结论先行：wiki 没有一篇把这三件事串成单一\"步骤\"的页面；它把\"测试结束后读取\"拆在 [[run]]（执行后先看什么）和 [[results]]（结果/Error Map/日志怎么取）两页。按文档事实，可整理为以下流程（并注明哪些是推断）：\n\n0. 前提：要让日志有东西，event data logging 必须在跑之前就打开（默认关）：用 datalog_ON.prf 或把 system flag log_events_enable 设 on；否则日志流里没有数据。\n1. 跑完先看结果：report window 显示 testflow 结果；Flow Sequence Editor 节点绿色 pass / 红色 fail / 黄色 bypass；Test Suites page 的 Result > Pass/Fail 单元格着色（绿底通过、红底失败、绿/红/黄边框是\"设为 pass/fail/bypass\"）；多 site 两种显示；执行后改 testflow 边框变虚线。\n2. 确认执行流：插入 Assign Value 节点 + bin description 记录路径，执行后数据日志里有 path 计数；或 HW response files 预置 pass/fail。\n3. 读 Error Map：\n   - 先配置采集方式与结果配置（Result > Acquisition Mode 三选一；Result > Result Configuration 设 granularity/detailed map 位置），再 Result > Execute 做测试。\n   - Error Map Tool 用 Error Map 生成输出；Overview 看哪些 cycle block 有错，切 Cycles/Edges 细化；若错误不全在 detailed map 范围，回 Overview 选更靠后的 block 重复。\n   - 命令侧：先 VALD? 查记录区域，再 ERCC?/ERCT?/ERCY? 计数，EMAP?/ERMP? 取内容（EMAP? 更强，ERMP? 最多 2048 cycles，EMAP? 可一次 15000；EMAP? site 相关，一次一个 focus site；只能报记录过的东西，记录选项由 DCRM 定）。\n   - 注意：match loop 失败不在 Error Map，用 CHFA?/MCNT?；HRIT 会删除 Error Map；internal detailed map 最多 8192 cycles。\n4. 读日志：\n   - Event data logging on 后所有新 event data 写入 data log stream；接着开 Event Formatter 或 STDF formatter。\n   - 读法：Event Formatter（report window 的 report dialog button，可配 Report Dialog window 的输出格式/范围）；DRLDump（命令行 ASCII）；DRL（C 库，读二进制，可用 EDL 文件离线）；Integrated Result Tool（load/open 数据日志，自动汇总，造图）；系统 data log stream 图表需要手动开 Auto Update Chart；STDFreader 读 STDF；LotSummaryGenerator 生成 GDF summary。\n   - 结果文件：data log 目录/文件名由 global.conf 与 application model 决定（run 页产物）；EDL 文件、Print Error Map Data 输出到 /device/report 等。\n5. 若发现 bug → 修 → 重跑（run 阶段内部循环）。\n\nNeed to be precise: \"Report Dialog window opened from report window\" observations = activating boxes. That's from run.md \"下一步\". We can cite run.md.\n\nCould mention \"Timing Diagram Tool\" as optional for digital operation (Task 5 says obtain digital operation using Timing Diagram, Error Map, etc.). The question only asks results, Error Map, logs. Could include Timing Diagram as a result analysis tool optionally.\n\nNow citations: wiki paths relative:\n- stages/run.md\n- stages/results.md\n- objects/error-map-tool.md\n- objects/error-map.md\n- objects/integrated-result-tool.md\n- objects/analysis-views.md\n- objects/data-navigation-views.md\n- mappings/mapping-results.md\n- objects/report-window.md\n- objects/edl-file.md\n- objects/data-logging-profiles.md\n\nCitations should be wiki paths, maybe [[stages/run]]. Format instructions: \"[[页面相对路径 1]]\". Use relative paths like [[stages/run.md]]? In index, links are [[run]], but page relative path could be stages/run.md. The instruction says `[[页面相对路径 1]]`. I'll use paths like [[stages/run.md]] and [[stages/results.md]], [[objects/error-map-tool.md]], etc.\n\nUncertainty:\n- wiki 没有一篇专门的\"测试结束后读取结果 / Error Map / 日志\"步骤页；上述步骤是把 run 和 results 两页的文档事实串起来的（其中顺序部分是推断）。\n- Error Map Tool 主文档未写操作步骤（objects/error-map-tool.md 明说使用步骤在未读子主题 Using the Error Map Tool），只能依据 results 页从 02.08.04.08.02 引来的前置条件和 Overview→Cycles/Edges 流程。\n- Event data logging 必须在测试前打开；如果测试结束后才想起读日志而此前 log_events_enable 未开，wiki 未写有无补救办法（需查 raw）。\n- \"读取结果、Error Map 和日志\"是否是某一篇 raw 文档的固定三步，wiki 未收录对应的一页；需查 raw。\n\nCould there be a pointer issue: no raw pointer encountered. Fine.\n\nBut maybe we can find if there's a raw file that the question refers to, and a wiki page references it. Not necessary. Maybe search for \"Test Debugging and Data Logging\" is only in run.md sources, no pointer. So cannot read raw.\n\nLet's ensure exact details from results.md:\n- Event data logging default off; activate: profile with log_events_enable on, datalog_ON.prf, or Operation Control → Production Settings → Testflow Settings Mode → System Flags → log_events_enable = on. Results: all new event data written to data log stream. What to do next: Activating Event Formatter or Activating the STDF formatter.\n- Error Map Tool prerequisites: select result mode (`Result > Acquisition Mode`, three: Force Cycle Oriented / Force Failure Oriented / Follow Current Mode) and result granularity and detailed error map location (`Result > Result Configuration`), then `Result > Execute` does test.\n- Error Map Tool: entry `93000 > Results > Error Map`; Overview and Cycles/Edges; typical usage Overview select cell → Execute → detailed error map 8K memory filled → if not all errors in range, select later cycle block and repeat.\n- Reading commands: VALD? first, then ERCC?/ERCT?/ERCY?, EMAP? and ERMP?; PASS? semantics; EARD?; CYCI?; FFCI?.\n- EMAP? syntax and constraints, site focus.\n- Print Error Map Data output to /device/report, columns.\n\nRun:\n- Report window results first; Flow Sequence Editor nodes green/red/yellow; Test Suites page coloring; dashed lines after edits; multisite rules.\n- Checking execution flow: two methods.\n- Timing measurement.\n- Next step: results.\n\nMaybe the answer should mention \"测试结束后读取结果、Error Map 和日志\" in context of \"Task 5/6\" - results displayed, digital operation via result analysis tools. Let's structure the final answer with headings:\n\n**先说明：wiki 没有单一\"步骤\"页**\n**按文档可还原的步骤**\n1. 跑完先读 pass/fail（report window, Flow Sequence Editor, Test Suites page）\n2. 读 Error Map\n3. 读日志\n4. 修 bug 重跑\n\nMaybe include a small \"三条硬提醒\" (log off by default; match loop; HRIT).\n\nTrace: step 1 index, step 2 pages, step 3 conflicts. For conflicts: mention results.md notes \"overview compression factor\" apparent conflict 16 vs 2000, resolved; and error-map-tool main doc lacks steps vs results page supplies. We can note I trust results stage page for flow because it cites specific docs, while object page explicitly says main doc has no procedure. Also run vs results boundary, no conflict.\n\nDo we need to mention \"测试结束后\" for log activation? Important: wiki says \"日志默认不是开着的\" and activation is before/during run. If the question literally asks \"after test ends, steps to read ... logs\", we must point out you can't read logs that weren't recorded; activation is a pre-condition, not a post-step. That's a key insight.\n\nLet's maybe search for exact phrase \"after execution\" in results to see if there is \"read results after execution\". Already.\n\nCould also read `objects/event-formatter.md` to cite activation/report dialog details. We have grep snippets; let's read relevant section 230-330 to be precise.",
+    "Enough. We could also cite event-formatter for \"report window menus / Report Dialog\". But the wiki says event-formatter main doc doesn't give activation steps; \"How to activate\" in unbuilt subtopic. So we should not claim exact activation steps beyond \"activate Event Formatter\" and \"report dialog button in report window menu bar\" from edl-file. We can say wiki未写详细激活步骤.\n\nLet's also verify data log location from run.md product: \"数据日志 由 event data logging 决定；目录/文件名在 /etc/opt/hp93000/soc_common/datalog/global.conf 与 application model 里\" from `02.08.04.32.02.03.04`. Good.\n\nCould there be a conflict: results.md says Event Formatter report window, but run.md says report window is first place. No conflict.\n\nNow, regarding \"读取结果\" steps, maybe include \"查看 Timing Diagram\" as results analysis tool optional; the question doesn't ask. Could mention \"Task 5 文档把 Timing Diagram 与 Error Map 并列为 result analysis tools\" from run.md. But keep concise.\n\nNeed answer in Chinese. Format exactly:\n\n## Trace\n\n步骤 1：...\n步骤 2：...\n步骤 3：...\n\n## 最终答案\n\n...\n\n## 引用\n\n- [[stages/run.md]]\n...\n\n## 不确定\n\n...\n\nThe instructions say \"结论先行\". So final answer should start with conclusion. Maybe: \"结论：wiki 没有一篇统一的‘测试结束后读结果/Error Map/日志’步骤页；这些动作分散在 stages/run.md 和 stages/results.md。按文档事实可串成 4 步...\" Then details.\n\nLet's be careful to distinguish facts vs inference:\n- \"Error Map Tool 主文档没写操作步骤，用法在未读子主题\" - important. We can still say results page gives prerequisites and workflow from `02.08.04.08.02`.\n- Step ordering: docs describe before-execution config for Error Map, so \"测试结束后\" to read error map you must have configured acquisition mode before execution. The wiki says \"用 Error Map Tool 分析前，要先选定 result mode ... 然后 Result > Execute 才做测试.\" This suggests configuration is before running. We should explicitly state: Error Map 的记录与 readout 都依赖执行前配置；测试结束后只能读取已记录的内容 (EMAP? 只能报告真正记录了的东西). That is a key caveat.\n- Logs: event data logging must be enabled before/during execution; after test, only read what was logged. Good.\n\nLet's draft answer:\n\n**结论**：wiki 没有单一步骤页；按 `stages/run.md` 和 `stages/results.md` 的文档事实，测试结束后读取分三条线，且其中 Error Map 与日志的记录参数必须在跑之前就设好：\n\n**0. 前置（很容易漏）**\n- 日志：event data logging 默认关。跑之前用含 `log_events_enable=on` 的 data log profile（`datalog_ON.prf`）或 Operation Control→Production Settings→Testflow Settings Mode→System Flags 把 `log_events_enable` 置 on；打开后所有新 event data 写入 data log stream。跑完才想起来读日志、此前没开，就无数据可读（wiki 未写补救）。\n- Error Map：结果记录模式/粒度/位置要先在 Error Map Tool 的 `Result > Acquisition Mode`（三选一）和 `Result > Result Configuration` 里配好，再 `Result > Execute`；`EMAP?` 只能报告真正记录过的内容，记录选项由 `DCRM` 定义。\n\n**1. 先读 pass/fail 结果**\n- report window：testflow 结果直接显示在 report window；观察动作是打开 report window 的 Report Dialog 并激活 boxes（run.md 下一步）。\n- Flow Sequence Editor：pass 绿、fail 红、bypass 黄。\n- Test Suites page `Result > Pass/Fail`：绿底=通过，红底=失败，绿/红/黄边框=设为 pass/fail/bypass；执行后改 testflow，所有边框变虚线。\n- 多 site：all sites 时全 pass 才绿，任一 fail 显红边；site in focus 时只看焦点 site。\n\n**2. 读 Error Map**\n- GUI：`93000 > Results > Error Map` 打开 Error Map Tool；它用 Error Map 生成输出。Overview 看哪些 cycle block 有错 → 选 cell → Execute → 切 Cycles（或 Edges）细化；若错误不全在 detailed error map 范围，回 Overview 选更靠后的 cycle block 重复。\n- 命令：`VALD?` 先查实际记录区域（detailed/overview 都可用）→ `ERCC?`/`ERCT?`/`ERCY?` 取计数 → `EMAP?`/`ERMP?` 取内容（EMAP? 更强、无 2048 cycle 限制；ERMP? 最多 2048；EMAP? 一次只能一个 focus site；`pin_res` PPIN/COMB、resolution CYCL/SCYC/EDGE 等）。\n- 注意：match loop 失败不记在 Error Map，必须用 `CHFA?`/`MCNT?`；`HRIT`/`HREX?` 会删除指定 pin 的 Error Map（GUI 会自动补 functional test，firmware 不会）；内部 detailed map 最多 8192 cycles，存不下时用 overview 或 external memory（可能 recording abort）。\n- Print Error Map Data 输出到 `/device/report`，前三列 Error number | Cycle number | Pinname。\n\n**3. 读日志**\n- 日志本身：data log stream/EDF 是二进制 little-endian event record 流，每个 event 一条 record，header+body；attribute record 装 value result/timestamp 等。类型定义在 `dcl_drl.h`。\n- 读法按用途：\n  - 人读报告：Event Formatter（report window 的 report dialog button，Report Dialog window 控 format/scope）；\"打开日志后激活 Event Formatter 或 STDF formatter\"是文档的 What to do next。\n  - 命令行看 ASCII：`DRLDump`。\n  - 写程序读：DRL（Data Retrieval Library，Linux only，读 stream 或 EDL 文件，免写 parser）。\n  - 统计/图形：Integrated Result Tool，load/open 数据日志 → 自动汇总 → 造图；支持 STDF/EDL；系统 data log stream 默认不自动更新，要在 Test summary tab 右键 `Auto Update Chart`。\n  - 转 STDF：SmarTest Data Formatter；读回 STDF：`STDFreader`。\n  - lot summary：LotSummaryGenerator（EDL 文件离线或实时）。\n- 日志位置：run 页说数据日志目录/文件名在 `/etc/opt/hp93000/soc_common/datalog/global.conf` 与 application model；集成结果工具 Save and Clear 可把 system event stream 存成 EDL 文件。\n\n**4. 有 bug → 修 → 重跑**：run 阶段内部循环；不是新阶段。\n\n**边界**：Timing Diagram Tool / Error Map Tool 在 run 页是调试手段，在 results 页是结果呈现；本回答按\"读取结果\"归 results 侧。\n\nCould mention \"Error Map Tool 的主文档本身没有 Procedure，wiki 的 objects/error-map-tool.md 明说使用步骤在未读子主题；因此上面 Error Map 的 GUI 操作主要来自 results 页转录的 02.08.04.08.02，不是 error-map-tool 主文档。\" This is important for uncertainty.\n\nCitations:\n- [[stages/run.md]] for report window, coloring, flow, product\n- [[stages/results.md]] for all Error Map and logs details\n- [[objects/error-map-tool.md]] for no procedure\n- [[objects/error-map.md]] for map types\n- [[objects/integrated-result-tool.md]] for load/open auto summarize\n- [[objects/analysis-views.md]] for select rows → Show In\n- [[objects/data-navigation-views.md]] for data navigation / tabs\n- [[objects/edl-file.md]] for binary EDL/DRL/format\n- [[objects/event-formatter.md]] for Event Formatter\n- [[objects/report-window.md]] for report window\n- [[mappings/mapping-results.md]] for five-layer table\n- [[objects/data-logging-profiles.md]] maybe for datalog_ON/off\n- [[objects/error-map.md]] for error map description.\n\nTrace instructions: step 3 mention conflicts. Conflict #1: objects/error-map-tool.md says main doc has no procedure and subtopics unread; stages/results.md gives error map tool workflow. I采信 stages/results because it cites 02.08.04.08.02 directly and gives documented prerequisites, while treating it as \"documented from that source\" not from error-map-tool main doc. #2: overview compression 16 vs 2000 — results.md resolves 16 is step, 2000 is actual landing for long tests; not central. #3: run vs results boundary: run says it only covers debugging, results data side; for \"读取结果\" use results. Good.\n\nMaybe mention \"wiki 未收录 raw\" only if pointer needed. There is no raw pointer for this; but the question might require raw. We should state \"wiki 未收录一篇把三步写在一起的页面，需查 raw\" in uncertainty. Also \"Error Map Tool 用法子主题未读，需查 raw/02.08.04.08.02\" - but can't name raw? We can say \"wiki 未收录该子主题内容，需查 raw\".\n\nCould include \"测试结束后读取结果、Error Map 和日志\" might be a single raw doc not in wiki. In uncertainty say: \"如果问题指的是某篇 raw 里的固定三步（如 Task 5/6），wiki 没有对应页；只能查 raw。wiki 的 run 页只转录了 Task 5/6 的高层清单，没有逐步操作。\"\n\nLet's ensure no overclaim about \"Open the report window\" - it's always open. Say \"results displayed in report window\" not \"open\". Report Dialog from report window for data logging observations. Good.\n\nLet's also mention \"Report Dialog window 打开后的 boxes\" from run.md next step. It says `02.08.01.01.05.02_Test_Debugging_and_Data_Logging` says observing test results action is \"activating the boxes in the Report Dialog window opened from the report window\". Good.\n\nMaybe mention \"Timing Diagram Tool\" as part of result analysis. Task 5 says obtain digital operation using result analysis tools such as Timing Diagram, Error Map. We can mention in one line: \"数字波形/时序另用 Timing Diagram Tool（results 页把它列为结果分析工具）\". But question only asks results, Error Map, logs. Could include as optional.\n\nNow let's think: Is there a page in wiki specifically \"Task 5\" content? run.md \"目的\" quoted. So can cite run.md for high-level steps. Good.\n\nOne more thought: The question might be from a benchmark where gold answer is a specific raw document's \"Procedure\" for \"reading results, Error Map and log after test\". If so, our answer should be as complete as possible from wiki. We can mention \"读取结果\" could also include \"Integrated Result Tool / data navigation views / analysis views\" because that's literally \"reading results\". Good to include.\n\nLet's write the final answer with clear \"文档事实\" / \"推断\" labels.\n\nPotential issue: The user asked \"步骤是什么\" not \"where\"; answer should be practical. I'll present numbered steps but caveat that order is synthesized.\n\nLet's formulate precise steps:\n\n**A. 前提（必须在跑之前）**\n1. 开日志：profile `datalog_ON.prf` 或 system flag `log_events_enable=on`.\n2. 配 Error Map：`Result > Acquisition Mode` (Force Cycle Oriented / Force Failure Oriented / Follow Current Mode) + `Result > Result Configuration` (granularity, detailed map location, etc.).\n3. 跑：Testflow Tool `Run` (from run.md).\n\n**B. 跑完后先看结果**\n1. Report window.\n2. Flow Sequence Editor colors.\n3. Test Suites page.\n4. Multi-site rules.\n5. Execution flow via Assign Value/bins.\n\n**C. 读 Error Map**\n1. `93000 > Results > Error Map`.\n2. Overview → cell → Execute → Cycles/Edges; repeat later blocks.\n3. Firmware queries: VALD? → counts → EMAP?/ERMP?.\n4. Caveats.\n\n**D. 读日志**\n1. Event Formatter / Report Dialog.\n2. DRLDump / DRL / STDF / IRT / LotSummaryGenerator.\n3. File locations.\n\n**E. 修 bug 重跑**.\n\nThis is thorough, maybe overkill but desired oververbosity 5. The answer should be reasonably concise but complete. Use tables maybe.\n\nLet's ensure citations align with claims:\n- stages/run.md supports A3 (testflow tool), B1-4, D? data log location, E.\n- stages/results.md supports A1-2, C, D.\n- objects/error-map-tool.md supports \"tool uses Error Map\" and \"main doc no procedure\".\n- objects/error-map.md supports detailed/overview, internal/external.\n- objects/integrated-result-tool.md supports three-step load/open.\n- objects/analysis-views.md supports select rows → Show In.\n- objects/data-navigation-views.md supports data navigation.\n- objects/edl-file.md supports binary EDL, DRL, Event Formatter, DRLDump, formatters.\n- objects/event-formatter.md supports Event Formatter definition.\n- objects/data-logging-profiles.md supports datalog_ON/OFF.\n- mappings/mapping-results.md supports GUI/L1 mapping.\n\nCould cite `[[stages/results.md]]` multiple times but only list once in citations. Fine.\n\nUncertainty section:\n1. wiki 没有单一步骤页；步骤顺序是我按 run/results 串的（推断），不是文档给出的统一流程。\n2. Error Map Tool 主文档无 Procedure；用法细节在未读子主题 `Using the Error Map Tool`，wiki 未收录，需查 raw。\n3. \"测试结束后才读日志\" 的前提是日志已开；wiki 未写如果此前 `log_events_enable` 为 off 且测试已结束，是否有办法补取（需查 raw）。\n4. Event Formatter 的 \"如何 activate\" 在未建/未读子主题中，wiki 只写了它挂在 report window 的 report dialog button。\n5. 如果问题指的是某一篇 raw 的固定三步，wiki 没有对应页，需查 raw。\n\nMaybe \"wiki 未收录，需查 raw\" phrase per hard rules.\n\nLet's write final in Chinese. Make sure output format has ## Trace, ## 最终答案, ## 引用, ## 不确定. No markdown headers other than those? It's okay.\n\nLet's keep trace 3 steps. Mention search:\nStep 1: read index.md, saw stage pages run and results, error pages.\nStep 2: read stages/run.md, stages/results.md, then error-map-tool, error-map, integrated-result-tool, analysis-views, data-navigation-views, edl-file, event-formatter, mapping-results.\nStep 3: conflict: error-map-tool says no procedure vs results page giving workflow; trust results page because it cites specific source doc; treat objects page as boundary note. Also run vs results boundary: use results for data side.\n\nNow final answer."
+  ],
+  "tool_result_chars": 256791
+}

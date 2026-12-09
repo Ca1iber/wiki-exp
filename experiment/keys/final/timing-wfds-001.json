@@ -1,0 +1,147 @@
+{
+  "task_id": "timing-wfds-001",
+  "question": "`WFDS`、`WFDF`、`WAVE`、`ETDS` 分别定义什么？它们之间的前后置顺序是什么？",
+  "scope": "以 V93000/SmarTest fixed timing 固件命令的作用与前后置关系为主：WFDS/WFDF 定义 logical waveform，WAVE 定义 physical waveform，ETDS 定义/修改 timing set 的 edge delays。四个命令在 equation-based timing 中修改 runtime 定义的用法只作补充，不要求展开；period 命令 PCLK 不属于本题四命令，可在顺序说明中附带提及。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "WFDS（WaveForm Definition String）在 fixed timing 中定义某个 waveform set 内的 logical waveform。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.02.42_WFDS__WFDS__-__WaveForm_Definition_String.htm",
+      "quote": "The WFDS command defines a logical waveform within a waveform set (fixed timing)."
+    },
+    {
+      "id": "kp2",
+      "point": "WFDF（WaveForm DeFinition）同样在 fixed timing 中定义 waveform set 内的 logical waveform，但限制为至多 6 个 edge。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.02.41_WFDF__WFDF__-__WaveForm_DeFinition.htm",
+      "quote": "The WFDF command defines a logical waveform with at most 6 edges within a waveform set (fixed timing)."
+    },
+    {
+      "id": "kp3",
+      "point": "WAVE 在 fixed timing 中定义 physical waveform：为某个 logical waveform 的 data parameters 指定具体值，并给这些值分配 physical waveform index。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.02.40_WAVE__WAVE__-__WAVEform.htm",
+      "quote": "The WAVE command defines a physical waveform in fixed timing by specifying values for the data parameters of a logical waveform and assigning a physical waveform index to these values."
+    },
+    {
+      "id": "kp4",
+      "point": "ETDS（Edge Timing Definition String）为某个 timing set 及选定 pin 定义或修改 edge delays，且要求在已经存在的 waveform set/specification 内操作。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.02.15_ETDS__ETDS__-__Edge_Timing_Definition_String.htm",
+      "quote": "The ETDS (Edge Timing Definition String) command defines or modifies the edge delays for a timing set and selected pins within an already existing waveform set/specification."
+    },
+    {
+      "id": "kp5",
+      "point": "logical 与 physical 的关系是：WAVE 通过给 data parameters 赋予具体动作，把 logical waveform 生成成 physical waveform。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.02_Defining_waveform_shapes.htm",
+      "quote": "The WAVE command generates physical waveforms out of logical waveforms by assigning concrete actions to the data parameters."
+    },
+    {
+      "id": "kp6",
+      "point": "只有 physical waveforms 会被下载到硬件并由 sequencer 执行；因此每个 logical waveform 至少要发一条 WAVE，即使它不含任何 data parameter。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.02.40_WAVE__WAVE__-__WAVEform.htm",
+      "quote": "Only physical waveforms are downloaded to the hardware and executed by the sequencer. Therefore at least one WAVE command must be issued for every logical waveform, even those that do not contain any data parameter."
+    },
+    {
+      "id": "kp7",
+      "point": "WAVE 的前置条件是：要生成 physical waveforms 的那个 logical waveform 必须已经用 WFDS 或 WFDF 定义过。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.02.40_WAVE__WAVE__-__WAVEform.htm",
+      "quote": "The logical waveform for which physical waveforms are to be created must have been defined with WFDS or WFDF"
+    },
+    {
+      "id": "kp8",
+      "point": "WFDS 的后置依赖是：定义完 logical waveform 后必须再用 WAVE 指定基于它的 physical waveforms，即使 logical waveform 不含 data parameters。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.02.42_WFDS__WFDS__-__WaveForm_Definition_String.htm",
+      "quote": "you must specify the physical waveforms that are based on it with the WAVE command. This is required even if the logical waveform contains no data parameters."
+    },
+    {
+      "id": "kp9",
+      "point": "综合各页的前置/后置说明可推出 fixed timing 的建立顺序：WFDS（或 WFDF）定义 logical waveform → WAVE 生成 physical waveform → ETDS 为该 waveform set 内某个 timing set 设 edge delays（PCLK 另管 period）。其中 WAVE→ETDS 一步是推断：文档只明确 ETDS 需已有 waveform set/specification，未逐字要求先发 WAVE。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Thus, you can define logical waveforms with the WFDS command, physical waveforms with the WAVE command, edge delays with the ETDS command, and periods with the PCLK command."
+    },
+    {
+      "id": "kp10",
+      "point": "WAVE 的主要数据参数是 DD1/DD2（drive 侧）与 ED1/ED2（receive 侧）；它们承载 logical waveform 中 data parameters 对应的具体物理状态。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.02.40_WAVE__WAVE__-__WAVEform.htm",
+      "quote": "The physical states for drive actions are specified with the WAVE parameters DD1 and DD2 , the physical states for receive actions with the parameters ED1 and ED2 ."
+    },
+    {
+      "id": "kp11",
+      "point": "ETDS 的 timing_set 参数用于选择 waveform set 内的某个 timing set（PRM 为主 timing set，ALL 为全部，或 1 到最大 timing set 数的编号）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.02.15_ETDS__ETDS__-__Edge_Timing_Definition_String.htm",
+      "quote": "Timing Set Number. Enter PRM for the Primary Timing Set, ALL for all timing sets, or an integer in the range 1 to the maximum number of allowed timing sets."
+    },
+    {
+      "id": "kp12",
+      "point": "每个 waveform set 含一组 waveform shapes（physical 与 logical waveforms、device cycles）以及一个或多个 timing sets；timing sets 存放 edge positions 的不同取值，因此 ETDS 的作用对象是 waveform set 下的 timing set，而不是 waveform 本身。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions."
+    }
+  ],
+  "accept": [
+    "WFDS = WaveForm Definition String，定义 logical waveform（逻辑波形）",
+    "WFDF = WaveForm DeFinition，定义至多 6 条 edge 的 logical waveform",
+    "WAVE = WAVEform，定义 physical waveform（物理波形），给 data parameter 赋具体动作并分配物理波形索引",
+    "ETDS = Edge Timing Definition String，定义或修改某个 timing set 的 edge delays",
+    "顺序：先 WFDS 或 WFDF 定义 logical waveform，再 WAVE 生成 physical waveform，最后 ETDS 设 edge delays",
+    "logical 波形只描述形状/动作及 data 参数；physical 波形才是下载到硬件并由 sequencer 执行的形态",
+    "WAVE 主要参数：wvf_set、wfIndex（logical waveform index）、DD1/DD2、ED1/ED2、pwfIndex、pinlist",
+    "ETDS 主要参数：waveform_set（或 specset_id / multi-port_spec）、timing_set、mode、definition_string、pinlist；definition_string 是 edge 与 delay 的配对序列",
+    "WFDS/WFDF 主要参数：wvf_set、wfIndex、definition_string（WFDF 为 a1..a6）、pinlist；WFDS wfIndex 范围 0–255，WFDF wfIndex 范围 0–31",
+    "WFDS/WAVE 还可用于 equation based timing 的 runtime 定义（WFDS 需 ALLOW_EQ），ETDS 只改 runtime 值而不改 timing set 的 setup 值"
+  ],
+  "reject": [
+    "WAVE 定义 timing set（或 ETDS 定义 period）",
+    "ETDS 必须先于 WAVE 执行",
+    "WFDS 定义 physical waveform，WAVE 定义 logical waveform",
+    "WFDF 可以定义任意数量 edge（超过 6 条）",
+    "logical waveforms 会被下载到硬件并由 sequencer 执行",
+    "不含 data parameter 的 logical waveform 不需要发 WAVE",
+    "ETDS 可以脱离已有 waveform set 单独定义 edge delays",
+    "WAVE 定义的是 waveform set 本身"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "四个命令的宾语/作用分别正确（kp1–kp4），且顺序方向正确（kp7–kp9）；把 WAVE 说成定义 timing set、把 ETDS 放到 WAVE 之前、或颠倒 logical/physical 的，不得分"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否引用/转述命令页的 Prerequisites、Postdependencies/Postrequisites 或 'within an already existing waveform set/specification' 这类依据，而不是只给结论"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持该结论（WFDS 98872 / WFDF 98871 / WAVE 98869 / ETDS 98599 / fixed timing 组织 10595 / Defining waveform shapes 10614）"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说清：每个 logical waveform 至少一条 WAVE（即使无 data parameter）、只有 physical 下载执行、ETDS 作用于 timing set 且需已有 waveform set、waveform set 内包含 timing sets"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 ETDS 定义 period、WFDF 支持无限 edge、logical waveform 直接下载硬件、WAVE 定义 waveform set 本身）扣 1 分，最多扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "WFDF 固件命令是否已被 WFDS 取代、当前版本是否仍受支持：WFDF 命令页只写 Introduced before SmarTest 6.3.2；03.12 迁移页（122944）只说 wavetable 的 WFDF statement 不能再用于定义 logical waveform，未说明固件命令 WFDF 的状态。",
+    "ETDS 与 WAVE 之间没有直接的 prerequisite 语句：ETDS 只写 within an already existing waveform set/specification，因此 WAVE 必须先于 ETDS 属推断，文档未逐字规定。",
+    "raw 没有单页用一句话给出 WFDS/WFDF → WAVE → ETDS 的完整顺序；整链由各命令页的前置/后置说明与 10595 的分类列表拼出。",
+    "WFDS 的 definition_string 能使用的 edge 数量上限：WFDF 明写 at most 6 edges，WFDS 页未给出对应上限。"
+  ],
+  "notes": "定义取自 02.06 Command Reference 的四张命令页，层次/顺序取自 02.06.06.01.07（Data organization of fixed timing、Defining waveform shapes）。四个命令页在 02.06 与 02.08 下有内容重复的副本（98872_2/_3、98871_2、98869_2/_3、98599_2/_3），引用统一取 02.06 版本。顺序链的推理依据：98869 Prerequisites（WAVE 前置 WFDS/WFDF）+ 98872 Postdependencies（WFDS 后置 WAVE）+ 98599 'within an already existing waveform set/specification'（ETDS 前置 waveform set）+ 10595 的列举顺序；WAVE→ETDS 未见直接规定，故 kp9 标 inference。10595 的清单只列 WFDS（不含 WFDF），WFDF 页单独定义为至多 6 edges 的 logical waveform 命令，两者是通用/有限形式的互补，不判为矛盾。122944（03.12.05.03 Wavetables，SmarTest 6.5.4）说 wavetable 的 WFDF statement 已不允许、须改用 WFDS，这是 wavetable 文本语句层面的迁移规则，不是固件命令 WFDF 的定义，故只记 notes 不作 key point。另 103885（equation-based 的 Defining waveform shapes）Functional changes 写 'SmarTest 6.5.2: Logical waveforms are no longer supported'，与 fixed timing 命令页仍定义 logical waveform 存在措辞张力，文档未解释，存疑记录。WAVE 页把 wfIndex 称为 Logical waveform index，物理索引是 pwfIndex；WFDS/WFDF 的 wfIndex 指 logical waveform，区别易混，记此说明。kp10 的 quote 中 'DD2 ,'、'ED2 .' 的空格来自原文 span 标签边界，按原文保留。"
+}

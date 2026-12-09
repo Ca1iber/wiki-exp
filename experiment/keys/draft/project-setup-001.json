@@ -1,0 +1,209 @@
+{
+  "task_id": "project-setup-001",
+  "question": "文档给出的最小可用 project 配置步骤是什么？需要哪些命令？",
+  "scope": "仅限 raw 文档中对 SmarTest device project（device directory）的创建与系统准备：New Device wizard、DSCP、DTCP、*RST 以及 .technology 文件的关系。不涵盖 pin/level/timing/vector 等后续 setup，也不涵盖 test method project（UTM）的创建、编译与构建。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "创建 device project 的第一步是从菜单 93000 > Device > New Device 打开 New Device wizard。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "On the menu, click 93000 > Device > New Device"
+    },
+    {
+      "id": "kp2",
+      "point": "该任务创建新的 device directory，并建立到 workspace 的链接；文档把这一动作作为新 device 的创建方式。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "With this task you create a new device directory and a link to your workspace."
+    },
+    {
+      "id": "kp3",
+      "point": "若此前已经使用过另一个 device，创建新 device 前必须先保存 setup data，并停止或结束仍在进行的测试。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "If you have worked on another device before, perform the following actions before creating a new device: Save the setup data. Stop or finish any active test."
+    },
+    {
+      "id": "kp4",
+      "point": "New Device wizard 中要设置：是否勾选 Change to new device after creation（创建后激活）、Device Path 的设备路径与名称、Device technology 的工艺（通常为 cmos）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "Select Change to new device after creation if you want this new device to be activated after creation. In the Device Path text box, specify the path and the name of the new device. In the Device technology list, choose the semiconductor process of your device. Normally cmos is entered here."
+    },
+    {
+      "id": "kp5",
+      "point": "展开向导的 extra options 可为某些系统参数输入最大值，这些值决定为相应数据结构预留的内存量（即 DSCP 所控制的参数集上限的 GUI 入口）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "Expand the extra options and edit the device settings. Enter the maximum values for certain system parameters. These values determine the amount of memory reserved for the respective data structures."
+    },
+    {
+      "id": "kp6",
+      "point": "点击 Finish 后，SmarTest 为新 device 创建一套数据并激活该 device，同时把任务中输入的值写入 .technology（Technology file for a device）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.01_Creating_a_new_device.htm",
+      "quote": "SmarTest creates a set of data for your new device and activates the device. The values you entered during this task are written to the Technology file for a device ."
+    },
+    {
+      "id": "kp7",
+      "point": "SmarTest 的 device directory（用 Eclipse 创建或用 change device 切换过的）本身就是 Eclipse project，因此题目所说的 project 可对应 device project。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.05_SmarTest_project_configuration.htm",
+      "quote": "SmarTest device directories that have been created with Eclipse or changed to from Eclipse (using change device ) are also Eclipse projects."
+    },
+    {
+      "id": "kp8",
+      "point": "文档要求在创建新的 test configuration 之前必须先定义一批控制参数，DSCP（Define System Control Parameter）就是为此提供的命令。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "quote": "Before you create a new test configuration, you must define some control parameters. The command DSCP, DSCP? - (Define System Control Parameter) is provided for this purpose."
+    },
+    {
+      "id": "kp9",
+      "point": "DSCP 的作用是定义各类 parameter sets 的最大实例数，并在 Sequencer Memory 中为它们预留所需空间。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory."
+    },
+    {
+      "id": "kp10",
+      "point": "DSCP 的参数用来设定可标识的 9 类对象的最大数量：device cycles、waveform sets、timing sets、level sets、dps sets、pmu sets、device cycle sets、routing sets、analog sets，统称 parameter sets。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "quote": "Its parameters let you set the maximum numbers you can use to identify: device cycles waveform sets timing sets level sets dps sets pmu sets device cycle sets routing sets analog sets These are collectively referred to as parameter sets ."
+    },
+    {
+      "id": "kp11",
+      "point": "文档明确 DSCP 的默认值配置对多数应用已经足够，因此最小可用配置可以沿用默认值而不必改参数。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "quote": "The configuration represented by these values is adequate for most applications."
+    },
+    {
+      "id": "kp12",
+      "point": "DSCP 在每次切换到另一个 device 时都会被调用；本次调用的参数值可在每个 device 主目录下的 .technology 文件中指定，文件中未定义的参数使用命令默认值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "DSCP is called every time you switch to another device. You can specify the parameter values of this call in the technology file ( .technology ), which is located in the main directory of every device."
+    },
+    {
+      "id": "kp13",
+      "point": "每次执行 DSCP 都会删除 Sequencer Memory 中原有的全部数据，因此改完参数后必须重新加载 device setup。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "Every call of DSCP deletes all data that were previously contained in the Sequencer Memory. Therefore, you have to reload the device setup after changing parameters using the DSCP command."
+    },
+    {
+      "id": "kp14",
+      "point": "DTCP 用于控制某些系统控制参数，是 DSCP 的补充命令。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "This command serves to control certain system control parameters. It supplements the DSCP command."
+    },
+    {
+      "id": "kp15",
+      "point": "DTCP 目前只支持 testpoints 和 extended_dram_factor 两个控制参数（这两个参数在 Technology file for a device 中有说明）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "Currently, the only supported control parameters are testpoints and extended_dram_factor ."
+    },
+    {
+      "id": "kp16",
+      "point": "用 DTCP 定义的值不会立即生效，必须用 *RST 命令激活。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "The values that are defined with DTCP must be activated with the *RST command."
+    },
+    {
+      "id": "kp17",
+      "point": "*RST 会复位固件和全部校准数据，导致硬件载入加电默认值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.345_RST_-__ReSeT.htm",
+      "quote": "The *RST (ReSeT) command resets the firmware and all calibration data. This causes power-up default values to be loaded in the hardware."
+    },
+    {
+      "id": "kp18",
+      "point": "在 Change Device 对话框中所做的修改会保存到 .technology 文件，并立即通过 DSCP 等固件命令通知固件，因此用 GUI 配置时无需再手动敲 DSCP。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.03_Technology_file_for_a_device.htm",
+      "quote": "Changes made in this window are saved in the .technology file and communicated immediately to the firmware using the DSCP (Define System Control Parameter) and other firmware commands."
+    },
+    {
+      "id": "kp19",
+      "point": "不在 Change Device 窗口中的参数只能直接编辑 .technology 文件永久修改；此时必须手动发出 DSCP 把新值告知固件，或者重新选择 device（重选会重新发出 DSCP）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.15.03_Technology_file_for_a_device.htm",
+      "quote": "The parameters that are not present in the Change Device window can be changed permanently only by editing the .technology file directly. In this case, the DSCP command must be issued manually to define the new values to the firmware, or the device must be re-selected (which will reissue the DSCP command)."
+    },
+    {
+      "id": "kp20",
+      "point": "推断：文档没有单页给出编号化的最小流程；按各页事实可推断最小可用顺序为——用 New Device wizard 创建并激活 device project（值写入 .technology）→ DSCP 定义/沿用 parameter sets 上限（切换 device 时调用；更改后须重载 setup）→ 如需修改 testpoints 或 extended_dram_factor 再用 DTCP，最后用 *RST 激活。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.04_System_preparation_by_firmware_commands.htm",
+      "quote": "Before you create a new test configuration, you must define some control parameters."
+    }
+  ],
+  "accept": [
+    "用 New Device wizard（93000 > Device > New Device）创建 device project/device directory 并链接到 workspace",
+    "备选入口 File > New > Project > 93000 > New Device",
+    "说明创建前若已用过其他 device 需保存 setup data、停止或结束活动测试",
+    "说明向导 extra options 设置的是系统参数最大值、决定预留内存",
+    "说明 Finish 后 device 被激活且值写入 .technology",
+    "说明最小配置可采用 DSCP 默认值，默认配置适合多数应用",
+    "说明 DSCP 参数是各 parameter set 的最大数量，并在 Sequencer Memory 预留空间",
+    "说明 DSCP 在切换 device 时自动调用、参数值来自 .technology",
+    "说明改了 DSCP 参数后要重新加载 device setup（DSCP 会删除已有数据）",
+    "说明 DTCP 只支持 testpoints 与 extended_dram_factor，且必须用 *RST 激活",
+    "说明 *RST 会复位固件与校准数据并载入加电默认值",
+    "说明 GUI 外参数要手改 .technology 后手动发 DSCP，或重选 device 触发 DSCP",
+    "把该流程写成 device project 配置而非 test method project 构建流程"
+  ],
+  "reject": [
+    "声称 DTCP 定义的值无需 *RST 就立即生效",
+    "声称 *RST 只复位软件、不影响固件和校准数据",
+    "声称 testpoints 或 extended_dram_factor 应由 DSCP 设定",
+    "声称 DSCP 不会删除已有数据、改参数后无需重新加载 device setup",
+    "声称最小配置强制要求手动依次执行 DSCP、DTCP、*RST，且不给任何文档依据（文档只明确 DTCP 值须 *RST 激活）",
+    "把 project 解释成 test method project（UTM）的创建、编译和构建步骤",
+    "编造 raw 中不存在的命令、菜单路径或参数名"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中核心链：创建 device project（kp1–kp6）、DSCP 系统准备（kp8–kp13）、DTCP/*RST（kp14–kp17）；缺任一环节按缺项扣分"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否引用具体页面或命令定义句，如 Before you create a new test configuration…、must be activated with the *RST command"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确实支持对应结论：DSCP 定义在 DSCP 页/System preparation 页，DTCP 与 *RST 不混页，不把 01.01.05 当作命令来源"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说明 DSCP 删除已有数据并需重载 setup（kp13）、*RST 复位固件与校准（kp17）、输入值写入 .technology（kp6）、GUI 外参数需手动 DSCP 或重选 device（kp19）"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的命令、菜单、参数或强制顺序断言，扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "文档没有一页把“创建 device project → DSCP → DTCP → *RST”写成编号化步骤；步骤顺序是跨页推断（见 kp20）",
+    "文档未说明 New Device wizard 的 Finish/激活流程内部是否会调用 DSCP；只说 DSCP 在每次切换 device 时被调用",
+    "文档未定义“最小可用”的判据，也未给出最小参数集；只说默认值配置对多数应用足够",
+    "文档未规定 DSCP 与 DTCP 的强制先后关系，只规定 DTCP 的值须由 *RST 激活",
+    "System preparation 页把第 9 类 parameter set 写成 analog sets，而 DSCP 命令页的语法与参数表没有 analog set，只有 period_res_prec；两者对应关系文档未说明",
+    "DSCP 默认值数字在两页不一致（System preparation 页与 DSCP 命令页），文档未解释以哪页为准",
+    "文档未说明创建 device 后是否必须显式执行 DTCP；只在 testpoints 的 Application note 中说明加载 device 时会用到 DTCP 和 *RST",
+    "01.01.05 只说明 device directory 是 Eclipse project，未把它与 DSCP/DTCP/*RST 的配置步骤串联"
+  ],
+  "notes": "口径说明：（1）本题的 project 按 raw 的 device project/device directory 理解；test method project（UTM）是另一套项目类型，本 key 不覆盖（见 01.01.05 对 Test method directories 的区分）。（2）步骤顺序在 raw 中没有单页编号，kp20 标为 inference：依据是 System preparation 页要求“创建新 test configuration 前先定义控制参数”、DSCP 页“每次切换 device 都调用 DSCP”、DTCP 页“DTCP 值必须用 *RST 激活”；“创建 device 会触发 DSCP”属推断，文档只写 GUI 修改经 DSCP 通知固件、切换 device 调用 DSCP。（3）文档内部数字不一致：System preparation 页（10410）给出 DSCP 默认 256, 16, 256, 32, 32, 16, 16,32,256, 256，并称 timing sets 最多可增至 512；DSCP 命令页（98578）写 waveform_set 默认 32、pmu_set 默认 1024、devicecycle_set 默认 1、timing_set 最大 999。按规矩并列记录，不选边；因题目不要求具体默认数字，未把这些数字做成 key point。（4）System preparation 页的 9 类清单含 analog sets，而 DSCP 命令语法第 9 个参数是 period_res_prec（无 analog set 参数），两页清单不一致，已在 uncovered 记录，未据此造矛盾 key point。（5）Creating a new device 在 02.08.04.15.01、01.01.10.03.01、01.07.01.01 是内容相同的副本，统一引用 02.08.04.15.01；Technology file for a device 在 02.08.04.15.03 与 02.08.04.03.03 重复，统一引用 02.08.04.15.03。（6）*RST 页的 Parameters 表在 HTML 中丢失列结构（type 取值与项目符号混排），本 key 只引用首段命令效果，不引用该表。"
+}

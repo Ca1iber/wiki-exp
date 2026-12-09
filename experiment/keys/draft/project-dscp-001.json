@@ -1,0 +1,171 @@
+{
+  "task_id": "project-dscp-001",
+  "question": "`DSCP` 命令的作用是什么？它的语法和参数如何组织，参数如何与 `.technology` 文件对应？",
+  "scope": "DSCP 命令的作用、语法与参数组织、参数与 .technology 文件的对应关系，以及 Change Device 自动调用与手动调用两条路径；可涉及补充命令 DTCP。不要求逐项列出全部参数的默认值与上限。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "DSCP 用于定义各类 parameter set 的最大实例数，并在 Sequencer Memory 中为它们预留所需空间。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The DSCP command serves to define the maximal number of instances for the different types of so called parameter sets, and to reserve the necessary space for them in the Sequencer Memory."
+    },
+    {
+      "id": "kp2",
+      "point": "DSCP? 查询返回当前已有的设置。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The DSCP? query returns the existing settings."
+    },
+    {
+      "id": "kp3",
+      "point": "DSCP 的语法是命令名后接一串按固定顺序排列、方括号表示可选的参数：device_cycle, waveform_set, timing_set, level_set, dps_set, pmu_set, devicecycle_set, routing_set, period_res_prec。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "DSCP [ device_cycle ], [ waveform_set ], [ timing_set ], [ level_set ], [ dps_set ], [ pmu_set ], [ devicecycle_set ], [ routing_set ], [ period_res_prec ],"
+    },
+    {
+      "id": "kp4",
+      "point": "每个参数是整数，表示可创建的某类 set 的最大数量；例如 timing_set 同时限制 fixed 与 equation based timing 的合计数。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "The timing_set parameter is an integer that defines the maximum combined total of timing sets for fixed and equation based timing you can create."
+    },
+    {
+      "id": "kp5",
+      "point": "每次切换到另一个 device 时都会自动调用 DSCP。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "DSCP is called every time you switch to another device."
+    },
+    {
+      "id": "kp6",
+      "point": "这次调用的参数值可以在 device 主目录下的 .technology 文件中指定。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "You can specify the parameter values of this call in the technology file ( .technology ), which is located in the main directory of every device."
+    },
+    {
+      "id": "kp7",
+      "point": ".technology 中未定义的参数，DSCP 使用其文档所列出的默认值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "For parameters not defined in the technology file, DSCP uses the defaults specified below."
+    },
+    {
+      "id": "kp8",
+      "point": "调用 DSCP 会删除 Sequencer Memory 中已有的全部数据，因此改参后必须重新加载 device setup。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.90_DSCP__DSCP__-__Define_System_Control_Parameter.htm",
+      "quote": "Every call of DSCP deletes all data that were previously contained in the Sequencer Memory. Therefore, you have to reload the device setup after changing parameters using the DSCP command."
+    },
+    {
+      "id": "kp9",
+      "point": "在 Change Device 窗口中的修改会写入 .technology 文件，并立即通过 DSCP 及其他固件命令传给 firmware。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "Changes made in this window are saved in the .technology file and communicated immediately to the firmware using the DSCP (Define System Control Parameter) and other firmware commands."
+    },
+    {
+      "id": "kp10",
+      "point": "不在 Change Device 窗口中的参数，只能通过直接编辑 .technology 文件来永久修改。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "The parameters that are not present in the Change Device window can be changed permanently only by editing the .technology file directly."
+    },
+    {
+      "id": "kp11",
+      "point": "直接编辑 .technology 后，必须手动执行 DSCP 把新值告知 firmware，或者重新选择 device（重选会重新发出 DSCP）。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "In this case, the DSCP command must be issued manually to define the new values to the firmware, or the device must be re-selected (which will reissue the DSCP command)."
+    },
+    {
+      "id": "kp12",
+      "point": ".technology 参数表的 DSCP command 列逐项给出该参数对应的 DSCP 参数。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "DSCP command: The corresponding parameter of command DSCP in the Command Reference manual"
+    },
+    {
+      "id": "kp13",
+      "point": "对应关系不要求同名：例如 .technology 的 pdc_sets 对应 DSCP 的 devicecycle_set。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "pdc_sets Short description: Maximum number of physical device cycle sets. Values: Default: 1 Maximum: 128 Change Device wizard: PDC sets DSCP command: devicecycle_set"
+    },
+    {
+      "id": "kp14",
+      "point": "部分 .technology 参数（如 testpoints）的 DSCP command 为 n/a，不由 DSCP 传递。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+      "quote": "testpoints Short description: Number of testpoints per pin Values: Default: 10 000 Maximum: 1 048 576 3) Change Device wizard: Testpoints DSCP command: n/a"
+    },
+    {
+      "id": "kp15",
+      "point": "DTCP 是 DSCP 的补充命令，用于控制某些系统控制参数。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "It supplements the DSCP command."
+    },
+    {
+      "id": "kp16",
+      "point": "DTCP 目前仅支持 testpoints 与 extended_dram_factor 两个控制参数。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.93_DTCP__DTCP__-__Define_Technology_Control_Parameters.htm",
+      "quote": "Currently, the only supported control parameters are testpoints and extended_dram_factor"
+    }
+  ],
+  "accept": [
+    "DSCP 预先定义各类 set 的最大数量，以便在 Sequencer Memory 中分配/预留空间，空间大小可由实例数推算",
+    "DSCP? 查询当前设置；DSCP 取代旧版本中的 CNTR / CNTR? 命令",
+    "语法为逗号分隔、按固定顺序排列的可选参数列表（方括号表示可选）",
+    "参数均为整数，定义对应 set 类型的最大允许数量（如 level_set、pmu_set、dps_set、waveform_set、devicecycle_set、routing_set、period_res_prec）",
+    "DSCP 在 Change Device / 切换到另一 device 时自动执行；只直接编辑 .technology 不会自动送达 firmware，需手动 DSCP 或重选 device",
+    "未在 .technology 出现的参数使用 DSCP 文档中的默认值（如 period_res_prec 缺省为 4；.technology 有该参数时以文件值为默认）",
+    ".technology 参数与 DSCP 参数的对应包括：device_cycles→device_cycles、waveform_sets→waveform_set、timing_sets→timing_set、level_sets→level_set、dps_sets→dps_set、m_sets→pmu_set、pdc_sets→devicecycle_set、period_res_precision→period_res_prec",
+    "Change Device 中的修改是永久的，此后每次选择该 device 都生效；执行 DSCP 会使所有 sequencer 指令和已有 set 复位到上电默认值（System preparation 页的表述）",
+    "DTCP 设置的值需要用 *RST 激活；DTCP? 返回当前选定值（可能尚未激活）"
+  ],
+  "reject": [
+    "DSCP 用于设置 timing/level/DPS 的具体电平或数值（DSCP 只定义 set 的最大数量与内存预留）",
+    "DSCP 与 Sequencer Memory 的分配无关",
+    "修改 .technology 后无需 DSCP 或重选 device 就会自动对 firmware 生效",
+    ".technology 的参数名与 DSCP 参数名一一相同（实际有 m_sets→pmu_set、pdc_sets→devicecycle_set 等改名对应）",
+    "Change Device 不会调用 DSCP，DSCP 只能由用户手动执行",
+    "DSCP 与 DTCP 是同一个命令或互为别名",
+    ".technology 参数表中存在 routing_sets 参数并与 DSCP 的 routing_set 对应（表中无此条目）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "是否答出 DSCP 定义各类 parameter set 的最大实例数并为 Sequencer Memory 预留空间（kp1），以及参数是固定顺序的可选整数列表（kp3/kp4）；只泛泛说“设置参数”不得分"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "是否说明结论来自 DSCP 命令页首段/参数表、Technology file for a device 的 Changing 段与参数表、System preparation by firmware commands 等具体页面或原文"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "所引页面确实包含对应原文：DSCP/DSCP? 定义与语法在 98578（02.06.02.02.90），Change Device 与 .technology 映射在 49363，DSCP 复位说明在 10410，DTCP 在 112750"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "是否说清：调用 DSCP 会清空 Sequencer Memory 须重载 setup（kp8）；Change Device 自动调用与直接编辑后手动 DSCP/重选 device 两条路径（kp5/kp9/kp10/kp11）；未定义参数用默认值（kp7）；n/a 参数与 DTCP 补充（kp14/kp15/kp16）"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 DSCP 设置具体电平值、修改 .technology 后自动生效、参数名全部同名）扣 1 分，最多扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "routing_set 在 .technology 参数表中没有对应条目（表中无 routing_sets 参数），文档未说明其值如何从 .technology 取得。",
+    "period_res_compatibility_model 只出现在 DSCP? 的返回列表中，DSCP 输入语法与 .technology 参数表均未列出，文档未说明其设置方式。"
+  ],
+  "notes": "1) DSCP 页在 raw 中有 5 个内容相同的副本（02.06.02.02.90 / 03.02.13 / 04.02.01 / 06.02.10 与 02.08.04.34.02.02.10，对应 98578.htm / 98578_2..5.htm），本 key 统一引用 02.06.02.02.90 版本。2) kp3 的 quote 中方括号内外的空格来自原文 <a> 链接标签（去标签后为 “DSCP [ device_cycle ], ...”），并非手写笔误；语法本身应读作 DSCP [device_cycle], [waveform_set], ...。3) 文档矛盾（未做成 key point，因题目不要求默认值）：98578 说 pmu_set 默认 1024、timing_set 最大 999、语法无 analog_set；10410 的默认行给出 256, 16, 256, 32, 32, 16, 16,32,256, 256（pmu 16、含 analog sets 256），并说 timing sets 最大可增至 512。两页对默认值/上限/参数数目的说法不一致，按规矩并列记录、不选边。4) 49363 参数表把 device_cycles 的 DSCP 参数写成 device_cycles（复数），而 DSCP 页语法参数是 device_cycle（单数）；应是表格笔误，不当作第二个参数。5) 关于 DSCP 调用的后果：98578 说每次调用删除 Sequencer Memory 中已有数据，10410 说所有 sequencer 指令和已有 set 复位到上电默认值，措辞不同但语义一致，按同一后果处理。6) .technology 位置：98578 写 main directory of every device，49363 写 each device directory，16269 写 root folder of the device，属互补措辞，不构成矛盾。7) 推断：由 kp9–kp11 可推出“只改 .technology 而不触发 DSCP 时 firmware 不会获知新值”，但文档已直接写出该操作要求，故未单列为 inference。"
+}

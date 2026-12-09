@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-pact-001__anon04",
+  "task_id": "testflow-pact-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "PACT 部分明确写出「`PACT` 用来 mask 或 activate 特定 site」「每一次执行 `PACT` 都会 reset 所有 site 的结果，即使只指定了一个 site」「`site` 是**一个整数 site 号**」「`0` = masked，`1` = activated」「`ALL` 表示所有『已配置且可用于测试』的 site」；SVLR 部分写出「把**一个 base（spec）变量**设成给定值，并**重算 timing 或 levels**」「值必须在该 spec set 的 min/max 范围之内」「不改 setup 文件里的值」「`spec_type` 取 `LEV` 或 `TIM`」「单口：`SVLR {spec_type}, {equation_set_no}, {specset_no}, ...`」。PACT 和 SVLR 两组核心结论都已齐全。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明了结论来自文档的哪些位置，例如「原文定义：`PACT` 用来 mask 或 activate 特定 site；它被 **Site Control window** 使用…（`objects/pact.md` 引 `02.06.02.02.171`）」「三组写法（wiki 的语法节没收到这几节，以下按页面指针回的 raw 抄录）」，并给出 PACT 的语法行与 SVLR 的 `LEV` 或 `TIM` 取值来源，而不是只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 里列有 `objects/pact.md`、`objects/svlr.md`、`mappings/mapping-testflow.md`、`stages/testflow.md`，这些页面与 PACT 和 SVLR 的用途以及各自在 testflow 中的位置直接相关；机械检查也显示 `citations_missing` 为空。不过，答案里最具体的 raw 语法引文来自 `tdc-html/raw/98678.htm`、`98764_2.htm`，这两个文件没有出现在 citations 中；21 条 quote 中有 6 条不在已引用页面内。这属于出处注明不够完整，但所引页面确实支持主要结论，因此给 1 分。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案说清了「每一次执行 `PACT` 都会 reset 所有 site 的结果」，并指出使用场景是「test suite 被要求串行执行」和「某个分支之后各 site 走了不同的执行路径」；SVLR 部分写明「**新值在下一个 functional test 开始时才生效**。它**不改 setup 文件里的值**」。但 kp21 中『不改 level 或 timing 文件、永久修改须改对应 setup 文件本身』只以『不改 setup 文件里的值』作近似表述，未逐句点明，故未给满分依据。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现明确与答案键或 raw 冲突的断言：SVLR 被正确说明为『没有 site 参数』，其作用范围由 setup focus 决定；PACT 未被说成用 site 名称指定；SVLR 未被说成永久改写 spec 文件。`status bit 10`、`SPST?`、port scope 降为 local 等细节未见于答案键，但属 SVLR raw 页可能有的补充，不能据此判为幻觉。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 14.2,
+  "finished_at": "2026-12-08T01:58:33+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"PACT 部分明确写出「`PACT` 用来 mask 或 activate 特定 site」「每一次执行 `PACT` 都会 reset 所有 site 的结果，即使只指定了一个 site」「`site` 是**一个整数 site 号**」「`0` = masked，`1` = activated」「`ALL` 表示所有『已配置且可用于测试』的 site」；SVLR 部分写出「把**一个 base（spec）变量**设成给定值，并**重算 timing 或 levels**」「值必须在该 spec set 的 min/max 范围之内」「不改 setup 文件里的值」「`spec_type` 取 `LEV` 或 `TIM`」「单口：`SVLR {spec_type}, {equation_set_no}, {specset_no}, ...`」。PACT 和 SVLR 两组核心结论都已齐全。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明了结论来自文档的哪些位置，例如「原文定义：`PACT` 用来 mask 或 activate 特定 site；它被 **Site Control window** 使用…（`objects/pact.md` 引 `02.06.02.02.171`）」「三组写法（wiki 的语法节没收到这几节，以下按页面指针回的 raw 抄录）」，并给出 PACT 的语法行与 SVLR 的 `LEV` 或 `TIM` 取值来源，而不是只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 里列有 `objects/pact.md`、`objects/svlr.md`、`mappings/mapping-testflow.md`、`stages/testflow.md`，这些页面与 PACT 和 SVLR 的用途以及各自在 testflow 中的位置直接相关；机械检查也显示 `citations_missing` 为空。不过，答案里最具体的 raw 语法引文来自 `tdc-html/raw/98678.htm`、`98764_2.htm`，这两个文件没有出现在 citations 中；21 条 quote 中有 6 条不在已引用页面内。这属于出处注明不够完整，但所引页面确实支持主要结论，因此给 1 分。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案说清了「每一次执行 `PACT` 都会 reset 所有 site 的结果」，并指出使用场景是「test suite 被要求串行执行」和「某个分支之后各 site 走了不同的执行路径」；SVLR 部分写明「**新值在下一个 functional test 开始时才生效**。它**不改 setup 文件里的值**」。但 kp21 中『不改 level 或 timing 文件、永久修改须改对应 setup 文件本身』只以『不改 setup 文件里的值』作近似表述，未逐句点明，故未给满分依据。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现明确与答案键或 raw 冲突的断言：SVLR 被正确说明为『没有 site 参数』，其作用范围由 setup focus 决定；PACT 未被说成用 site 名称指定；SVLR 未被说成永久改写 spec 文件。`status bit 10`、`SPST?`、port scope 降为 local 等细节未见于答案键，但属 SVLR raw 页可能有的补充，不能据此判为幻觉。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

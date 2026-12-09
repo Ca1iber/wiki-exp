@@ -1,0 +1,213 @@
+{
+  "task_id": "timing-fixedequation-001",
+  "question": "fixed timing 和 equation-based timing 有什么区别？各自的数据怎么组织？",
+  "scope": "仅限 SmarTest 数字 timing setup 中 fixed timing 与 equation-based timing 的概念区别和数据组织（含 waveform set、timing set、equation set、wavetable、spec set/timing specification）；不涉及 level equation、multiport 细节、具体命令语法或某台实际机台的实现能力。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "SmarTest 的标准（默认）timing setup 是 equation based；fixed timing 是另一种 timing 类型。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06_Timing_Setup_Commands.htm",
+      "quote": "The standard timing setup of SmarTest is equation based"
+    },
+    {
+      "id": "kp2",
+      "point": "Equation-based timing 允许在 edge 位置和 period 长度的定义中使用变量，从而在变量值改变时仍保持 edge delay 与 period 之间的一般关系。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "With equation based timing, you can use variables in the definitions of edge positions and period lengths."
+    },
+    {
+      "id": "kp3",
+      "point": "Fixed timing 中 period 和 edge delays 必须写成常量（不能用变量/表达式）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "In fixed timing, periods and edge delays must be specified as constants."
+    },
+    {
+      "id": "kp4",
+      "point": "Fixed timing 的每个单一 setup element（如某个 waveform，或某个 pin 与 timing set 的 edge positions）都通过单独调用 firmware command 来定义。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "There exists another type of timing, called fixed timing, where each single setup element, such as a waveform or the edge positions for one pin and timing set, is defined separately by calling a firmware command."
+    },
+    {
+      "id": "kp5",
+      "point": "Equation-based timing 的 setup elements 属于更大的数据块，是作为整体下载到 tester 的。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06_Timing_Setup_Commands.htm",
+      "quote": "With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole."
+    },
+    {
+      "id": "kp6",
+      "point": "Equation-based timing 由三大类数据集合组成：equation sets、wavetables、specification sets。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.04.03_Structure_of_an_equation_based_timing_setup.htm",
+      "quote": "There exist three major types of data collections in equation based timing: equations sets, wavetables, and specification sets."
+    },
+    {
+      "id": "kp7",
+      "point": "Equation-based timing 中，timing sets 和变量定义放在 equation set 里。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Timing sets and variable definitions are contained in an equation set"
+    },
+    {
+      "id": "kp8",
+      "point": "Equation-based timing 中，waveform 定义在 wavetable 里。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Waveforms are defined in a wavetable"
+    },
+    {
+      "id": "kp9",
+      "point": "Equation-based timing 中，变量的具体值定义在 timing specification 内的 spec set 里。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "The values for the variables are defined in a specification set within a timing specification"
+    },
+    {
+      "id": "kp10",
+      "point": "Spec set 定义在 timing specification 内；timing specification 还包含指向一个 equation set 和一个 wavetable 的指针，从而定义一套完整 timing。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Spec sets are defined within a so-called timing specification , which in addition contains pointers to an equation set and a wavetable, thus defining a complete timing."
+    },
+    {
+      "id": "kp11",
+      "point": "Timing specification 把 wavetable 中定义的 waveform shapes 与 equation set 中定义的 period 长度和 edge delays 结合起来，为测试提供完整 timing。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.05_Defining_the_timing_specification.htm",
+      "quote": "In equation based timing, waveform shapes, as defined in a wavetable, are combined with a period length and edge delays, as defined in an equation set, in a timing specification which provides a complete timing for a test."
+    },
+    {
+      "id": "kp12",
+      "point": "Equation set 中 timing sets 是唯一强制（mandatory）的部分，base variables（SPECS）和 derived variables（EQUATIONS）部分是 optional。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "Timing sets are the only mandatory part of an equation set."
+    },
+    {
+      "id": "kp13",
+      "point": "Equation-based timing 的 timing set 通过把表达式赋给标识 edge 的关键字来定义 edge delays 和 period；表达式可含 base variables 和 derived variables。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02.01_Timing_equation_set_reference.htm",
+      "quote": "They define edge delays and periods by assigning expressions, which can contain base variables and derived variables, to keywords identifying edges."
+    },
+    {
+      "id": "kp14",
+      "point": "Equation-based timing 的数据集合用 EQFS/EQSP 命令下载，且集合本身不能用 firmware commands 编辑（只能查询内容、在运行期改定义）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.02_Data_organization_of_equation_based_timing.htm",
+      "quote": "The data collections are downloaded with the EQFS and EQSP commands. The collections themselves cannot be edited with firmware commands."
+    },
+    {
+      "id": "kp15",
+      "point": "Fixed timing 的 timing 数据组织在一个或多个 waveform set 中，每个 waveform set 用编号标识。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "With fixed timing, timing data is organized in one or more waveform sets"
+    },
+    {
+      "id": "kp16",
+      "point": "每个 fixed-timing waveform set 含一组 waveform shapes（physical 和 logical waveforms、device cycles），以及一个或多个 timing set；timing set 存放 edge positions 的不同取值集合。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions."
+    },
+    {
+      "id": "kp17",
+      "point": "Fixed timing 的各类数据由 firmware 命令分别定义：logical waveforms 用 WFDS，physical waveforms 用 WAVE，edge delays 用 ETDS，periods 用 PCLK。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "you can define logical waveforms with the WFDS command, physical waveforms with the WAVE command, edge delays with the ETDS command, and periods with the PCLK command."
+    },
+    {
+      "id": "kp18",
+      "point": "Fixed timing 中唯一的 waveform 格式是 logical waveform 与 physical waveform 成对。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.02_Defining_waveform_shapes.htm",
+      "quote": "In fixed timing, the only waveform format is pairs of logical and physical waveforms."
+    },
+    {
+      "id": "kp19",
+      "point": "文档明确说 fixed timing 的数据组织与 equation-based timing 的数据组织不同。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07_Fixed_timing.htm",
+      "quote": "Also, the organization of the data differs from that of equation based timing"
+    },
+    {
+      "id": "kp20",
+      "point": "Waveform set 被描述为存储在 system memory 中的逻辑实体（GUI 层定义），其中包含 physical waveform 表和 timing set 等数据。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.03_Waveform_and_timing_sets.htm",
+      "quote": "A waveform set is a logical entity stored in system memory"
+    },
+    {
+      "id": "kp21",
+      "point": "推断：equation-based 以整个 collection 为一次下载/更新单位，fixed timing 以单个 setup element 为建立单位；因此 equation-based 的更新覆盖面是整块数据，fixed timing 则是逐项元素。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06_Timing_Setup_Commands.htm",
+      "quote": "With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole."
+    },
+    {
+      "id": "kp22",
+      "point": "推断：两种 timing 都把 edge position/period 的取值放进 timing set，但 timing set 归属的容器不同——fixed timing 的 timing set 属于 waveform set，equation-based 的 timing set 属于 equation set。",
+      "kind": "inference",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.06.01.07.01_Data_organization_of_fixed_timing.htm",
+      "quote": "Every waveform set contains one set of waveform shapes (physical and logical waveforms, device cycles), and one or more timing sets that contain different sets of values for the edge positions."
+    }
+  ],
+  "accept": [
+    "fixed timing 又称固定 timing / 定值 timing；equation-based timing 又称基于方程的 timing / 方程式 timing / equation based timing",
+    "waveform set 译作波形集，timing set 译作时序集/定时集，wavetable 译作波形表，equation set 译作方程集，spec set 译作规格集，timing specification 译作时序规范/时序规格",
+    "说明 fixed timing 的数据按 waveform set 组织：waveform set 内含 waveform shapes（physical + logical waveforms、device cycles）和一个或多个 timing set，period/edge delays 为常量，用 WFDS/WAVE/ETDS/PCLK 逐条命令写入",
+    "说明 equation-based 的数据按三类集合组织：equation set（SPECS 声明 base variables、EQUATIONS 定义 derived variables、TIMINGSET 用表达式给 period/edge delays 赋值）+ wavetable（定义 waveforms 和 device cycles）+ spec set/timing specification（给变量赋值并组合 equation set 与 wavetable），用 EQFS/EQSP 整体下载",
+    "指出 SmarTest 的标准 timing 是 equation-based，fixed timing 是另一种（alternative）类型"
+  ],
+  "reject": [
+    "把 waveform set 说成 wavetable 被编译/下载后的运行时形态，或把二者说成「源文件层 / 下载层」两层（文档未给出这种对应关系）",
+    "把两类 timing 的数据组织对调：说 fixed timing 用 wavetable、equation-based 用 waveform set",
+    "说 fixed timing 的 period 或 edge delays 可以用变量/表达式",
+    "说 equation-based 的数据集合可以用 firmware command 逐项编辑（文档明说不能编辑，只能查询内容和运行期修改定义）",
+    "说 fixed timing 是 SmarTest 的标准/默认 timing（标准是 equation-based）",
+    "断言文档明确写了 fixed timing 已废弃/被移除（raw 未见此说法；只有 103885 的 functional changes 写 logical waveforms 自 SmarTest 6.5.2 起不再支持）",
+    "说 equation-based timing 不需要 timing specification 或 spec set 就能得到完整 timing",
+    "说 wavetable 里直接存放 edge 位置/period 的数值（wavetable 定义 waveforms，edge/period 在 equation set 的 timing set 中）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中核心区别：fixed timing 的 period/edge delays 为常量（kp3）、逐条 firmware command 定义（kp4）、数据组织为 waveform set（kp15/kp16）；equation-based 用变量/表达式（kp2、kp13）、数据组织为 equation set + wavetable + spec set/timing specification（kp6-kp11）。两组各至少命中 2 条。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "明确给出支撑句/页：如 Fixed timing 页的「must be specified as constants」、Data organization of fixed timing 页的「organized in one or more waveform sets」、Data organization of equation based timing 页的「three main types of data collections」，或 Timing Setup Commands 页的标准 timing 句。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确属 02.06.06 Timing Setup 章节（或 02.08.04.34 的对应页），且所引原文确实支持该结论；没有把无关章节（如 level setup、memory test）当作依据。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说清前置（SmarTest 标准 timing 是 equation-based，fixed 是另一种）和后果：fixed 的 waveform set 组成与逐条 firmware 命令更新、equation-based 的 equation set 组成、spec set 在 timing specification 内赋值、EQFS/EQSP 整块下载。至少覆盖 kp1、kp10、kp12、kp14、kp17 中的 3 条。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 waveform set 是 wavetable 的下载形态、fixed timing 用 wavetable、fixed timing 是标准、fixed timing 已废弃）扣 1 分。"
+    }
+  ],
+  "uncovered": [
+    "两种 timing 的适用场景与优劣：文档没有正面比较（Selective Capture with Fixed Timing 只说 selective capture 两种 timing 都支持；未见「何时该用 fixed timing」的说明）。",
+    "waveform set 与 wavetable 的对应/层次关系：文档未说明谁由谁生成、谁下载成谁；Waveform and timing sets 页只说 waveform set 是 system memory 中的逻辑实体。",
+    "两类 timing 能否在同一 device 或同一 setup 中共存、如何相互转换：文档未覆盖。",
+    "fixed timing 的 waveform set 数量上限：相关页只给出 timing set 的存储上限，未给出 waveform set 上限。",
+    "fixed timing 与「logical waveforms 自 SmarTest 6.5.2 起不再支持」之间的关系：文档未解释 fixed timing 在新版本是否因此受限。"
+  ],
+  "notes": "1) 引用统一取 02.06_Command_Reference 版本；02.08_Setup_and_Result_Tools 下有内容重复的副本（如 10595_2、10614_2、103995_2 等），不当作矛盾。102060（Structure of an equation based timing setup）与 17791（Waveform and timing sets）只存在于 02.08 章节。2) 措辞差异：103995 用「three data collections, equation sets, wavetables and specifications」，102060 用「equations sets, wavetables, and specification sets」（原文 typo「equations sets」照引），10597 则把 spec set 说成 timing specification 内的一部分；三处是层级/命名差异，不是矛盾，已在 notes 说明。3) kp1 的另一页原文为「The standard timing of SmarTest is equation based.」（103995），与 10585 的「standard timing setup」同义。4) kp3 在 10585 的措辞为「edge positions and period length are defined as constants」。5) 103995 的「waveform sets」与 10597 的「wavetable」分属 fixed 与 equation-based 两种组织；17791 从 system memory/GUI 角度描述 waveform set，未说明它与 wavetable 的源/下载关系，故不构造「源—下载」两层结论。6) kp21 推理链：10585 说 equation-based setup elements 作为 larger data blocks 整体下载；103995 说 fixed timing 每个 setup element 单独由 firmware command 定义；两者合起来推出更新粒度不同。7) kp22 推理链：10595 说 fixed timing 的 waveform set 含 timing sets；10597 说 equation-based 的 timing sets 与变量定义在 equation set 中；故 timing set 的归属容器不同。8) 103885 的 functional changes 写「SmarTest 6.5.2: Logical waveforms are no longer supported.」，而 10614/10595 仍以 WFDS 定义 fixed timing 的 logical waveforms；文档未解释二者关系，未据此判定 fixed timing 废弃。"
+}

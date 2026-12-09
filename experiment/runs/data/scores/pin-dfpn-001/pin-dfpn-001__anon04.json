@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-dfpn-001__anon04",
+  "task_id": "pin-dfpn-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "`DFPN` 用于给数字通道或 DC Scale 通道分配 pin name；使用它之前，sequencer 状态必须是 OFF（用 `SQST` 查询/设置）。语法行给出 `DFPN [\"connectionSet\",] {channelNo_1|(list_of_DC_scale_channels)}, [\"pinNo\"], {(pinName)}`，同时命中分配 pin 名、语法与 sequencer 必须 OFF 三项核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "文档原句：before you can use the DFPN command the sequencer state must be OFF（see the `SQST` command）；并引 Errors 段「The sequencer is in RUN or BREAK state.」及完整语法行作为依据。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `objects/dfpn.md`、`constraints/pin-config-requires-sequencer-off.md`、`index.md`，机械检查 citations_missing 为空，且引用的结论均落在 DFPN 命令页与 sequencer-off 约束页中。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐了参数语义（channelNo 五位数/utility 三位数、pinNo 需双引号、pinName 16/64 字符、connectionSet 与 default connection set）、RUN/BREAK 报错条件、DC Scale 通道 PMU mode、跨卡 ganging 需先用 `DDIC` 使能且 connectionSet 一致等多项后果与前置。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键或原文相反的断言；HALT 相关表述已明确标注为推断并列入 uncertainty，其余如 connectionSet 目前不使用、pinlist 用 `@` 等均有文档依据。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 12.1,
+  "finished_at": "2026-12-08T01:56:40+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"`DFPN` 用于给数字通道或 DC Scale 通道分配 pin name；使用它之前，sequencer 状态必须是 OFF（用 `SQST` 查询/设置）。语法行给出 `DFPN [\\\"connectionSet\\\",] {channelNo_1|(list_of_DC_scale_channels)}, [\\\"pinNo\\\"], {(pinName)}`，同时命中分配 pin 名、语法与 sequencer 必须 OFF 三项核心结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"文档原句：before you can use the DFPN command the sequencer state must be OFF（see the `SQST` command）；并引 Errors 段「The sequencer is in RUN or BREAK state.」及完整语法行作为依据。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `objects/dfpn.md`、`constraints/pin-config-requires-sequencer-off.md`、`index.md`，机械检查 citations_missing 为空，且引用的结论均落在 DFPN 命令页与 sequencer-off 约束页中。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"补齐了参数语义（channelNo 五位数/utility 三位数、pinNo 需双引号、pinName 16/64 字符、connectionSet 与 default connection set）、RUN/BREAK 报错条件、DC Scale 通道 PMU mode、跨卡 ganging 需先用 `DDIC` 使能且 connectionSet 一致等多项后果与前置。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键或原文相反的断言；HALT 相关表述已明确标注为推断并列入 uncertainty，其余如 connectionSet 目前不使用、pinlist 用 `@` 等均有文档依据。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

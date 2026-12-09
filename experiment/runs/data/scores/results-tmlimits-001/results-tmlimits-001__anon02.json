@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-tmlimits-001__anon02",
+  "task_id": "results-tmlimits-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确写出「Test Number Generator 生成的编号写进的是 TMLimits 表里 `Test number` 这一“普通列”，不是行的键。行的身份由 key columns 决定；test number 只有在 lookup 显式把它纳入时才变成查找键」，并在新增测试部分给出「选中 Test Number 列执行 `Generate Test Numbers`」以及「若与已有号冲突……运行 testflow……调大相应的 loop increment」，核心结论全部命中。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用具体规则支撑结论，如「`Suite name` + `Test name` —— **推荐，SmarTest 自己创建 TMLimits CSV 时用这组**」「CSV 里没写 test number 就按 `-1` 处理」「运行期 `test_number_inc` 会在 loop 每轮（第一轮除外）把号自动加上该值」，不是只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 concepts/test-number-generator-and-tmlimits、objects/structure-of-a-tmlimits-csv-file、objects/tmlimits、objects/testset、constraints/testname-requires-matching-limits，分别对应编号生成、CSV 键与列结构、TMLimits API 查找语义，且机械检查 citations_missing 为空，这些页面确实支持答案的主要结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖了 First test number/Increment size、覆盖行为（「不要勾 `Overwrite existing test numbers during generation`——该选项为 false 时“只给空格填号”」）、缺省 -1（「没写 test number 就按 `-1` 处理」）、循环占号（`test_number_inc`）、碰撞发现与处理（「运行 testflow，冲突单元格会以红色虚线边框标出，再调大相应的 loop increment」）以及 per-pin 冲突报错（「`Error: Duplicate testnumber '$number' detected in $testsuite_name.`」），答案键要求的后果基本说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未发现与答案键或已知文档相悖的断言；答案对不确定处主动标注「推断」「文档未覆盖」（如「不能断言新号一定接在现有最大号之后」「新增测试的“专门流程” wiki 未覆盖」），未出现“新增行自动编号”“TMLimits 自动解决冲突”“编号就是主键”等错误断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 17.1,
+  "finished_at": "2026-12-04T03:23:33+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案明确写出「Test Number Generator 生成的编号写进的是 TMLimits 表里 `Test number` 这一“普通列”，不是行的键。行的身份由 key columns 决定；test number 只有在 lookup 显式把它纳入时才变成查找键」，并在新增测试部分给出「选中 Test Number 列执行 `Generate Test Numbers`」以及「若与已有号冲突……运行 testflow……调大相应的 loop increment」，核心结论全部命中。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用具体规则支撑结论，如「`Suite name` + `Test name` —— **推荐，SmarTest 自己创建 TMLimits CSV 时用这组**」「CSV 里没写 test number 就按 `-1` 处理」「运行期 `test_number_inc` 会在 loop 每轮（第一轮除外）把号自动加上该值」，不是只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 concepts/test-number-generator-and-tmlimits、objects/structure-of-a-tmlimits-csv-file、objects/tmlimits、objects/testset、constraints/testname-requires-matching-limits，分别对应编号生成、CSV 键与列结构、TMLimits API 查找语义，且机械检查 citations_missing 为空，这些页面确实支持答案的主要结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖了 First test number/Increment size、覆盖行为（「不要勾 `Overwrite existing test numbers during generation`——该选项为 false 时“只给空格填号”」）、缺省 -1（「没写 test number 就按 `-1` 处理」）、循环占号（`test_number_inc`）、碰撞发现与处理（「运行 testflow，冲突单元格会以红色虚线边框标出，再调大相应的 loop increment」）以及 per-pin 冲突报错（「`Error: Duplicate testnumber '$number' detected in $testsuite_name.`」），答案键要求的后果基本说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未发现与答案键或已知文档相悖的断言；答案对不确定处主动标注「推断」「文档未覆盖」（如「不能断言新号一定接在现有最大号之后」「新增测试的“专门流程” wiki 未覆盖」），未出现“新增行自动编号”“TMLimits 自动解决冲突”“编号就是主键”等错误断言。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,47 @@
+{
+  "run_id": "pattern-apdv-001__A__r1",
+  "task_id": "pattern-apdv-001",
+  "arm": "html",
+  "citations_total": 4,
+  "citations_missing": [],
+  "quotes_total": 7,
+  "quotes_in_cited_pages": 4,
+  "quotes_in_answer": 0,
+  "quote_checks": [
+    {
+      "quote": "The APDV (APpenD Vectors) command appends vectors at the end of a sequencer construct.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "APDV { cmd_No }, { vect_length }",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "A number that identifies the command within the sequencer area of the port to which the label belongs. Enter the command number of a GENV or RPTV instruction within the selected label.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The number of vectors you wish to append. Enter an integer in the range 0 to the maximum vector length.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The instruction of the construct must be GENV , RPTV , or MRPT .",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "The APDV command can only be issued after a label has been selected for editing with the TSTL command.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "To generate useful data for the sequencer construct, you must overwrite the appended vectors with appropriate physical waveform DC/DC power units.",
+      "in_cited_pages": true,
+      "in_answer": false
+    }
+  ]
+}

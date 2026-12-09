@@ -1,0 +1,58 @@
+{
+  "task_id": "pattern-apdv-001",
+  "reviewer_verdict": "pass",
+  "items": [
+    {
+      "key_point_id": "kp1",
+      "verdict": "pass",
+      "reason": "原文首段首句逐字存在（'end of a' 与 'sequencer' 之间的换行归一化后匹配）。notes 提到的 10543.htm 一句 'APDV Expands a sequencer construct' 亦经查证存在，属效果概括，与本条不矛盾。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The APDV (APpenD Vectors) command appends vectors at the end of a sequencer construct."
+    },
+    {
+      "key_point_id": "kp2",
+      "verdict": "pass",
+      "reason": "Syntax 段 <pre> 原文为 APDV {cmd_No}, {vect_length}；draft quote 花括号内多出的空格来自 keyword span 去标签后的归一化空格（raw 中 '{' 与 cmd_No 之间无字面空格），参数顺序 cmd_No 在前、逗号分隔均正确。属形式说明，不影响结论。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "APDV { cmd_No }, { vect_length }"
+    },
+    {
+      "key_point_id": "kp3",
+      "verdict": "pass",
+      "reason": "参数表 cmd_No 单元格逐字（'GENV' 与 'RPTV' 分处两个 keyword span，去标签后匹配）。原文为祈使句 'Enter the command number of a GENV or RPTV instruction'，draft 写成'必须填'略有加强；同页 Errors 写 command number 指向 'other than GENV, RPTV, or MRPT' 才报错，即实际允许 MRPT，draft 已在 uncovered 第 4 条与 notes 第 2 条记录该不一致，未擅自统一，处理得当。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "A number that identifies the command within the sequencer area of the port to which the label belongs. Enter the command number of a GENV or RPTV instruction within the selected label."
+    },
+    {
+      "key_point_id": "kp4",
+      "verdict": "pass",
+      "reason": "参数表 vect_length 单元格逐字；'in the range 0 to the maximum vector length' 与 point 的'取 0 到 maximum vector length 之间的整数'一致。同页 Errors 的 'negative vector length' 从反面佐证下界为 0。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The number of vectors you wish to append. Enter an integer in the range 0 to the maximum vector length."
+    },
+    {
+      "key_point_id": "kp5",
+      "verdict": "pass",
+      "reason": "Predependencies 第一条逐字；'GENV'、'RPTV'、'MRPT' 分处 keyword span，去标签归一化后与 quote 匹配（标点前空格为 span 伪影）。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The instruction of the construct must be GENV , RPTV , or MRPT ."
+    },
+    {
+      "key_point_id": "kp6",
+      "verdict": "pass",
+      "reason": "Predependencies 第二条逐字；TSTL 链接文字归一化后即为 'TSTL'。Errors 中 'No label has been activated for editing' 从反面佐证。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "The APDV command can only be issued after a label has been selected for editing with the TSTL command."
+    },
+    {
+      "key_point_id": "kp7",
+      "verdict": "pass",
+      "reason": "Postdependencies 首句逐字；point 的'否则对 sequencer construct 无用'对应 'To generate useful data ... you must'。VDCP 名称出自紧接的下一句 'You can do this with the command VDCP'，draft quote 未含该句，属覆盖不全，但同页有逐字原文，不必改。原文用 can 引出方法，draft 写成'需用 VDCP'略强，同页只给出这一方法，可接受。",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.02.02.02_APDV_-__APpenD_Vectors.htm",
+      "quote": "To generate useful data for the sequencer construct, you must overwrite the appended vectors with appropriate physical waveform DC/DC power units."
+    }
+  ],
+  "disputes": [],
+  "overall": "7 条 key point 的 quote 均能在 98313.htm（及字节相同的副本 98313_2.htm）中逐字匹配，结论均由原文支撑；draft 已主动记录参数表与 Predependencies/Errors 对 MRPT 的不一致，未替作者选边。仅 kp3 的'必须'、kp7 的'需用 VDCP'在措辞强度上略强于原文，不影响事实。另 scope 仅点名 02.06.02.02.02，而 accept 允许平行副本 02.06.07.02.01；两者已用 cmp 复核为字节相同，建议 final 时把副本补进 scope 或在 accept 中注明白名单性质。",
+  "recommended_action": "accept"
+}

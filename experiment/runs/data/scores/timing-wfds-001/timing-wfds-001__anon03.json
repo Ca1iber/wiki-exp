@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-wfds-001__anon03",
+  "task_id": "timing-wfds-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "WFDS「在某个 waveform set 内定义 logical waveform」；WFDF「同样是 fixed timing 下定义 logical waveform 的命令……限制是最多 6 个 edge」；WAVE「把已定义的 logical waveform 落地为 physical waveform……分配 physical waveform index pwfIndex」；ETDS「在已存在的 waveform set / specification 内，为选定的 timing set 与 pin 定义或修改 edge delay」；顺序图为「WFDF | WFDS → WAVE → [BWDS 可选 break 波形] → PCLK（周期）／ ETDS（边沿）」，四者定义与前后置方向均命中答案键 kp1–kp4、kp9。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案明确转述命令页的前置/后置规定：「WAVE 的 logical waveform 必须已由 WFDS 或 WFDF 定义（WAVE 的 Prerequisites，违反报 \"Define the waveform first with WFDS\"）；反过来 WFDF/WFDS 定义后必须发 WAVE（Postrequisites / Postdependencies）」，并指出「ETDS 的前提是 waveform set / specification 已存在」，不是只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 concepts/timing-setup-commands.md、objects/wfds.md、objects/wave.md、objects/etds.md、stages/timing.md、constraints/wave-requires-logical-waveform.md，机械检查 citations_total=6、citations_missing 为空；这些页面分别是 WFDS/WAVE/ETDS 的对象页与顺序/前置约束页，与答案中对应结论一致，未引用无关页面。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案说清「只有 physical waveform 会下载到硬件并由 sequencer 执行——所以每个 logical waveform 至少要发一条 WAVE，即使它没有 data parameter」；ETDS 部分写明「在已存在的 waveform set / specification 内，为选定的 timing set 与 pin 定义或修改 edge delay」，并强调「它只管『边沿在周期里的位置』，不改波形形状」，覆盖了关键后果与前置限制。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键 reject 类断言：PCLK 归为周期、ETDS 归为 edge delay、WFDF 明写「最多 6 个 edge」、physical 才下载执行，均与答案键一致；wfIndex 0–255、ALLOW_EQ 等补充也在 accept 范围内，无 raw 无据的相反断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 13.3,
+  "finished_at": "2026-12-08T01:59:21+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"WFDS「在某个 waveform set 内定义 logical waveform」；WFDF「同样是 fixed timing 下定义 logical waveform 的命令……限制是最多 6 个 edge」；WAVE「把已定义的 logical waveform 落地为 physical waveform……分配 physical waveform index pwfIndex」；ETDS「在已存在的 waveform set / specification 内，为选定的 timing set 与 pin 定义或修改 edge delay」；顺序图为「WFDF | WFDS → WAVE → [BWDS 可选 break 波形] → PCLK（周期）／ ETDS（边沿）」，四者定义与前后置方向均命中答案键 kp1–kp4、kp9。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案明确转述命令页的前置/后置规定：「WAVE 的 logical waveform 必须已由 WFDS 或 WFDF 定义（WAVE 的 Prerequisites，违反报 \\\"Define the waveform first with WFDS\\\"）；反过来 WFDF/WFDS 定义后必须发 WAVE（Postrequisites / Postdependencies）」，并指出「ETDS 的前提是 waveform set / specification 已存在」，不是只甩结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 为 concepts/timing-setup-commands.md、objects/wfds.md、objects/wave.md、objects/etds.md、stages/timing.md、constraints/wave-requires-logical-waveform.md，机械检查 citations_total=6、citations_missing 为空；这些页面分别是 WFDS/WAVE/ETDS 的对象页与顺序/前置约束页，与答案中对应结论一致，未引用无关页面。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"答案说清「只有 physical waveform 会下载到硬件并由 sequencer 执行——所以每个 logical waveform 至少要发一条 WAVE，即使它没有 data parameter」；ETDS 部分写明「在已存在的 waveform set / specification 内，为选定的 timing set 与 pin 定义或修改 edge delay」，并强调「它只管『边沿在周期里的位置』，不改波形形状」，覆盖了关键后果与前置限制。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"未出现答案键 reject 类断言：PCLK 归为周期、ETDS 归为 edge delay、WFDF 明写「最多 6 个 edge」、physical 才下载执行，均与答案键一致；wfIndex 0–255、ALLOW_EQ 等补充也在 accept 范围内，无 raw 无据的相反断言。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

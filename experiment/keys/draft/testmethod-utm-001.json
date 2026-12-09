@@ -1,0 +1,228 @@
+{
+  "task_id": "testmethod-utm-001",
+  "question": "Universal Test Method（UTM）类的结构和生命周期是什么？",
+  "scope": "仅限 raw 语料中 UTM（Universal Test Method / test method）的类结构、生命周期函数与调用时机，以及 UTM 工程与 device project / Eclipse project 的关系。主要依据 02.07.02.01 Universal test method concept，并交叉 01.01.05 SmarTest project configuration、02.07.02.01.01 Test method executor、02.07.01.01.01 Testing flow and Test Method API、02.07.04.01.181 REGISTER_TESTMETHOD。不涉及具体仪器 API、test method 库内部实现、实际机台行为，也不把未文档化的构造函数/析构函数当作已定义生命周期。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "UTM 类（test method class）是一个 C++ 类实现文件，即 test method 源文件；文档称它总是包含 initialize()、run()、postParameterChange()、getComment() 这组方法。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "A test method class is a C++ class implementation file. This is the test method source file. It always contains the following methods:"
+    },
+    {
+      "id": "kp2",
+      "point": "用户定义的 test method 类必须继承自 testmethod::TestMethod。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "Used defined TestMethod class must inherit from * testmethod::TestMethod."
+    },
+    {
+      "id": "kp3",
+      "point": "REGISTER_TESTMETHOD 在 test method class 末尾使用，使该类在 testflow 中以 identifier 名称可见；被注册的 C++ 类必须派生自基类 testmethod::TestMethod。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.181_REGISTER_TESTMETHOD.htm",
+      "quote": "This API makes a universal test method class visible in the testflow. It is used at the end of a test method class. The REGISTER_TESTMETHOD(\"identifier\", class) makes the C++ class class (which must be derived from base class testmethod::TestMethod) visible in the testflow under the name identifier ."
+    },
+    {
+      "id": "kp4",
+      "point": "initialize() 定义 test method 的参数与限值接口。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "initialize() The functions defines a parameter and limit interface to the test method."
+    },
+    {
+      "id": "kp5",
+      "point": "initialize() 中只能用 addParameter() 和 addLimit() 定义参数/限值；其他用于 setup、execution、result calculation 的 test method API 不能在该函数中使用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "The APIs addParameter() and addLimit() are used in the method to define parameters and limits for the test method. Other test method APIs for setup, execution, and result calculation cannot be used in this function."
+    },
+    {
+      "id": "kp6",
+      "point": "initialize() 的调用时机：打开 testflow 或新增一个 test method 时调用一次；已加载的 test method 被修改并重新编译时调用一次；运行期在每次 testflow 运行的每个 test suite 开头调用一次。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "initialize() The functions defines a parameter and limit interface to the test method. Calling the function: The function is called once when the testflow is opened or when a new test method is added. The function is called once when an already loaded test method is changed and recompiled. At run-time, the function is called for each run of the testflow once at the beginning of each test suite."
+    },
+    {
+      "id": "kp7",
+      "point": "循环执行时 initialize() 的调用规则：循环整个 testflow 时只在第一轮、每个 test suite 开头调用一次；只循环单个 test suite 时，每一轮都在该 test suite 开头调用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "When looping the testflow, the function is called only for the first iteration once at the beginning of each test suite. When looping a single test suite, the function is called for each iteration at the beginning of the test suite."
+    },
+    {
+      "id": "kp8",
+      "point": "run() 定义测试设置（test setting）与测量（measurement）；在每个 test suite 执行期间，对每个 active site 调用一次。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "run() The function defines the test setting and measurement. Calling the function: The function is called once in each test suite for each active site during the test suite execution."
+    },
+    {
+      "id": "kp9",
+      "point": "除 addParameter() 和 addLimit() 之外的 test method API 只能在 run() 方法中使用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "The test method APIs except for addParameter() and addLimit() can only be used in the run() method ."
+    },
+    {
+      "id": "kp10",
+      "point": "虽然 initialize() 在每个 test suite 开头只调用一次，SmarTest 会在每次 run() 调用时（也就是对每个 active site）把参数重置为默认值。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "Although the initialize() function is called only once at the beginning of each test suite, SmarTest initializes the parameters to the default value for each invocation of the run() function and therefore for each active site."
+    },
+    {
+      "id": "kp11",
+      "point": "postParameterChange() 是可选函数，仅在需要自定义参数检查时才实现；它定义参数值被改变后要执行的动作。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "postParameterChange(const std::string& parameterIdentifier) The optional function needs to be implemented only if the custom parameter checking functionality is required in a test method. It defines the actions that will be taken after a parameter's value is changed."
+    },
+    {
+      "id": "kp12",
+      "point": "getComment() 返回 test method class 的注释；在打开 New Run Node Wizard 的 Select Test Method 对话框并选中 test method 时调用一次，注释显示在该对话框的 Info 区。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "getComment() This function returns the comment of the test method class. Calling the function: The function is called once when the Select Test Method dialog of the New Run Node Wizard is opened and a test method is selected. The comment of the test method class is displayed in the Info section of the dialog."
+    },
+    {
+      "id": "kp13",
+      "point": "test method program 内部的典型测试流程分五步：修改现有 setup 数据（或设置新的 setup 数据）、执行测试、取回原始测量数据、计算、判定结果。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.01.01.01_Testing_flow_and_Test_Method_API.htm",
+      "quote": "The typical testing flow in a test method program consists of five steps: Changing the existing setup data (or setting up new setup data), executing a test, retrieving the raw measurement data, performing computation, and judging the result."
+    },
+    {
+      "id": "kp14",
+      "point": "（建议）模板建议把 run() 的测试内容拆成三段组织：doSetup()、doMeasurement()、doDatalog()；这是模板注释中的推荐做法，不是框架强制的生命周期回调。",
+      "kind": "suggestion",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "recommended approach is to break down the test into three sections: // 1. doSetup() // 2. doMeasurement() // 3. doDatalog()"
+    },
+    {
+      "id": "kp15",
+      "point": "test method project 是纯 C++ 工程，独立于所有 device；可以供多个 device 通过引用使用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "A test method project is a pure C++ project. The project is independent of all devices. You can use the test method in multiple devices by making reference to it."
+    },
+    {
+      "id": "kp16",
+      "point": "UTM（test method）工程目录必须位于任何 device 目录以及任何 Eclipse project 目录之外。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "A universal test method project directory must be outside of any device directory and any Eclipse project directory."
+    },
+    {
+      "id": "kp17",
+      "point": "用 Eclipse 创建的、或通过 change device 转为 Eclipse 的 SmarTest device 目录本身也是 Eclipse project。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.05_SmarTest_project_configuration.htm",
+      "quote": "SmarTest device directories that have been created with Eclipse or changed to from Eclipse (using change device ) are also Eclipse projects."
+    },
+    {
+      "id": "kp18",
+      "point": "（推断）UTM 工程不是 device project 的子工程，而是位于 device 目录之外、被 device 引用的独立工程。推断链：device 目录本身是 Eclipse project（kp17），Eclipse 不允许工程嵌套，且 UTM 目录必须在任何 device 目录和任何 Eclipse project 目录之外（kp16）。",
+      "kind": "inference",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.05_SmarTest_project_configuration.htm",
+      "quote": "Eclipse projects stand alone: you cannot nest projects within projects in Eclipse."
+    },
+    {
+      "id": "kp19",
+      "point": "Eclipse 把 Universal Test Methods（UTMs）当作标准 C++ 工程处理；test method 源代码位于 device 目录之外，只有 test method 的共享库被复制进 device 目录。",
+      "kind": "doc-fact",
+      "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.05_SmarTest_project_configuration.htm",
+      "quote": "Universal Test Methods (UTMs) are handled by Eclipse like standard C++ projects. The Test Method source code resides outside of the device directory and only the Test Method shared library is copied into the device directory."
+    },
+    {
+      "id": "kp20",
+      "point": "创建一个 test method project 会在该工程目录下生成两个工程环境文件：.project（Eclipse 工程的一般描述）和 .cproject（构建设置信息，如源码/库搜索路径、所需库和编译选项）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "By creating a test method project, two project environment files are created under the test method project directory. .project: The general descriptions of the Eclipse project. .cproject: The information about the build setup, for example, the setup for the source code / library search path, required libraries and compile options."
+    },
+    {
+      "id": "kp21",
+      "point": "要在某个 device 的测试中使用 test method library，需把该库复制到该 device 目录下的 testmethod/sh_lib-EL7-64bit 子目录。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "To use the test method library in a device testing, copy the library to the testmethod/sh_lib-EL7-64bit sub-directory of the device directory."
+    },
+    {
+      "id": "kp22",
+      "point": "test method 的参数和限值可以在 test method 代码中修改，而不会使已有的 testflow 文件失效。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "Test method parameters and limits can be changed in the test method code without invalidating existing testflow files."
+    },
+    {
+      "id": "kp23",
+      "point": "在 SmarTest Work Center 中构建 device project 时，该 device 引用的所有 test method project 会被自动构建，共享库也会被复制到当前 device 的库目录。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01_Universal_test_method_concept.htm",
+      "quote": "When you build a device project in the SmarTest Work Center, all its referenced test method projects will be automatically built and the shared libraries will be copied here."
+    },
+    {
+      "id": "kp24",
+      "point": "第一个 UTM 执行器（first UTM executor）在 testflow 执行结束后不会被终止，因此 UTM 中使用的全局/静态变量下次运行 testflow 时不会重新初始化；要复位需在 testflow 中插入 initialize 或 download 特殊 test suite。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.02.01.01_Test_method_executor.htm",
+      "quote": "When you execute a UTM-based testflow, the first UTM executor is started if it is not running yet. The executor will not be terminated after the testflow execution. As a result, if there are any global or static variables used in UTM programming, they will not be re-initialized next time you run the testflow."
+    }
+  ],
+  "accept": [
+    "initialize()/run()/postParameterChange()/getComment() 可带括号或省略括号书写",
+    "UTM 类 = test method class，源文件是 C++ class implementation file；UTM 工程 = test method project；test method library 是工程构建出的 shared library",
+    "生命周期可概括为：打开 testflow/新增 test method 时 initialize；每个 test suite 开头 initialize；每个 active site 执行 run；参数值变化触发 postParameterChange；打开 Select Test Method 对话框时 getComment",
+    "UTM 工程独立于 device，可被多个 device 按引用复用；默认新工程会被当前 device 引用",
+    "UTM 源码在 device 目录外，只有共享库 .so 被复制进 device 的 testmethod/sh_lib-EL7-64bit",
+    "run() 内部可按 setup → execute → retrieve → compute → judge 五步组织，或按模板建议的 doSetup()/doMeasurement()/doDatalog() 三段组织",
+    "initialize() 只负责参数/限值接口；参数值在每次 run()（每个 active site）前会被重置为默认值"
+  ],
+  "reject": [
+    "UTM 类的框架生命周期函数是 init()/setup()/execute()（raw 只有 initialize()/run()；doSetup()/doMeasurement()/doDatalog() 只是模板建议的 run() 内部组织）",
+    "UTM 工程可以或必须放在 device 目录内，是 device project 的子工程",
+    "修改 test method 的参数或限值会使已有 testflow 文件失效",
+    "UTM 工程只能用于一个 device，不能跨 device 复用",
+    "initialize() 在每个 active site 的每次 run() 前都会调用",
+    "run() 每个 test suite 只调用一次，与 active site 数量无关",
+    "postParameterChange() 是必须实现的函数"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 UTM 类结构（C++ class implementation file、继承 testmethod::TestMethod、REGISTER_TESTMETHOD）与生命周期（initialize/run/postParameterChange/getComment 及调用时机）的核心 key point（kp1–kp12），并说明 UTM 工程独立于 device / Eclipse project（kp15–kp19）。"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "至少转述或引用 raw 中对应规则句，如 It always contains the following methods、independent of all devices、must be outside of any device directory and any Eclipse project directory。"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用的页面确为 02.07.02.01 Universal test method concept、01.01.05 SmarTest project configuration、02.07.04.01.181 REGISTER_TESTMETHOD 等支撑页，且所引页面确实支持该结论。"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "说明 initialize 每个 test suite 开头一次而 run 每 active site 一次（参数每次 run 重置）、参数/限值改动不使现有 testflow 失效、UTM 源码在 device 目录外且只有共享库被复制进 device。"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据断言，如把 init()/setup()/execute() 当作框架生命周期回调、说 UTM 工程应在 device 目录内、说改参数或限值会使 testflow 失效，扣 1 分。"
+    }
+  ],
+  "uncovered": [
+    "文档没有名为 init()/setup()/execute() 的类生命周期回调；raw 只有 initialize()/run()/postParameterChange()/getComment()，以及模板注释建议的 doSetup()/doMeasurement()/doDatalog()。",
+    "文档未说明 UTM 类的构造函数/析构函数是否由框架调用（仅模板注释称 initialize() 在对象构造后调用）。",
+    "文档未说明同一 UTM 类在一个 testflow 中被多个 test suite 引用时的对象实例化次数。",
+    "文档未说明 UTM 工程能否被非 Eclipse 的 device 目录引用；01.01.05 只说明用 Eclipse 创建或 change device 后的 device 目录是 Eclipse project。",
+    "文档未展开 run() 把 pass/fail 返回给 testflow 的机制（02.07.01.01 只一句带过）。"
+  ],
+  "notes": "主要依据 02.07.02.01 Universal test method concept（topic 98950），交叉 01.01.05 SmarTest project configuration（132841）、02.07.02.01.01 Test method executor（118594）、02.07.01.01.01 Testing flow and Test Method API（20838）、02.07.04.01.181 REGISTER_TESTMETHOD（116434）。同页张力：concept 页先说 test method class 'always contains the following methods'，随后又说 postParameterChange 'The optional function needs to be implemented only if...'；按原文并列 kp1 与 kp11，不选边——可解释为接口/模板总是包含该声明而实现可选（此为推断，未写入 key point）。UTM 与 device project 的关系：concept 页说工程 independent of all devices 且目录必须在 device/Eclipse project 目录之外；01.01.05 说用 Eclipse 创建/change device 的 device 目录本身是 Eclipse project；两页合起来支持 kp18 的推断（UTM 是 device 的外部引用工程，不是其子工程）。kp14 是模板代码注释中的 recommended approach，故标 suggestion；kp13 的 five steps 是文档对 test method program 典型流程的陈述，不是类生命周期回调。test method library（plain C++ shared library）是工程构建产物，不要与 test method class 混同。"
+}

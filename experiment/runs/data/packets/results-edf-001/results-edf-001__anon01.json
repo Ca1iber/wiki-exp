@@ -1,0 +1,13 @@
+{
+  "anon_id": "results-edf-001__anon01",
+  "task_id": "results-edf-001",
+  "question": "EDF 的数据类型有哪些？各自的宽度和字节序是什么？",
+  "trace": "步骤 1：我先读 `index.md`，在「概念」区定位到 EDF 相关的三个页面：[[concepts/edf.md]]、[[concepts/edf-data-organization.md]]、[[concepts/edf-data-types.md]]。\n步骤 2：我读取了上述三个页面。`edf-data-types` 给出了封闭的 9 种类型表、各类型宽度和 little-endian 说明；`edf` 与 `edf-data-organization` 说明记录头字段宽度以及 7.2.0 字节序变更，并交叉确认小端约定。\n步骤 3：三个页面在核心类型表和小端约定上没有冲突，因此以专门讲类型的 `edf-data-types` 为准。该页也记录了属性表里出现 `double`、`long` 但类型表未收录的文档差异，这属于字段引用层面的问题，并不改变上述 9 种线上类型。",
+  "final_answer": "EDF 使用 **9 种固定宽度的线上数据类型**，多字节类型一律为 **little-endian**（最低有效字节在前，即 Intel x86 原生字节序）。自 **SmarTest 7.2.0** 起明确改为 little-endian；更早版本的日志不能直接按现在的小端约定解析。\n\n| 类型 | 宽度 | 说明 |\n|---|---:|---|\n| `char` | 1 字节 | 有符号整数 |\n| `short` | 2 字节 | 有符号整数 |\n| `int` | 4 字节 | 有符号整数 |\n| `long long` | 8 字节 | 有符号整数 |\n| `unsigned char` | 1 字节 | 无符号整数 |\n| `unsigned short` | 2 字节 | 无符号整数 |\n| `unsigned int` | 4 字节 | 无符号整数 |\n| `real` | 8 字节 | IEEE 754 浮点数（binary64） |\n| `string` | 不固定 | 以 NUL 结尾的字符串，不存长度 |\n\n补充：\n- 类型表里**没有** `long`、`float`、`bool`、`unsigned long long`，也没有定长字符数组。\n- 记录头字段按这套宽度定义：`Record Length` 为 4 字节（`int` 宽度），`Event Type` / `Attribute Type` 为 2 字节（`short` 宽度）。\n- 不能按本机 C 的 `sizeof(long)` 等去推断宽度；宽度以这张表为准。",
+  "citations": [
+    "concepts/edf-data-types.md",
+    "concepts/edf.md",
+    "concepts/edf-data-organization.md"
+  ],
+  "uncertainty": "- `string` 的字符编码文档未说明，不能假定为 UTF-8。\n- 属性字段表中出现的 `double`、`long` 不在上述类型表内：wiki 推断 `double` 对应 8 字节 `real`，而 `long` 的宽度文档未覆盖，需查原始文档或 DRL 定义核实。"
+}

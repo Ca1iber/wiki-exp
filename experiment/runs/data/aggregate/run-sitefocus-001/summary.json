@@ -1,0 +1,107 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 3.5,
+      "total_sd": 0.707,
+      "结论正确_mean": 1.5,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 48648.5,
+      "cache_read_tokens_mean": 137408,
+      "output_tokens_mean": 4488,
+      "total_tokens_mean": 190544.5,
+      "thinking_tokens_mean": 1996.5,
+      "cost_usd_mean": 0.424146,
+      "cost_usd_total": 0.848293,
+      "num_turns_mean": 14,
+      "tool_calls_mean": 13,
+      "reads_mean": 8.5,
+      "greps_mean": 2,
+      "unique_read_files_mean": 7,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 7,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 1.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 111277,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1.5,
+      "failed_reads_mean": 1.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 1.0,
+        "constraints": 1.0,
+        "mappings": 1.0,
+        "objects": 2.5,
+        "stages": 0.5
+      },
+      "grep_modes_mean": {
+        "content": 1.0,
+        "files_with_matches": 1.0
+      }
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 4,
+      "total_sd": 0.0,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 45284.5,
+      "cache_read_tokens_mean": 270784,
+      "output_tokens_mean": 5494.5,
+      "total_tokens_mean": 321563,
+      "thinking_tokens_mean": 2592.5,
+      "cost_usd_mean": 0.499177,
+      "cost_usd_total": 0.998354,
+      "num_turns_mean": 19,
+      "tool_calls_mean": 18,
+      "reads_mean": 9,
+      "greps_mean": 6,
+      "unique_read_files_mean": 6.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 0,
+      "wiki_reads_mean": 6.5,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 3,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 102270,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 4.5,
+      "failed_reads_mean": 2.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "concepts": 1.0,
+        "constraints": 1.0,
+        "objects": 3.5
+      },
+      "grep_modes_mean": {
+        "content": 2.0,
+        "files_with_matches": 4.0
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "run-sitefocus-001",
+      "html": 3.5,
+      "md": 4,
+      "diff_md_minus_html": 0.5
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": 0.5,
+    "md": 1,
+    "html": 0,
+    "tie": 0
+  }
+}

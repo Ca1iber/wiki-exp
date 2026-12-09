@@ -1,0 +1,223 @@
+{
+  "run_id": "testflow-relation-001__B__r1",
+  "task_id": "testflow-relation-001",
+  "trace": "步骤 1：我先读 `index.md`，定位到三处相关入口：阶段页 `[[testflow]]`（Testflow 组装）、`[[testmethod]]`（Test Instance / Test Method），以及对象页 `[[test-suite]]`、`[[testflow-file]]`；并找到两张对照表 `[[mapping-testflow]]`、`[[mapping-testmethod]]`。\n\n步骤 2：我读了这些页面。`testflow` 阶段页写明了 testflow 的原文定义、test suite 是「本阶段的基本积木」、以及组装前「所需 test method 已 build」；`testmethod` 阶段页写明了 test method 是 C++ 类 / UTM 库，并明说它在 testflow 里被「实例化成 test suite」；`test-suite` 对象页给出了 test suite 的定义与「一个 test suite 里装着什么」；`testflow-file` 对象页给出了文件层的 `testmethods`、`test_suites`、`test_flow` 三段的实际引用链；两张 mapping 页补充了参数、limits、外部 `attachTestmethod()` 的跨层落点。\n\n步骤 3：没有发现需要裁决的冲突。唯一措辞差别是 `test-suite` 页把 test suite 同时说成「集合名」和「一个 test suite 里装着四样东西」——这两句是在区分「术语」与「实例」，不是互相矛盾；我按「术语名 + 具体节点」两层来表述。",
+  "final_answer": "**结论：三者是「自下而上装配」的关系——test method 是代码/能力，test suite 是把 test method 绑定到具体测试条件后的可执行单元，testflow 是把这些 test suite 按顺序和分支组装起来的完整测试流程。**\n\n可以画成这样一条链：\n\n```text\ntest method（C++ 类 → 编译成 UTM 库）\n        │  被挂载 / 实例化，绑上 spec、limits、pins、flags\n        ▼\ntest suite（testflow 里可执行的节点 / 基本积木）\n        │  被插入流程，决定顺序、分支、bin\n        ▼\ntestflow（完整测试流程；落盘为 testflow 文件）\n```\n\n具体分三层说：\n\n1. **testflow 是顶层流程。** 原文定义是 “A testflow is an interconnected collection of individual tests… Together, all these tests form the complete test of your device.”。它管的是「跑哪些 test suite、按什么顺序、按什么结果分支、落到哪个 bin」，不管某一次测量具体怎么测、怎么判。`[[testflow]]` 阶段页把它的交付物直接说成「testflow 文件」。\n\n2. **test suite 是 testflow 的组成单元，也是「能被执行的单元」。** `[[test-suite]]` 页的定义原文是：“This is the collective name given to individual, independent, executable device tests… The test suite contains the various timing and level sets and equations and the set of test suite flags.”。在 `[[testflow]]` 阶段页的「涉及对象」表里，它被直接称为「本阶段的基本积木。含 timing/level set、equation 和一组 test suite flag」。  \n   而一个 test suite 还要绑定一个 test method：`[[testmethod]]` 阶段页写「只有 testflow 里把该 test method **实例化成 test suite**、绑上 spec / limits / pins 并插入流程，库才真正被执行」；外部接口里对应的动作就是 `TestsuiteProxy.attachTestmethod()`，即「把 test method 挂到 test suite」。\n\n3. **test method 是最底层的「怎么测、怎么判」。** 它是一段用 Test Method API 写的标准/定制 **C++ 测试程序**，编译成 universal test method library（UTM 库）。测量、取值、计算、判 pass/fail、写 datalog 都在它的 `run()` 里完成。它必须先在 testflow 组装之前 build 好——`[[testflow]]` 的前置条件之一就是「所需 test method 已 build」。  \n   反过来，test method 不能改流程结构：`[[mapping-testflow]]` 明说「文档里没有任何 API 能增删 testflow 节点」，L2 侧只能读写 flag/变量、选 bin 等。\n\n**在 testflow 文件里能直接看到这条链：**\n\n- `testmethods` 段定义 test method 引用，例如 `tm_2: testmethod_class = \"dc_tml.DcTest.Continuity\";`\n- `test_suites` 段的某个 suite 通过 `override_testf = tm_2;` 指向这个 test method\n- `test_flow` 段只引用 suite 名，例如 `run_and_branch(Continuity) ...`\n\n也就是：**testflow 文件里不是直接调用 test method，而是调用 test suite；test suite 再指向 test method。** 这条「test method → test suite → testflow」的引用关系，在 `[[testflow-file]]` 的示例里是逐段可见的。\n\n一个容易混的点：`[[test-suite]]` 页特意说明，「test suite」这个词**既是集合名**（functional test 这类独立可执行器件测试都叫 test suite），**又能指流程里的一个具体 suite 节点**；而一个具体 test suite 里装的是 timing sets、level sets、equations、一组 test suite flags，再挂上它要执行的 test method。不要把「test suite 这个类别」和「某个名叫 Continuity 的 suite 实例」混为一谈。",
+  "citations": [
+    "stages/testflow",
+    "stages/testmethod",
+    "objects/test-suite",
+    "objects/testflow-file",
+    "objects/testflow-tool",
+    "objects/test-suite-control-api",
+    "mappings/mapping-testflow",
+    "mappings/mapping-testmethod",
+    "concepts/how-to-create-a-universal-test-method-class"
+  ],
+  "uncertainty": "- **基数关系 wiki 未覆盖**：语料没有明确说「一个 test method 能不能被多个 test suite 同时挂载」，也没给「一个 testflow 里 test suite 数量的上限/下限」。只能确认单个 test suite 会指向一个 test method。\n- **「test instance」的精确所指**：`[[stages/testmethod]]` 把 test suite 与 test instance 并列为「testflow 里对一个 test method 的调用」，但 wiki 没有单独给「test instance」下定义；test suite 是否是 test instance 的严格同义词，页面没有裁决。\n- **test suite 属于哪一层**：`[[objects/test-suite]]` 的 frontmatter 是 `layer: n/a`，并且页面明说「test suite 属于哪一层本页不判」。所以上面按「流程单元」而不是按 L1/L2/L3 来描述。\n- **testflow 的「层级」是节点层级，不是类型层级**：`[[objects/testflow-tool]]` 里的 “three distinct levels” 指的是流程图上 test suite 节点的嵌套/分支层级，不要读成 testflow / test suite / test method 的类型分层。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\stages\\testflow.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\wiki\\stages\\testmethod.md"
+      },
+      "is_error": true
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "wiki/**/testflow*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "wiki/**/testmethod*.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "*/*.md",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "stages/*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*test*",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testflow.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\stages\\testmethod.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\test-suite.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\test-suite-control-api.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-file.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-testflow.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "test instance|test method instance|实例化",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "glob": "*.md",
+        "-n": true,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "test suite 是|testflow 的组成|基本积木|组成单元",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md",
+        "output_mode": "content",
+        "glob": "*.md",
+        "-n": true,
+        "head_limit": 60
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\mappings\\mapping-testmethod.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "test method|test suite|hierarchy|Hierarchy|层次|层级",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-tool.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\objects\\testflow-tool.md",
+        "offset": 30,
+        "limit": 70
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "test suite|testflow|实例|调用",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\how-to-create-a-universal-test-method-class.md",
+        "output_mode": "content",
+        "-n": true,
+        "head_limit": 80
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\md\\concepts\\how-to-create-a-universal-test-method-class.md",
+        "offset": 55,
+        "limit": 100
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Read the stage pages testmethod and testflow. Also look for object pages about test suite / test method.",
+    "The wiki directory structure is different: files at root? Let's list top-level.",
+    "Weird: glob \"*.md\" returns subdirectory files. Maybe the files are named like \"stages/testflow.md\" but glob shows backslashes. Let's use Glob with pattern \"stages/*\". Also check directory listing via Glob \"**/testflow*\". Maybe the file is named \"testflow.md\" under stage folder. Let's try Grep for \"Testflow\" in md files, or Glob \"**/*testflow*\".",
+    "Now read objects: test-suite.md, testflow-file.md, testflow-tool.md, maybe test-method-class? and concept how-to-create-a-universal-test-method-class. The question: relationship among testflow, test suite, and test method. Key pages: objects/test-suite.md, testflow stage, testmethod stage. Also objects/testflow-file maybe. Let's read test-suite.",
+    "We have solid info. Also maybe read testflow-file.md, testflow-tool.md for a formal three-level relation. Also mapping-testflow might have a table relating testflow/test suite/test method. Let's read objects/testflow-file.md and maybe special-test-suites. Also concept \"how-to-create-a-universal-test-method-class\" for test method = C++ class. Let's read testflow-file and testflow-tool (relevant sections).",
+    "Question asks relationship of testflow, test suite, test method. The wiki provides hierarchy:\n\n- testflow defined as \"an interconnected collection of individual tests\" - composition of test suites.\n- test suite = collective name for individual independent executable device tests; contains timing/level sets and equations and test suite flags. It's \"basic building block\" of testflow stage. Test suite is inserted into testflow; flow selects sequence and branches. In testflow file test_suites section; test_flow section references suites by name.\n- test method: C++ class / UTM library, compiled. A test suite is where a test method is instantiated: test suite attaches a test method (attachTestmethod), plus timing/level sets, sequencer label, limits/parameters. In testflow file, testmethods section defines tm_1 testmethod_class; test_suites entries override_testf = tm_2 connects suite to test method.\n\nSo relation: testflow ⊃ test suite (testflow consists of test suites and control nodes) ⊃ test method is \"attached\" to test suite, i.e. test suite is the instantiation/binding of a test method with setup data (timing/level/pattern) and flags; test method is the C++ code/library (the \"what to measure and how to judge\"), test suite binds it into flow. Test method can be called by multiple test suites? Not stated perhaps. Testflow calls test suite; test suite invokes test method. Test method API can't modify flow structure.\n\nNeed maybe read testflow-tool or testmethod docs for \"test instance\". The index says testmethod stage \"Test Instance / Test Method\". Maybe there's object testset-testname etc. The question \"testflow、test suite 和 test method 三者是什么关系？\" likely expects the hierarchy. Let's search wiki for \"test instance\" and \"test suite\" relation to \"test method instance\".",
+    "The testmethod stage explicitly says: \"只有 testflow 里把该 test method 实例化成 test suite、绑上 spec / limits / pins 并插入流程，库才真正被执行。\" Good. This is a direct statement of relationship.\n\nAlso mapping-testmethod may have a chain \"test method class → test method → test suite → testflow\". Let's read relevant portion of mapping-testmethod or how-to-create test method class. Maybe the testflow stage says \"Select one of your test method programs\" and \"insert a test suite\".\n\nLet's check mapping-testmethod and objects/testflow-tool.",
+    "Good. Now maybe testflow-tool contains hierarchy: testflow → test suite → test method. Let's read relevant section of testflow-tool. Also maybe \"testflow components\" page. Let's grep within testflow-tool for \"test method\".",
+    "Let's read the hierarchy section around lines 41-50 and maybe 700+ metadata.",
+    "This \"hierarchy\" refers to nodes in testflow (levels), not testflow-suite-method. But useful: testflow is composed of test suite nodes and branching.\n\nNeed to know if test suite and test method are many-to-one/one-to-one. In testflow file example, testmethods section defines tm_1..tm_3; test_suites entries reference override_testf = tm_1 etc. So a test suite references a test method (a test method definition). Multiple test suites could reference same tm? Not shown. The test suite properties screenshot shows \"Test Method\" = TML.Disconnect_Setup_1. External API attachTestmethod attaches a test method to a test suite. So test suite is a binding/instantiation. test method library can contain many classes; test suite selects one.\n\nAlso \"test method\" might refer to the C++ class source code, compiled into UTM library. The test method is \"used\" by testflow via test suite. But testflow stage says \"Select one of your test method programs\" and \"Insert a test suite\". Test method is built before testflow; testflow insertion requires test method built. In testflow file, `testmethods` and `testmethodparameters` sections store test method instance data; a test suite's `override_testf` points to a test method entry.\n\nQuestion phrased likely in Chinese benchmark: \"testflow、test suite 和 test method 三者是什么关系？\" Answer should delineate containment/call/instantiation and separate concepts.\n\nLet's check the testmethod stage's \"涉及对象\" or \"test suite\" definition for test instance. Search grep for \"test instance\" only one. Maybe object test-suites-page. Also maybe concept how-to-create-a-universal-test-method-class has relationship. Let's inspect quickly.",
+    "Maybe read lines 60-150.",
+    "This confirms test method class parameters show in testflow editor; test suite uses this test method.\n\nLet's also inspect testflow stage about \"test suite\" relation maybe enough. We have direct sentence: testflow = interconnected collection of individual tests; test suite = basic building block of testflow stage, contains timing/level set, equation, test suite flag. Test method stage = C++ class compiled into UTM library; test suite is where test method is instantiated, bound to spec/limits/pins and inserted into flow.\n\nCould also mention that a testflow file stores test method definitions (testmethods section), parameter/limits (testmethodparameters/testmethodlimits) and test suite entries (test_suites override_testf=tm_x), and flow references suites (test_flow run/test suite names). This anchors the relation in file structure. Good.\n\nNeed potential nuance: \"testflow\" is both collection/flow and the file/tool/phase. Maybe answer disambiguate: testflow = assembled flow (the sequence of test suites) and its container/file. test suite = executable unit/node within flow; a test suite instance invokes one test method (test method class). test method = C++ code/library that actually measures and judges. Relationship bottom-up: test method class → (compiled) UTM library → attached to test suite (binding of method + setup data/limits/flags) → test suite inserted into testflow (with order/branch) → testflow as complete test program.\n\nPotential issue: The wiki says \"test suite contains timing and level sets and equations and test suite flags\" — it does not say explicitly \"contains a test method\" but testflow stage says test suite is \"basic building block\" and testmethod stage says \"实例化成 test suite\". Also TestsuiteProxy.attachTestmethod \"把 test method 挂到 test suite\". Test suite properties screenshot: Test Method = TML.Disconnect_Setup_1. So yes.\n\nAlso note test method is not the testflow; it cannot modify testflow structure (L2 side only can read/write flag/variable/bin, not modify flow structure). Good to mention boundary: test method code does measurement & judgement; testflow controls order/branching; test suite is the binding point.\n\nDistinguish \"test\" and \"test suite\": test suite is not a single test? The definition says collective name for individual independent executable device tests. Could mention one test suite corresponds to a test method instance plus its setup and flags. But be precise with wiki wording: \"test suite 是 testflow 里那个「可以被执行的最小单元」的名字\" and \"是一个集合名，不是一个具体对象\" — Hmm page says two things to separate: it's a collective name, not a specific object; and a test suite contains four things. Yet testflow stage treats it as basic building block, an individual node. The object page says \"collective name given to individual, independent, executable device tests\". This could be interpreted: \"test suite\" is the name/category for individual executable tests; each individual test suite is an object. It says \"一个 test suite 里装着四样东西\". So answer can note terminology: \"test suite\" is both the collective name and the unit in flow.\n\nNeed maybe mention the number/relationship: one testflow has multiple test suites; test suite references a test method; test method library can be used by many test suites? Is that stated? Possibly not. Avoid asserting many-to-many. We can say \"test suite 与 test method 的关系是「挂载/实例化」：test suite 指定它用哪个 test method；外部 API 的 `attachTestmethod()` 就是这个动作\". Whether same test method can be used by more than one suite: the wiki doesn't explicitly state. Could say wiki 未覆盖 cardinality. But testflow file example: tm_1, tm_2, tm_3 distinct; each suite maps unique. External API example creates floating suite and attach. We can say \"语料未明说一个 test method 能否被多个 test suite 同时挂载\".\n\nCould also mention \"testflow 的 test_flow 段只引用 test suite 名，不直接引用 test method 名\" — direct from file example: run_and_branch(Continuity) where Continuity is a test_suites entry; suite entry override_testf = tm_2; tm_2 defined in testmethods section. That's a great concrete chain. Cite testflow-file page.\n\nAlso \"Testflow Tool's Flow Data Editor Test Suites page\" etc.\n\nLet's structure final answer:\n\n## Trace\n- step 1 index → stages testflow/testmethod, objects test-suite, testflow-file, mapping-testflow/testmethod.\n- step 2 content.\n- step 3 no conflicts; test-suite page says layer not judged; hierarchy is from multiple pages; no conflict.\n\n## 最终答案\nConclusion first: three layers, containment + binding. Diagram:\ntest method class (C++ / UTM library) --被挂载/实例化--> test suite (timing/level set + equations + flags + one test method) --被插入/编排--> testflow (order, branches, bins).\n\nDetails:\n1. testflow is top-level \"interconnected collection of individual tests\"; the assembled complete test of device; file testflow with sections. Its test_flow section calls test suites; test_suites section defines suites; testmethods section defines test method references. testflow controls order/branch, doesn't contain measurement code.\n2. test suite is the executable unit/node of testflow; basic building block; contains timing/level sets, equations, test suite flags; also bound to a test method. It is what gets inserted into flow, run/run-and-branch etc. A test suite's properties include Test Method (screenshot); external API attachTestmethod attaches.\n3. test method is the C++ class/UTM library; the code that actually measures, judges pass/fail, writes datalog; built before testflow; testflow insertion requires test method built. A test suite is the instantiation/binding of test method with setup and limits; test method only executes when a test suite invokes it.\n\nFile-level chain: testmethods tm_2 → test_suites Continuity override_testf=tm_2 → test_flow run_and_branch(Continuity). Maybe mention.\n\nBoundaries:\n- test method cannot change flow structure; L2 only flags/vars/bins. Flow structure via Testflow Tool/file.\n- \"test suite\" is also a collective name for individual executable tests; not to be confused with \"test\" (test instance?). Hmm. The stage says test instance. Could mention: test suite 是 test method 的调用载体/实例，limit values and parameters are configured at test suite/testflow level, not in code. Actually parameter values in testflow editor; limit values in tabular testflow editor. Good illustration.\n- testflow's hierarchy levels (three distinct levels) are nesting/branch levels of test suite nodes, not a type hierarchy. Maybe not necessary.\n\n## 引用\n- [[stages/testflow.md]] etc. But wikilink format in index uses [[testflow]]. Likely use [[stages/testflow]]. The instruction says page relative path. Citation list can use [[stages/testflow]], [[stages/testmethod]], [[objects/test-suite]], [[objects/testflow-file]], [[mappings/mapping-testflow]], [[mappings/mapping-testmethod]], [[objects/test-suite-control-api]].\n\n## 不确定\n- wiki does not state cardinality (one test method used by multiple suites?).\n- \"test suite 是一个集合名 / 一个具体对象\" wording ambiguity.\n- layer of test suite is n/a, page doesn't judge.\n- testflow's exact definition of \"test\" vs \"test suite\" and test instance not fully defined; test instance only appears in testmethod stage as synonym-ish.\n\nNeed no raw reads required. The pages did not require raw pointers. Good.\n\nDouble-check that only allowed files read. yes.\n\nEnsure answer in Chinese, natural.\n\nLet's craft with a small ASCII diagram maybe. Fine.\n\nNeed cite exact quotes. We can quote:\n- testflow: \"A testflow is an interconnected collection of individual tests... Together, all these tests form the complete test of your device.\"\n- test suite: \"This is the collective name given to individual, independent, executable device tests... The test suite contains the various timing and level sets and equations and the set of test suite flags.\"\n- testflow stage: test suite = 本阶段的基本积木.\n- testmethod stage: \"只有 testflow 里把该 test method 实例化成 test suite、绑上 spec / limits / pins 并插入流程，库才真正被执行。\" Also this is notes in 下一步 (likely wiki author's summary; still page content).\n- testflow stage prerequisites: test method must be built.\n- testflow file: testmethods section; test_suites override_testf = tm_2; test_flow run_and_branch(Continuity).\n- mapping-testflow: no API can add/remove testflow nodes.\n- test-suite-control-api: attachTestmethod full name \"ac_tml.AC_TEST.FunctionalTest\"; attach to suite; \"test instance 的指定可以不点 GUI，由外部程序完成\".\n\nCould mention test suite's properties show Test Method. This is from screenshot (④图证) in test-suite page; safe to cite as wiki content but maybe reduce complexity. We have enough.\n\nNow, a nuance: The testflow stage \"testflow 的组成单元\" and object page. Also \"test suite contains timing/level sets and equations and flags\". But it doesn't mention test method in that sentence because the test method is attached separately. Our description \"test suite = test method + setup + flags\" is a synthesis, but wiki's testmethod stage says \"实例化成 test suite、绑上 spec / limits / pins\". So good.\n\nCould there be a subtlety that test suite is not a \"container\" of a test method; it \"attaches\" one. Use \"test suite 是 test method 的调用载体/绑定体\" rather than \"contains\".\n\nAlso mapping-testmethod mentions \"test method 参数会显示在 testflow editor\" and limit values set in testflow. So test method defines code and parameter names, test suite/testflow provides values.\n\nLet's answer."
+  ],
+  "tool_result_chars": 230538
+}

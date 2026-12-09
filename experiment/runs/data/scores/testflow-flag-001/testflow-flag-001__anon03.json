@@ -1,0 +1,37 @@
+{
+  "anon_id": "testflow-flag-001__anon03",
+  "task_id": "testflow-flag-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案开头说「按 Testflow Tool 自己的定义，是四类——`Testflow flags`、`Testflow flags for data logging`、`Test suite flags`、`Site control flags`」，四类名称齐备；但把 Testflow flags for data logging 与 system flag 分开，并且没有答出 test suite flags 的核心用途「控制 test suite 输出、设定执行期间采集哪些结果并进入 report window 和 application model 中定义的文件」，site control flags 也只说「与 site 控制有关」而未答出「聚焦单 site 或并行转串行」。因此答案只达到沾边程度，漏掉关键结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明了依据来源，引用了一定原文，例如「`stages/run.md` 直接引 `02.07.03.08.07_Setting_Flags`：`Change of any flag state will be valid when the next testsuite is executed.`」，并在表中标注「存 testflow 文件的 `flags` section」「存 testflow 文件的 `test_suites` section」等出处线索，并非只给结论；虽未引全 kp2–kp5 逐类定义原文，仍可算有依据。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "机械检查显示 `citations_total` 为 7，且 `citations_missing` 为空；答案所引 `concepts/flag.md`（四类名单）、`stages/testflow.md`（作用域与存储段）、`stages/run.md`（生效时点引文）等页面确实支撑其相应结论。因此出处可视为正确。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖了多组生效条件：作用域「单个 testflow」与「单个 test suite」的区分、默认值「默认**全部 inactive**」、写入文件规则「先改内存 working copy，保存 testflow 才固化」、以及优先级「pass level 与 fail level 冲突时，**pass level 优先**」和「**单个 test suite 自己的 flag（`Set pass` / `Set fail` / `Bypass`）优先于全局 testflow flag**」。覆盖超过两组关键条件，因此给满分。"
+    },
+    "幻觉": {
+      "penalty": -1,
+      "evidence": "答案称「「四类」是 Testflow Tool 定义句的名单，**不包括 system flag**」，并称「`stages/testflow.md` 的表里另有 `system flag`……它不是四类之一」。而 raw 原文明确写「The data logging flags (sometimes referred to as system flags)」，即 data logging flags 就是 system flags；答案把二者说成不同的类别，属于 raw 中没有、且与 raw 相矛盾的断言，扣 1 分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 32.6,
+  "finished_at": "2026-12-04T03:25:08+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案开头说「按 Testflow Tool 自己的定义，是四类——`Testflow flags`、`Testflow flags for data logging`、`Test suite flags`、`Site control flags`」，四类名称齐备；但把 Testflow flags for data logging 与 system flag 分开，并且没有答出 test suite flags 的核心用途「控制 test suite 输出、设定执行期间采集哪些结果并进入 report window 和 application model 中定义的文件」，site control flags 也只说「与 site 控制有关」而未答出「聚焦单 site 或并行转串行」。因此答案只达到沾边程度，漏掉关键结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明了依据来源，引用了一定原文，例如「`stages/run.md` 直接引 `02.07.03.08.07_Setting_Flags`：`Change of any flag state will be valid when the next testsuite is executed.`」，并在表中标注「存 testflow 文件的 `flags` section」「存 testflow 文件的 `test_suites` section」等出处线索，并非只给结论；虽未引全 kp2–kp5 逐类定义原文，仍可算有依据。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"机械检查显示 `citations_total` 为 7，且 `citations_missing` 为空；答案所引 `concepts/flag.md`（四类名单）、`stages/testflow.md`（作用域与存储段）、`stages/run.md`（生效时点引文）等页面确实支撑其相应结论。因此出处可视为正确。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖了多组生效条件：作用域「单个 testflow」与「单个 test suite」的区分、默认值「默认**全部 inactive**」、写入文件规则「先改内存 working copy，保存 testflow 才固化」、以及优先级「pass level 与 fail level 冲突时，**pass level 优先**」和「**单个 test suite 自己的 flag（`Set pass` / `Set fail` / `Bypass`）优先于全局 testflow flag**」。覆盖超过两组关键条件，因此给满分。\"}, \"幻觉\": {\"penalty\": -1, \"evidence\": \"答案称「「四类」是 Testflow Tool 定义句的名单，**不包括 system flag**」，并称「`stages/testflow.md` 的表里另有 `system flag`……它不是四类之一」。而 raw 原文明确写「The data logging flags (sometimes referred to as system flags)」，即 data logging flags 就是 system flags；答案把二者说成不同的类别，属于 raw 中没有、且与 raw 相矛盾的断言，扣 1 分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

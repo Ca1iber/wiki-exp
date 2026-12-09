@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-sitefocus-001__anon02",
+  "task_id": "run-sitefocus-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确区分两条线并给出核心结论：「firmware 的『设置』针对所有拥有 setup focus 的 site（默认全部 site），『查询』只针对当前那一个拥有 query focus 的 site。切换用 PSFC 改 setup focus、PQFC 改 query focus」；并指出「并非所有 setup 命令都遵守 setup focus：timing 和 level 的 setup 命令遵守，大多数 vector setup 命令不遵守（VECD、VECC 是例外）」。核心语义命中 kp1/kp2/kp3/kp4/kp5/kp6/kp7/kp9/kp12/kp13/kp16。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引出具体规则/原句，而非只甩结论，例如「文档明确：firmware 查询只报告当前 focus 的 site 的 setup 与结果」，并说明 PSFC/PQFC 的语法、默认值与报错条件，以及引用 02.06.01.05 的逐命令 focus 表。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 concepts/command-reference.md、objects/psfc.md、objects/pqfc.md、concepts/controlling-multiple-sites.md 等真实存在于回答叙述中的页面，且这些页面在语义上支持 query focus / setup focus / PSFC / PQFC 的核心结论；quotes_in_cited_pages 仅 2/23 说明逐句核对支持度偏弱，但引用页本身并未错配到无关主题。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "关于「不先设置 focus 会怎样」，答案写「文档没有把它写成错误条件……文档未覆盖」并只给推断，未给出答案键要求的关键后果：经 HpFwTask 执行时 setup 命令取默认 setup focus、结果查询读默认 focus site（第一个可用 site，通常 site 1）导致「所有 site 结果相同」（kp17–kp19）；该必需项缺失，故不完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中的 L2 API（FOR_EACH_SITE、SET_TEST_FOCUS 等）与默认 focus 等推断，均属未与答案键/文档明显冲突的补充或已自标为「这是 wiki 的推断，不是文档原文」，未见答案键与 raw 都没有且明显编造的关键断言，不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 45.1,
+  "finished_at": "2026-12-04T03:24:35+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案明确区分两条线并给出核心结论：「firmware 的『设置』针对所有拥有 setup focus 的 site（默认全部 site），『查询』只针对当前那一个拥有 query focus 的 site。切换用 PSFC 改 setup focus、PQFC 改 query focus」；并指出「并非所有 setup 命令都遵守 setup focus：timing 和 level 的 setup 命令遵守，大多数 vector setup 命令不遵守（VECD、VECC 是例外）」。核心语义命中 kp1/kp2/kp3/kp4/kp5/kp6/kp7/kp9/kp12/kp13/kp16。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案引出具体规则/原句，而非只甩结论，例如「文档明确：firmware 查询只报告当前 focus 的 site 的 setup 与结果」，并说明 PSFC/PQFC 的语法、默认值与报错条件，以及引用 02.06.01.05 的逐命令 focus 表。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 列出 concepts/command-reference.md、objects/psfc.md、objects/pqfc.md、concepts/controlling-multiple-sites.md 等真实存在于回答叙述中的页面，且这些页面在语义上支持 query focus / setup focus / PSFC / PQFC 的核心结论；quotes_in_cited_pages 仅 2/23 说明逐句核对支持度偏弱，但引用页本身并未错配到无关主题。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"关于「不先设置 focus 会怎样」，答案写「文档没有把它写成错误条件……文档未覆盖」并只给推断，未给出答案键要求的关键后果：经 HpFwTask 执行时 setup 命令取默认 setup focus、结果查询读默认 focus site（第一个可用 site，通常 site 1）导致「所有 site 结果相同」（kp17–kp19）；该必需项缺失，故不完整。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"答案中的 L2 API（FOR_EACH_SITE、SET_TEST_FOCUS 等）与默认 focus 等推断，均属未与答案键/文档明显冲突的补充或已自标为「这是 wiki 的推断，不是文档原文」，未见答案键与 raw 都没有且明显编造的关键断言，不扣分。\"\n  },\n  \"total\": 4\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

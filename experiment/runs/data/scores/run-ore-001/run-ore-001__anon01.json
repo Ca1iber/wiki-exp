@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-ore-001__anon01",
+  "task_id": "run-ore-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出“ORE是 SmarTest 在离线模式下用用户按器件规格编写的伪结果替代‘不存在的器件响应’的机制……不需要录制数据”，并说明“注入的是‘DUT 响应/测得数据’这一层，不是判定结果”，还区分了“parametric 值与 captured waveform 注入在结果链的最低层”和“digital cycle failure 注入在 test 层”，同时提到 02.07.12.05 的 test method/firmware level 说法，命中 kp1/kp2、kp3、kp4/kp14。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用具体原文：“the lowest level of the result chain”“the test level”，并引 02.07.12.05 原文“SmarTest injects emulation waveforms and parametric values on test method level and digital fails on the firmware level”，用文档规则说明注入层级与判定分工。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "所引 concepts/offline-result-emulation.md 为 ORE 概念汇总页，支撑其“注入层级两处表述”“不可注入项清单”“不支持直接写 test suite/testflow 结果”等结论；stages/results.md、stages/testmethod.md 为补充，所引页面真实存在且支持核心结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "说明判定仍由既有逻辑完成：“仍由 test method 里的 TEST() 语句和 limits 去判 pass/fail”“命中的 edge 被置为 FAILED，pattern 结果随之变化”，并提到生效前提与边界：“需要 S&S_TOOLS_PACKAGE 许可，缺失时被禁用；在线模式下无论开不开 ORE 都不起作用”，命中 kp11 与 kp12/kp13。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键和 raw 明确否定的断言（如直接注入 test flow 结果、需要录制数据、online 也生效、最低层指定 digital response）；细节性扩展（粒度、activation test suite 位置等）与 raw 笔记中提及的方向一致，不判为幻觉。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.4,
+  "finished_at": "2026-12-07T03:31:15+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案给出“ORE是 SmarTest 在离线模式下用用户按器件规格编写的伪结果替代‘不存在的器件响应’的机制……不需要录制数据”，并说明“注入的是‘DUT 响应/测得数据’这一层，不是判定结果”，还区分了“parametric 值与 captured waveform 注入在结果链的最低层”和“digital cycle failure 注入在 test 层”，同时提到 02.07.12.05 的 test method/firmware level 说法，命中 kp1/kp2、kp3、kp4/kp14。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用具体原文：“the lowest level of the result chain”“the test level”，并引 02.07.12.05 原文“SmarTest injects emulation waveforms and parametric values on test method level and digital fails on the firmware level”，用文档规则说明注入层级与判定分工。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"所引 concepts/offline-result-emulation.md 为 ORE 概念汇总页，支撑其“注入层级两处表述”“不可注入项清单”“不支持直接写 test suite/testflow 结果”等结论；stages/results.md、stages/testmethod.md 为补充，所引页面真实存在且支持核心结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"说明判定仍由既有逻辑完成：“仍由 test method 里的 TEST() 语句和 limits 去判 pass/fail”“命中的 edge 被置为 FAILED，pattern 结果随之变化”，并提到生效前提与边界：“需要 S&S_TOOLS_PACKAGE 许可，缺失时被禁用；在线模式下无论开不开 ORE 都不起作用”，命中 kp11 与 kp12/kp13。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键和 raw 明确否定的断言（如直接注入 test flow 结果、需要录制数据、online 也生效、最低层指定 digital response）；细节性扩展（粒度、activation test suite 位置等）与 raw 笔记中提及的方向一致，不判为幻觉。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

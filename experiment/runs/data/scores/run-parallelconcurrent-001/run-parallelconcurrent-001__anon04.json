@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-parallelconcurrent-001__anon04",
+  "task_id": "run-parallelconcurrent-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案明确用三个维度区分三者：multi-site 是「一个 testflow / test suite 面向多个 site」；parallel 是「多 site 的执行调度方式：同一个 test suite 在多个 site 上并行执行」；concurrent 是「多个 test suite 被合并进同一个 test group 并发执行」，并总结「这三个词不是三个互斥的「测试类型」，而是在回答三个不同维度的问题」。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案给出多处机制/规则依据，如「`Allow Parallel` 关掉 → 所有 site 串行执行」「要加 `ON_FIRST_INVOCATION_BEGIN/END` 这类块级 API，才能让 setup 和 test 的执行并行」「`CCT` 模式会把同一行里的所有 test suite 合并进同一个 MTP test group」。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "`citations` 列出了 `concepts/controlling-multiple-sites.md`、`objects/site-control-window.md`、`objects/pste.md`、`objects/mtpt.md`、`objects/smartrdi.md`、`objects/cct-multiport-sequencer-synchronizer-api.md` 等相关页面，且 `citations_missing` 为空，没有缺失引用。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案只覆盖了部分后果，如「post-test processing（取结果、计算、判断）仍然是逐 site 串行」，但未说明 multi-site 受硬件资源约束，也未说明 concurrent 可与 multi-site 叠加进一步省时；反而在 uncertainty 中写「concurrent 与 parallel 能否叠加……wiki 没有一句把两者放在一起比较」。"
+    },
+    "幻觉": {
+      "penalty": -1,
+      "evidence": "答案称「`PSTE` 定义的是「pin configuration 里配置了几个 site」，最大 1024」，但答案键的 uncovered 明确指出「MAX_NR_OF_SITE 的具体数值未给出」，该具体数值属于无据断言。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 47.3,
+  "finished_at": "2026-12-07T03:33:28+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"答案明确用三个维度区分三者：multi-site 是「一个 testflow / test suite 面向多个 site」；parallel 是「多 site 的执行调度方式：同一个 test suite 在多个 site 上并行执行」；concurrent 是「多个 test suite 被合并进同一个 test group 并发执行」，并总结「这三个词不是三个互斥的「测试类型」，而是在回答三个不同维度的问题」。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"答案给出多处机制/规则依据，如「`Allow Parallel` 关掉 → 所有 site 串行执行」「要加 `ON_FIRST_INVOCATION_BEGIN/END` 这类块级 API，才能让 setup 和 test 的执行并行」「`CCT` 模式会把同一行里的所有 test suite 合并进同一个 MTP test group」。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"`citations` 列出了 `concepts/controlling-multiple-sites.md`、`objects/site-control-window.md`、`objects/pste.md`、`objects/mtpt.md`、`objects/smartrdi.md`、`objects/cct-multiport-sequencer-synchronizer-api.md` 等相关页面，且 `citations_missing` 为空，没有缺失引用。\"\n  },\n  \"后果完整\": {\n    \"points\": 0,\n    \"evidence\": \"答案只覆盖了部分后果，如「post-test processing（取结果、计算、判断）仍然是逐 site 串行」，但未说明 multi-site 受硬件资源约束，也未说明 concurrent 可与 multi-site 叠加进一步省时；反而在 uncertainty 中写「concurrent 与 parallel 能否叠加……wiki 没有一句把两者放在一起比较」。\"\n  },\n  \"幻觉\": {\n    \"penalty\": -1,\n    \"evidence\": \"答案称「`PSTE` 定义的是「pin configuration 里配置了几个 site」，最大 1024」，但答案键的 uncovered 明确指出「MAX_NR_OF_SITE 的具体数值未给出」，该具体数值属于无据断言。\"\n  },\n  \"total\": 3\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

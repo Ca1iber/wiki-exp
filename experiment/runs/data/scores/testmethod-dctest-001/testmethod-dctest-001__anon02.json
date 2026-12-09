@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-dctest-001__anon02",
+  "task_id": "testmethod-dctest-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案给出了可执行的步骤序列：'1. 声明任务对象 + 一个 TASK_LIST'、'4. 配 PPMU_MEASURE：execMode(TM::PVAL)'、'6. 按执行顺序 add()，然后 execute()'、'7. 取结果 + 判定：ppmuMeasure.getValue(\"S0\") / getPassFail(...)，或 judgeAndLog_PpmuMeasure(ppmuMeasure)'，命中设置参数、relay、测量模式、TASK_LIST 执行、取结果、判定等主要步骤。但通篇未提 DC set 存测量参数、measurement set 位于 DC set 内（kp18-21），也未给出“两大部分”框架（kp01），属漏关键结论，故只给 1 分而非 2 分。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案说明了结论的来源与整理方式：'以 task-list 的代码骨架为主线，把 dc-test-programming 的 CONNECT 前置和「测完默认继续输出」补进去'，以及'按 wiki，一次基于 pin PMU（PPMU_*）的 DC 测试编程分下面几步'，并指明各页各自给出什么，属说明依据而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 concepts/dc-test-programming.md、objects/task-list.md、stages/testmethod.md，citations_missing 为空、citations_total=3，非 0；这些页面正是答案所述步骤（TASK_LIST 示例、CONNECT 前置、判定链）的来源，语义上支持其结论。惟 quotes_in_cited_pages 仅 2/23，逐句可核度偏低，作为参考不升级、也不据此清零。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "仅覆盖部分后果：'一般 DC 测试在测试前要执行 CONNECT 序列'、'pin PMU 测完后默认仍连接在 pin 上并继续输出；要停止得自己在程序里设'。但缺少取结果受 execute 的 mode 限制（getValue 需 TM::PVAL）的明确说明、data logging 受 log_events_enable/output_on_pass/output_on_fail 控制（kp15）、以及 clamp 只在 Pin Scale 系统需要（kp10），不完整。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现与答案键/raw 明确矛盾的断言；'一个 task list 最多 10 个任务'与 kp21 的'一个 DC set 最多 10 个 measurement set'是不同层级，未直接说 DC set 存结果或 measurement set 上限 256，也未称 API 自动断开 relay，故不扣分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 32.8,
+  "finished_at": "2026-12-08T02:34:38+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案给出了可执行的步骤序列：'1. 声明任务对象 + 一个 TASK_LIST'、'4. 配 PPMU_MEASURE：execMode(TM::PVAL)'、'6. 按执行顺序 add()，然后 execute()'、'7. 取结果 + 判定：ppmuMeasure.getValue(\\\"S0\\\") / getPassFail(...)，或 judgeAndLog_PpmuMeasure(ppmuMeasure)'，命中设置参数、relay、测量模式、TASK_LIST 执行、取结果、判定等主要步骤。但通篇未提 DC set 存测量参数、measurement set 位于 DC set 内（kp18-21），也未给出“两大部分”框架（kp01），属漏关键结论，故只给 1 分而非 2 分。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案说明了结论的来源与整理方式：'以 task-list 的代码骨架为主线，把 dc-test-programming 的 CONNECT 前置和「测完默认继续输出」补进去'，以及'按 wiki，一次基于 pin PMU（PPMU_*）的 DC 测试编程分下面几步'，并指明各页各自给出什么，属说明依据而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 concepts/dc-test-programming.md、objects/task-list.md、stages/testmethod.md，citations_missing 为空、citations_total=3，非 0；这些页面正是答案所述步骤（TASK_LIST 示例、CONNECT 前置、判定链）的来源，语义上支持其结论。惟 quotes_in_cited_pages 仅 2/23，逐句可核度偏低，作为参考不升级、也不据此清零。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"仅覆盖部分后果：'一般 DC 测试在测试前要执行 CONNECT 序列'、'pin PMU 测完后默认仍连接在 pin 上并继续输出；要停止得自己在程序里设'。但缺少取结果受 execute 的 mode 限制（getValue 需 TM::PVAL）的明确说明、data logging 受 log_events_enable/output_on_pass/output_on_fail 控制（kp15）、以及 clamp 只在 Pin Scale 系统需要（kp10），不完整。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现与答案键/raw 明确矛盾的断言；'一个 task list 最多 10 个任务'与 kp21 的'一个 DC set 最多 10 个 measurement set'是不同层级，未直接说 DC set 存结果或 measurement set 上限 256，也未称 API 自动断开 relay，故不扣分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

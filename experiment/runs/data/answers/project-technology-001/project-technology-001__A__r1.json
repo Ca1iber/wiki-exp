@@ -1,0 +1,82 @@
+{
+  "run_id": "project-technology-001__A__r1",
+  "task_id": "project-technology-001",
+  "trace": "步骤 1：先读 `index.md`，在「阶段 / 映射 / 对象」三处定位到 `.technology` 相关入口：`[[mapping-project]]`、`[[project]]`、`[[technology-file-for-a-device]]`、`[[dscp]]`、`[[dtcp]]`、`[[device-technology-directory]]`。\n\n步骤 2：读了 `objects/technology-file-for-a-device.md`（定义、27 项参数、修改路径）、`objects/dscp.md`（语法、每次切 device 自动调用、清空 Sequencer Memory）、`mappings/mapping-project.md`（`.technology` ↔ GUI ↔ DSCP/DTCP 的逐格对应与证据分档）、`stages/project.md`（§3 `.technology` 全文与参数表、验证/常见错误）、`objects/dtcp.md`（只覆盖两个键，需 `*RST` 激活）、`objects/device-technology-directory.md`（`/opt/hp93000/soc/dev_tech` 是默认值来源，与 device 目录里的 `.technology` 不是同一层）。\n\n步骤 3：页面之间有两处文档级冲突（DSCP 默认值、`fast_bi_directional_capability` 是否仍支持）。wiki 自己声明「并列记录、不选边」，我据此不替文档裁决，在「不确定」里照录。",
+  "final_answer": "### 是什么\n\n`.technology` 是**每个 device 目录根下的 hidden 文件**，是「器件级 technology 设置」的唯一落点。它定义三类信息：\n\n1. **technology 源目录**：`/dev_tech/cmos` 或 `/dev_tech/ecl`（新建 device 时从这里初始化 level 等默认数据）；\n2. **若干 device-specific system parameters 及其最大值**（如 `device_cycles`、`waveform_sets`、`timing_sets`、`level_sets`、`dps_sets`、`pdc_sets`、`m_sets`、`testpoints`、`period_res_precision`、`utility_lines_per_pogoblock` 等）；\n3. **pay-per-use 的 tester model**（`tester_model`）。\n\n**最大值的作用是决定预留内存**：最大 set 数决定为对应数据结构预留多少内存；绝对最大值不会自动全部被使用，以便内存用量反映器件实际需求；内存有限时 firmware 可能把本来有效的设置降下来。文档共列出 27 个参数，每个参数都同时带「文件键 / Change Device wizard 字段 / DSCP 命令 / 默认值」四列。\n\n注意区分两个目录：`/opt/hp93000/soc/dev_tech/<technology>` 是**默认值模板来源**（每个子目录里是含固件命令的默认值文件），device 目录里的 `.technology` 是**该器件自己的设置**，两者不是同一个文件。\n\n### 什么时候被读\n\n- **切换 device 时（最关键的一次读）**：DSCP 文档明说「DSCP is called every time you switch to another device」，这次调用的参数值就来自该 device 主目录下的 `.technology`；文件里没定义的参数用 DSCP 默认值。\n- **load device 一开始**：`testpoints` 所需的最大内存会在 load 时一开始就预留（由 `DTCP` 与 `*RST`），不管后面是否用到。\n- **导入 device 时**：import 只是建链接、不复制内容，但目标目录**必须有** `.technology`，否则报 `/<path>/<directory> does not have .technology file.`。\n- **`DSCP?` / `DTCP?` 回读**：用来核对固件侧当前生效的上限（`DSCP?` 还会返回 `period_res_compatibility_model`）。\n- wiki 没有写「SmarTest 启动时读 `.technology`」这类更细的读时机；只覆盖到 device 切换 / 加载 / 导入这几处。\n\n### 什么时候被写\n\n- **新建 device（New Device wizard）**：wizard 里填的 technology、`init_vectors_with_value`、Utility block size、Fast Transfer Buffer Size、各 set 上限等「会写到 Technology file for a device」；文档原话是「The values you entered during this task are written to the Technology file for a device」。\n- **Change Device wizard 的 Edit Device 页**：改动**存进 `.technology`**，并「立即用 `DSCP` 等固件命令通知 firmware」；之后每次选中该 device 都永久有效。\n- **直接编辑文件**：wizard 里没有的参数只能直接编辑 `.technology` 才能永久修改；此时**必须手工发 `DSCP`** 把新值告知 firmware，或者重新选中 device（会重新发一次 `DSCP`）。\n\n### 与 DSCP 的关系\n\n关系有两层：\n\n1. **文件是「数据源」，DSCP 是「下发通道」**。`.technology` 只是磁盘上的值，固件不认识它；真正让固件按这些上限预留 sequencer memory 的是 `DSCP`（以及只管 `testpoints` / `extended_dram_factor` 的 `DTCP`，后者要 `*RST` 才激活）。所以改文件不等于改固件状态；改了文件而不发 `DSCP`，device 行为不变。\n2. **参数级映射：27 项里只有 8 项有 DSCP 对应**：\n   - `device_cycles` → `device_cycle`\n   - `dps_sets` → `dps_set`\n   - `level_sets` → `level_set`\n   - `m_sets` → `pmu_set`\n   - `pdc_sets` → `devicecycle_set`\n   - `period_res_precision` → `period_res_prec`\n   - `timing_sets` → `timing_set`\n   - `waveform_sets` → `waveform_set`\n   \n   另有 2 项走 `DTCP`（`testpoints`、`extended_dram_factor`），15 项只有 GUI 字段 + 文件键，2 项只有文件键（`/dev_tech/...`、`tester_model`）。所以「`.technology` 和 DSCP 是一对一」是错的：大部分参数根本不经过 DSCP。\n\n3. **副作用必须记住**：`DSCP` 每次调用都会**删掉 Sequencer Memory 里原有的全部数据**，所以用 DSCP 改完参数后必须重新加载 device setup。这也解释了为什么「只改文件、事后重选 device」是安全的，而反复乱发 DSCP 会丢 setup。\n\n一个具体读法：`period_res_precision` 在文件里缺省默认 4，文件里有则以文件值为默认，而创建 device 时 DSCP 侧会被设成上限 9 —— 文件值、DSCP 默认值、创建时值三者是不同概念。",
+  "citations": [
+    "objects/technology-file-for-a-device.md",
+    "objects/dscp.md",
+    "mappings/mapping-project.md",
+    "stages/project.md",
+    "objects/dtcp.md",
+    "objects/device-technology-directory.md"
+  ],
+  "uncertainty": "- **DSCP 的 power-on 默认值与命令页默认值冲突**：`02.06.01.04` 写 `DSCP 256,16,256,32,32,16,16,32,256,256`（且 10 个数字只对 9 个参数名），命令页写 `pmu_set 1024`、`devicecycle_set 1`、第 9 参数是 `period_res_prec`。wiki 明确「记录，不选边」。这直接影响「`.technology` 未定义的参数用哪个默认值」，实际应以本机 7.10.3 的 `DSCP?` 回读为准。\n- **`fast_bi_directional_capability`**：`.technology` 参数表仍列该键与默认值 off，New Device wizard 页却写「no longer supported」；wiki 不判断 7.10.3 上是否还能设置。\n- **`.technology` 的文件格式/语法**（行格式是 `<key>: <value>` 且首行为目录）只在示例中出现，wiki 未把它写成正式语法；`raw` 未按指针逐字核对（页面语法节明说该文无 `Syntax` 段标记）。\n- **`DSCP`/`DTCP` 的 L2（Test Method API）入口**：wiki 写「本次未找到」，只有 `FW_TASK` 这个命令下发通道，不等于参数 API。若需确认请查 raw。\n- `techfile` 中 `period_res_precision`「创建 device 时设为 9」是否**写回文件**，wiki 只区别了 DSCP 侧的值与文件默认值，未明说写文件。\n- 页面的「27 项」参数清单与其分组（8+2+15+2=27）自洽，但 `stages/project.md` 的参数表逐行数下来与 `objects` 页个别措辞（如 `pulldown_not_configured_pins` 默认 on）一致；无冲突。",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\index.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Grep",
+      "input": {
+        "pattern": "\\.technology|technology file|DSCP",
+        "path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html",
+        "output_mode": "files_with_matches"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\technology-file-for-a-device.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\dscp.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\mappings\\mapping-project.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\stages\\project.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\dtcp.md"
+      },
+      "is_error": false
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "F:\\master-dev\\wiki-experiment\\experiment\\runs\\data\\arms\\html\\objects\\device-technology-directory.md"
+      },
+      "is_error": false
+    }
+  ],
+  "thinking": [
+    "Let me read the key pages: objects\\technology-file-for-a-device.md, objects\\dscp.md, mappings\\mapping-project.md, stages\\project.md, objects\\device-technology-directory.md.",
+    "Good coverage. Let me also check stages/project.md for the project stage description, and dtcp.md since it's related (load device, testpoints). Also device-technology-directory.md. The question: what is .technology, when is it read/written, relation to DSCP. Let me read project.md sections §3, and dtcp.md briefly.",
+    "I have enough. Also check device-technology-directory.md briefly? It's about the dev_tech directory, relevant to \"what is .technology\". Not necessary but useful. The question asks: what is .technology; when is it read/written; relation to DSCP.\n\nKey answer:\n- It's the device technology file at the root of each device directory; defines technology source directory (/dev_tech/cmos or ecl), device-specific system parameters and maxima, and tester model (pay-per-use). Maxima determine memory pre-reserved; firmware may lower settings under memory limits.\n- Read:\n  - New Device wizard values written into it at creation (文档事实).\n  - Each time you switch to another device, DSCP is called, parameter values specified in .technology (not defined → DSCP defaults).\n  - Device load: testpoints memory reserved at start of load device (by DTCP & *RST).\n  - On import, directory must contain .technology.\n  - device in-use file points to dir.\n- Written:\n  - New device wizard.\n  - Change Device wizard's Edit Device page — changes saved into .technology and communicated immediately to firmware via DSCP and other firmware commands.\n  - Direct editing of the file for params not in wizard; then must manually issue DSCP or re-select device (which re-issues DSCP).\n- Relation to DSCP: DSCP defines maximum set counts & reserves sequencer memory. 8 of 27 .technology params map to DSCP params. DSCP is called on every device switch with values from .technology; unset use defaults. Every DSCP call deletes sequencer memory contents → reload device setup. Also DSCP? reads back. 17 params only in GUI/file, not DSCP — some via DTCP (testpoints, extended_dram_factor) requiring *RST, digital_default_result_area_size query via DMAS? MFRE.\n- Conflicts: DSCP default value discrepancy between 02.06.01.04 and DSCP page. Also fast_bi_directional_capability conflict. Also note wiki says \"27 项\" but counts 8+2+15+2 = 27. Actually the params list in technology page lists 28? Let me count: it says 27. mapping says 27. Fine.\n- Also DSCP mapping: device_cycles→device_cycle, dps_sets→dps_set, level_sets→level_set, m_sets→pmu_set, pdc_sets→devicecycle_set, period_res_precision→period_res_prec, timing_sets→timing_set, waveform_sets→waveform_set (8).\n\nNote the question about \"when read or written\" — also default levels? Not relevant.\n\nShould I read device-technology-directory.md? Maybe it adds what .technology is relative to dev_tech defaults. Quick read to be thorough — but context is fine. Let me read it briefly.",
+    "Now compose answer. Note a subtlety: \"when read or written\" — .technology is read on device switch (DSCP called each switch, values from .technology), on device load for testpoints memory reservation (DTCP + *RST), on import check (must exist). Written by New Device wizard, Change Device Edit Device page, direct editing.\n\nI should mention that wiki does not explicitly say \"read at SmarTest startup\" — no. Say what's covered and note gaps: wiki doesn't detail the file syntax/format, no mention of reading at startup beyond switching device. Also mention DSCP? readback.\n\nLet me write the answer with trace, final answer, references, uncertainties.\n\nReferences: objects/technology-file-for-a-device.md, objects/dscp.md, mappings/mapping-project.md, stages/project.md, objects/dtcp.md, objects/device-technology-directory.md.\n\nUncertainty: conflict on DSCP defaults between 02.06.01.04 and command page — relevant because defaults apply for params not in .technology. Also whether \"27 parameters\" vs list count — the page says 27, mapping's groups add 8+2+15+2=27, fine. Also \"written when?\" — the wiki doesn't state file write timing for direct edits beyond user edits; no automatic rewrite on switch. Also period_res_precision: created device sets 9 — not necessarily written to file. Note \"创建 device 时该值被设为最大值 9\" (DSCP default), while file default 4.\n\nOne more nuance: technology page says \"内存有限时，firmware 可能降低一个或多个本来有效的设置\" — that's DSCP/TAT sort of.\n\nWrite concisely but completely."
+  ],
+  "tool_result_chars": 92935
+}

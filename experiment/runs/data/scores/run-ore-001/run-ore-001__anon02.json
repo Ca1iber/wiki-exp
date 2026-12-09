@@ -1,0 +1,37 @@
+{
+  "anon_id": "run-ore-001__anon02",
+  "task_id": "run-ore-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "“ORE（Offline Result Emulation）是在没有真实器件时，由用户按 device spec 编好「伪 DUT 响应」注入结果链，让离线运行的 testflow / test method / DSP routine 能真正走到 fail 分支的机制。它注入的不是 pass/fail 或 bin，而是最底层的数据源——parametric 数值、capture 波形，以及 digital 的 X-cycle 失败；判定仍由下游的 test method limits 和 result mode 完成。”同时给出 kp3“不能直接指定最底层的 digital DUT 响应；不能直接注入 parametric/capture 的测试结果；不能直接注入 test suite result 或 test flow result”与 kp4/kp14“lowest level of the result chain / test level”及“test method level / firmware level”两种层级表述，命中核心结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "“文档原话：parametric results 与 captured waveforms 注入在「结果链的最底层（the lowest level of the result chain）」，digital cycle failures 注入在「test level」。”并说明“页面记录了文档措辞不一致——02.07.12.02 说 lowest level / test level，02.07.12.05 说 test method level / firmware level”，是用概念页规则说明注入层级，而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"concepts/offline-result-emulation.md\", \"stages/results.md\", \"index.md\"]，机械检查 citations_missing 为空；答案明确将 lowest level / test level 与四类数据源归到概念页与 setup file 页，trace 也说明这些原文取自 `concepts/offline-result-emulation.md`，所引页面支持其结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "“数值或波形进链后，仍由 test method 里的 `TEST()` 语句与 limits 判 pass/fail”“判定单位是 **X-cycle**…失败 X-cycle 对应的 edge 被置为 FAILED，pattern 结果随之变化”覆盖 kp11；并给出边界“在线模式 → ORE 完全无效，开关都不起作用”“需要 S&S_TOOLS_PACKAGE 许可，缺许可则 ORE 被禁用”，覆盖 kp12/kp13。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "“它注入的不是 pass/fail 或 bin，而是最底层的数据源”“不能写「走 fail 分支 / 出哪个 bin」”与 answer key 的 reject 项一致，未出现 ORE 直接注入 bin/test flow、需录制数据、online 生效或直接指定 digital DUT response 等无据断言；其余细节（如 x-mode、granularity）不构成与答案键冲突的断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 18.7,
+  "finished_at": "2026-12-07T03:31:34+00:00",
+  "raw_result": "{\n  \"结论正确\": {\n    \"points\": 2,\n    \"evidence\": \"“ORE（Offline Result Emulation）是在没有真实器件时，由用户按 device spec 编好「伪 DUT 响应」注入结果链，让离线运行的 testflow / test method / DSP routine 能真正走到 fail 分支的机制。它注入的不是 pass/fail 或 bin，而是最底层的数据源——parametric 数值、capture 波形，以及 digital 的 X-cycle 失败；判定仍由下游的 test method limits 和 result mode 完成。”同时给出 kp3“不能直接指定最底层的 digital DUT 响应；不能直接注入 parametric/capture 的测试结果；不能直接注入 test suite result 或 test flow result”与 kp4/kp14“lowest level of the result chain / test level”及“test method level / firmware level”两种层级表述，命中核心结论。\"\n  },\n  \"给出依据\": {\n    \"points\": 1,\n    \"evidence\": \"“文档原话：parametric results 与 captured waveforms 注入在「结果链的最底层（the lowest level of the result chain）」，digital cycle failures 注入在「test level」。”并说明“页面记录了文档措辞不一致——02.07.12.02 说 lowest level / test level，02.07.12.05 说 test method level / firmware level”，是用概念页规则说明注入层级，而非只甩结论。\"\n  },\n  \"出处正确\": {\n    \"points\": 1,\n    \"evidence\": \"citations 为 [\\\"concepts/offline-result-emulation.md\\\", \\\"stages/results.md\\\", \\\"index.md\\\"]，机械检查 citations_missing 为空；答案明确将 lowest level / test level 与四类数据源归到概念页与 setup file 页，trace 也说明这些原文取自 `concepts/offline-result-emulation.md`，所引页面支持其结论。\"\n  },\n  \"后果完整\": {\n    \"points\": 1,\n    \"evidence\": \"“数值或波形进链后，仍由 test method 里的 `TEST()` 语句与 limits 判 pass/fail”“判定单位是 **X-cycle**…失败 X-cycle 对应的 edge 被置为 FAILED，pattern 结果随之变化”覆盖 kp11；并给出边界“在线模式 → ORE 完全无效，开关都不起作用”“需要 S&S_TOOLS_PACKAGE 许可，缺许可则 ORE 被禁用”，覆盖 kp12/kp13。\"\n  },\n  \"幻觉\": {\n    \"penalty\": 0,\n    \"evidence\": \"“它注入的不是 pass/fail 或 bin，而是最底层的数据源”“不能写「走 fail 分支 / 出哪个 bin」”与 answer key 的 reject 项一致，未出现 ORE 直接注入 bin/test flow、需录制数据、online 生效或直接指定 digital DUT response 等无据断言；其余细节（如 x-mode、granularity）不构成与答案键冲突的断言。\"\n  },\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "anon_id": "pattern-apdv-001__anon03",
+  "task_id": "pattern-apdv-001",
+  "question": "`APDV` 命令的语法是什么？`cmd_No` 和 `vect_length` 参数分别表示什么？",
+  "trace": "步骤 1：我先读 `index.md`，定位到命令参考类的概念页与 `stages/pattern.md`（Vector Setup 阶段），并用 Grep 在 wiki 中检索 `APDV`。命中集中在 `stages/pattern.md` 与 `constraints/` 下两条约束页，**没有 `APDV` 的 object 专页**。\n\n步骤 2：我读了 `stages/pattern.md`（L1 命令说明与示例，第 615–618 行给出 `APDV 2,25`）、`constraints/apdv-requires-genv-rptv-mrpt.md`（含 `cmd_No` 与 `vect_length` 的参数定义原文）、`constraints/apdv-requires-vdcp.md`（后置 `VDCP`）、`concepts/command-reference.md`（positional parameter 通用语法）。另外尝试读取 wiki 点名的 raw 文件（`tdc-html/raw/02.06.07.02.01_APDV_-__APpenD_Vectors.htm` 与 `tdc-html/raw/02.06.02.02.02_APDV_-__APpenD_Vectors.htm`），两者都不存在。\n\n步骤 3：没有实质冲突，只有一处同篇内措辞不一致：`cmd_No` 参数表只列 `GENV`/`RPTV`，而 `Predependencies` 与 `Errors` 写 `GENV`/`RPTV`/`MRPT`。按该约束页的推断，采信三命令版本（`MRPT` 也应允许）。",
+  "final_answer": "**结论：** wiki 没有存 `APDV` 的正式语法行，只给了调用示例 `APDV 2,25`。按其位置参数约定，形式为：\n\n```\nAPDV {cmd_No}, {vect_length}\n```\n\n`APDV` 是 Pattern Tool 里的 edit 命令，作用是在某个 sequencer construct 末尾追加 vector。\n\n- **`cmd_No`**：sequencer area 内的命令号，用来指出「要对哪一条指令所在的 construct 追加向量」。它属于该 label 所在 port 的 sequencer area；必须是 **当前 `TSTL` 选中 label 内**的一条 `GENV`、`RPTV` 或 `MRPT` 指令的命令号（参数表只写了 `GENV`/`RPTV`，但 `Predependencies` 和 `Errors` 段都写三种，应以三种为准）。如果指向其它类型指令，报 “The specified command number refers to a sequencer instruction other than GENV, RPTV, or MRPT”；越界则报 out of range。\n- **`vect_length`**：要追加的 vector 数量，取 **0 到最大 vector 长度**之间的整数；不允许负数（负数报错）。\n\n**使用前提与后果：**\n- 必须先 `TSTL` 选中一个 label，否则报 “No label has been activated for editing.”。\n- 追加后必须用 `VDCP` 把追加的向量覆写成 physical waveform DC/DC power units，否则该 construct 不产生有用数据。\n- 若追加的 active vector 放得进 label 现有 inactive vector 空间，segment 总长不必增加；否则会扩展各 pin 的 vector area，并更新后续 label 的 `STVA`。\n- 其它错误：channel memory 不足、离线操作磁盘空间不足。\n- 版本：Introduced before SmarTest 6.3.2。",
+  "citations": [
+    "stages/pattern.md",
+    "constraints/apdv-requires-genv-rptv-mrpt.md",
+    "constraints/apdv-requires-vdcp.md",
+    "concepts/command-reference.md"
+  ],
+  "uncertainty": "- **`APDV` 的完整正式语法行（是否还有可选/extra 参数）wiki 未覆盖**；raw 指针文件 `tdc-html/raw/02.06.07.02.01_APDV_-__APpenD_Vectors.htm` 与 `02.06.02.02.02_APDV_-__APpenD_Vectors.htm` 均不存在，**wiki 未收录，需查 raw**。上式的两参数形式是从「positional parameters」通用约定与示例 `APDV 2,25` 推得的，不是文档直接给出的 syntax 行。\n- `cmd_No` 允许的指令类型在 APDV 同一篇文档内三处措辞不一致（参数表 vs Predependencies vs Errors），此处按约束页推断取三命令版本，未上机验证。"
+}

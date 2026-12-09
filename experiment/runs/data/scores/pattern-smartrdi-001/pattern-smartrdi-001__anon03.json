@@ -1,0 +1,37 @@
+{
+  "anon_id": "pattern-smartrdi-001__anon03",
+  "task_id": "pattern-smartrdi-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案正确给出了两个定义：vector programming 是「SmartRDI 的 **Vector class（`rdi.smartVec()`）**，用简单命令生成 vector / pattern」，protocol programming 是「SmartRDI 的 **`rdi.protocol()` class**……动作是**事务级**的 `write` / `read` / `readExpect` / `writeBurst`，参数是**寄存器地址与数据**」。但它列的差异只有「API 入口 / 编程层次 / 典型方法 / 结果取回 / 共同点」，完全没有答案键 rubric 要求的 pattern 生成代价差异（模板 pattern 每条命令复制、首次运行更慢）、读数方式差异（protocol 仅 emap、smartVec 默认 emap+digCap）、hidden upload 差异（protocol 不支持、smartVec 支持），因此属于漏关键结论。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了文档原文规则而非只给结论，例如「> The SmartRDI **Vector class** supports the **generation of vector and patterns with simple commands**. It provides an easy way to **read digital outputs of a device**.」，并给出 class 表「| `protocol()` | **Setting up protocol tests with SmartRDI** |」「| `smartVec()` | **Generating vector with SmartRDI** |」及 d2s-like 示例代码作为 protocol 依据。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"concepts/smartrdi-vector-and-protocol-programming.md\", \"objects/smartrdi.md\", \"stages/testmethod.md\", \"index.md\"]，其中 concept 页承载 Vector class 原文与能力列表、objects/smartrdi.md 承载 14 class 表与 `rdi.protocol()` 示例，均与答案中的核心结论对应，未见引用错页或引用不支持结论的情况。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案只提到「你要指定一个**协议名**（`pname(\"i2c\")` / `pname(\"prt\")`）」，并未说明 protocol programming 需要基于 `protocolTemplate.h` 复制改名建模板、模板 pattern 在每条 rdi.protocol() 命令时被复制（build 后首次运行可能更慢）、读数仅走 emap、不支持 hidden upload 等使用限制与后果。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现答案键 reject 中的错误断言（未称 protocol() 支持 hidden upload、未称两者是同一套 API、未称 protocol 可任意生成 bit stream），且对推断部分主动标注「后半句是**推断**」，不构成无据断言。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 24.1,
+  "finished_at": "2026-12-07T03:25:40+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案正确给出了两个定义：vector programming 是「SmartRDI 的 **Vector class（`rdi.smartVec()`）**，用简单命令生成 vector / pattern」，protocol programming 是「SmartRDI 的 **`rdi.protocol()` class**……动作是**事务级**的 `write` / `read` / `readExpect` / `writeBurst`，参数是**寄存器地址与数据**」。但它列的差异只有「API 入口 / 编程层次 / 典型方法 / 结果取回 / 共同点」，完全没有答案键 rubric 要求的 pattern 生成代价差异（模板 pattern 每条命令复制、首次运行更慢）、读数方式差异（protocol 仅 emap、smartVec 默认 emap+digCap）、hidden upload 差异（protocol 不支持、smartVec 支持），因此属于漏关键结论。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用了文档原文规则而非只给结论，例如「> The SmartRDI **Vector class** supports the **generation of vector and patterns with simple commands**. It provides an easy way to **read digital outputs of a device**.」，并给出 class 表「| `protocol()` | **Setting up protocol tests with SmartRDI** |」「| `smartVec()` | **Generating vector with SmartRDI** |」及 d2s-like 示例代码作为 protocol 依据。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [\\\"concepts/smartrdi-vector-and-protocol-programming.md\\\", \\\"objects/smartrdi.md\\\", \\\"stages/testmethod.md\\\", \\\"index.md\\\"]，其中 concept 页承载 Vector class 原文与能力列表、objects/smartrdi.md 承载 14 class 表与 `rdi.protocol()` 示例，均与答案中的核心结论对应，未见引用错页或引用不支持结论的情况。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案只提到「你要指定一个**协议名**（`pname(\\\"i2c\\\")` / `pname(\\\"prt\\\")`）」，并未说明 protocol programming 需要基于 `protocolTemplate.h` 复制改名建模板、模板 pattern 在每条 rdi.protocol() 命令时被复制（build 后首次运行可能更慢）、读数仅走 emap、不支持 hidden upload 等使用限制与后果。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现答案键 reject 中的错误断言（未称 protocol() 支持 hidden upload、未称两者是同一套 API、未称 protocol 可任意生成 bit stream），且对推断部分主动标注「后半句是**推断**」，不构成无据断言。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

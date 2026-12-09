@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-fixedequation-001__anon04",
+  "task_id": "timing-fixedequation-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案开头即给出核心区别：“两者最根本的差别不是「参数怎么写」，而是「时序数据以什么粒度存在、以什么单位进入硬件」”，并明确“fixed timing 把边沿位置和周期写成常量”“equation based timing 把它们写成变量与表达式，组织成 equation set / wavetable / spec set 三块数据”；表格中又逐项对应“常量 / 变量与表达式”“一条命令一个 setup 元素 / 三块数据整块下载”“waveform set / timing set 容器 vs equation set + wavetable + spec set”。fixed 侧 kp3 与 kp4、equation 侧 kp2 与 kp6 至 kp11 均命中。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引原文：“SmarTest 的标准路线是 equation based（文档原话：`The standard timing setup of SmarTest is equation based`）”，并给出“With fixed timing, each setup element is defined by calling a firmware command. With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole.”，以及“The collections themselves cannot be edited with firmware commands”，说明结论来自文档原文而非凭空断言。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "机械检查 citations_missing 为空、citations_total=11；引用集中在 stages/timing.md、objects/timing-file.md（Data organization of equation based timing）、objects/timing-equation-set.md、objects/timing-specification.md、concepts/waveform-set.md、objects/pclk.md、objects/etds.md、objects/tsus.md 等，均属 02.06.06 Timing Setup 或 02.08.04.34 对应页；答案还标注“Data organization of fixed timing（raw `02.06.06.01.07.01`）”边界，未见引用无关章节。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "答案覆盖 kp1、kp10、kp12、kp14、kp17；其中 kp1 写“SmarTest 的标准路线是 equation based”，kp10 写“WAVETBL（形状）+ EQNSET（周期与边沿）+ 本 specification 内含的 SPECSET（变量取值）+ CHECK……合成「一个 test 的完整 timing」”，kp12 写“TIMINGSET（唯一必需，至少一个）”而 SPECS/EQUATIONS 可选，kp14 写“下载/上传用 EQFS / EQSP；但……The collections themselves cannot be edited with firmware commands”，kp17 写“周期：PCLK；边沿延迟：ETDS……逻辑波形：WFDS；物理波形：WAVE”。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现答案键 reject 列中的错误断言：没有把 waveform set 说成 wavetable 的下载形态，没有对调两类组织，没有说 fixed 可用变量，没有说 equation-based 集合可用固件命令编辑，没有说 fixed 是标准，也没有说 fixed 已废弃；对语料矛盾（timing set 上限、PCLK 超范围）在 uncertainty 中如实并列，未虚构结论。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 21.1,
+  "finished_at": "2026-12-07T03:28:30+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案开头即给出核心区别：“两者最根本的差别不是「参数怎么写」，而是「时序数据以什么粒度存在、以什么单位进入硬件」”，并明确“fixed timing 把边沿位置和周期写成常量”“equation based timing 把它们写成变量与表达式，组织成 equation set / wavetable / spec set 三块数据”；表格中又逐项对应“常量 / 变量与表达式”“一条命令一个 setup 元素 / 三块数据整块下载”“waveform set / timing set 容器 vs equation set + wavetable + spec set”。fixed 侧 kp3 与 kp4、equation 侧 kp2 与 kp6 至 kp11 均命中。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引原文：“SmarTest 的标准路线是 equation based（文档原话：`The standard timing setup of SmarTest is equation based`）”，并给出“With fixed timing, each setup element is defined by calling a firmware command. With equation based timing, the setup elements are part of larger data blocks that are downloaded to the tester as a whole.”，以及“The collections themselves cannot be edited with firmware commands”，说明结论来自文档原文而非凭空断言。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"机械检查 citations_missing 为空、citations_total=11；引用集中在 stages/timing.md、objects/timing-file.md（Data organization of equation based timing）、objects/timing-equation-set.md、objects/timing-specification.md、concepts/waveform-set.md、objects/pclk.md、objects/etds.md、objects/tsus.md 等，均属 02.06.06 Timing Setup 或 02.08.04.34 对应页；答案还标注“Data organization of fixed timing（raw `02.06.06.01.07.01`）”边界，未见引用无关章节。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"答案覆盖 kp1、kp10、kp12、kp14、kp17；其中 kp1 写“SmarTest 的标准路线是 equation based”，kp10 写“WAVETBL（形状）+ EQNSET（周期与边沿）+ 本 specification 内含的 SPECSET（变量取值）+ CHECK……合成「一个 test 的完整 timing」”，kp12 写“TIMINGSET（唯一必需，至少一个）”而 SPECS/EQUATIONS 可选，kp14 写“下载/上传用 EQFS / EQSP；但……The collections themselves cannot be edited with firmware commands”，kp17 写“周期：PCLK；边沿延迟：ETDS……逻辑波形：WFDS；物理波形：WAVE”。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现答案键 reject 列中的错误断言：没有把 waveform set 说成 wavetable 的下载形态，没有对调两类组织，没有说 fixed 可用变量，没有说 equation-based 集合可用固件命令编辑，没有说 fixed 是标准，也没有说 fixed 已废弃；对语料矛盾（timing set 上限、PCLK 超范围）在 uncertainty 中如实并列，未虚构结论。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

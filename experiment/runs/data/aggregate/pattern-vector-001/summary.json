@@ -1,0 +1,108 @@
+{
+  "runs_scored": 4,
+  "tasks": 1,
+  "by_arm": {
+    "html": {
+      "n": 2,
+      "total_mean": 4,
+      "total_sd": 0.0,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 0,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 63047.5,
+      "cache_read_tokens_mean": 555328,
+      "output_tokens_mean": 5740.5,
+      "total_tokens_mean": 624116,
+      "thinking_tokens_mean": 2133.5,
+      "cost_usd_mean": 0.736414,
+      "cost_usd_total": 1.472828,
+      "num_turns_mean": 26,
+      "tool_calls_mean": 25,
+      "reads_mean": 10,
+      "greps_mean": 9.5,
+      "unique_read_files_mean": 7.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 1,
+      "wiki_reads_mean": 8.5,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 7.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 151387,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 2,
+      "failed_reads_mean": 1.5,
+      "read_dirs_mean": {
+        "(root)": 1.0,
+        "constraints": 0.5,
+        "mappings": 1.0,
+        "objects": 4.0,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 8.5,
+        "files_with_matches": 1.0
+      }
+    },
+    "md": {
+      "n": 2,
+      "total_mean": 5,
+      "total_sd": 0.0,
+      "结论正确_mean": 2,
+      "给出依据_mean": 1,
+      "出处正确_mean": 1,
+      "后果完整_mean": 1,
+      "幻觉率": 0.0,
+      "input_tokens_mean": 75910.5,
+      "cache_read_tokens_mean": 631296,
+      "output_tokens_mean": 8399.5,
+      "total_tokens_mean": 715606,
+      "thinking_tokens_mean": 4515.5,
+      "cost_usd_mean": 0.905188,
+      "cost_usd_total": 1.810376,
+      "num_turns_mean": 24,
+      "tool_calls_mean": 23,
+      "reads_mean": 10,
+      "greps_mean": 8.5,
+      "unique_read_files_mean": 8.5,
+      "raw_ref_reads_mean": 0,
+      "repeated_reads_mean": 1,
+      "wiki_reads_mean": 9.5,
+      "raw_unique_reads_mean": 0,
+      "grep_wiki_mean": 5.5,
+      "grep_raw_mean": 0,
+      "tool_result_chars_mean": 181158.5,
+      "denied_calls_mean": 0,
+      "failed_calls_mean": 1,
+      "failed_reads_mean": 0.5,
+      "read_dirs_mean": {
+        "(root)": 1.5,
+        "concepts": 1.0,
+        "constraints": 0.5,
+        "mappings": 0.5,
+        "objects": 4.0,
+        "stages": 1.0
+      },
+      "grep_modes_mean": {
+        "content": 7.0,
+        "files_with_matches": 1.5
+      }
+    }
+  },
+  "paired": [
+    {
+      "task_id": "pattern-vector-001",
+      "html": 4,
+      "md": 5,
+      "diff_md_minus_html": 1
+    }
+  ],
+  "pairwise": {
+    "n_pairs": 1,
+    "mean_diff_md_minus_html": 1,
+    "md": 1,
+    "html": 0,
+    "tie": 0
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "task_id": "timing-waveform-001",
+  "decisions": [
+    {
+      "key_point_id": "kp16",
+      "issue": "draft 断言 wavetable 是 equation based timing 的源数据块、waveform set 是下载后在内存中的实体；raw 未支持这层“源/下载”关系。",
+      "decision": "replace_with_doc_fact",
+      "raw_evidence": [
+        {
+          "source": "01_Getting_started/01.01_SmarTest_Work_Center/01.01.07.02.01.02_Technology_file_for_a_device.htm",
+          "quote": "Total of waveform sets (fixed timing) and wavetables (equation-based timing)"
+        },
+        {
+          "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.02_Timing_Setup_Commands.htm",
+          "quote": "In equation based timing, waveform shapes are defined in a wavetable"
+        }
+      ],
+      "rationale": "raw 把 waveform set 与 wavetable 描述为 fixed timing 与 equation-based timing 两种模式下的对应资源（同一 waveform_sets 参数合并计数），不支持“源/下载”分层。kp16 改为 doc-fact，只陈述两种模式的对应关系。",
+      "applied": "keys/final/timing-waveform-001.json"
+    },
+    {
+      "key_point_id": "kp13",
+      "issue": "glossary 21705 写 Timing Specifications 是 'A timing setup component where wavetables are defined'，与 10597 的“timing specification 引用 wavetable”表述不一致。",
+      "decision": "keep_with_note",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.08_Setup_and_Result_Tools/02.08.04.34.04.03.07_Glossary_of_terms_-_timing_setup.htm",
+          "quote": "A timing setup component where wavetables are defined."
+        }
+      ],
+      "rationale": "kp13 的主结论由 10597 原文支持；glossary 的另一说法写入 uncovered，不选边。",
+      "applied": "keys/final/timing-waveform-001.json"
+    }
+  ]
+}

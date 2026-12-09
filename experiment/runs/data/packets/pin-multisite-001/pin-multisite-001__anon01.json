@@ -1,0 +1,15 @@
+{
+  "anon_id": "pin-multisite-001__anon01",
+  "task_id": "pin-multisite-001",
+  "question": "配置多 site 的 pin 分配，文档要求的步骤和顺序是什么？",
+  "trace": "步骤 1：先读 `index.md`，定位到 Pin 阶段的 `stages/pin`，以及多 site 概念页 `concepts/controlling-multiple-sites`。\n\n步骤 2：读 `stages/pin`、`constraints/pals-before-other-setup`、`objects/pals`、`objects/pste` 和 `mappings/mapping-pin`。得到两条关键信息：文档主流程是「site 1 → `PSTE` → `PALS`」；但 `PALS` 页又要求它先于其它 setup 命令（包括 `CONF`）。\n\n步骤 3：页面之间存在顺序张力。我采信 `stages/pin` 的汇总，并把 `constraints/pals-before-other-setup` 作为硬约束并列写出；不自行编造一个「能同时满足所有原句」的唯一顺序。`stages/pin` 本身也明确标注这一点需实机验证。",
+  "final_answer": "文档给出的多 site pin 分配主流程是**三步，顺序不能随意调换**：\n\n1. **先完成 site 1 的 pin 配置**：site 1 的通道由 `DFPN` 定义。后续 site 的其他配置数据与 site 1 共享。\n2. **用 `PSTE` 定义 site 总数**：例如 `PSTE 3` 表示配置 site 1、2、3，最大 1024。之后可用 `PSTE? STR` 查看实际可用的 site，`\"101\"` 表示 3 个 site 中 site 2 不可用。\n3. **用 `PALS` 给 site 2 及以后逐个 pin 分配通道**：`PALS` 的 `site` 必须大于 1；site 1 不由 `PALS` 分配。例如：\n   ```text\n   PALS 2,10201,,(Clock)\n   PALS 2,10202,,(D0)\n   ```\n\n如果是 GUI 操作，对应顺序是：**先完成 site 1 → 右键 Pin Settings > Define Site，输入 site 总数 → 逐 site 分配通道 → Apply，然后保存 pin 配置**。`Apply` 用于把 pin 配置下载到硬件，这是 pin 配置区别于其他 setup 窗口的地方。\n\n需要特别注意一条与上述三步并列的硬性顺序约束：**只要使用 `PALS`，文档要求 `PALS` 必须先于任何其它 setup 命令，明确包括 `CONF`**。因此实际写配置时，`CONF` 等 setup 命令应排在 `PALS` 之后。至于 `PSTE` 与 `PALS` 谁先谁后，文档没有完全讲清：三步说法是 `PSTE` 先、`PALS` 后；而 `PALS` 的「先于其它 setup 命令」按字面又可能覆盖 `PSTE`。本 wiki 对此明确标注为**需实机验证**，不应把三步顺序当成在所有文档语句下都无歧义的结论。\n\n另外，分配时还要确认：`PACT` 和 `PSTE` 都会因「该 site 仍有 pin 未由 `PALS` 分配通道」而报错；多个 site 共用完全相同 digital channel 时，GUI 会用黄色背景提示检查。",
+  "citations": [
+    "stages/pin",
+    "constraints/pals-before-other-setup",
+    "objects/pals",
+    "objects/pste",
+    "mappings/mapping-pin"
+  ],
+  "uncertainty": "- `PSTE` 与 `PALS` 的严格先后：三步文档说 `PSTE` 先，`PALS` 说明又称它必须先于其它 setup 命令；wiki 只给出合理读法和「实机顺序需验证」，没有裁定唯一答案。\n- `PALS` 的「先于任何其它 setup 命令」是否包括 `PSTE` 和 site 1 的 `DFPN`，wiki 未明确覆盖。\n- GUI `Apply` 背后下发的具体固件命令序列：wiki 明确说文档没有给出。"
+}

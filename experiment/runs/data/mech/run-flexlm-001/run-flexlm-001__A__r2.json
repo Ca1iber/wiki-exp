@@ -1,0 +1,72 @@
+{
+  "run_id": "run-flexlm-001__A__r2",
+  "task_id": "run-flexlm-001",
+  "arm": "md",
+  "citations_total": 3,
+  "citations_missing": [],
+  "quotes_total": 12,
+  "quotes_in_cited_pages": 7,
+  "quotes_in_answer": 1,
+  "quote_checks": [
+    {
+      "quote": "Cannot connect to license server.",
+      "in_cited_pages": true,
+      "in_answer": true
+    },
+    {
+      "quote": "The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Invalid host. The hostid of this system does not match the hostid specified in the license file.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Workaround: Use IP address (for example, 123.456.789.123) instead",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "The server (lmgrd) has not been started yet, or the wrong port@host or license file is being used",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "Invalid host. The hostid of this system does not match the hostid specified in the license file.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "If a problem occurs, please track the following information, which can be useful to service personnel. Which operating system is in use, and which version of that operating system. Type of computer used as license server. FLEXlm version. Use the lmver or lmgrd -v commands to identify the version. See lmutil for more detail. Error or warning messages that appear. Did the server start correctly? Are you using a combined or a separate license? Are you using a single server or multiple server redundancy?",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "What information is returned when you execute the lmstat - a command? lmstat returns license management status information. See lmutil for more detail. What information is returned when you execute the lmdiag command. lmdiag returns information relevant to license checkout problems.",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "In case of problems with the license server, the status and error messages of the FLEXlm debug log will be useful.",
+      "in_cited_pages": true,
+      "in_answer": false
+    },
+    {
+      "quote": "systemctl start v93-license",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "/opt/flexlm/bin/lmutil lmhostid -n",
+      "in_cited_pages": false,
+      "in_answer": false
+    },
+    {
+      "quote": "a mistaken entry will result in your license being inoperable. When you attempt to start SmarTest, an error will be returned that indicates no licenses are available. If this occurs, you will need to contact your Advantest sales representative to reinstall the hostid.",
+      "in_cited_pages": false,
+      "in_answer": false
+    }
+  ]
+}

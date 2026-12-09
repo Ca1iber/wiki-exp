@@ -1,0 +1,37 @@
+{
+  "anon_id": "level-equation-001__anon04",
+  "task_id": "level-equation-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案给出三者的关系：equation set 是「容器/模板」，spec set 是「填进模板的一组值」，level set 是「这个模板里的一套具体资源分配」；并说明「三者选定后一起求值，得到每个 pin 的实际电平并整块下发」。它还指出 level set 用表达式给引脚资源赋值：例如 `vil = v_il_ctl`，并说明「v_il_ctl 的实际数值由选中的 spec set 给出」。同时，答案给出 kp5 所述的声明与赋值分工：「spec 变量在 SPECS 模块里声明、值由 spec set 给」。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案逐条标明出处：「`stages/level.md` 给出 equation set、spec set、level set 三者的定义、选择规则…；`objects/spec-set.md` 给出 spec set 是「给 spec 变量赋的一组值」；`objects/level-file.md` 给出 equation set 的模块结构」，并引用原文「Spec sets assign values to the spec variables declared in the SPECS module.」。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 中列举 `stages/level.md`、`objects/spec-set.md`、`objects/level-file.md`、`objects/level-equation-file.md` 等页面，且这些页面确为主题相关页：equation set 结构指向 level-file，spec set 指向 spec-set，选择规则指向 stages/level；答案还在表格依据列标注「`stages/level.md`、`objects/level-file.md`」。机械检查显示 citations_missing 为空；quotes_in_cited_pages 仅 1/17 偏低，但多数标注为「原文」，可能是引用 raw 而非 wiki 页逐字文本，按语义不判为错页。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案只说「三者选定后一起求值，得到每个 pin 的实际电平」和「一个 equation set 下可以有多个 level set」「每个 equation set 内最多 99 个 level set」，但未说明 kp13 的机制（level sets 只有在 specset 引用 equation set 时才创建、数量由被引用 equation set 内定义的个数决定），也未提及 kp15（spec 必须在同一 equation set 下声明，否则报错），后果与前置条件未说全。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中的额外细节如「每个 equation set 内最多 99 个 level set，全库最多 256 个」以及 id 公式，与答案键 notes 提到的 16958 编号规则方向一致，未见与 reject 列表冲突的断言（未称 equation set 直接保存最终电平，也未称 spec 直接给定于 SPECS）；未构成明显无据幻觉。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 46.3,
+  "finished_at": "2026-12-07T03:24:56+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案给出三者的关系：equation set 是「容器/模板」，spec set 是「填进模板的一组值」，level set 是「这个模板里的一套具体资源分配」；并说明「三者选定后一起求值，得到每个 pin 的实际电平并整块下发」。它还指出 level set 用表达式给引脚资源赋值：例如 `vil = v_il_ctl`，并说明「v_il_ctl 的实际数值由选中的 spec set 给出」。同时，答案给出 kp5 所述的声明与赋值分工：「spec 变量在 SPECS 模块里声明、值由 spec set 给」。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案逐条标明出处：「`stages/level.md` 给出 equation set、spec set、level set 三者的定义、选择规则…；`objects/spec-set.md` 给出 spec set 是「给 spec 变量赋的一组值」；`objects/level-file.md` 给出 equation set 的模块结构」，并引用原文「Spec sets assign values to the spec variables declared in the SPECS module.」。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 中列举 `stages/level.md`、`objects/spec-set.md`、`objects/level-file.md`、`objects/level-equation-file.md` 等页面，且这些页面确为主题相关页：equation set 结构指向 level-file，spec set 指向 spec-set，选择规则指向 stages/level；答案还在表格依据列标注「`stages/level.md`、`objects/level-file.md`」。机械检查显示 citations_missing 为空；quotes_in_cited_pages 仅 1/17 偏低，但多数标注为「原文」，可能是引用 raw 而非 wiki 页逐字文本，按语义不判为错页。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案只说「三者选定后一起求值，得到每个 pin 的实际电平」和「一个 equation set 下可以有多个 level set」「每个 equation set 内最多 99 个 level set」，但未说明 kp13 的机制（level sets 只有在 specset 引用 equation set 时才创建、数量由被引用 equation set 内定义的个数决定），也未提及 kp15（spec 必须在同一 equation set 下声明，否则报错），后果与前置条件未说全。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中的额外细节如「每个 equation set 内最多 99 个 level set，全库最多 256 个」以及 id 公式，与答案键 notes 提到的 16958 编号规则方向一致，未见与 reject 列表冲突的断言（未称 equation set 直接保存最终电平，也未称 spec 直接给定于 SPECS）；未构成明显无据幻觉。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

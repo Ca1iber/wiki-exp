@@ -1,105 +1,350 @@
 {
-  "runs_scored": 4,
-  "tasks": 1,
+  "runs_scored": 160,
+  "tasks": 40,
   "by_arm": {
     "html": {
-      "n": 2,
-      "total_mean": 5,
-      "total_sd": 0.0,
-      "结论正确_mean": 2,
+      "n": 80,
+      "total_mean": 4.575,
+      "total_sd": 0.671,
+      "结论正确_mean": 1.913,
       "给出依据_mean": 1,
-      "出处正确_mean": 1,
-      "后果完整_mean": 1,
-      "幻觉率": 0.0,
-      "input_tokens_mean": 32463,
-      "cache_read_tokens_mean": 93120,
-      "output_tokens_mean": 4624.5,
-      "total_tokens_mean": 130207.5,
-      "thinking_tokens_mean": 1956.5,
-      "cost_usd_mean": 0.324487,
-      "cost_usd_total": 0.648975,
-      "num_turns_mean": 14,
-      "tool_calls_mean": 13,
-      "reads_mean": 4.5,
-      "greps_mean": 7,
-      "unique_read_files_mean": 4,
+      "出处正确_mean": 0.975,
+      "后果完整_mean": 0.713,
+      "幻觉率": 0.025,
+      "input_tokens_mean": 46752.2,
+      "cache_read_tokens_mean": 206520,
+      "output_tokens_mean": 4498.587,
+      "total_tokens_mean": 257770.788,
+      "thinking_tokens_mean": 1744.237,
+      "cost_usd_mean": 0.449486,
+      "cost_usd_total": 35.958855,
+      "num_turns_mean": 14.963,
+      "tool_calls_mean": 13.963,
+      "reads_mean": 7.912,
+      "greps_mean": 3.487,
+      "unique_read_files_mean": 6.412,
       "raw_ref_reads_mean": 0,
-      "repeated_reads_mean": 0,
-      "wiki_reads_mean": 4,
+      "repeated_reads_mean": 0.45,
+      "wiki_reads_mean": 6.862,
       "raw_unique_reads_mean": 0,
-      "grep_wiki_mean": 6.5,
+      "grep_wiki_mean": 2.737,
       "grep_raw_mean": 0,
-      "tool_result_chars_mean": 74825.5,
+      "tool_result_chars_mean": 108662.85,
       "denied_calls_mean": 0,
-      "failed_calls_mean": 1,
-      "failed_reads_mean": 0.5,
+      "failed_calls_mean": 1.125,
+      "failed_reads_mean": 1.05,
       "read_dirs_mean": {
-        "(external)": 0.5,
-        "(root)": 1.0,
-        "errors": 1.0,
-        "mappings": 1.0,
-        "stages": 0.5
+        "(external)": 0.01,
+        "(root)": 1.05,
+        "concepts": 0.81,
+        "constraints": 0.29,
+        "errors": 0.1,
+        "mappings": 0.55,
+        "objects": 2.84,
+        "stages": 0.76
       },
       "grep_modes_mean": {
-        "content": 5.5,
-        "files_with_matches": 1.5
+        "content": 2.6,
+        "count": 0.01,
+        "files_with_matches": 0.88
       }
     },
     "md": {
-      "n": 2,
-      "total_mean": 5,
-      "total_sd": 0.0,
-      "结论正确_mean": 2,
+      "n": 80,
+      "total_mean": 4.075,
+      "total_sd": 0.839,
+      "结论正确_mean": 1.7,
       "给出依据_mean": 1,
-      "出处正确_mean": 1,
-      "后果完整_mean": 1,
-      "幻觉率": 0.0,
-      "input_tokens_mean": 35048,
-      "cache_read_tokens_mean": 195776,
-      "output_tokens_mean": 6976,
-      "total_tokens_mean": 237800,
-      "thinking_tokens_mean": 3925,
-      "cost_usd_mean": 0.447528,
-      "cost_usd_total": 0.895056,
-      "num_turns_mean": 20,
-      "tool_calls_mean": 19,
-      "reads_mean": 4.5,
-      "greps_mean": 10.5,
-      "unique_read_files_mean": 3,
-      "raw_ref_reads_mean": 0,
-      "repeated_reads_mean": 0,
-      "wiki_reads_mean": 3,
-      "raw_unique_reads_mean": 0,
-      "grep_wiki_mean": 10,
-      "grep_raw_mean": 0,
-      "tool_result_chars_mean": 80247.5,
+      "出处正确_mean": 0.938,
+      "后果完整_mean": 0.512,
+      "幻觉率": 0.075,
+      "input_tokens_mean": 66643.475,
+      "cache_read_tokens_mean": 440457.6,
+      "output_tokens_mean": 7262.488,
+      "total_tokens_mean": 514363.562,
+      "thinking_tokens_mean": 3624.875,
+      "cost_usd_mean": 0.735008,
+      "cost_usd_total": 58.800669,
+      "num_turns_mean": 18.762,
+      "tool_calls_mean": 17.762,
+      "reads_mean": 9.062,
+      "greps_mean": 5.7,
+      "unique_read_files_mean": 7.7,
+      "raw_ref_reads_mean": 0.338,
+      "repeated_reads_mean": 0.512,
+      "wiki_reads_mean": 7.875,
+      "raw_unique_reads_mean": 0.275,
+      "grep_wiki_mean": 4.912,
+      "grep_raw_mean": 0.1,
+      "tool_result_chars_mean": 154449.212,
       "denied_calls_mean": 0,
-      "failed_calls_mean": 2,
-      "failed_reads_mean": 1.5,
+      "failed_calls_mean": 1.038,
+      "failed_reads_mean": 0.85,
       "read_dirs_mean": {
-        "(root)": 1.0,
-        "errors": 1.0,
-        "stages": 1.0
+        "(external)": 0.04,
+        "(root)": 1.01,
+        "concepts": 0.78,
+        "constraints": 0.23,
+        "errors": 0.11,
+        "mappings": 0.51,
+        "objects": 3.85,
+        "stages": 0.89,
+        "versions": 0.01
       },
       "grep_modes_mean": {
-        "content": 9.0,
-        "files_with_matches": 1.5
+        "content": 4.3,
+        "count": 0.01,
+        "files_with_matches": 1.39
       }
     }
   },
   "paired": [
     {
+      "task_id": "level-drlv-001",
+      "html": 4.5,
+      "md": 4,
+      "diff_md_minus_html": -0.5
+    },
+    {
+      "task_id": "level-equation-001",
+      "html": 5,
+      "md": 4.5,
+      "diff_md_minus_html": -0.5
+    },
+    {
+      "task_id": "level-fixedequation-001",
+      "html": 5,
+      "md": 5,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "level-fixedflow-001",
+      "html": 5,
+      "md": 4,
+      "diff_md_minus_html": -1
+    },
+    {
+      "task_id": "pattern-apdv-001",
+      "html": 5,
+      "md": 3.5,
+      "diff_md_minus_html": -1.5
+    },
+    {
+      "task_id": "pattern-sequencer-001",
+      "html": 3.5,
+      "md": 4.5,
+      "diff_md_minus_html": 1.0
+    },
+    {
+      "task_id": "pattern-smartrdi-001",
+      "html": 3,
+      "md": 3,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "pattern-vector-001",
+      "html": 4,
+      "md": 5,
+      "diff_md_minus_html": 1
+    },
+    {
+      "task_id": "pin-dfpn-001",
+      "html": 5,
+      "md": 5,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "pin-ganging-001",
+      "html": 3,
+      "md": 4,
+      "diff_md_minus_html": 1
+    },
+    {
+      "task_id": "pin-multisite-001",
+      "html": 5,
+      "md": 5,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "pin-utilitylines-001",
+      "html": 5,
+      "md": 4,
+      "diff_md_minus_html": -1
+    },
+    {
       "task_id": "project-constraint-001",
       "html": 5,
       "md": 5,
       "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "project-deviceobjects-001",
+      "html": 4.5,
+      "md": 3.5,
+      "diff_md_minus_html": -1.0
+    },
+    {
+      "task_id": "project-dscp-001",
+      "html": 5,
+      "md": 5,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "project-modelfile-001",
+      "html": 4.5,
+      "md": 4.5,
+      "diff_md_minus_html": 0.0
+    },
+    {
+      "task_id": "project-setup-001",
+      "html": 4.5,
+      "md": 4,
+      "diff_md_minus_html": -0.5
+    },
+    {
+      "task_id": "project-technology-001",
+      "html": 4.5,
+      "md": 4,
+      "diff_md_minus_html": -0.5
+    },
+    {
+      "task_id": "results-dcmap-001",
+      "html": 4,
+      "md": 3.5,
+      "diff_md_minus_html": -0.5
+    },
+    {
+      "task_id": "results-edf-001",
+      "html": 5,
+      "md": 4.5,
+      "diff_md_minus_html": -0.5
+    },
+    {
+      "task_id": "results-errorstdf-001",
+      "html": 4,
+      "md": 4.5,
+      "diff_md_minus_html": 0.5
+    },
+    {
+      "task_id": "results-read-001",
+      "html": 4,
+      "md": 4,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "results-tmlimits-001",
+      "html": 5,
+      "md": 3,
+      "diff_md_minus_html": -2
+    },
+    {
+      "task_id": "run-flexlm-001",
+      "html": 5,
+      "md": 5,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "run-ore-001",
+      "html": 5,
+      "md": 2.5,
+      "diff_md_minus_html": -2.5
+    },
+    {
+      "task_id": "run-parallelconcurrent-001",
+      "html": 4.5,
+      "md": 3,
+      "diff_md_minus_html": -1.5
+    },
+    {
+      "task_id": "run-sitefocus-001",
+      "html": 3.5,
+      "md": 4,
+      "diff_md_minus_html": 0.5
+    },
+    {
+      "task_id": "run-startdebug-001",
+      "html": 4.5,
+      "md": 4.5,
+      "diff_md_minus_html": 0.0
+    },
+    {
+      "task_id": "testflow-editrun-001",
+      "html": 3.5,
+      "md": 3.5,
+      "diff_md_minus_html": 0.0
+    },
+    {
+      "task_id": "testflow-flag-001",
+      "html": 5,
+      "md": 3,
+      "diff_md_minus_html": -2
+    },
+    {
+      "task_id": "testflow-pact-001",
+      "html": 5,
+      "md": 5,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "testflow-relation-001",
+      "html": 4.5,
+      "md": 4,
+      "diff_md_minus_html": -0.5
+    },
+    {
+      "task_id": "testmethod-dc-001",
+      "html": 5,
+      "md": 3.5,
+      "diff_md_minus_html": -1.5
+    },
+    {
+      "task_id": "testmethod-dctest-001",
+      "html": 5,
+      "md": 3,
+      "diff_md_minus_html": -2
+    },
+    {
+      "task_id": "testmethod-fwtask-001",
+      "html": 5,
+      "md": 5,
+      "diff_md_minus_html": 0
+    },
+    {
+      "task_id": "testmethod-utm-001",
+      "html": 5,
+      "md": 2.5,
+      "diff_md_minus_html": -2.5
+    },
+    {
+      "task_id": "timing-fixedequation-001",
+      "html": 4.5,
+      "md": 5,
+      "diff_md_minus_html": 0.5
+    },
+    {
+      "task_id": "timing-fixedflow-001",
+      "html": 5,
+      "md": 3.5,
+      "diff_md_minus_html": -1.5
+    },
+    {
+      "task_id": "timing-waveform-001",
+      "html": 5,
+      "md": 4.5,
+      "diff_md_minus_html": -0.5
+    },
+    {
+      "task_id": "timing-wfds-001",
+      "html": 5,
+      "md": 4.5,
+      "diff_md_minus_html": -0.5
     }
   ],
   "pairwise": {
-    "n_pairs": 1,
-    "mean_diff_md_minus_html": 0,
-    "md": 0,
-    "html": 0,
-    "tie": 1
+    "n_pairs": 40,
+    "mean_diff_md_minus_html": -0.5,
+    "md": 6,
+    "html": 21,
+    "tie": 13
   }
 }

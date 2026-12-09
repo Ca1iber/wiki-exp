@@ -1,0 +1,37 @@
+{
+  "anon_id": "pin-multisite-001__anon01",
+  "task_id": "pin-multisite-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "“文档给出的多 site pin 分配主流程是三步”：1“先完成 site 1 的 pin 配置：site 1 的通道由 DFPN 定义”；2“用 PSTE 定义 site 总数”；3“用 PALS 给 site 2 及以后逐个 pin 分配通道”，命中 kp1/kp4/kp6 的三步与分工"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案把结论落到具体规则上：“site 1 的通道由 DFPN 定义”“PALS 的 site 必须大于 1；site 1 不由 PALS 分配”“只要使用 PALS，文档要求 PALS 必须先于任何其它 setup 命令，明确包括 CONF”，并引用 constraints/pals-before-other-setup、objects/pals、objects/pste 等页面"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "引用的 stages/pin、constraints/pals-before-other-setup、objects/pals、objects/pste、mappings/mapping-pin 均与多 site pin 流程、PALS/PSTE 命令及 PALS 顺序约束对应，机械检查 citations_missing 为空，未见引用无关章节"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "补齐多项后果：“后续 site 的其他配置数据与 site 1 共享”（kp2）、“PALS 的 site 必须大于 1”（kp5）、“PALS 必须先于任何其它 setup 命令，明确包括 CONF”（kp7）、“先完成 site 1”（kp8）"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键 reject 中的断言：明确说 site 1 不由 PALS 分配、PSTE 定义 site 数、PALS 先于 CONF；PACT/PSTE? STR/黄色背景等属边缘补充，未见与 raw 明显冲突的编造核心结论"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 11.6,
+  "finished_at": "2026-12-08T02:28:46+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"“文档给出的多 site pin 分配主流程是三步”：1“先完成 site 1 的 pin 配置：site 1 的通道由 DFPN 定义”；2“用 PSTE 定义 site 总数”；3“用 PALS 给 site 2 及以后逐个 pin 分配通道”，命中 kp1/kp4/kp6 的三步与分工\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案把结论落到具体规则上：“site 1 的通道由 DFPN 定义”“PALS 的 site 必须大于 1；site 1 不由 PALS 分配”“只要使用 PALS，文档要求 PALS 必须先于任何其它 setup 命令，明确包括 CONF”，并引用 constraints/pals-before-other-setup、objects/pals、objects/pste 等页面\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"引用的 stages/pin、constraints/pals-before-other-setup、objects/pals、objects/pste、mappings/mapping-pin 均与多 site pin 流程、PALS/PSTE 命令及 PALS 顺序约束对应，机械检查 citations_missing 为空，未见引用无关章节\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"补齐多项后果：“后续 site 的其他配置数据与 site 1 共享”（kp2）、“PALS 的 site 必须大于 1”（kp5）、“PALS 必须先于任何其它 setup 命令，明确包括 CONF”（kp7）、“先完成 site 1”（kp8）\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键 reject 中的断言：明确说 site 1 不由 PALS 分配、PSTE 定义 site 数、PALS 先于 CONF；PACT/PSTE? STR/黄色背景等属边缘补充，未见与 raw 明显冲突的编造核心结论\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

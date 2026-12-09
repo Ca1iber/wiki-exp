@@ -1,0 +1,16 @@
+{
+  "anon_id": "run-ore-001__anon03",
+  "task_id": "run-ore-001",
+  "question": "离线结果仿真（ORE）是什么？它注入的是哪一层数据、怎样判定？",
+  "trace": "步骤 1：先读根索引 `index.md`，在「概念」节定位到 [[concepts/offline-result-emulation]]，说明栏已经给了要点：**首片器件之前**、让 testflow / test method / DSP routine 拿到**用户按器件规格定义**的测试与测量结果、**不需要录好的数据**，并且有 `S&S_TOOLS_PACKAGE SW` license 硬门。\n\n步骤 2：通读 [[concepts/offline-result-emulation]]。取得四组事实：① 定义句五格（给什么 / 干什么用 / 对哪些对象 / 什么时候 / 附加条件）；② 原文第二段说「你定义的是**故障种类**，测试程序负责把它们检出来」；③ 语法节可见三个面：配置 API（`OfflineResultEmulationConfig`）、XML setup 文件（`<pattern>/<site>/<pin>/<fail>/<failAll/>`）、三类例子（数字失败 / 参数测量值 / 模拟 API 波形文件）；④ 明确标注「注入」是**本页推断**，原文没有这个词，且语法节内容取自未读的子主题。\n\n步骤 3：交叉核对定位。[[stages/run]] 与 [[mappings/mapping-run]] 都把 ORE 记为 **`n/a` 的 concept 页**（「不落在任何一层接口」），并明确 **ORE 与 HWRE 是两套并列的离线手段、不是同一个东西**。[[stages/results]] 说结果侧判定依据是 TMLimits、pass/fail 归 results 段；该页没有 ORE 条目。四者不冲突：定义/机制采信 ORE 概念页本身，层定位采信 run 与 mapping-run，判定分工采信概念页对「测试程序检出」的表述。",
+  "final_answer": "**ORE 是什么**：Offline Result Emulation（离线结果仿真）是在**真器件还不存在时，让测试程序照样拿到测试/测量结果**的机制。结果由**用户依据 device specification 自己定义**，用途是 testflow / test method / DSP routine 的**离线验证、调试、回归测试**，并且**不需要录好的数据**（`without needing recorded data`）。它是 pre-silicon 评估的**补充（complement）**，不是取代。有硬 license 门：没有 `S&S_TOOLS_PACKAGE SW` 就 `disabled`；SmarTest 7.1.3 引入。\n\n**「哪一层数据」**：按 wiki 的层标签，ORE 是 **`n/a` 的概念页**，不属于 L1/L2/L3/file/gui 任何一层接口（[[stages/run]] 明写「concept 是页面类型，不是层」）。就它作用的数据而言，原文定义句给的是 **`user defined test and measurements results`——结果侧（results 段）的测试结果与测量结果**，不是往 pin/timing/pattern 配置层里塞数据。语法节里能看到的注入形态有三类：**数字失败**（`<pattern>` → `<site>` → `<pin>` → `<fail xmode_cycle=…>` / `<fail xmode_vector=…>` / `<failAll/>`，粒度到 site/pin/cycle 或 vector）、**参数测量值**（`<measurement>` 下的 `<value val=…>` 或波形 `<value>` 序列）、**模拟 API 的波形文件**（`<waveform file=…>`，ASCII、每行一个值、无表头）。\n\n**怎样判定**：**ORE 本身不判定**。原文的机制是「你按规格定义测试程序应当检出的**故障**」，**判定是测试程序自己做的**——ORE 同时也在考「你的测试程序检不检得出来」，而不是直接给你一个 pass/fail 结论。pass/fail、bin、STDF/EDF 这些结果判定细节归 [[stages/results]]（该页写明 TMLimits 是 pass/fail 的判定依据），ORE 页不给。\n\n**两点必须说清**：① 「注入」是 wiki 的**推断用词**，原文正文只写 `you define different kinds of failures that your test programs shall detect`，没有一个字说「注入」；「digital failure injection data」那句话出现在**语法节的子主题内容**里，不在章首正文。② **ORE 与 HWRE（hardware response emulator）不是同一个东西**：mapping-run 明确两者是并列的两种离线手段，HWRE 是「把准备好的硬件响应数据喂回去」，不要拿它来补 ORE 的机制。",
+  "citations": [
+    "concepts/offline-result-emulation",
+    "index",
+    "stages/run",
+    "mappings/mapping-run",
+    "stages/results",
+    "objects/hardware-response-emulator"
+  ],
+  "uncertainty": "- **「注入的是哪一层数据」在 wiki 里没有对应的「数据层」分类**。我按定义句与语法节把它归到「结果侧数据（results）」，并列出三类可见形态；这是从页面文字读出的归类，不是原文有一句「ORE 注入第 X 层」。\n- **「注入」措辞本身是（推断）**：原文只写「定义故障种类、由测试程序检出」。若要求严格原文措辞，需查 raw。\n- **ORE 页自己声明六个子主题一条都没读**（工作流 / 概念 / 测试程序要求 / 配置 API / setup 文件 / 例子），所以字段级细节、注入的完整粒度、「测试程序要满足什么要求」wiki 未覆盖，**需查 raw**。语法节内容虽是逐字抽取，但来源在子主题，且页面明确说它不解释。\n- **页面没有给出可核对的 `tdc-html/raw/<文件名>` 指针**（只有 source 文档路径与 license 一篇的 raw 路径），故本次未读 raw，无法核对原文上下文。\n- **`S&S_TOOLS_PACKAGE SW` 覆盖哪些产品、缺 license 时界面/命令上的具体表现**：wiki 未覆盖，需查 raw（`Licensed V93000 products` 一篇本页未读）。"
+}

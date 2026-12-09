@@ -180,7 +180,7 @@ def main() -> None:
     map_path = PACKETS_DIR / "anon-map.json"
     existing = json.loads(map_path.read_text(encoding="utf-8")) if map_path.exists() else {}
     run_to_anon = {rid: aid for aid, rid in existing.items()}
-    used_ids = set(existing.values())
+    used_ids = set(existing.keys())
     anon_map = dict(existing)
 
     rng = random.Random(args.seed)

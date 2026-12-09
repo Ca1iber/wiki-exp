@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-setup-001__anon02",
+  "task_id": "project-setup-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "final_answer 明确给出核心链：「documentation 能拼出的最小配置路径 = 建/激活 device + 用 .technology 定资源上限 + 固件侧 DSCP（必要时补 DTCP + *RST）」，并总结「DSCP（+ DSCP?）为主，DTCP / DTCP? / *RST 为补充」，覆盖了创建 device、DSCP 系统准备、DTCP/*RST 三大环节。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "trace 说明依据来自具体页面规则：「读 stages/project.md，得到…读 objects/dscp.md、objects/dtcp.md 核对命令语法、默认/上限、*RST 语义」，final_answer 也把结论挂到「DSCP 示例」「DTCP 定义的值必须用 *RST 激活」「不在向导里的参数只能手改 .technology，改完必须手动发 DSCP」等文档规则上，而非只甩结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 列出 objects/dscp.md、objects/dtcp.md、objects/new-device-wizard.md、objects/technology-file-for-a-device.md，分别对应 DSCP、DTCP/*RST、New Device wizard、.technology 的结论，DSCP 与 DTCP 未混页，且 citations_missing 为空。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "只写了「通过 Change Device 对话框改的参数会写入 .technology」「不在向导里的参数只能手改 .technology，改完必须手动发 DSCP，或重新选一次 device」，但未在 final_answer 中说明 DSCP 会删除 Sequencer Memory 中原有数据、改参数后必须重新加载 device setup，也未说明 *RST 会复位固件和全部校准数据并载入加电默认值，缺 kp13、kp17 两项关键后果。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案中 tpt_generate_device_dir/stpm、Switch Version 等细节虽超出答案键范围，但题面未附 raw 可判定为编造，且答案对推断内容明确标注「顺序是 wiki 按字段依赖推断的」，未发现答案键和 raw 均无据的断言，故不扣分。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 32.7,
+  "finished_at": "2026-12-08T02:29:47+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"final_answer 明确给出核心链：「documentation 能拼出的最小配置路径 = 建/激活 device + 用 .technology 定资源上限 + 固件侧 DSCP（必要时补 DTCP + *RST）」，并总结「DSCP（+ DSCP?）为主，DTCP / DTCP? / *RST 为补充」，覆盖了创建 device、DSCP 系统准备、DTCP/*RST 三大环节。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"trace 说明依据来自具体页面规则：「读 stages/project.md，得到…读 objects/dscp.md、objects/dtcp.md 核对命令语法、默认/上限、*RST 语义」，final_answer 也把结论挂到「DSCP 示例」「DTCP 定义的值必须用 *RST 激活」「不在向导里的参数只能手改 .technology，改完必须手动发 DSCP」等文档规则上，而非只甩结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 列出 objects/dscp.md、objects/dtcp.md、objects/new-device-wizard.md、objects/technology-file-for-a-device.md，分别对应 DSCP、DTCP/*RST、New Device wizard、.technology 的结论，DSCP 与 DTCP 未混页，且 citations_missing 为空。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"只写了「通过 Change Device 对话框改的参数会写入 .technology」「不在向导里的参数只能手改 .technology，改完必须手动发 DSCP，或重新选一次 device」，但未在 final_answer 中说明 DSCP 会删除 Sequencer Memory 中原有数据、改参数后必须重新加载 device setup，也未说明 *RST 会复位固件和全部校准数据并载入加电默认值，缺 kp13、kp17 两项关键后果。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案中 tpt_generate_device_dir/stpm、Switch Version 等细节虽超出答案键范围，但题面未附 raw 可判定为编造，且答案对推断内容明确标注「顺序是 wiki 按字段依赖推断的」，未发现答案键和 raw 均无据的断言，故不扣分。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

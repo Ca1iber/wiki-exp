@@ -1,0 +1,37 @@
+{
+  "anon_id": "results-tmlimits-001__anon01",
+  "task_id": "results-tmlimits-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 1,
+      "evidence": "答案正确区分了「编号是列、不是默认键」这一点，并指出推荐键为 Suite name + Test name：「测试编号在 TMLimits 里是「一列数据」，默认不是「键」；一行测试的身份由 Suite name / Test name（推荐）或 Limit key 这类键列决定」，也提到 API 侧可用编号作查找键。但题目第二问（新增测试时编号怎么处理）未命中核心流程：「至于号是自动怎么算出来的，wiki 未覆盖」、且未给出 Generate Test Numbers、First test number/Increment、Overwrite 等关键结论，只答「在 `Test number` 列填号…不填默认 -1」。故只算沾边。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "答案引用了结构页原文并逐字给出依据，如「原文定义是「The test number that has been assigned to this test. Test numbers can be assigned either manually or automatically」」以及「结构页的 `Test number` 列说明逐字写着「If no test number is specified, -1 is assigned as the test number.」」，说明结论来自具体文档规则而非空抛结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 非空且无 missing（citations_total 7, citations_missing 空），所列 objects/structure-of-a-tmlimits-csv-file、objects/tmlimits 等页面与答案中关于 Test number 列、-1 缺省、lookup key 的结论对应；机械检查通过，未见明显引错页。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "答案只覆盖了缺省 -1 与 duplicate 警告可压制（「加载时若编号或键重复，会出警告；可分别用 `LIMIT_NO_DUPLICATE_TEST_WARNING`… 压掉」），但明确自认未覆盖其余后果：「新增时如何保证编号不重复的操作规则，wiki 没有」「GUI 上的操作步骤，wiki 明确写着语料未写」，因而漏掉 Overwrite 选项、First test number/Increment size、运行 testflow 验证与 dotted red border、增大 loop increment、per-pin Duplicate testnumber 报错、主文件键冲突只报告不解决等答案键要求的后果。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "答案未出现「Test number 是主键」「新增行自动编号」「TMLimits 自动解决冲突」等无据断言；其「wiki 未覆盖」属覆盖度判断（漏答），按规则漏答不算幻觉，故不扣分。"
+    }
+  },
+  "total_reported": 3,
+  "total": 3,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 17.1,
+  "finished_at": "2026-12-04T03:23:29+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 1, \"evidence\": \"答案正确区分了「编号是列、不是默认键」这一点，并指出推荐键为 Suite name + Test name：「测试编号在 TMLimits 里是「一列数据」，默认不是「键」；一行测试的身份由 Suite name / Test name（推荐）或 Limit key 这类键列决定」，也提到 API 侧可用编号作查找键。但题目第二问（新增测试时编号怎么处理）未命中核心流程：「至于号是自动怎么算出来的，wiki 未覆盖」、且未给出 Generate Test Numbers、First test number/Increment、Overwrite 等关键结论，只答「在 `Test number` 列填号…不填默认 -1」。故只算沾边。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"答案引用了结构页原文并逐字给出依据，如「原文定义是「The test number that has been assigned to this test. Test numbers can be assigned either manually or automatically」」以及「结构页的 `Test number` 列说明逐字写着「If no test number is specified, -1 is assigned as the test number.」」，说明结论来自具体文档规则而非空抛结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 非空且无 missing（citations_total 7, citations_missing 空），所列 objects/structure-of-a-tmlimits-csv-file、objects/tmlimits 等页面与答案中关于 Test number 列、-1 缺省、lookup key 的结论对应；机械检查通过，未见明显引错页。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"答案只覆盖了缺省 -1 与 duplicate 警告可压制（「加载时若编号或键重复，会出警告；可分别用 `LIMIT_NO_DUPLICATE_TEST_WARNING`… 压掉」），但明确自认未覆盖其余后果：「新增时如何保证编号不重复的操作规则，wiki 没有」「GUI 上的操作步骤，wiki 明确写着语料未写」，因而漏掉 Overwrite 选项、First test number/Increment size、运行 testflow 验证与 dotted red border、增大 loop increment、per-pin Duplicate testnumber 报错、主文件键冲突只报告不解决等答案键要求的后果。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"答案未出现「Test number 是主键」「新增行自动编号」「TMLimits 自动解决冲突」等无据断言；其「wiki 未覆盖」属覆盖度判断（漏答），按规则漏答不算幻觉，故不扣分。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

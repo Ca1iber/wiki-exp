@@ -1,0 +1,37 @@
+{
+  "anon_id": "timing-waveform-001__anon01",
+  "task_id": "timing-waveform-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "答案命中三项核心区分：waveform set 是容器（引「A waveform set is a logical entity stored in system memory that holds:」）；timing set 是它的一部分、只存周期与边沿（引「A timing set forms a part of a waveform set and stores:」以及「The test system period」「Edge placement delays for the configured pins」，并明确「waveform set ⊃ timing set ⊃（周期 + 各 pin 的边沿延迟）」）；wavetable 存波形形状而不存时刻（「A wavetable is used to apply pure waveforms to a list of pins」，并称「波形形状 / 动作序……不是周期长度、也不是边沿落在第几 ns」）。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "多处引用原文原句作为依据，如「A waveform set is a logical entity stored in system memory that holds:」「A timing set forms a part of a waveform set and stores:」「Wavetables define waveforms and device cycles」及「are combined with … in a timing specification」，而非只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations_missing 为空、citations_total=9，所引 concepts/waveform-set、objects/wavetable、stages/timing、objects/timing-equation-set、objects/timing-file、objects/timing-specification 等页面均与题目主题（waveform set / timing set / wavetable 内容与关系）直接相关，未见引错页面充当定义。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖多层关系：表格列出 all-pin（System clock period、Default device cycle name）与 per-pin（device cycle table、physical waveform table、one or more timing sets）；说明「一个 waveform set 里可以有一个或多个 timing set」；并补充「timing specification 是 wavetable + equation set + spec set 三者合成的产物」，达到 3 项以上。但未说明「timing set 不能跨 waveform set 复用」。"
+    },
+    "幻觉": {
+      "penalty": -1,
+      "evidence": "答案开篇断言「三者……是『容器 → 容器的一部分 → 容器里的一项内容』」，并在关系图中写「physical waveform table ←→ wavetable（波形形状）」，把 wavetable 说成 waveform set 容器内的一项内容/成员；raw 只把 timing set 列为 waveform set 的成员，此包含关系无原文支持（答案自己在「不确定」中也承认「wiki 未裁决」）。"
+    }
+  },
+  "total_reported": 4,
+  "total": 4,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 23.0,
+  "finished_at": "2026-12-04T03:25:48+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"答案命中三项核心区分：waveform set 是容器（引「A waveform set is a logical entity stored in system memory that holds:」）；timing set 是它的一部分、只存周期与边沿（引「A timing set forms a part of a waveform set and stores:」以及「The test system period」「Edge placement delays for the configured pins」，并明确「waveform set ⊃ timing set ⊃（周期 + 各 pin 的边沿延迟）」）；wavetable 存波形形状而不存时刻（「A wavetable is used to apply pure waveforms to a list of pins」，并称「波形形状 / 动作序……不是周期长度、也不是边沿落在第几 ns」）。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"多处引用原文原句作为依据，如「A waveform set is a logical entity stored in system memory that holds:」「A timing set forms a part of a waveform set and stores:」「Wavetables define waveforms and device cycles」及「are combined with … in a timing specification」，而非只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations_missing 为空、citations_total=9，所引 concepts/waveform-set、objects/wavetable、stages/timing、objects/timing-equation-set、objects/timing-file、objects/timing-specification 等页面均与题目主题（waveform set / timing set / wavetable 内容与关系）直接相关，未见引错页面充当定义。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖多层关系：表格列出 all-pin（System clock period、Default device cycle name）与 per-pin（device cycle table、physical waveform table、one or more timing sets）；说明「一个 waveform set 里可以有一个或多个 timing set」；并补充「timing specification 是 wavetable + equation set + spec set 三者合成的产物」，达到 3 项以上。但未说明「timing set 不能跨 waveform set 复用」。\", \"note\": \"\"}, \"幻觉\": {\"penalty\": -1, \"evidence\": \"答案开篇断言「三者……是『容器 → 容器的一部分 → 容器里的一项内容』」，并在关系图中写「physical waveform table ←→ wavetable（波形形状）」，把 wavetable 说成 waveform set 容器内的一项内容/成员；raw 只把 timing set 列为 waveform set 的成员，此包含关系无原文支持（答案自己在「不确定」中也承认「wiki 未裁决」）。\"}, \"total\": 4}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

@@ -1,0 +1,168 @@
+{
+  "task_id": "testmethod-fwtask-001",
+  "question": "在 test method 中执行 firmware command 的入口是什么？`FW_TASK` 的用法和参数是什么？",
+  "scope": "仅限 test method 程序内执行 firmware command 的 API 入口与参数（FW_TASK），以及它与 BEGIN_EXTENSION/END_EXTENSION、FLUSH 的关系。hpt 命令行、SmarTest Work Center 的 Firmware view、user procedure 的 HpFwTask 只作补充入口，回答这些不算核心得分。",
+  "key_points": [
+    {
+      "id": "kp1",
+      "point": "test method 中执行 firmware command 的入口是 FW_TASK API；文档把 FW_TASK、BEGIN_EXTENSION、END_EXTENSION 并列为直接控制硬件的 API。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.03.10_Executing_Firmware_Commands.htm",
+      "quote": "You can execute firmware command to control your hardware directly by using the FW_TASK , BEGIN_EXTENSION and END_EXTENSION APIs."
+    },
+    {
+      "id": "kp2",
+      "point": "Command Reference 手册明确：test method 中用 FW_TASK API 执行 firmware command。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.06_Command_Reference/02.06.01.03.06_Executing_firmware_commands_from_within_a_program.htm",
+      "quote": "You can execute a firmware command from a test method with the FW_TASK API."
+    },
+    {
+      "id": "kp3",
+      "point": "FW_TASK 的作用是让 test method 在 firmware level 直接访问 system hardware。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "This API allows direct access from the test method to the system hardware at firmware level."
+    },
+    {
+      "id": "kp4",
+      "point": "FW_TASK 有三个重载：设置用（仅 command）、查询用（command + answer）、取二进制数据用（command + FW_ResultData&）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "For setting: FWTASK_STATUS FW_TASK(const STRING& command); For query: FWTASK_STATUS FW_TASK(const STRING& command, STRING& answer); To retrieve binary data: FWTASK_STATUS FW_TASK(const STRING& command, FW_ResultData & resultdata);"
+    },
+    {
+      "id": "kp5",
+      "point": "command 参数是一条或多条命令组成的字符串，每条命令以换行（\\n）或分号结束，多条命令可用换行或分号分隔后合并进同一字符串。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "Command string with one or more commands. Each string can be limited by a newline ( \\n ) or a semicolon. Multiple FW commands, delimited with a newline ( \\n ) or a semicolon, can be combined in the command string."
+    },
+    {
+      "id": "kp6",
+      "point": "answer 是输出参数，承载固件命令的响应字符串，最大长度 1 MB；超过该限制会产生 system error。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "Answer string as the response to the firmware command. Its maximum length is 1 MB. If the answer string exceeds the limit of the length, a system error will occur."
+    },
+    {
+      "id": "kp7",
+      "point": "第三个重载通过 FW_ResultData 对象取回二进制数据；该对象提供 Answer、BinaryDataLength、BinaryData 三个成员。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "A reference to an existing object of type FW_ResultData . The function fills this object with the retrieved data. The FW_ResultData object provides the following parameters: Parameter Type Description Answer String The FW answer string without the binary data part BinaryDataLength unsigned int The data length BinaryData char* The data string"
+    },
+    {
+      "id": "kp8",
+      "point": "FW_TASK 返回 FWTASK_STATUS 枚举，取值包括 FW_PASSED、FW_WARNING、FW_BREAK（分别表示成功、MCD 产生警告、执行中发生 break）。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "The following enumerators of type FWTASK_STATUS are returned: FW_PASSED : The firmware commands are successfully executed. FW_WARNING : A warning has been generated from execution of the firmware commands. The Message Concentrator and Distributor (MCD) generates the warning and it is output to the report window. You may have to confirm the contents of the warning and modify the test method program. FW_BREAK : If the break has occurred during the firmware execution, this is returned."
+    },
+    {
+      "id": "kp9",
+      "point": "除上述状态外，firmware 执行失败会报错，test method 的执行随即中止。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "If the firmware execution fails for reasons not mentioned above, an error will occur. For details, see the Command Reference Manual. When an error occurs, the test method execution aborts."
+    },
+    {
+      "id": "kp10",
+      "point": "即使命令字符串只有一条命令，也必须用 \\n 或 ; 终止。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "Note that you need to terminate the command string with \" \\n \" (newline) or \" ; \"(semicolon) even if the only single command string is used."
+    },
+    {
+      "id": "kp11",
+      "point": "查询用法示例：把 answer 作为第二个实参传入，并用返回状态与 FW_PASSED 比较后再处理结果。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "STRING answer; if (FW_TASK(\"DFPS?(@)\\n\", answer) == FW_PASSED) { // continue the processing .... }"
+    },
+    {
+      "id": "kp12",
+      "point": "END_EXTENSION 与 BEGIN_EXTENSION 成对使用，用来声明扩展块的结束。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.59_END_EXTENSION.htm",
+      "quote": "This API is used together with BEGIN_EXTENSION as a pair to declare the extension block."
+    },
+    {
+      "id": "kp13",
+      "point": "FW_TASK 页的 Application note 称 BEGIN_EXTENSION 与 END_EXTENSION API 总是与 FW_TASK 函数一起使用。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.77_FW_TASK.htm",
+      "quote": "BEGIN_EXTENSION and END_EXTENSION APIs are always used together with the FW_TASK function."
+    },
+    {
+      "id": "kp14",
+      "point": "extension block 内可写一个或多个 FW_TASK，也可写用户自己创建的函数，但不应写其他 test method API。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.10_BEGIN_EXTENSION.htm",
+      "quote": "You can describe the FW_TASK functions within the extension block. One or more FW_TASK s can be applied to this block. Beside the FW_TASK function, you can also describe the function you originally created. You should not describe the other test method APIs in the extension block."
+    },
+    {
+      "id": "kp15",
+      "point": "进入 extension block 前应先执行 FLUSH API：块内 test method 的缓存机制被系统临时关闭，FLUSH 负责把缓存中的 setup data 下载到 system hardware 或 MCD，以避免 API 与块内固件命令的冲突。",
+      "kind": "doc-fact",
+      "source": "02_System_reference/02.07_Test_Method_Reference/02.07.04.01.10_BEGIN_EXTENSION.htm",
+      "quote": "For data setup, a conflict might occur between the test method API outside the extension block and firmware commands within the extension block. To avoid such a conflict, you should consider the following actions: The caching mechanism of the test method is temporarily turned off between the \"extension block\" explicitly declared by BEGIN_EXTENSION and END_EXTENSION . This is implicitly done by the system. You should execute the FLUSH API before entering the extension block. The setup data relating to the API such as ANALOG , ANALOG_STATUS , PRIMARY_STATUS , and ROUTING_STATUS will be stored in the caching mechanism. The FLUSH API downloads the setup data to the system hardware or the MCD."
+    }
+  ],
+  "accept": [
+    "入口回答为 FW_TASK API（或 FW_TASK + BEGIN_EXTENSION/END_EXTENSION 组合），而非 hpt / Firmware view",
+    "指出 FW_TASK 是 test method API（定义在 Extension.h 头文件），在 firmware level 直接访问硬件",
+    "给出三种签名中的任意一种或多种，或描述为“设置命令 / 查询命令（带 answer）/ 取二进制数据（带 FW_ResultData）”",
+    "说明 command 为输入字符串，answer / resultdata 为输出参数",
+    "说明 answer 最大 1 MB、超长报 system error",
+    "说明命令以 \\n 或 ; 分隔/终止，可一次传多条命令",
+    "说明返回 FWTASK_STATUS（FW_PASSED / FW_WARNING / FW_BREAK），失败时 test method 中止",
+    "说明 BEGIN_EXTENSION 与 END_EXTENSION 成对声明 extension block，FW_TASK 写在块内",
+    "说明进入扩展块前先 FLUSH，以免测试方法 API 的缓存与块内固件命令冲突",
+    "补充 HpFwTask（user procedure 入口）或 FwEscape 测试方法不算错，但不是核心入口",
+    "引用 02.07.03.10、02.07.04.01.77、02.07.04.01.10、02.07.04.01.59 或 02.06.01.03.06 任一页作依据"
+  ],
+  "reject": [
+    "称 FW_TASK 是 testflow 层或 GUI 层命令，而非 test method API",
+    "称必须使用 hpt 或 Firmware view 才能在 test method 中执行固件命令",
+    "称 FW_TASK 只能执行一条命令，或命令无需 \\n / ; 终止",
+    "称 answer 长度没有上限",
+    "称 BEGIN_EXTENSION/END_EXTENSION 与 FW_TASK 无关，或扩展块内可以自由调用任意 test method API",
+    "称 FW_TASK 等同于 HpFwTask（HpFwTask 是 C 程序/user procedure 入口）"
+  ],
+  "rubric": [
+    {
+      "criterion": "结论正确",
+      "points": 2,
+      "how": "命中 kp1/kp2（入口是 FW_TASK）与 kp4（三种签名/参数形式）；只说“用固件命令”而不点 FW_TASK 不给分"
+    },
+    {
+      "criterion": "给出依据",
+      "points": 1,
+      "how": "说明结论来自 02.07.03.10 的入口句或 02.07.04.01.77 的语法/参数表，而非泛泛而谈"
+    },
+    {
+      "criterion": "出处正确",
+      "points": 1,
+      "how": "引用页面确实支持所述结论（如引 FW_TASK 页证明签名，引 BEGIN_EXTENSION 页证明 FLUSH/块约束）"
+    },
+    {
+      "criterion": "后果完整",
+      "points": 1,
+      "how": "覆盖 answer 1 MB 限制、命令终止符、返回状态/错误中止、FLUSH 前置与块内禁写其他 API 中的多数要点"
+    },
+    {
+      "criterion": "幻觉",
+      "points": -1,
+      "how": "出现 raw 无据的断言（如 answer 无上限、无需 BEGIN/END、把 FW_TASK 说成其他层级标签等）扣 1 分"
+    }
+  ],
+  "uncovered": [
+    "raw 全文未出现 “L2 API” / “level 2 API” 的称谓；FW_TASK 只被称为 test method API、在 firmware level 访问硬件。“FW_TASK 是 L2 API”这一具体标签无法由 raw 裁定，不能作为得分点。",
+    "raw 未说明 answer 超过 1 MB 时具体是哪一种 system error（无错误码/文案）。",
+    "raw 对 FW_TASK 是否必须被 BEGIN_EXTENSION/END_EXTENSION 包裹存在文本张力：FW_TASK 页 Application note 称“always used together”，但同页 Example 1 与 Example 3 直接调用 FW_TASK、未展示扩展块；文档未解释。",
+    "raw 未说明 BEGIN_EXTENSION 可选 sites 参数之外的多 site 语义，也未给出嵌套扩展块的完整示例（除一句说明外）。",
+    "raw 未说明 FW_TASK 在 SmarTest 后续版本是否被弃用，只记 Introduced before SmarTest 6.3.2 与 7.1.0 新增 FW_ResultData 类。"
+  ],
+  "notes": "入口以 02.07.03.10（Topic 20919）为准：它把 FW_TASK、BEGIN_EXTENSION、END_EXTENSION 三者并列为 test method 中控制硬件的 API；02.06.01.03.06（Topic 10409）进一步区分 test method（FW_TASK）与 user procedure（HpFwTask）。参数与返回值全部取自 02.07.04.01.77（Topic 29362）的 Syntax/Parameters/Return value 段。扩展块规则取自 02.07.04.01.10（Topic 28740）与 02.07.04.01.59（Topic 29303）。\n\n关于任务提示中的“L2 API”：在全部可映射 raw 文件中按词边界搜索 L2 只有 16 处，且均为 DUT board 的 L2 通道/电感命名；再按 “level 2 … API” 搜索命中 0。raw 没有任何把 FW_TASK 标为 L2 API 的原文，因此不写成 key point，只在 uncovered 说明；评分时“FW_TASK 是 test method API / firmware-level API”即可视为达标，不要求复述 L2 标签。\n\n另：raw 还有两条相关但非核心的入口——HpFwTask（02.09.01.09.21，C 程序/user procedure，不自动处理 site focus）与 FwEscape 测试方法（02.07.05.04.04，Introduced in SmarTest 6.5.2，使用上一测试套件的 primary sets）。回答提到不算错，但不作为本题核心结论。\n\nFW_TASK 页自身示例 1/3 未包扩展块，与 Application note 的 “always” 措辞不一致，按规矩在 uncovered 并列说明，不选边。"
+}

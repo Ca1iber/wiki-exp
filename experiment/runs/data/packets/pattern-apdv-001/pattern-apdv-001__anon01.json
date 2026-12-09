@@ -1,0 +1,15 @@
+{
+  "anon_id": "pattern-apdv-001__anon01",
+  "task_id": "pattern-apdv-001",
+  "question": "`APDV` 命令的语法是什么？`cmd_No` 和 `vect_length` 参数分别表示什么？",
+  "trace": "步骤 1：我先读 `index.md`，其中没有 APDV 专项条目，只把 APDV 归属到 `[[pattern]]` 阶段（Vector Setup）。随后我用 Grep 在整个 wiki 中搜索 `APDV`，命中 6 个文件：`stages/pattern.md`、`constraints/index-constraints.md`、两个 APDV 约束页、`label-edit-requires-tstl-selection.md`。\n\n步骤 2：我读了 `stages/pattern.md` 的「Sequencer program 与 sequencer construct 编辑」小节，拿到 APDV 的定位、示例调用 `APDV 2,25`，以及与 INGV、DELV、SPGV 等的区别；我还读了 `constraints/apdv-requires-genv-rptv-mrpt.md` 和 `constraints/apdv-requires-vdcp.md` 两页，拿到 `cmd_No`、`vect_length` 的原文定义、前置/后置约束和 Errors 列表；又读了 `concepts/command-reference.md`，确认 firmware 命令采用位置参数语法（逗号分隔、按位置识别），并且 `?` 是查询变体。\n\n步骤 3：两个约束页与 pattern.md 没有实质冲突。唯一需要取舍的是 `cmd_No` 允许的指令类型：参数表只写 `GENV`/`RPTV`，而 `Predependencies` 与 `Errors` 写的是 `GENV`/`RPTV`/`MRPT`；wiki 已明确说明这一点，并采信三处取并集的说法。我沿用这一判断，并标注为 wiki 的推断。",
+  "final_answer": "**结论：`APDV` 的语法是 `APDV cmd_No, vect_length`，示例 `APDV 2,25`。**\n\n- **语法形式**：firmware 命令是 4 字母 mnemonic + 逗号分隔的位置参数，参数按位置而非名字识别。wiki 没有单独列出 APDV 的完整语法模板，只给出示例 `APDV 2,25`（`cmd_No=2` 对应第一条参数，`vect_length=25` 对应第二条参数）。这是 edit 命令，作用是在 `GENV`/`RPTV`/`MRPT` construct 末尾追加向量。\n\n- **`cmd_No`**：标识「label 所属 port 的 sequencer area 中的命令号」的参数，也就是要追加向量的那条 sequencer instruction 的命令号。它必须指向**已被选中 label 内**的 `GENV` 或 `RPTV` 指令（参数表原文只列这两种）；但同一篇的 `Predependencies` 与 `Errors` 都写成 `GENV`/`RPTV`/`MRPT` 三者，因此 wiki 认为参数表漏写了 `MRPT`，应以三者为准备。若指向其他类型指令、指令号越界、或未先用 `TSTL` 选中 label，都会报错（`No label has been activated for editing.`）。\n\n- **`vect_length`**：要追加的向量（vector）数量，取值是 0 到最大 vector length 之间的整数；若给出负值则报错。追加后如果新 active vector 能放进该 label 的 vector area segment 中现有的 inactive vector 里，则不需要扩展 segment；否则命令会扩展各 pin 的 vector area，并更新后续使用该 segment 的 label 的 `STVA` 指令。\n\n- **两条配套约束**：执行前，目标 construct 的指令必须是 `GENV`/`RPTV`/`MRPT`，并且必须先用 `TSTL` 选中 label；执行后必须用 `VDCP` 把追加的向量覆写成合适的 physical waveform DC/DC power unit，否则 construct 产生不了有用数据。",
+  "citations": [
+    "stages/pattern.md",
+    "constraints/apdv-requires-genv-rptv-mrpt.md",
+    "constraints/apdv-requires-vdcp.md",
+    "constraints/index-constraints.md",
+    "concepts/command-reference.md"
+  ],
+  "uncertainty": "- wiki 只给出示例 `APDV 2,25`，没有给出带花括号/方括号的正式语法行（例如 `APDV {cmd_No}, {vect_length}` 是据示例和参数定义推出的，不是 wiki 原文照录）。\n- `cmd_No` 可接受的指令类型在 APDV 同一篇内有三处不一致：参数表写 `GENV`/`RPTV`，`Predependencies`/`Errors` 写 `GENV`/`RPTV`/`MRPT`。wiki 判定参数表漏写 `MRPT`，但这属 wiki 的推断，原文未自陈。\n- `APDV` 没有独立对象页（`index-objects` 中无条目），因此更细的参数说明只存在于上述约束页与 stage 页，可能未穷尽。"
+}

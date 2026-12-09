@@ -1,0 +1,39 @@
+{
+  "anon_id": "results-dcmap-001__anon03",
+  "task_id": "results-dcmap-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "表格逐条给出四条命令的分工：`DCGM` “**全局记录模式**：设定 detailed Error Map 的记录模式，并决定 `DCRP` 给出的位置该被解释成 start 还是 stop”；`DCRP` “**记录位置**：……实际按 start 还是 stop 解释由 `DCGM` 决定”；`DCRM` “**结果模式（粒度 / 错误码位宽 / 压缩）**：对 detailed map……对 overview map 设压缩模式与压缩因子”；`DCRT` “**存储位置**：detailed Error Map 存内部 test processor（TP）还是外部 RAM”。并指出 `SQGB` 仅为兼容保留、新应用应改用四条命令，核心定位与 kp04/kp10/kp17/kp21/kp01 一致。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "trace 说明依据：“`stages/results.md` 的 L1 命令表逐条给出这四条命令的作用和主要参数取值，并给出多段逐字示例”，并给出具体命令示例 `DCGM ALL,STRT,NONE`、`DCRP 102400,(@)`、`DCRM EMAP,8,PF,(@)`、`DCRT RAM,(@)`，说明结论取自文档命令表与示例而非凭空结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 [\"stages/results.md\", \"mappings/mapping-results.md\", \"objects/error-map-tool.md\", \"objects/error-map.md\"]，trace 说明这些页面分别提供 L1 命令表、GUI↔L2↔L1 对应（`DCRM`→result width/results per cycle/sub-cycles，`DCRT`→storage location）及存储受限示例链，与答案结论主题对应；机械检查 quotes_in_cited_pages 仅 1/26，只作参考，不据此判 0。"
+    },
+    "后果完整": {
+      "points": 0,
+      "evidence": "仅部分覆盖后果：有“`SQGB` 也能配 Error Map，但文档说那部分只为兼容保留，新应用应改用……”及“受 `CYRM` / `CYRP` / `DCRM` 的受支持组合表约束”，但缺 DCGM 的 STRT/HALT 与非标准 sequencer 模式冲突及 FTST? 拒绝运行、DCRT 内部性能优于外部且 granularity 8 宜用外部内存、mode 6 仅 Smart Scale、位置按 8 倍数对齐等；且时序表述含糊/有误：“这些参数作用在「当前配置 / 上一次执行的测试」上”，与“下一次测试执行时生效”不符。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键与 raw 之外的确凿断言；如“`SQGB` 也能配 Error Map……只为兼容保留”“`DCRT`……存内部 test processor（TP）还是外部 RAM”均与键一致，DCEL 覆盖与 CYRM/CYRP 组合限制属文档细节，不判幻觉。"
+    }
+  },
+  "total_reported": 3,
+  "total": 4,
+  "issues": [
+    "total_reported=3 与重算 4 不一致"
+  ],
+  "status": "ok_with_issues",
+  "duration_s": 28.7,
+  "finished_at": "2026-12-08T01:57:54+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"表格逐条给出四条命令的分工：`DCGM` “**全局记录模式**：设定 detailed Error Map 的记录模式，并决定 `DCRP` 给出的位置该被解释成 start 还是 stop”；`DCRP` “**记录位置**：……实际按 start 还是 stop 解释由 `DCGM` 决定”；`DCRM` “**结果模式（粒度 / 错误码位宽 / 压缩）**：对 detailed map……对 overview map 设压缩模式与压缩因子”；`DCRT` “**存储位置**：detailed Error Map 存内部 test processor（TP）还是外部 RAM”。并指出 `SQGB` 仅为兼容保留、新应用应改用四条命令，核心定位与 kp04/kp10/kp17/kp21/kp01 一致。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"trace 说明依据：“`stages/results.md` 的 L1 命令表逐条给出这四条命令的作用和主要参数取值，并给出多段逐字示例”，并给出具体命令示例 `DCGM ALL,STRT,NONE`、`DCRP 102400,(@)`、`DCRM EMAP,8,PF,(@)`、`DCRT RAM,(@)`，说明结论取自文档命令表与示例而非凭空结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 [\\\"stages/results.md\\\", \\\"mappings/mapping-results.md\\\", \\\"objects/error-map-tool.md\\\", \\\"objects/error-map.md\\\"]，trace 说明这些页面分别提供 L1 命令表、GUI↔L2↔L1 对应（`DCRM`→result width/results per cycle/sub-cycles，`DCRT`→storage location）及存储受限示例链，与答案结论主题对应；机械检查 quotes_in_cited_pages 仅 1/26，只作参考，不据此判 0。\"}, \"后果完整\": {\"points\": 0, \"evidence\": \"仅部分覆盖后果：有“`SQGB` 也能配 Error Map，但文档说那部分只为兼容保留，新应用应改用……”及“受 `CYRM` / `CYRP` / `DCRM` 的受支持组合表约束”，但缺 DCGM 的 STRT/HALT 与非标准 sequencer 模式冲突及 FTST? 拒绝运行、DCRT 内部性能优于外部且 granularity 8 宜用外部内存、mode 6 仅 Smart Scale、位置按 8 倍数对齐等；且时序表述含糊/有误：“这些参数作用在「当前配置 / 上一次执行的测试」上”，与“下一次测试执行时生效”不符。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键与 raw 之外的确凿断言；如“`SQGB` 也能配 Error Map……只为兼容保留”“`DCRT`……存内部 test processor（TP）还是外部 RAM”均与键一致，DCEL 覆盖与 CYRM/CYRP 组合限制属文档细节，不判幻觉。\"}, \"total\": 3}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

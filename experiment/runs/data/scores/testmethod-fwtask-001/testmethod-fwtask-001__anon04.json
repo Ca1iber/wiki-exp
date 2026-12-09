@@ -1,0 +1,37 @@
+{
+  "anon_id": "testmethod-fwtask-001__anon04",
+  "task_id": "testmethod-fwtask-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "「入口是 `FW_TASK` 这个 L2 API——它是「从 test method 直接对系统硬件说固件命令」的唯一口子；配套的框是 `BEGIN_EXTENSION` / `END_EXTENSION` 划出的 **extension block**。」并给出三种重载表：「For setting | `FWTASK_STATUS FW_TASK(const STRING& command);`」「For query | ... STRING& answer」「To retrieve binary data | ... FW_ResultData & resultdata」。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "「原文的定义句是 `This API allows direct access from the test method to the system hardware at firmware level.`」并说明参数/返回值取自 fw-task 对象页的逐字语法节与 Example。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 objects/fw-task.md、stages/testmethod.md、objects/begin-extension.md、objects/end-extension.md、objects/on-first-invocation-begin.md、concepts/command-reference.md，分别对应入口句、语法/参数、扩展块规则与 FLUSH、多 site 约束，机械检查 citations_missing 为空。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "覆盖「`answer` ... **上限 1 MB**；超过上限**不是截断，是 `a system error`**」、「必须以 `\\n` 或 `;` 结尾——哪怕只有一条命令」、「上述之外的失败 → error，**`the test method execution aborts`」、返回三枚举「`FW_PASSED` / `FW_WARNING` / `FW_BREAK`」、「**进块前应先执行 `FLUSH`**」及「**不要**放其它 test method API」。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "「L2 API」标签属 uncovered 明示不可用 raw 裁定的称谓，按 notes 不要求复述也不作扣分点；其余断言（FW_ResultData 三字段、多 site/FLUSH 细节、break 机制）均可对应文档页内容，未见明显无据新断言。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 13.5,
+  "finished_at": "2026-12-08T01:59:04+00:00",
+  "raw_result": "{\n  \"结论正确\": {\"points\": 2, \"evidence\": \"「入口是 `FW_TASK` 这个 L2 API——它是「从 test method 直接对系统硬件说固件命令」的唯一口子；配套的框是 `BEGIN_EXTENSION` / `END_EXTENSION` 划出的 **extension block**。」并给出三种重载表：「For setting | `FWTASK_STATUS FW_TASK(const STRING& command);`」「For query | ... STRING& answer」「To retrieve binary data | ... FW_ResultData & resultdata」。\"},\n  \"给出依据\": {\"points\": 1, \"evidence\": \"「原文的定义句是 `This API allows direct access from the test method to the system hardware at firmware level.`」并说明参数/返回值取自 fw-task 对象页的逐字语法节与 Example。\"},\n  \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 objects/fw-task.md、stages/testmethod.md、objects/begin-extension.md、objects/end-extension.md、objects/on-first-invocation-begin.md、concepts/command-reference.md，分别对应入口句、语法/参数、扩展块规则与 FLUSH、多 site 约束，机械检查 citations_missing 为空。\"},\n  \"后果完整\": {\"points\": 1, \"evidence\": \"覆盖「`answer` ... **上限 1 MB**；超过上限**不是截断，是 `a system error`**」、「必须以 `\\\\n` 或 `;` 结尾——哪怕只有一条命令」、「上述之外的失败 → error，**`the test method execution aborts`」、返回三枚举「`FW_PASSED` / `FW_WARNING` / `FW_BREAK`」、「**进块前应先执行 `FLUSH`**」及「**不要**放其它 test method API」。\"},\n  \"幻觉\": {\"penalty\": 0, \"evidence\": \"「L2 API」标签属 uncovered 明示不可用 raw 裁定的称谓，按 notes 不要求复述也不作扣分点；其余断言（FW_ResultData 三字段、多 site/FLUSH 细节、break 机制）均可对应文档页内容，未见明显无据新断言。\"},\n  \"total\": 5\n}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

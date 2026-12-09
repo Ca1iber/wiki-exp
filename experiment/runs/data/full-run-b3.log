@@ -1,0 +1,187 @@
+=== runner B3 ===
+任务 9 道；运行 36 次
+agent: F:\master-dev\wiki-experiment\experiment\runs\agents\wiki-answerer.md
+arm-key: F:\master-dev\wiki-experiment\experiment\runs\data\arm-key.json
+claude: C:\Users\26986\AppData\Roaming\npm\node_modules\@anthropic-ai\claude-code\bin\claude.exe
+并发：每臂 3，共 6
+[ok]   results-read-001__A__r1
+[ok]   testflow-editrun-001__B__r2
+[ok]   pin-multisite-001__A__r2
+[ok]   pattern-sequencer-001__B__r2
+[ok]   timing-fixedflow-001__A__r1
+[ok]   run-startdebug-001__B__r1
+[ok]   testflow-editrun-001__B__r1
+[ok]   level-fixedflow-001__A__r2
+[ok]   run-startdebug-001__B__r2
+[ok]   level-fixedflow-001__B__r1
+[ok]   level-fixedflow-001__B__r2
+[ok]   testmethod-dctest-001__A__r1
+[ok]   testflow-editrun-001__A__r2
+[ok]   run-startdebug-001__A__r1
+[ok]   pin-multisite-001__B__r1
+[ok]   testmethod-dctest-001__B__r1
+[ok]   project-setup-001__A__r1
+[ok]   pattern-sequencer-001__B__r1
+[ok]   level-fixedflow-001__A__r1
+[ok]   testmethod-dctest-001__A__r2
+[ok]   results-read-001__A__r2
+[ok]   pattern-sequencer-001__A__r1
+[ok]   testflow-editrun-001__A__r1
+[ok]   project-setup-001__A__r2
+[ok]   timing-fixedflow-001__B__r1
+[ok]   results-read-001__B__r2
+[ok]   pin-multisite-001__B__r2
+[ok]   timing-fixedflow-001__B__r2
+[ok]   timing-fixedflow-001__A__r2
+[ok]   results-read-001__B__r1
+[ok]   project-setup-001__B__r1
+[ok]   run-startdebug-001__A__r2
+[ok]   testmethod-dctest-001__B__r2
+[ok]   project-setup-001__B__r2
+[ok]   pin-multisite-001__A__r1
+[ok]   pattern-sequencer-001__A__r2
+完成：ok=36 err=0 skipped=0
+RUNNER_EXIT=0
+=== extract ===
+answers: 160；packets: 160；任务数: 40
+=== mech ===
+mech: 160 条
+=== score ===
+待评 160 份；并发 2
+[ok] level-fixedflow-001__anon02 total=5
+[ok] level-fixedflow-001__anon01 total=4
+[ok] level-fixedflow-001__anon03 total=4
+[ok] level-fixedflow-001__anon04 total=5
+[ok] pattern-sequencer-001__anon02 total=3
+[ok] pattern-sequencer-001__anon01 total=5
+[ok] pattern-sequencer-001__anon03 total=4
+[ok] pin-multisite-001__anon01 total=5
+[ok] pattern-sequencer-001__anon04 total=4
+[ok] pin-multisite-001__anon03 total=5
+[ok] pin-multisite-001__anon02 total=5
+[ok] pin-multisite-001__anon04 total=5
+[ok] project-setup-001__anon01 total=5
+[ok] project-setup-001__anon02 total=4
+[ok] project-setup-001__anon03 total=4
+[ok] project-setup-001__anon04 total=4
+[ok] results-read-001__anon02 total=4
+Traceback (most recent call last):
+  File "F:\master-dev\wiki-experiment\experiment\runs\score.py", line 294, in <module>
+    main()
+    ~~~~^^
+  File "F:\master-dev\wiki-experiment\experiment\runs\score.py", line 276, in main
+    r = fut.result()
+  File "D:\Anaconda\condaInstall\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "D:\Anaconda\condaInstall\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "D:\Anaconda\condaInstall\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "F:\master-dev\wiki-experiment\experiment\runs\score.py", line 154, in run_one
+    proc = subprocess.run(
+        cmd, cwd=str(GRADER_SANDBOX), input=user_msg.encode("utf-8"),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        timeout=timeout, creationflags=CREATE_NO_WINDOW,
+    )
+  File "D:\Anaconda\condaInstall\Lib\subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Anaconda\condaInstall\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Anaconda\condaInstall\Lib\subprocess.py", line 1554, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] ϵͳ�Ҳ���ָ�����ļ���
+SCORE_EXIT=1
+=== aggregate all ===
+| 臂 | n | 总分均值 | sd | 结论 | 依据 | 出处 | 后果 | 幻觉率 |
+|---|---|---|---|---|---|---|---|---|
+| html | 71 | 4.592 | 0.667 | 1.93 | 1 | 0.972 | 0.718 | 0.028 |
+| md | 71 | 4.127 | 0.844 | 1.732 | 1 | 0.944 | 0.535 | 0.085 |
+
+| 臂 | n | 输入 | 缓存读 | 输出 | 总 token |
+|---|---|---|---|---|---|
+| html | 71 | 43221.535 | 173174.986 | 4247.563 | 220644.085 |
+| md | 71 | 62964.056 | 420391.662 | 7107.817 | 490463.535 |
+
+| 臂 | n | 工具调用 | Read | Grep | 去重读页 | raw 指针读 |
+|---|---|---|---|---|---|---|
+| html | 71 | 13.225 | 7.366 | 3.408 | 5.944 | 0 |
+| md | 71 | 17.408 | 8.775 | 5.732 | 7.479 | 0.38 |
+
+| 臂 | Read wiki / raw | 重复读 | 失败 Read | Grep wiki / raw | 工具结果字符 | 被拒调用 |
+|---|---|---|---|---|---|---|
+| html | 6.352 / 0 | 0.408 | 1.014 | 2.662 / 0 | 99555.085 | 0 |
+| md | 7.563 / 0.31 | 0.465 | 0.831 | 4.93 / 0.113 | 144818.944 | 0 |
+
+配对：36 题；md 胜 6 / html 胜 19 / 平 11；平均差（md − html）= -0.458
+
+逐题汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\<task_id>\summary.md
+全局汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\all\summary.md
+=== aggregate B3 ===
+| 臂 | n | 总分均值 | sd | 结论 | 依据 | 出处 | 后果 | 幻觉率 |
+|---|---|---|---|---|---|---|---|---|
+| html | 9 | 4.444 | 0.726 | 1.889 | 1 | 0.889 | 0.667 | 0.0 |
+| md | 9 | 4.333 | 0.5 | 1.667 | 1 | 1 | 0.667 | 0.0 |
+
+| 臂 | n | 输入 | 缓存读 | 输出 | 总 token |
+|---|---|---|---|---|---|
+| html | 9 | 62236.778 | 244138.667 | 4900.667 | 311276.111 |
+| md | 9 | 86571.556 | 702549.333 | 9468.111 | 798589 |
+
+| 臂 | n | 工具调用 | Read | Grep | 去重读页 | raw 指针读 |
+|---|---|---|---|---|---|---|
+| html | 9 | 16.667 | 10 | 2.889 | 8.111 | 0 |
+| md | 9 | 24 | 11.333 | 7.333 | 9.667 | 0 |
+
+| 臂 | Read wiki / raw | 重复读 | 失败 Read | Grep wiki / raw | 工具结果字符 | 被拒调用 |
+|---|---|---|---|---|---|---|
+| html | 8.667 / 0 | 0.556 | 1.333 | 2.222 / 0 | 143335.333 | 0 |
+| md | 9.889 / 0 | 0.222 | 1.444 | 5.667 / 0 | 198769.778 | 0 |
+
+配对：5 题；md 胜 1 / html 胜 2 / 平 2；平均差（md − html）= -0.1
+
+逐题汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\<task_id>\summary.md
+全局汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\all\summary.md
+B3 saved
+=== restore all ===
+| 臂 | n | 总分均值 | sd | 结论 | 依据 | 出处 | 后果 | 幻觉率 |
+|---|---|---|---|---|---|---|---|---|
+| html | 71 | 4.592 | 0.667 | 1.93 | 1 | 0.972 | 0.718 | 0.028 |
+| md | 71 | 4.127 | 0.844 | 1.732 | 1 | 0.944 | 0.535 | 0.085 |
+
+| 臂 | n | 输入 | 缓存读 | 输出 | 总 token |
+|---|---|---|---|---|---|
+| html | 71 | 43221.535 | 173174.986 | 4247.563 | 220644.085 |
+| md | 71 | 62964.056 | 420391.662 | 7107.817 | 490463.535 |
+
+| 臂 | n | 工具调用 | Read | Grep | 去重读页 | raw 指针读 |
+|---|---|---|---|---|---|---|
+| html | 71 | 13.225 | 7.366 | 3.408 | 5.944 | 0 |
+| md | 71 | 17.408 | 8.775 | 5.732 | 7.479 | 0.38 |
+
+| 臂 | Read wiki / raw | 重复读 | 失败 Read | Grep wiki / raw | 工具结果字符 | 被拒调用 |
+|---|---|---|---|---|---|---|
+| html | 6.352 / 0 | 0.408 | 1.014 | 2.662 / 0 | 99555.085 | 0 |
+| md | 7.563 / 0.31 | 0.465 | 0.831 | 4.93 / 0.113 | 144818.944 | 0 |
+
+配对：36 题；md 胜 6 / html 胜 19 / 平 11；平均差（md − html）= -0.458
+
+逐题汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\<task_id>\summary.md
+全局汇总：F:\master-dev\wiki-experiment\experiment\runs\data\aggregate\all\summary.md

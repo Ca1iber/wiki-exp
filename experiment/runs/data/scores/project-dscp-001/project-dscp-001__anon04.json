@@ -1,0 +1,37 @@
+{
+  "anon_id": "project-dscp-001__anon04",
+  "task_id": "project-dscp-001",
+  "rater": "llm",
+  "model": "deepseek-flash",
+  "rubric_version": "5-point-v1",
+  "criteria": {
+    "结论正确": {
+      "points": 2,
+      "evidence": "“`DSCP`（Define System Control Parameter）用于定义各类 parameter set（waveform set、timing set、level set、DPS set、PMU set、device cycle set 等）**可创建的最大实例数**，并按这些数量在 **Sequencer Memory** 中预留空间”；同时给出固定顺序的 9 参数语法 `DSCP [device_cycle], [waveform_set], [timing_set], [level_set], [dps_set], [pmu_set], [devicecycle_set], [routing_set], [period_res_prec]`，并说明 `timing_set` 是 fixed 与 equation-based timing set 合计上限；命中 kp1、kp2、kp3、kp4。"
+    },
+    "给出依据": {
+      "points": 1,
+      "evidence": "trace 与正文说明结论出自具体页面：“读了 `objects/dscp.md`（语法、9 个参数逐字表...）”、“`objects/technology-file-for-a-device.md`（27 个文件键及与 DSCP 的关系）”、“本答案中默认值采信 DSCP 命令页（`objects/dscp.md` 逐字表）”，不是只给结论。"
+    },
+    "出处正确": {
+      "points": 1,
+      "evidence": "citations 为 `objects/dscp.md`、`objects/technology-file-for-a-device.md`、`mappings/mapping-project.md`、`stages/project.md`，机械检查 citations_missing 为空；这些页面分别对应 DSCP 定义/语法、technology 文件与映射、参数级对照，确实支持答案核心结论。"
+    },
+    "后果完整": {
+      "points": 1,
+      "evidence": "“每次调用 DSCP 都会**清空 Sequencer Memory 中原有全部数据**，所以改完参数后必须重新加载 device setup；每次**切换 device 时系统会自动调用 DSCP**”；“改动写入 `.technology` 并立即用 `DSCP` 等固件命令通知 firmware”；“Change Device 窗口没有的参数只能直接编辑 `.technology`，此时必须手工发 `DSCP`（或重新选 device，系统会重发 DSCP）”；“未在 technology file 中定义的参数取文档默认值”；并提及 DTCP 覆盖 testpoints 与 extended_dram_factor 且需 `*RST`；覆盖 kp5–kp11、kp15、kp16。"
+    },
+    "幻觉": {
+      "penalty": 0,
+      "evidence": "未出现答案键/raw 无据的断言；对 routing_set 对应关系与默认值文档矛盾已显式标注不确定，未把有矛盾的默认值写成唯一事实。"
+    }
+  },
+  "total_reported": 5,
+  "total": 5,
+  "issues": [],
+  "status": "ok",
+  "duration_s": 12.7,
+  "finished_at": "2026-12-08T01:57:14+00:00",
+  "raw_result": "{\"结论正确\": {\"points\": 2, \"evidence\": \"“`DSCP`（Define System Control Parameter）用于定义各类 parameter set（waveform set、timing set、level set、DPS set、PMU set、device cycle set 等）**可创建的最大实例数**，并按这些数量在 **Sequencer Memory** 中预留空间”；同时给出固定顺序的 9 参数语法 `DSCP [device_cycle], [waveform_set], [timing_set], [level_set], [dps_set], [pmu_set], [devicecycle_set], [routing_set], [period_res_prec]`，并说明 `timing_set` 是 fixed 与 equation-based timing set 合计上限；命中 kp1、kp2、kp3、kp4。\"}, \"给出依据\": {\"points\": 1, \"evidence\": \"trace 与正文说明结论出自具体页面：“读了 `objects/dscp.md`（语法、9 个参数逐字表...）”、“`objects/technology-file-for-a-device.md`（27 个文件键及与 DSCP 的关系）”、“本答案中默认值采信 DSCP 命令页（`objects/dscp.md` 逐字表）”，不是只给结论。\"}, \"出处正确\": {\"points\": 1, \"evidence\": \"citations 为 `objects/dscp.md`、`objects/technology-file-for-a-device.md`、`mappings/mapping-project.md`、`stages/project.md`，机械检查 citations_missing 为空；这些页面分别对应 DSCP 定义/语法、technology 文件与映射、参数级对照，确实支持答案核心结论。\"}, \"后果完整\": {\"points\": 1, \"evidence\": \"“每次调用 DSCP 都会**清空 Sequencer Memory 中原有全部数据**，所以改完参数后必须重新加载 device setup；每次**切换 device 时系统会自动调用 DSCP**”；“改动写入 `.technology` 并立即用 `DSCP` 等固件命令通知 firmware”；“Change Device 窗口没有的参数只能直接编辑 `.technology`，此时必须手工发 `DSCP`（或重新选 device，系统会重发 DSCP）”；“未在 technology file 中定义的参数取文档默认值”；并提及 DTCP 覆盖 testpoints 与 extended_dram_factor 且需 `*RST`；覆盖 kp5–kp11、kp15、kp16。\"}, \"幻觉\": {\"penalty\": 0, \"evidence\": \"未出现答案键/raw 无据的断言；对 routing_set 对应关系与默认值文档矛盾已显式标注不确定，未把有矛盾的默认值写成唯一事实。\"}, \"total\": 5}",
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}\n"
+}

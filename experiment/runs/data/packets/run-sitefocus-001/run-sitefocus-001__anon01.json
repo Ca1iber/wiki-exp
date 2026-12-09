@@ -1,0 +1,19 @@
+{
+  "anon_id": "run-sitefocus-001__anon01",
+  "task_id": "run-sitefocus-001",
+  "question": "同时测试多个 site 时，firmware 的查询和设置针对哪个 site？怎样切换？如果不先设置 focus 会怎样？",
+  "trace": "步骤 1：我先读 `index.md`，在「概念」「约束」两节定位到 `controlling-multiple-sites`（多 site 控制主线）和 `site-focus-required-before-command`（「用站点焦点的命令必须先设焦点」这条约束）；索引对象区另列了 `PSFC`、`PQFC`、`PSTE`、`Site Control Window`。\n\n步骤 2：依次读了 `concepts/controlling-multiple-sites.md`、`constraints/site-focus-required-before-command.md`、`objects/psfc.md`、`objects/pqfc.md`；为补「切换」的 GUI/命令侧，又读了 `objects/site-control-window.md`、`objects/pste.md`，并用 `mappings/mapping-run.md`、`stages/pin.md` 交叉核对。得到：\n\n- 固件侧有**两套焦点**：`PSFC` 管 **setup focus**，`PQFC` 管 **query focus**；\n- setup 命令作用于「有 setup focus 的 site」，默认**全部 site**都有 setup focus；\n- 查询命令作用于「有 query focus 的 site」，**同一时刻只能有一个 site** 在 query focus 里；\n- 不设焦点时，`HpFwTask` 直接走默认值：setup 铺到全部 site，结果查询拿默认 site（通常 site 1）的结果冒充全部，**不报错**。\n\n步骤 3：页面间没有实质冲突。唯一需要对齐的是「默认焦点是谁」：`pqfc` 页说加载 pin configuration 后 query focus 是**第一个可用 site（可能不是 site 1）**，而约束页引 `HpFwTask` 说默认是「第一个可用 site，通常 site 1」——两者是同一件事的不同措辞，我采信 `pqfc` 页对 query focus 的更具体说法，并把「通常 site 1」标成通常情况而非保证。另：`command-reference` 里出现 `PRLT?` 可一次取全部 site、`CSAS` /`PSAS` 的 `msMode` 可选是否遵守 query focus，说明「查询只看 query focus」并非绝对，我在答案里另列为例外。",
+  "final_answer": "**结论：固件里有两条独立的「焦点」，不是一条。设置（setup）看 setup focus，查询看 query focus。**\n\n1. **设置类固件命令 → setup focus**\n   - 作用范围是「当前有 setup focus 的那些 site」，**默认所有 site 都有 setup focus**，所以不调用 `PSFC` 时，setup 命令改的是**全部 site**。\n   - setup focus **可以同时覆盖多个 site**，用 `PSFC` 设。\n   - 但不是所有 setup 命令都认它：**timing setup 和 level setup 认；大多数 vector setup 命令不认**（`VECD` / `VECC` 是例外）。\n\n2. **查询类固件命令 → query focus**\n   - 查询焦点决定「取回的是哪个 site 的 setup data / 结果显示在哪个 site 上」；**同一时刻只能有一个 site 在 query focus 里**，所以多 site 取结果必须逐 site 轮流切，不能一条命令拿全（`PRLT?` 这类明确的一次取全部命令除外）。\n   - 上电/加载 pin configuration 后，query focus 是**第一个可用 site**，**可能不是 site 1**，不能假设一定是 site 1。\n\n3. **怎样切换**\n   - **setup focus（可多个 site）**：\n     - `PSFC {site | \"site_string\" | ALL}` —— `site` 一次一个；`\"0/1 串\"` 第 n 个字符对应 site n，长度等于配置的 site 数；`ALL` 是所有**可用** site（被 MCDIgnore 停用通道的 site 不算）。\n     - `PSFC?` 查当前有 setup focus 的 site；`PSFC? STR` 强制返回 0/1 串（不带 `STR` 且全部可用 site 都有焦点时可能只回 `ALL`，会掩盖 MCDIgnore 造成的不可用）。\n   - **query focus（只能一个 site）**：\n     - `PQFC {site}` 设查询焦点，例如 `PQFC 2`；`PQFC?` 查当前是谁。\n   - **非固件层的切换入口**：GUI 用 **Site Control window 的 `focus` 行**；test method API 用 `SET_TEST_FOCUS` / `UNSET_TEST_FOCUS` / `GET_TEST_FOCUS`（API 会**自动处理** site focus）。\n\n4. **不先设 focus 会怎样**\n   - **不报错，走默认值。** 文档把后果写在 `HpFwTask` 那一篇：通过 `HpFwTask` 执行固件命令时**不会自动获取系统 site focus**。\n   - 不设焦点就跑 **setup 命令**：取默认 setup focus（**通常全部 site**），配置**被应用到所有 site**——属于「改多了」。\n   - 不设焦点就跑 **结果查询命令**：取默认焦点 site（第一个可用 site，**通常 site 1**）的结果，于是**所有 site 的结果看起来一模一样**——原文是 `the result of all sites will be identical`。这是**静默做错**，不报错。\n   - 根因是：**test method API 会自动处理焦点，`HpFwTask` 不会**。所以这条最容易在 `HpFwTask` 这条直接下固件命令的路径上踩。\n   - 另有一条独立注意：直接用 `PSFC` 可能让 Site Control window 显示的 active/inactive 与实际不一致，原文建议 site control 正常走 GUI 或 test method API。",
+  "citations": [
+    "concepts/controlling-multiple-sites",
+    "constraints/site-focus-required-before-command",
+    "objects/psfc",
+    "objects/pqfc",
+    "objects/pste",
+    "objects/site-control-window",
+    "stages/pin",
+    "mappings/mapping-run",
+    "concepts/command-reference"
+  ],
+  "uncertainty": "- 「不设焦点的两条后果」在 wiki 里**只有 `HpFwTask` 一篇原文明确写出**；其他直接下发固件命令的路径（非 `HpFwTask`）不设焦点是否完全同样，wiki 没有逐条写。\n- 「查询命令只认 query focus」有例外：`command-reference` 里 `PRLT?` 明说可一次取所有 site，`CSAS` / `PSAS` 的 `msMode` 可选 `PQFC` 或不遵守 query focus。wiki 没有给出完整的「哪些查询命令吃 query focus、哪些可绕过」清单。\n- `PQFC` 的 `site` 合法取值范围、是否从 1 起算、越界走 warning 还是 error，`pqfc` 页明确说原文未给，wiki 未覆盖。\n- `PSFC` / `PSTE` 的 `site_string` 都叫同名参数，但 `pste` 页明确说两边 0/1 是否同义**未核**，混用前需回 raw 各核；wiki 未替它们统一。"
+}

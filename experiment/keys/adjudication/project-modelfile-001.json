@@ -1,0 +1,22 @@
+{
+  "task_id": "project-modelfile-001",
+  "decisions": [
+    {
+      "key_point_id": "kp18",
+      "issue": "draft 将 'The subsequent checks are not performed' 外推到 license，写成“hardware 与 license 检查只在 online”。同页 License check 段又要求 offline 模式必须有 SmarTest offline 许可证。",
+      "decision": "split_parallel",
+      "raw_evidence": [
+        {
+          "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.04.01.01_How_SmarTest_sets_the_system_configuration__for_SmarTest_7.htm",
+          "quote": "In offline mode, if no error has occurred, the requested system configuration and capability is set at this point. The subsequent checks are not performed."
+        },
+        {
+          "source": "02_System_reference/02.04_Model_File_and_Licensing/02.04.04.01.01_How_SmarTest_sets_the_system_configuration__for_SmarTest_7.htm",
+          "quote": "In offline mode the license for SmarTest offline must be available. If the SmarTest offline license is not available an error message appears and SmarTest terminates."
+        }
+      ],
+      "rationale": "两段原文同页并存，存在张力；不把 license 检查限定为 online。kp18 删去 license 括注，仅保留“后续检查不执行”；新增 kp19 记录 offline license 要求，两者并列。",
+      "applied": "keys/final/project-modelfile-001.json"
+    }
+  ]
+}
